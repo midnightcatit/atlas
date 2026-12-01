@@ -42,8 +42,8 @@ export const tracks: Track[] = [
 				title: 'Sequential logic: clocks, latches, flip-flops, state machines',
 				summary:
 					'Feedback, why a clock exists, setup and hold, metastability, and finite state machines as the skeleton of control.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A protocol state machine in a feed handler is a clocked FSM, and a missed timing constraint is a dropped message under load.',
 			},

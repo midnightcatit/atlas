@@ -302,3 +302,71 @@ h4 {
 	font-family: var(--font-data);
 	font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Plain-terms callout and inline term popovers. The callout is the "in plain
+ * terms" aside; the popover is a dotted term that reveals a short definition on
+ * hover or keyboard focus, so no javascript is needed to read it.
+ */
+.plain {
+	background: var(--wash);
+	border: 1px solid color-mix(in oklab, var(--signal) 35%, var(--hairline));
+	border-radius: var(--radius);
+	padding: 0.9rem 1.05rem;
+	margin: 1.7rem 0;
+	font-size: 0.95rem;
+	line-height: 1.65;
+}
+.plain-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	font-weight: 500;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--signal);
+	margin: 0 0 0.4rem;
+}
+.prose .plain p:last-child {
+	margin: 0;
+}
+
+.term {
+	position: relative;
+	border: 0;
+	border-bottom: 1px dotted var(--copper);
+	background: none;
+	padding: 0;
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	cursor: help;
+}
+.term-def {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 9px);
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: 20rem;
+	background: var(--ink);
+	color: var(--substrate);
+	border-radius: var(--radius);
+	padding: 0.5rem 0.7rem;
+	font-family: var(--font-body);
+	font-size: 0.82rem;
+	line-height: 1.45;
+	text-transform: none;
+	letter-spacing: normal;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.12s ease;
+	z-index: 40;
+	pointer-events: none;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+.term:hover .term-def,
+.term:focus .term-def,
+.term:focus-visible .term-def {
+	opacity: 1;
+	visibility: visible;
+}
