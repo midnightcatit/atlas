@@ -279,6 +279,98 @@ export const GLOSSARY: Record<string, string> = {
 	'retrieval augmented generation':
 		'Fetching relevant text with a search or a vector store and putting it in the prompt, so the model answers from your data.',
 	rag: 'Short for retrieval augmented generation.',
+	process:
+		'A running program with its own address space, open files, and identity, isolated from every other process.',
+	thread:
+		'An execution stream inside a process. Threads of one process share its memory and files, but each has its own registers and stack.',
+	kernel:
+		'The core of the operating system: the code the CPU enters to schedule work, manage memory, and touch devices, running in kernel mode.',
+	'user mode':
+		'The restricted privilege level a normal program runs at, where it cannot touch devices or the page tables and must ask the kernel.',
+	'kernel mode':
+		'The unrestricted privilege level the operating system runs at, where it can change memory mappings and talk to hardware.',
+	scheduler:
+		'The part of the kernel that decides which thread runs next, and for how long.',
+	preemption:
+		'The kernel stopping a running thread before it yields, usually on a timer, in order to run another.',
+	'round-robin':
+		'A scheduling policy that gives each ready thread a fixed time slice in turn, which is fair and blind to what it interrupts.',
+	vdso:
+		'A small page the kernel maps into every process so some system calls, such as reading the clock, are served without a trap.',
+	'data race':
+		'Two threads touching the same memory with no ordering between them, where at least one writes. In C, C++, and Rust it is undefined behaviour, not just a lost write.',
+	'memory model':
+		'The contract that says which reorderings of memory operations across threads are allowed, and which are forbidden.',
+	'happens-before':
+		'The relation that says one operation must be visible before another across threads. Operations with no such relation are concurrent.',
+	'store buffer':
+		'A small queue of a core\'s recent writes, so a store can be fast. It is why one thread\'s write can be invisible to another for a while, and why release stores exist.',
+	'release ordering':
+		'A store that publishes everything written before it, so a reader that sees it also sees the earlier writes.',
+	'acquire ordering':
+		'A load that observes a release and makes everything before that release visible. Release and acquire are the two halves of one pairing.',
+	allocator:
+		'The code that hands out and reclaims heap memory, such as malloc and free, or the machinery behind a language\'s heap objects.',
+	ownership:
+		'Rust\'s rule that each value has exactly one owner, moving hands ownership on, and the value is freed when its owner goes out of scope.',
+	borrow:
+		'A reference in Rust. A shared borrow lets many readers in, an exclusive borrow lets one writer, and never both at once.',
+	raii:
+		'Resource acquisition is initialization: acquire a resource in a constructor and release it in a destructor, so cleanup runs on every exit path.',
+	'undefined behaviour':
+		'A program doing something the language does not define. The compiler may assume it never happens, which can turn a bug into wrong output rather than a crash.',
+	'garbage collection':
+		'Freeing memory automatically, later, in a pause the program does not control. The trade against Rust\'s ownership is convenience versus determinism.',
+	lexer:
+		'The compiler pass that turns raw source text into a stream of tokens, such as numbers, names, and operators.',
+	linker:
+		'The tool that joins object files and libraries into one executable, resolving symbols and fixing up addresses.',
+	loader:
+		'The part of the system that maps a program and its shared libraries into memory and starts it running.',
+	runtime:
+		'The code that runs around a program: startup, the allocator, threads, and, in a managed language, the garbage collector.',
+	'register allocation':
+		'The compiler pass that assigns the unlimited virtual registers of the IR onto the few real registers, spilling the rest to the stack.',
+	'intermediate representation':
+		'A machine-independent form a compiler lowers source into and optimizes, before generating code for a specific processor.',
+	symbol:
+		'A name in an object file, such as a function or a variable, that the linker must match to a definition.',
+	relocation:
+		'A fix-up the linker or loader applies to a place in the code that assumed an address it could not know until layout or load time.',
+	plt:
+		'The procedure linkage table and the global offset table: the indirection a dynamic call goes through, because the shared library\'s address is not known until load.',
+	socket:
+		'The kernel\'s handle for a network connection, which a program reads and writes as if it were a file.',
+	'ethernet frame':
+		'A link-layer unit of data on Ethernet: a 14-byte header of MAC addresses and a type, a payload, and a checksum.',
+	packet:
+		'A network-layer unit of data, with a source and destination address, routed hop by hop across networks.',
+	'ip address':
+		'The address that names a host on an IP network, so packets can be routed toward it.',
+	tcp:
+		'The transport protocol that turns unreliable packets into an ordered, reliable byte stream, at the cost of a connection and head-of-line blocking.',
+	udp:
+		'The transport protocol that adds ports to IP and nothing else: no connection, no order, no retransmission. The choice for latency.',
+	port:
+		'A 16-bit number that, with an IP address, names one conversation on a host, so many programs can share one machine.',
+	nic:
+		'Network interface card: the device that owns the wire, moves frames to and from memory by DMA, and signals the CPU.',
+	'network stack':
+		'The kernel code that receives and sends packets, walking them up and down the protocol layers and matching them to sockets.',
+	napi:
+		'The Linux mechanism that switches a network driver from one interrupt per packet to polling a batch under load, to avoid interrupt livelock.',
+	'af-xdp':
+		'A Linux socket that binds a user-space ring to one NIC receive queue, so a program gets packets with no copy and no per-packet syscall.',
+	dpdk:
+		'A framework that drives a NIC from user space in poll mode, taking the device from the kernel entirely. It removes the stack and both copies.',
+	rdma:
+		'Remote direct memory access: a network card writes into another machine\'s application memory without either CPU touching the data.',
+	simd:
+		'Single instruction, multiple data: one instruction that operates on a whole vector of values at once.',
+	ilp:
+		'Instruction-level parallelism: independent instructions a processor can overlap, which the pipeline and an out-of-order core exploit.',
+	perf:
+		'The Linux profiling tool. perf stat gives whole-program counters, perf record samples and attributes time, and both read the CPU\'s hardware counters.',
 };
 
 export function define(term: string): string | null {
