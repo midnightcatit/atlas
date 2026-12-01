@@ -499,55 +499,61 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '37',
+				lab: '37-databases',
 				slug: 'databases',
 				title: 'Databases and data modeling',
 				summary:
 					'The relational model, indexes, transactions, normalization, and where to reach for a store that is not relational.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The data model decides the query plan, and the query plan decides the latency, long before any tuning.',
 			},
 			{
 				id: '38',
+				lab: '38-distributed-systems',
 				slug: 'distributed-systems',
 				title: 'Distributed systems',
 				summary:
 					'Consistency, replication, partitioning, consensus, idempotency, and the failure modes a network introduces.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A distributed system trades latency for a guarantee, and the guarantee is the thing you are actually buying.',
 			},
 			{
 				id: '39',
+				lab: '39-security-and-cryptography',
 				slug: 'security-and-cryptography',
 				title: 'Security and cryptography',
 				summary:
-					'Hashing, symmetric and asymmetric crypto, TLS, authentication, and the classes of bug that leak data.',
-				languages: [],
-				status: 'stub',
+					'Threat models, hashing, symmetric and public-key encryption, TLS, authentication, and the common implementation bugs.',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
-					'A trade is a security event, and a broken auth path is a release blocker, not a backlog item.',
+					'A bit of key or digest buys security on a logarithmic scale, so every extra bit doubles the attacker\'s work.',
 			},
 			{
 				id: '40',
+				lab: '40-web-and-apis',
 				slug: 'web-and-apis',
 				title: 'Web, APIs, and protocols',
-				summary: 'HTTP, REST, gRPC, GraphQL, sessions and tokens, and how a client and server agree.',
-				languages: [],
-				status: 'stub',
+				summary:
+					'HTTP, REST and its alternatives, sessions and tokens, caching, versioning, and the request path through the edge.',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
-					'The API is the contract with the outside world, and its shape sets the latency of every call.',
+					'The wire changed three times and the semantics did not, so the method, path, and status code are the parts worth getting right.',
 			},
 			{
 				id: '41',
+				lab: '41-operating-a-service',
 				slug: 'operating-a-service',
 				title: 'Operating a service',
 				summary:
 					'Deploy, observability, SLOs, incidents, and the on-call reality of running software for other people.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The p99 you promise is the p99 someone will notice, and observability is how you find out before they do.',
 			},
