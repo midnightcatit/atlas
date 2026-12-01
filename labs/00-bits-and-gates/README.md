@@ -21,6 +21,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `bits_and_gates`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/bits_and_gates
+```
+
 Python (no dependencies; uses pytest if you have it, otherwise the demo runs standalone):
 
 ```bash

@@ -21,6 +21,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `combinational_logic`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/combinational_logic
+```
+
 Python:
 
 ```bash

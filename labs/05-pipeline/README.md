@@ -34,6 +34,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `pipeline`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/pipeline
+```
+
 Python:
 
 ```bash
