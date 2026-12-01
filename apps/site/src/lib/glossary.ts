@@ -279,6 +279,173 @@ export const GLOSSARY: Record<string, string> = {
 	'retrieval augmented generation':
 		'Fetching relevant text with a search or a vector store and putting it in the prompt, so the model answers from your data.',
 	rag: 'Short for retrieval augmented generation.',
+	// module 21
+	'random variable':
+		'A number whose value depends on an outcome you cannot predict, such as the payoff of a coin toss or the return of tomorrow.',
+	distribution:
+		'The complete rule that says which values a random variable can take and how likely each is.',
+	'expected value':
+		'The probability-weighted average of a random variable: the number a long run of draws settles toward.',
+	'law of large numbers':
+		'The result that the running average of many independent draws converges on the expected value.',
+	variance: 'How far the draws of a random variable spread around their mean, on average, squared.',
+	'standard deviation': 'The square root of the variance, in the same units as the data.',
+	volatility:
+		'The standard deviation of returns, usually rescaled to a year, and the number markets quote most.',
+	'conditional probability': 'The chance of one event given that another has happened.',
+	independent: 'Two events are independent when knowing one tells you nothing about the other.',
+	'bayes rule':
+		'A rule for updating a belief when evidence arrives: combine the prior with how likely the evidence is under each hypothesis.',
+	'central limit theorem':
+		'Add up many independent random variables with finite variance and the sum looks normal, whatever shape you started with.',
+	'fat tails':
+		'When extreme outcomes are far more likely than a normal distribution predicts, so the bell curve understates the risk.',
+	kurtosis:
+		'A measure of how heavy the tails of a distribution are. The normal has kurtosis 3 by construction.',
+	'random walk':
+		'A process whose next value is the current value plus an independent random step, so it has no memory or drift.',
+	'brownian motion':
+		'The continuous limit of a random walk: a nowhere-smooth path whose increments over disjoint intervals are independent and normal.',
+	'geometric brownian motion':
+		'A price model that exponentiates a Brownian motion, so the price stays positive. The basis of Black-Scholes.',
+	drift: 'The average growth rate of a process, the part that is not random.',
+	diffusion: 'The random part of a process, set by its volatility.',
+	martingale:
+		'A process whose expected next value, given everything so far, equals its current value. The formal statement of a fair game.',
+	'markov chain':
+		'A process that moves between a fixed set of states, where the next state depends only on the current one.',
+	regime: 'A persistent market state, such as calm or stressed, with its own behavior while it lasts.',
+	stationary:
+		'A process whose statistical rules do not change over time, so the same mean and spread hold in any window.',
+	autocorrelation: 'How much a series is related to its own past at a given lag.',
+	'monte carlo':
+		'Estimating a quantity by simulating many random draws and averaging, with error shrinking like one over the square root of the count.',
+	lognormal: 'The distribution of a variable whose logarithm is normal. A standard model for a positive price.',
+	// module 22
+	'ieee 754': 'The standard that fixes how almost every machine stores and rounds floating-point numbers.',
+	'floating point':
+		'A number stored as a sign, an exponent, and a fraction, so it covers a huge range at the cost of exact representation.',
+	'double precision':
+		'The 64-bit IEEE 754 format: 1 sign bit, 11 exponent bits, 52 fraction bits, about 16 decimal digits.',
+	'sign bit': 'The one bit that carries whether a floating-point number is positive or negative.',
+	exponent:
+		'The field that sets the power of two a floating-point number is scaled by, stored with a bias so it is unsigned.',
+	significand:
+		'The fraction field of a floating-point number, holding the digits after the leading one, which is implicit.',
+	'machine epsilon': 'The gap between 1.0 and the next representable number, about 2.22e-16 for a double.',
+	ulp: 'Unit in the last place: the spacing between representable numbers near a given value.',
+	'rounding': 'Replacing an exact result with the nearest representable value, ties to even by default.',
+	'significant digits': 'The digits of a number that carry meaning, about 16 for a double.',
+	subnormal: 'A number below the smallest normal floating-point value, stored with reduced precision.',
+	infinity: 'A floating-point value larger than any finite number, produced by overflow or division by zero.',
+	nan: 'Not a number: the result of an undefined operation such as 0/0 or the square root of a negative.',
+	'catastrophic cancellation':
+		'The loss of precision when subtracting two nearly equal numbers, so the small difference is mostly rounding error.',
+	'condition number':
+		'How sensitive a problem is to a small change in its inputs. A property of the problem, not the algorithm.',
+	'numerically stable':
+		'An algorithm whose computed answer is close to the exact answer of a nearby problem, so error does not grow without bound.',
+	'kahan summation':
+		'A compensated sum that tracks the low bits each addition drops and folds them back in, so error does not grow with the count.',
+	'newton method':
+		'A root finder that uses the derivative to jump to the estimate and converges quadratically near a simple root.',
+	bisection:
+		'A root finder that brackets a sign change and halves the interval each step. Slow but guaranteed to converge.',
+	interpolation: 'Estimating a value between known points, by a straight line, a polynomial, or a spline.',
+	'finite difference': 'Approximating a derivative with a small difference of function values.',
+	'fused multiply add':
+		'An operation that computes a times b plus c with a single rounding, keeping one more bit of accuracy.',
+	// module 23
+	'limit order book':
+		'Two sorted lists of resting orders, buys and sells, with a rule for who fills first when they meet.',
+	bid: 'A resting order to buy at or below a stated price. The best bid is the highest one.',
+	ask: 'A resting order to sell at or above a stated price. The best ask is the lowest one.',
+	spread: 'The gap between the best bid and the best ask, which a trade has to cross.',
+	midpoint: 'Halfway between the best bid and the best ask. A reference price, not a tradable one.',
+	'market order': 'An order to trade now at whatever price is available, taking liquidity from the book.',
+	'limit order': 'An order to trade only at a stated price or better, which rests in the book if it does not cross.',
+	liquidity: 'The size resting in the book that a taker can trade against without moving the price much.',
+	depth: 'How much size is available at each price in the book, which sets the cost of trading a given size.',
+	maker: 'A participant who posts a resting limit order and provides liquidity.',
+	taker: 'A participant who crosses the spread with a marketable order and consumes liquidity.',
+	'price-time priority':
+		'The rule that better prices fill first and, at the same price, earlier orders fill first.',
+	'queue position': 'Your place in line at a price level, which decides whether you fill before the orders behind you.',
+	'adverse selection':
+		'The risk that the orders trading against your resting quote are the informed ones, so you lose on the fill.',
+	'price impact': 'How much a trade moves the price, growing with the size of the order relative to available liquidity.',
+	'market impact':
+		'The price move a trade causes by consuming resting liquidity, which grows with the order size relative to the market.',
+	'tick size':
+		'The minimum price increment a venue allows, such as one cent for most US stocks priced at or above a dollar.',
+	slippage: 'The gap between the price you expected and the price you actually got, often from walking the book.',
+	'order book imbalance': 'The ratio of resting buy size to sell size at the top of book, a weak signal of the next move.',
+	'effective spread': 'Twice the distance between the trade price and the midpoint, what the taker actually paid.',
+	vwap: 'Volume-weighted average price: the average price weighted by the volume traded at each price.',
+	sequencer: 'The component that puts all incoming exchange messages into one total order, so every replica agrees.',
+	'market data feed': 'The stream of book changes and trades an exchange publishes to participants.',
+	'round lot': 'The standard trading unit for a security, such as 100 shares in US equities.',
+	aggressor: 'The order that crosses the spread and triggers a trade, as opposed to the resting order it fills.',
+	'dark pool': 'A venue that does not display quotes, so large orders can trade without showing their hand.',
+	'crossing': 'When an incoming order is marketable against a resting order and the two trade.',
+	// module 24
+	'matching engine':
+		'The exchange component that applies incoming orders one at a time against the book and produces the resulting trades.',
+	gateway:
+		'The exchange edge that accepts an order, validates it, and hands it to the sequencer.',
+	'fix':
+		'A text, tag-value protocol for order entry and post-trade, where each field is a number, a delimiter, and a value.',
+	'itch':
+		'Nasdaq market data protocol: one compact binary message per book event, designed to be parsed at line rate.',
+	'ouch': 'Nasdaq order-entry protocol, the binary counterpart to the ITCH feed.',
+	'sbe':
+		'Simple Binary Encoding: a FIX standard for a fixed, byte-aligned binary layout with no parsing ambiguity.',
+	'pro-rata':
+		'A matching rule that splits a fill at a price across resting orders in proportion to their size, instead of by arrival.',
+	'fifo': 'First in, first out: at a price, the earliest resting order fills first. Also called price-time priority.',
+	auction:
+		'A window that collects orders and matches them all at once at a single clearing price, such as an opening or closing cross.',
+	colocation:
+		'Placing your server in the same data center as the exchange, often the same rack, to cut the network legs to microseconds.',
+	'order lifecycle':
+		'The sequence of states an order passes through, from new to live, partially filled, and a terminal state.',
+	ack: 'Acknowledgement: the venue confirming it received and accepted an order, after which the order is known to be live.',
+	'cancel replace':
+		'Changing a resting order by cancelling it and adding a new one. On FIFO venues it usually loses the original queue position.',
+	deterministic:
+		'Producing the same output for the same input every time, so the same message sequence always yields the same trades and book.',
+	replay:
+		'Rebuilding state by applying the ordered event log again, used to recover a replica after a gap or a restart.',
+	snapshot: 'A full picture of the book at a point in time, stamped with the sequence number it corresponds to.',
+	'incremental feed': 'The ordered stream of book changes as they happen, applied on top of a snapshot.',
+	'round trip': 'The full path from sending an order to receiving its result, the sum of every stage in between.',
+	session: 'A connection between two parties with its own state, such as a FIX session with sequence numbers.',
+	heartbeat: 'A periodic keepalive message that shows a connection is still alive and both sides agree on state.',
+	// module 25
+	backtest:
+		'Replaying history to pretend you traded a signal, so you can see how it would have done before risking real money.',
+	'look-ahead bias':
+		'Using information in a backtest that you would not have had at the time of the decision, which makes the result impossible.',
+	'survivorship bias':
+		'Testing only on names that still exist, which quietly removes the losers and flatters the result.',
+	overfitting: 'Tuning a strategy until it fits the noise in the past, so it will not survive on new data.',
+	'value at risk':
+		'A quantile of the loss distribution: the loss exceeded on a chosen fraction of days, such as 5 percent.',
+	'twap':
+		'Time-weighted average price: an execution algorithm that sends equal pieces on a fixed schedule.',
+	'pre-trade risk':
+		'Checks an order must pass before it leaves the firm, such as price band, size, position, and credit limits.',
+	'position limit': 'A cap on how much of an instrument or a group a strategy is allowed to hold.',
+	'kill switch':
+		'A control that cancels all working orders and stops new ones in one action, the last line of defense.',
+	drawdown: 'The fall from a running peak to the following trough. The maximum drawdown is the worst such fall.',
+	'sharpe ratio': 'Average return divided by its standard deviation, usually annualized: return per unit of risk.',
+	'pnl attribution':
+		'Breaking a period return into the parts each position or factor contributed, so you know where the money came from.',
+	'walk-forward':
+		'Tuning on one window of data and testing on the next, rolling forward, so the test is always out of sample.',
+	'paper trading':
+		'Running a strategy live against real data with no orders sent, to exercise the whole path before risking capital.',
 };
 
 export function define(term: string): string | null {
