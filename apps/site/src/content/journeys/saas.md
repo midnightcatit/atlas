@@ -13,6 +13,10 @@ A marketer clicks **run campaign** in a browser. Two demands pull against each o
 When you click, your browser does not talk to the company's computer directly. It asks a chain of helpers: one to turn the name into an address, one to serve static files from nearby, one to spread the load, and only then the application that knows about your campaign. Each helper is a place a delay or a failure can hide. Following the click through the whole chain is how you learn where the time goes.
 :::
 
+## The picture
+
+:::figure[diagram]
+
 ## The whole stack, in one picture
 
 :::figure[stack]

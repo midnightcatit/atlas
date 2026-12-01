@@ -13,6 +13,10 @@ A user sends a prompt and the model streams the answer back, a token at a time. 
 A language model does not answer all at once. It reads your whole prompt, which is one heavy pass, then it produces the answer one token at a time, each token a separate pass over the model. The first token is slow and the rest are quicker but numerous, so the shape of the wait is a pause, then a steady stream. Everything else in the journey exists to keep a very expensive chip busy.
 :::
 
+## The picture
+
+:::figure[diagram]
+
 ## The whole stack, in one picture
 
 :::figure[stack]

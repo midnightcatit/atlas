@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { allModules, tracks } from '@m2m/curriculum';
-	import { trackColor } from '$lib/tokens';
+	import { BarChart } from 'layerchart';
 
 	/**
-	 * Coverage across the spine, drawn: one bar per track, filled by how many of its
-	 * modules are built. Custom SVG in the site palette, the same hand-drawn style as
-	 * the module figures, so the concept map carries a chart and not just a tree.
+	 * Coverage across the spine, as a layerchart bar chart: built modules per track.
+	 * Generated from the spine, so the chart and the map can never disagree.
 	 */
-	const rows = tracks.map((t) => ({
-		slug: t.slug,
-		title: t.title,
+	const data = tracks.map((t) => ({
+		name: t.title,
 		built: t.modules.filter((m) => m.status === 'built').length,
 		total: t.modules.length,
 	}));
@@ -27,23 +25,23 @@
 		</p>
 	</div>
 
-	<svg viewBox="0 0 480 176" role="img" aria-label={`Coverage by track: ${rows.map((r) => `${r.title} ${r.built} of ${r.total}`).join(', ')}`}>
-		{#each rows as r, i (r.slug)}
-			{@const y = 10 + i * 40}
-			<text class="name" x="0" y={y + 13}>{r.title}</text>
-			<rect class="bg" x="150" y={y} width="270" height="18" rx="4" />
-			<rect
-				class="fill"
-				x="150"
-				y={y}
-				width={r.total ? Math.max((r.built / r.total) * 270, r.built ? 6 : 0) : 0}
-				height="18"
-				rx="4"
-				style={`fill: ${trackColor(r.slug)}`}
-			/>
-			<text class="count tabular" x="428" y={y + 13}>{r.built}/{r.total}</text>
-		{/each}
-	</svg>
+	<BarChart
+		data={data}
+		x="name"
+		y="built"
+		series={[{ key: 'built', label: 'modules built', color: 'var(--chart-4)' }]}
+		axis={true}
+		grid={true}
+		legend={false}
+		props={{
+			xAxis: { tickLength: 0, stroke: 'var(--hairline)', fill: 'var(--steel)' },
+			yAxis: { tickLength: 0, stroke: 'var(--hairline)', fill: 'var(--steel)' },
+			grid: { y: { stroke: 'var(--hairline)', strokeWidth: 1 } },
+			bars: { radius: 3 },
+		}}
+		padding={{ top: 10, right: 16, bottom: 24, left: 36 }}
+		height={190}
+	/>
 
 	<figcaption>
 		Every bar is generated from the curriculum spine, so the chart and the map can never disagree.
@@ -68,28 +66,9 @@
 		font-size: 0.86rem;
 		color: var(--steel);
 	}
-	svg {
-		display: block;
-		width: 100%;
-		height: auto;
-		max-width: 38rem;
-	}
 	figcaption {
 		margin-top: 0.5rem;
 		font-size: 0.83rem;
 		color: var(--steel);
-	}
-	.name {
-		font-family: var(--font-data);
-		font-size: 12px;
-		fill: var(--ink);
-	}
-	.bg {
-		fill: var(--sunken);
-	}
-	.count {
-		font-family: var(--font-data);
-		font-size: 11px;
-		fill: var(--steel);
 	}
 </style>
