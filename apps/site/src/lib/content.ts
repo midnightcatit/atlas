@@ -23,6 +23,12 @@ const files = import.meta.glob('../content/*.md', {
 	eager: true,
 }) as Record<string, string>;
 
+const journeyFiles = import.meta.glob('../content/journeys/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true,
+}) as Record<string, string>;
+
 function escapeHtml(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -111,4 +117,13 @@ export function loadDoc(id: string): Doc | null {
 /** Whether a module has authored content. */
 export function hasContent(id: string): boolean {
 	return rawFor(id) != null;
+}
+
+/** Parse and render a journey's content, or null when it has none yet. */
+export function loadJourney(slug: string): Doc | null {
+	const entry = Object.entries(journeyFiles).find(([path]) => path.endsWith(`/${slug}.md`));
+	if (!entry) return null;
+	const { meta, body } = parseFrontmatter(entry[1]);
+	const { html, segments } = renderMarkdown(body);
+	return { meta, html, segments };
 }

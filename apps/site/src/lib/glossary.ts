@@ -255,6 +255,30 @@ export const GLOSSARY: Record<string, string> = {
 		'Moving data by having the CPU run a loop that copies each word to or from the device, one at a time.',
 	'disk scheduling':
 		'Choosing the order to serve the pending disk requests, to cut how far the head has to move.',
+	'managed service':
+		'A piece of infrastructure someone else runs for you, reached over the network, priced by use.',
+	'object storage':
+		'A store for whole blobs of data addressed by key, such as S3 or GCS. Simple and cheap, and slow to list or search.',
+	cdn:
+		'A content delivery network: copies of your static data cached on servers near the user, so the request travels less far.',
+	'load balancer':
+		'A front door that spreads incoming requests across several servers and hides the ones that are down.',
+	tls: 'Transport Layer Security: the handshake and encryption that turn a plain connection into a private one.',
+	redis:
+		'An in-memory key-value store, used as a cache, a session store, or a fast queue. A process with a hash table and a single-threaded loop.',
+	'message queue':
+		'A buffer that holds work for later, so a producer can hand off a job without waiting for the consumer. Kafka and SQS are examples.',
+	warehouse:
+		'A database built for large analytical scans over history, such as Snowflake or BigQuery, separate from the row-store that runs the app.',
+	'vector store':
+		'A database of embeddings that finds the nearest vectors to a query, used to retrieve context for a model.',
+	gpu:
+		'A processor with thousands of simple cores, built for the same operation over a lot of data at once, which is what model math is.',
+	'api gateway':
+		'The single entry point for an API: it authenticates, rate limits, and routes to the services behind it.',
+	'retrieval augmented generation':
+		'Fetching relevant text with a search or a vector store and putting it in the prompt, so the model answers from your data.',
+	rag: 'Short for retrieval augmented generation.',
 };
 
 export function define(term: string): string | null {
