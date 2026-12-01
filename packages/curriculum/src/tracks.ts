@@ -108,8 +108,8 @@ export const tracks: Track[] = [
 				title: 'Storage and I/O: disks, SSDs, DMA, buses',
 				summary:
 					'Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Any path that touches a device is orders of magnitude slower than one that does not, so the first move is always to keep it off the hot path.',
 			},
