@@ -97,6 +97,30 @@ import BacktestLoop from './BacktestLoop.svelte';
 import EquityCurve from './EquityCurve.svelte';
 import LossDistribution from './LossDistribution.svelte';
 import RiskCheckPath from './RiskCheckPath.svelte';
+import ModulationChainFigure from './ModulationChainFigure.svelte';
+import SinePhaseFigure from './SinePhaseFigure.svelte';
+import QamConstellationFigure from './QamConstellationFigure.svelte';
+import ShannonCapacityChart from './ShannonCapacityChart.svelte';
+import EthernetFrameFigure from './EthernetFrameFigure.svelte';
+import LineCodingFigure from './LineCodingFigure.svelte';
+import EthernetSpeedsChart from './EthernetSpeedsChart.svelte';
+import EthernetLatencyChart from './EthernetLatencyChart.svelte';
+import CsmaCaFigure from './CsmaCaFigure.svelte';
+import WifiTimelineFigure from './WifiTimelineFigure.svelte';
+import WifiChannelsChart from './WifiChannelsChart.svelte';
+import WifiContentionChart from './WifiContentionChart.svelte';
+import BluetoothTopologyFigure from './BluetoothTopologyFigure.svelte';
+import BleConnectionIntervalFigure from './BleConnectionIntervalFigure.svelte';
+import BleEventsChart from './BleEventsChart.svelte';
+import BlePhyRatesChart from './BlePhyRatesChart.svelte';
+import RanArchitectureFigure from './RanArchitectureFigure.svelte';
+import HandoverFigure from './HandoverFigure.svelte';
+import ResourceGridFigure from './ResourceGridFigure.svelte';
+import CellularLatencyChart from './CellularLatencyChart.svelte';
+import GnssSegmentsFigure from './GnssSegmentsFigure.svelte';
+import PseudorangeTimingFigure from './PseudorangeTimingFigure.svelte';
+import GpsTrilaterationFigure from './GpsTrilaterationFigure.svelte';
+import GnssAccuracyChart from './GnssAccuracyChart.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -229,6 +253,36 @@ export const FIGURES: Record<string, Component> = {
 	'equity-curve': EquityCurve,
 	'loss-distribution': LossDistribution,
 	'risk-check-path': RiskCheckPath,
+	// module 26
+	'modulation-chain': ModulationChainFigure,
+	'sine-phase': SinePhaseFigure,
+	'qam-constellation': QamConstellationFigure,
+	'shannon-capacity': ShannonCapacityChart,
+	// module 27
+	'ethernet-frame': EthernetFrameFigure,
+	'line-coding': LineCodingFigure,
+	'ethernet-speeds': EthernetSpeedsChart,
+	'ethernet-latency': EthernetLatencyChart,
+	// module 28
+	'csma-ca': CsmaCaFigure,
+	'wifi-timeline': WifiTimelineFigure,
+	'wifi-channels': WifiChannelsChart,
+	'wifi-contention': WifiContentionChart,
+	// module 29
+	'bluetooth-topology': BluetoothTopologyFigure,
+	'ble-connection-interval': BleConnectionIntervalFigure,
+	'ble-events': BleEventsChart,
+	'ble-phy-rates': BlePhyRatesChart,
+	// module 30
+	'ran-architecture': RanArchitectureFigure,
+	'handover': HandoverFigure,
+	'resource-grid': ResourceGridFigure,
+	'cellular-latency': CellularLatencyChart,
+	// module 31
+	'gnss-segments': GnssSegmentsFigure,
+	'pseudorange-timing': PseudorangeTimingFigure,
+	'gps-trilateration': GpsTrilaterationFigure,
+	'gnss-accuracy': GnssAccuracyChart,
 };
 
 export function figureFor(slug: string): Component | null {
