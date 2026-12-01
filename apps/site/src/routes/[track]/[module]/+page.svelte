@@ -13,6 +13,7 @@
 	const nav = $derived(neighbours(mod.id));
 	const hue = $derived(trackColor(mod.track.slug));
 	const meta = $derived(data.meta);
+	const labDir = $derived(mod.lab ?? `${mod.id}-${mod.slug}`);
 
 	const langLabel: Record<string, string> = {
 		c: 'C',
@@ -104,7 +105,7 @@
 
 	{#if mod.languages.length}
 		<p class="viz-note">
-			The lab for this module lives in <code>labs/{mod.id}-{mod.slug}/</code>.
+			The lab for this module lives in <code>labs/{labDir}/</code>.
 		</p>
 	{/if}
 

@@ -2,6 +2,7 @@
 	import { tracks } from '@m2m/curriculum';
 	import { buildMindmap } from '$lib/viz/mindmap';
 	import { trackColor } from '$lib/tokens';
+	import TrackProgressFigure from '$lib/components/figures/TrackProgressFigure.svelte';
 
 	/**
 	 * The spine as one picture. The layout is computed from the curriculum data, so
@@ -23,9 +24,11 @@
 	<h1>Concept map</h1>
 	<p class="lede">
 		Every track and module, generated from the curriculum data. Track sits on the inner ring,
-		modules on the outer, ordered low to high around the circle. Click a node to open it.
+		modules on the outer, 		ordered low to high around the circle. Click a node to open it.
 	</p>
 </header>
+
+<TrackProgressFigure />
 
 <div class="stage">
 	<svg viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} role="img" aria-label="Radial map of the curriculum">

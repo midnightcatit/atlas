@@ -23,6 +23,8 @@ export interface Module {
 	summary: string;
 	/** Which labs exist or are planned. */
 	languages: Language[];
+	/** Lab directory under labs/, e.g. "05-pipeline". Falls back to "<id>-<slug>". */
+	lab?: string;
 	status: Status;
 	/**
 	 * Where this topic bites in trading or low latency, in a sentence. The spine
