@@ -33,6 +33,30 @@ import IoLatencyChart from './IoLatencyChart.svelte';
 import IoPathFigure from './IoPathFigure.svelte';
 import DmaSchematic from './DmaSchematic.svelte';
 import InterruptVsPollingFigure from './InterruptVsPollingFigure.svelte';
+import ProcessAddressSpaceFigure from './ProcessAddressSpaceFigure.svelte';
+import SyscallPathFigure from './SyscallPathFigure.svelte';
+import SchedulerTimelineFigure from './SchedulerTimelineFigure.svelte';
+import SyscallCostChart from './SyscallCostChart.svelte';
+import HappensBeforeFigure from './HappensBeforeFigure.svelte';
+import MemoryOrderingFigure from './MemoryOrderingFigure.svelte';
+import AtomicCostChart from './AtomicCostChart.svelte';
+import MemoryLifetimeFigure from './MemoryLifetimeFigure.svelte';
+import OwnershipMoveFigure from './OwnershipMoveFigure.svelte';
+import UbTaxonomyFigure from './UbTaxonomyFigure.svelte';
+import PacketEncapsulationFigure from './PacketEncapsulationFigure.svelte';
+import TcpHandshakeFigure from './TcpHandshakeFigure.svelte';
+import SocketLifecycleFigure from './SocketLifecycleFigure.svelte';
+import NetworkLatencyChart from './NetworkLatencyChart.svelte';
+import KernelReceivePathFigure from './KernelReceivePathFigure.svelte';
+import CopyCountChart from './CopyCountChart.svelte';
+import BypassSpectrumFigure from './BypassSpectrumFigure.svelte';
+import CompilerPipelineFigure from './CompilerPipelineFigure.svelte';
+import PassEffectsFigure from './PassEffectsFigure.svelte';
+import LinkingFigure from './LinkingFigure.svelte';
+import PerfWorkflowFigure from './PerfWorkflowFigure.svelte';
+import StrideEffectsChart from './StrideEffectsChart.svelte';
+import FalseSharingFigure from './FalseSharingFigure.svelte';
+import SimdSpeedupChart from './SimdSpeedupChart.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -85,6 +109,37 @@ export const FIGURES: Record<string, Component> = {
 	'io-path': IoPathFigure,
 	dma: DmaSchematic,
 	'interrupt-vs-polling': InterruptVsPollingFigure,
+	// module 09
+	'process-address-space': ProcessAddressSpaceFigure,
+	'syscall-path': SyscallPathFigure,
+	'scheduler-timeline': SchedulerTimelineFigure,
+	'syscall-cost': SyscallCostChart,
+	// module 10
+	'happens-before': HappensBeforeFigure,
+	'memory-ordering': MemoryOrderingFigure,
+	'atomic-cost': AtomicCostChart,
+	// module 11
+	'memory-lifetime': MemoryLifetimeFigure,
+	'ownership-move': OwnershipMoveFigure,
+	'ub-taxonomy': UbTaxonomyFigure,
+	// module 12
+	'packet-encapsulation': PacketEncapsulationFigure,
+	'tcp-handshake': TcpHandshakeFigure,
+	'socket-lifecycle': SocketLifecycleFigure,
+	'network-latency': NetworkLatencyChart,
+	// module 13
+	'kernel-receive-path': KernelReceivePathFigure,
+	'copy-count': CopyCountChart,
+	'bypass-spectrum': BypassSpectrumFigure,
+	// module 14
+	'compiler-pipeline': CompilerPipelineFigure,
+	'pass-effects': PassEffectsFigure,
+	linking: LinkingFigure,
+	// module 15
+	'perf-workflow': PerfWorkflowFigure,
+	'stride-effects': StrideEffectsChart,
+	'false-sharing': FalseSharingFigure,
+	'simd-speedup': SimdSpeedupChart,
 };
 
 export function figureFor(slug: string): Component | null {
