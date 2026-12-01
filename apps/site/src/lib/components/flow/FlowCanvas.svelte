@@ -1,0 +1,89 @@
+<script lang="ts">
+	import {
+		SvelteFlow,
+		Controls,
+		MiniMap,
+		Background,
+		BackgroundVariant,
+		MarkerType,
+		type Node,
+		type Edge,
+	} from '@xyflow/svelte';
+	import '@xyflow/svelte/dist/style.css';
+	import FlowNode from './FlowNode.svelte';
+	import type { FlowGraph } from './types';
+
+	/**
+	 * The Svelte Flow canvas. Client-only, because Flow measures nodes to lay them
+	 * out. Nodes are placed in columns by group, in the order given, so the reading
+	 * direction is the direction of the flow.
+	 */
+	let { graph }: { graph: FlowGraph } = $props();
+
+	const COL = 250;
+	const ROW = 86;
+
+	function buildNodes(g: FlowGraph): Node[] {
+		const byGroup = new Map<string, FlowGraph['nodes']>();
+		for (const n of g.nodes) {
+			const list = byGroup.get(n.group) ?? [];
+			list.push(n);
+			byGroup.set(n.group, list);
+		}
+		const out: Node[] = [];
+		g.groups.forEach((grp, col) => {
+			(byGroup.get(grp.id) ?? []).forEach((n, row) => {
+				out.push({
+					id: n.id,
+					type: 'flow',
+					position: { x: col * COL, y: row * ROW },
+					data: { label: n.label, color: n.color ?? 'var(--steel)' },
+				});
+			});
+		});
+		return out;
+	}
+
+	const nodes = $derived.by(() => buildNodes(graph));
+	const edges = $derived.by(() =>
+		graph.edges.map(
+			(e, i): Edge => ({
+				id: `e${i}`,
+				source: e.from,
+				target: e.to,
+				label: e.label,
+				type: 'smoothstep',
+				markerEnd: MarkerType.ArrowClosed,
+			}),
+		),
+	);
+	const nodeTypes = { flow: FlowNode };
+</script>
+
+<div class="canvas">
+	<SvelteFlow
+		{nodes}
+		{edges}
+		{nodeTypes}
+		fitView
+		panOnScroll
+		zoomOnScroll
+		zoomOnPinch
+		nodesDraggable={false}
+		nodesConnectable={false}
+		elementsSelectable={false}
+		minZoom={0.3}
+		maxZoom={1.8}
+	>
+		<Controls />
+		<MiniMap pannable zoomable />
+		<Background variant={BackgroundVariant.Dots} />
+	</SvelteFlow>
+</div>
+
+<style>
+	.canvas {
+		width: 100%;
+		height: 100%;
+	}
+</style>

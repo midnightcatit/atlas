@@ -1,81 +1,41 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import type { Journey } from '@m2m/curriculum';
+	import FlowDiagram from '$lib/components/flow/FlowDiagram.svelte';
+	import type { FlowGraph } from '$lib/components/flow/types';
 
 	/**
-	 * The journey diagram, the strideguide feel: a pannable, zoomable Svelte Flow
-	 * graph with a minimap. Flow is client-only (it measures nodes to lay them out),
-	 * so it is imported on mount and a plain static outline is shown until it loads,
-	 * which keeps the prerendered page useful and the diagram interactive once the
-	 * page is live.
+	 * The journey as a Svelte Flow diagram: services as nodes, calls as labelled
+	 * edges, and each tier as a boundary, so you can see what is inside the system
+	 * and what is not. Built on the shared flow engine.
 	 */
 	let { journey }: { journey: Journey } = $props();
 
-	type FlowComponent = typeof import('./JourneyFlow.svelte')['default'];
-	let Flow = $state<FlowComponent | null>(null);
+	const KIND_VAR: Record<string, string> = {
+		net: 'var(--chart-2)',
+		edge: 'var(--chart-1)',
+		compute: 'var(--chart-3)',
+		cache: 'var(--chart-4)',
+		db: 'var(--chart-5)',
+		queue: 'var(--chart-6)',
+		store: 'var(--chart-7)',
+		render: 'var(--chart-8)',
+		gpu: 'var(--copper)',
+	};
 
-	onMount(async () => {
-		Flow = (await import('./JourneyFlow.svelte')).default;
+	const graph = $derived<FlowGraph>({
+		groups: journey.graph.groups,
+		nodes: journey.graph.nodes.map((n) => ({
+			id: n.id,
+			label: n.label,
+			group: n.group,
+			color: KIND_VAR[n.kind] ?? 'var(--steel)',
+		})),
+		edges: journey.graph.edges,
 	});
 </script>
 
-<figure class="diagram-wrap">
-	{#if Flow}
-		{@const C = Flow}
-		<C {journey} />
-	{:else}
-		<div class="fallback">
-			{#each journey.graph.groups as g (g.id)}
-				<div class="fg">
-					<span class="fgl">{g.label}</span>
-					<span class="fgn">
-						{journey.graph.nodes
-							.filter((n) => n.group === g.id)
-							.map((n) => n.label)
-							.join(' · ')}
-					</span>
-				</div>
-			{/each}
-		</div>
-	{/if}
-	<figcaption>
-		Boxes are services, arrows are calls, and the groups are boundaries: what is yours, what is the
-		edge, and what is rented. Drag to pan and scroll to zoom.
-	</figcaption>
-</figure>
-
-<style>
-	.diagram-wrap {
-		margin: 1.8rem 0;
-	}
-	figcaption {
-		margin-top: 0.6rem;
-		font-size: 0.83rem;
-		color: var(--steel);
-	}
-	.fallback {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		border: 1px solid var(--hairline);
-		border-radius: var(--radius-lg);
-		background: var(--die);
-		padding: 1rem 1.1rem;
-	}
-	.fg {
-		display: flex;
-		gap: 0.7rem;
-		align-items: baseline;
-	}
-	.fgl {
-		font-family: var(--font-data);
-		font-size: 0.68rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--steel);
-		min-width: 8rem;
-	}
-	.fgn {
-		font-size: 0.85rem;
-	}
-</style>
+<FlowDiagram
+	{graph}
+	height={440}
+	caption="Boxes are services, arrows are calls, and the groups are boundaries: what is yours, what is the edge, and what is rented. Drag to pan and scroll to zoom."
+/>
