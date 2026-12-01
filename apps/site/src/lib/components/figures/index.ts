@@ -17,6 +17,10 @@ import IsaEncodingFigure from './IsaEncodingFigure.svelte';
 import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
 import AddressingModesFigure from './AddressingModesFigure.svelte';
 import InstructionMixFigure from './InstructionMixFigure.svelte';
+import IoLatencyChart from './IoLatencyChart.svelte';
+import IoPathFigure from './IoPathFigure.svelte';
+import DmaSchematic from './DmaSchematic.svelte';
+import InterruptVsPollingFigure from './InterruptVsPollingFigure.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -49,6 +53,11 @@ export const FIGURES: Record<string, Component> = {
 	'programmers-model': ProgrammersModelFigure,
 	'addressing-modes': AddressingModesFigure,
 	'instruction-mix': InstructionMixFigure,
+	// module 08
+	'io-latency': IoLatencyChart,
+	'io-path': IoPathFigure,
+	dma: DmaSchematic,
+	'interrupt-vs-polling': InterruptVsPollingFigure,
 };
 
 export function figureFor(slug: string): Component | null {

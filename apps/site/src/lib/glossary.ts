@@ -126,6 +126,28 @@ export const GLOSSARY: Record<string, string> = {
 		'The rules for a function call: which registers pass arguments, which return values, and which the callee must preserve.',
 	'stack frame':
 		'The block of stack a function uses for its locals, saved registers, and return address.',
+	interrupt:
+		'A signal from a device to the CPU that says an event happened, so the CPU pauses what it is doing and runs a handler.',
+	polling:
+		'Checking a device over and over to see if it is ready, instead of waiting to be told.',
+	bus: 'A shared set of wires and a protocol that devices use to move data and addresses between each other and memory.',
+	iops: 'Input/output operations per second: how many device requests finish each second.',
+	'seek time':
+		'How long a hard disk takes to move its head to the target track. Usually the largest part of a random read.',
+	'rotational latency':
+		'How long a hard disk waits for the wanted sector to spin under the head, on average half a rotation.',
+	'page cache':
+		"The kernel's copy of recently read file data, kept in memory so a repeat read never touches the device.",
+	'block device':
+		'A device that reads and writes fixed-size blocks, such as a disk, addressed by block number.',
+	'solid-state drive':
+		'A storage device with no moving parts, built from flash memory, so a random read is fast and its cost barely depends on where the data sits.',
+	'memory-mapped i/o':
+		"Wiring a device's registers into the same address space as memory, so ordinary loads and stores reach the device.",
+	'programmed i/o':
+		'Moving data by having the CPU run a loop that copies each word to or from the device, one at a time.',
+	'disk scheduling':
+		'Choosing the order to serve the pending disk requests, to cut how far the head has to move.',
 };
 
 export function define(term: string): string | null {
