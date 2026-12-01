@@ -3,13 +3,13 @@
 
 	/**
 	 * A node in a flow diagram. One look for every diagram in the site, tinted by
-	 * the colour the graph assigns. The handles are what let the edges in and out;
-	 * without them the graph has no paths, only boxes.
+	 * the colour the graph assigns, and lit when it is the active node of an
+	 * interactive diagram. The handles are what let the edges in and out.
 	 */
-	let { data }: { data: { label: string; color: string } } = $props();
+	let { data }: { data: { label: string; color: string; active?: boolean } } = $props();
 </script>
 
-<div class="fn" style={`--c: ${data.color}`}>
+<div class="fn" class:active={data.active} style={`--c: ${data.color}`}>
 	<Handle type="target" position={Position.Left} />
 	<span class="dot"></span>
 	<span class="label">{data.label}</span>
@@ -30,6 +30,13 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--ink);
+		transition:
+			box-shadow 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.fn.active {
+		border-width: 2.5px;
+		box-shadow: 0 0 0 4px color-mix(in oklab, var(--c) 35%, transparent);
 	}
 	.dot {
 		width: 0.5rem;
@@ -38,7 +45,6 @@
 		background: var(--c);
 		flex: none;
 	}
-	/* Keep the handles small and quiet; they are anchors, not decoration. */
 	:global(.fn .svelte-flow__handle) {
 		width: 6px;
 		height: 6px;

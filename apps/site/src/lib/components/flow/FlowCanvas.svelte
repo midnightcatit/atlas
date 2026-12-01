@@ -21,7 +21,7 @@
 	 * direction is the direction of the flow. A fullscreen control sits beside the
 	 * zoom controls, so a diagram can fill the screen and come back.
 	 */
-	let { graph }: { graph: FlowGraph } = $props();
+	let { graph, highlight = [] }: { graph: FlowGraph; highlight?: string[] } = $props();
 
 	const COL = 250;
 	const ROW = 86;
@@ -43,7 +43,7 @@
 		}
 	}
 
-	function buildNodes(g: FlowGraph): Node[] {
+	function buildNodes(g: FlowGraph, lit: string[]): Node[] {
 		const byGroup = new Map<string, FlowGraph['nodes']>();
 		for (const n of g.nodes) {
 			const list = byGroup.get(n.group) ?? [];
@@ -57,14 +57,14 @@
 					id: n.id,
 					type: 'flow',
 					position: { x: col * COL, y: row * ROW },
-					data: { label: n.label, color: n.color ?? 'var(--steel)' },
+					data: { label: n.label, color: n.color ?? 'var(--steel)', active: lit.includes(n.id) },
 				});
 			});
 		});
 		return out;
 	}
 
-	const nodes = $derived.by(() => buildNodes(graph));
+	const nodes = $derived.by(() => buildNodes(graph, highlight));
 	const edges = $derived.by(() =>
 		graph.edges.map(
 			(e, i): Edge => ({
@@ -116,6 +116,27 @@
 		width: 100%;
 		height: 100%;
 		background: var(--die);
+		/* Theme Svelte Flow's own variables to the site tokens, so edges, labels,
+		   handles, the minimap, and the controls read as part of the page and the
+		   default label box is not a dark square on hover. */
+		--xy-edge-stroke: var(--steel);
+		--xy-edge-stroke-selected: var(--signal);
+		--xy-edge-label-background-color: transparent;
+		--xy-edge-label-color: var(--steel);
+		--xy-handle-background-color: var(--steel);
+		--xy-handle-border-color: var(--die);
+		--xy-minimap-background-color: var(--die);
+		--xy-minimap-mask-background-color: color-mix(in oklab, var(--substrate) 70%, transparent);
+		--xy-minimap-node-background-color: var(--hairline-strong);
+		--xy-minimap-node-stroke-color: var(--hairline);
+		--xy-controls-button-background-color: var(--die);
+		--xy-controls-button-color: var(--steel);
+		--xy-controls-button-border-color: var(--hairline);
+		--xy-controls-button-background-color-hover: var(--sunken);
+		--xy-controls-button-color-hover: var(--signal);
+		--xy-attribution-background-color: transparent;
+		--xy-background-color: var(--die);
+		--xy-background-pattern-color: var(--hairline);
 	}
 	.canvas:fullscreen {
 		width: 100vw;

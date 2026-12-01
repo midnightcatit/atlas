@@ -10,9 +10,10 @@
 	 */
 	let {
 		graph,
+		highlight = [],
 		height = 360,
 		caption = '',
-	}: { graph: FlowGraph; height?: number; caption?: string } = $props();
+	}: { graph: FlowGraph; highlight?: string[]; height?: number; caption?: string } = $props();
 
 	type CanvasComponent = typeof import('./FlowCanvas.svelte')['default'];
 	let Canvas = $state<CanvasComponent | null>(null);
@@ -25,7 +26,7 @@
 <figure class="diagram">
 	{#if Canvas}
 		{@const C = Canvas}
-		<div class="host" style={`height: ${height}px`}><C {graph} /></div>
+		<div class="host" style={`height: ${height}px`}><C {graph} {highlight} /></div>
 	{:else}
 		<div class="fallback">
 			{#each graph.groups as g (g.id)}
