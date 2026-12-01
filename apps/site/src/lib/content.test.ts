@@ -15,10 +15,10 @@ describe('module content', () => {
 		}
 	});
 
-	it('renders a mermaid fence as a mermaid div for the client, not a code block', () => {
-		const { html } = renderMarkdown('```mermaid\nflowchart LR\n  A --> B\n```');
-		expect(html).toContain('class="mermaid"');
-		expect(html).not.toContain('language-mermaid');
+	it('renders a fenced code block as code, with its language class', () => {
+		const { html } = renderMarkdown('```rust\nfn main() {}\n```');
+		expect(html).toContain('<code');
+		expect(html).toContain('language-rust');
 	});
 
 	it('turns [[term]] into a plain-English popover', () => {

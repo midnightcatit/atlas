@@ -14,8 +14,7 @@
 		"@m2m/curriculum": "workspace:*",
 		"@xyflow/svelte": "^2.0.3",
 		"layerchart": "^2.11.0",
-		"marked": "^14.1.3",
-		"mermaid": "^11.4.0"
+		"marked": "^14.1.3"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.6",

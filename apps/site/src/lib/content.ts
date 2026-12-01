@@ -15,7 +15,6 @@ import { define } from './glossary';
  * - `:::figure[slug]` on its own line becomes a custom figure component, chosen by
  *   slug from `$lib/components/figures`. This is how the real, hand-drawn and
  *   interactive charts are placed in the prose.
- * Fenced `mermaid` blocks become `<div class="mermaid">` for the client to draw.
  */
 const files = import.meta.glob('../content/*.md', {
 	query: '?raw',
@@ -60,18 +59,6 @@ function renderPlainBlocks(md: string): string {
 		},
 	);
 }
-
-marked.use({
-	gfm: true,
-	breaks: false,
-	renderer: {
-		code({ text, lang }) {
-			if (lang === 'mermaid') return `<div class="mermaid">${escapeHtml(text)}</div>`;
-			const cls = lang ? ` class="language-${lang}"` : '';
-			return `<pre><code${cls}>${escapeHtml(text)}</code></pre>`;
-		},
-	},
-});
 
 /** A run of rendered prose, or a slot for a custom figure. */
 export type Segment = { kind: 'html'; html: string } | { kind: 'figure'; slug: string };

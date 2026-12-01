@@ -3,7 +3,7 @@
 	 * The five-stage pipeline as a grid of cycles by stages. Three instructions
 	 * flow through, and a load-use hazard opens one bubble: the consumer waits a
 	 * cycle before its execute, and the instruction behind it waits too. Hand-drawn
-	 * svg in the site palette, not a mermaid sketch.
+	 * svg in the site palette.
 	 *
 	 * Stages run top to bottom (IF, ID, EX, MEM, WB) and cycles left to right.
 	 * Each cell is one instruction in one stage in one cycle.

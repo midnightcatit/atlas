@@ -3,7 +3,7 @@
 	 * A set-reset latch drawn as two cross-coupled NOR gates. The two wires that
 	 * loop around the outside are the whole point: each gate's output feeds the
 	 * other's input, and that loop is the memory. Hand-drawn svg in the site
-	 * palette, not a mermaid sketch.
+	 * palette.
 	 */
 </script>
 
