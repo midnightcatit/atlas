@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allModules } from '@m2m/curriculum';
-import { hasContent, loadDoc } from './content';
+import { hasContent, loadDoc, renderMarkdown } from './content';
 
 describe('module content', () => {
 	it('gives every built module front-matter that matches the spine', () => {
@@ -15,8 +15,8 @@ describe('module content', () => {
 		}
 	});
 
-	it('turns a fenced mermaid block into a mermaid div, not a code block', () => {
-		const html = loadDoc('00')?.html ?? '';
+	it('renders a mermaid fence as a mermaid div for the client, not a code block', () => {
+		const { html } = renderMarkdown('```mermaid\nflowchart LR\n  A --> B\n```');
 		expect(html).toContain('class="mermaid"');
 		expect(html).not.toContain('language-mermaid');
 	});

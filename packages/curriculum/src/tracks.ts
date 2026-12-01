@@ -53,8 +53,8 @@ export const tracks: Track[] = [
 				title: 'Number systems and arithmetic circuits',
 				summary:
 					"Two's complement, overflow, fixed point, adders, comparators, and multipliers. How arithmetic is actually built.",
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Pricing and position math is integer and fixed point on the fast path, and knowing where overflow bites is the difference between a check and a bug.',
 			},

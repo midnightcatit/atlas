@@ -92,14 +92,20 @@ export interface Doc {
 	segments: Segment[];
 }
 
+/** Render a markdown body to html plus ordered segments, applying every convention. */
+export function renderMarkdown(body: string): { html: string; segments: Segment[] } {
+	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
+	const html = marked.parse(inlineTerms(renderPlainBlocks(withMarkers)), { async: false }) as string;
+	return { html, segments: splitFigures(html) };
+}
+
 /** Parse and render a module's content, or null when it has none yet. */
 export function loadDoc(id: string): Doc | null {
 	const raw = rawFor(id);
 	if (raw == null) return null;
 	const { meta, body } = parseFrontmatter(raw);
-	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
-	const html = marked.parse(inlineTerms(renderPlainBlocks(withMarkers)), { async: false }) as string;
-	return { meta, html, segments: splitFigures(html) };
+	const { html, segments } = renderMarkdown(body);
+	return { meta, html, segments };
 }
 
 /** Whether a module has authored content. */

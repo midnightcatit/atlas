@@ -95,6 +95,19 @@ export const GLOSSARY: Record<string, string> = {
 		'A circuit that turns an n-bit number into one active line out of 2 to the n, the way an address picks one memory word.',
 	encoder: 'The inverse of a decoder: it turns one active line back into a binary number.',
 	comparator: 'A circuit that decides whether two values are equal, or which is larger.',
+	"two's complement":
+		'A signed format where the top bit has negative weight, so negating is "flip every bit and add one". One zero, and subtraction is addition.',
+	overflow:
+		'When an arithmetic result does not fit the width, so the bits wrap to a value that is wrong.',
+	'fixed point':
+		'A number stored as an integer with the binary point at a fixed position, so the step size is uniform and results are reproducible.',
+	'carry lookahead':
+		'An adder that computes the carries with a tree rather than letting them ripple, trading area for depth.',
+	'array multiplier':
+		'A hardware multiplier: a grid of AND gates making partial products, and an adder tree to sum them.',
+	resolution: 'The smallest step between two representable values.',
+	"ones' complement": 'A signed format where negation flips every bit. It has two zeros and is rarely used today.',
+	'sign-magnitude': 'A signed format where the top bit is the sign and the rest is the size.',
 };
 
 export function define(term: string): string | null {
