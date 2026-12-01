@@ -1,7 +1,8 @@
 node_modules/
 .DS_Store
 dist/
-build/
+# The built site output only; a bare `build/` also swallowed apps/site/src/routes/build.
+apps/site/build/
 .svelte-kit/
 .vercel/
 .env
