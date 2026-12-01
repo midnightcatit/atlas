@@ -135,6 +135,13 @@ export interface JourneyGraph {
 	edges: GraphEdge[];
 }
 
+/** A drill-down: one component of a journey, given its own page. */
+export interface JourneyConcept {
+	slug: string;
+	title: string;
+	lede: string;
+}
+
 export interface Journey {
 	id: string;
 	slug: string;
@@ -146,8 +153,10 @@ export interface Journey {
 	emphasizes: string[];
 	graph: JourneyGraph;
 	steps: Step[];
-	/** Module ids the journey leans on. */
+	/** Modules the journey leans on. */
 	modules: string[];
+	/** Drill-down pages, one component each. */
+	concepts: JourneyConcept[];
 }
 
 export const journeys: Journey[] = [
@@ -203,6 +212,33 @@ export const journeys: Journey[] = [
 			{ actor: 'Browser', action: 'Render the response to a frame', us: 16000, kind: 'render' },
 		],
 		modules: ['09', '12', '13'],
+		concepts: [
+			{
+				slug: 'load-balancer',
+				title: 'The load balancer',
+				lede: 'The front door: how a request picks a server, and what happens when one goes away.',
+			},
+			{
+				slug: 'app-server',
+				title: 'The app server',
+				lede: 'The stateless process that runs your code, and why stateless is the whole trick.',
+			},
+			{
+				slug: 'redis-cache',
+				title: 'The Redis cache',
+				lede: 'A hash table in memory, and the cache-aside pattern that keeps the database off the hot path.',
+			},
+			{
+				slug: 'database',
+				title: 'The database',
+				lede: 'The row store of record, its indexes, and the read-write split.',
+			},
+			{
+				slug: 'queue',
+				title: 'The queue and workers',
+				lede: 'Turning a slow job into a fast response, and the delivery guarantees that decide your failure modes.',
+			},
+		],
 	},
 	{
 		id: 'journey-quant',
@@ -255,6 +291,23 @@ export const journeys: Journey[] = [
 			{ actor: 'Exchange', action: 'Half round trip to the matching engine', us: 30, kind: 'net' },
 		],
 		modules: ['04', '05', '06', '12', '13'],
+		concepts: [
+			{
+				slug: 'matching-engine',
+				title: 'The matching engine',
+				lede: 'The component that turns orders into trades, and the data structures that make it fast.',
+			},
+			{
+				slug: 'feed-handler',
+				title: 'The feed handler',
+				lede: 'Decoding a market data stream into an order book, one message at a time.',
+			},
+			{
+				slug: 'order-gateway',
+				title: 'The order gateway',
+				lede: 'The last hop before the exchange, and the risk checks that must not slow it down.',
+			},
+		],
 	},
 	{
 		id: 'journey-inference',
@@ -301,6 +354,23 @@ export const journeys: Journey[] = [
 			{ actor: 'Stream', action: 'Send the token to the client', us: 5000, kind: 'net' },
 		],
 		modules: ['19'],
+		concepts: [
+			{
+				slug: 'api-gateway',
+				title: 'The API gateway',
+				lede: 'Authentication, rate limiting, and routing for a model API, on the hot path of every request.',
+			},
+			{
+				slug: 'vector-store',
+				title: 'The vector store',
+				lede: 'Nearest-neighbour search over embeddings, and why it is a systems problem before it is a maths one.',
+			},
+			{
+				slug: 'gpu-serving',
+				title: 'GPU serving and batching',
+				lede: 'Keeping an expensive chip busy with continuous batching, and the latency it trades away.',
+			},
+		],
 	},
 ];
 
