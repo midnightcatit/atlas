@@ -648,6 +648,240 @@ export const GLOSSARY: Record<string, string> = {
 		'Tuning on one window of data and testing on the next, rolling forward, so the test is always out of sample.',
 	'paper trading':
 		'Running a strategy live against real data with no orders sent, to exercise the whole path before risking capital.',
+	// module 26
+	'carrier wave':
+		'A single pure tone that a transmitter wiggles to carry data. The wiggle, not the tone, holds the bits.',
+	modulation:
+		'Changing a carrier wave in a pattern that carries information, by moving its amplitude, its frequency, or its phase.',
+	amplitude: 'How tall a wave is: the size of its swing above and below the middle.',
+	frequency: 'How many times a wave repeats each second, measured in hertz.',
+	phase: 'Where a wave sits in its cycle at a given instant, measured as an angle or a fraction of a cycle.',
+	wavelength: 'The distance one full cycle of a wave covers, which is the wave speed divided by its frequency.',
+	hertz: 'One cycle per second. A kilohertz is a thousand, a megahertz a million, a gigahertz a billion.',
+	'radio symbol':
+		'One discrete state of the carrier held for one time slot. One symbol can carry several bits at once.',
+	qam: 'Quadrature amplitude modulation: a scheme that uses both amplitude and phase, so symbols sit on a grid in a plane.',
+	constellation:
+		'The set of allowed symbol states drawn as points in the amplitude and phase plane. Closer points mean less noise margin.',
+	'signal-to-noise ratio':
+		'How much stronger the wanted signal is than the noise around it, usually in decibels.',
+	'bit error rate':
+		'The fraction of bits that arrive wrong. A link is designed to hold it below a chosen threshold.',
+	bandwidth:
+		'The range of frequencies a signal occupies, and therefore how much data it can carry.',
+	baseband: 'The signal before it is moved up to a carrier, or after it is moved back down, sitting near zero frequency.',
+	mixer: 'A circuit that multiplies two signals, moving a signal up or down in frequency.',
+	oscillator: 'A circuit that generates a steady tone at a chosen frequency, the source of the carrier.',
+	antenna:
+		'A conductor cut to resonate near one wavelength, which turns a changing current into a radiated wave and back.',
+	gain: 'How much a stage multiplies a signal, usually in decibels.',
+	spectrum: 'The range of radio frequencies, and who is allowed to use which part of it.',
+	decibel:
+		'A logarithmic scale for power ratios. An increase of 3 dB is about double the power, and 10 dB is ten times.',
+	dbm: 'A power level in decibels relative to one milliwatt. Zero dBm is one milliwatt.',
+	interference:
+		'Other signals in the same band that mix with the wanted one and make it harder to read.',
+	fading:
+		'The rise and fall of received signal strength as reflections add together or cancel as things move.',
+	'ism band':
+		'A range of frequencies set aside for unlicensed use, such as the 2.4 GHz band shared by WiFi, Bluetooth, and microwave ovens.',
+	'spread spectrum':
+		'Spreading a signal over a much wider band than its data needs, so narrow interference can be averaged away and the link is harder to jam.',
+	dsss: 'Direct sequence spread spectrum: mixing each data bit with a fast pseudorandom chip sequence before transmission.',
+	ofdm: 'Orthogonal frequency division multiplexing: splitting one wide band into many narrow subcarriers, each carrying a slow symbol.',
+	subcarrier: 'One narrow tone inside an OFDM signal, which carries its own low-rate symbol.',
+	chip: 'One element of a spread spectrum code, faster than the data bit it spreads.',
+	'free-space path loss':
+		'How much a radio signal weakens with distance, about 6 dB more for every doubling, before walls and weather.',
+	'line of sight':
+		'A path with no obstruction between the two antennas, which is usually the strongest and cleanest one.',
+	duplex: 'How a link carries both directions at once, either on separate frequencies or by taking turns in time.',
+	multiplexing:
+		'Sharing one medium among several signals, by splitting it in frequency, in time, or in code.',
+	// module 27
+	'line code':
+		'The rule that turns bits into a voltage or light pattern on a wire, chosen so the receiver can recover the clock and the signal stays centered.',
+	preamble:
+		'A fixed pattern of transitions at the start of a frame that lets the receiver lock its clock and find the frame boundary.',
+	'frame check sequence':
+		'A checksum at the end of a frame, computed from the frame fields, that lets the receiver detect corruption.',
+	fcs: 'Short for frame check sequence, the four-byte checksum on an Ethernet frame.',
+	crc: 'Cyclic redundancy check: a checksum computed by dividing the data by a fixed polynomial, good at catching random bit errors.',
+	'clock recovery':
+		'Rebuilding the transmitter clock at the receiver from the transitions in the incoming signal.',
+	'dc balance':
+		'A line code property where the signal spends equal time high and low, so it does not drift and a simple receiver can track it.',
+	'manchester encoding':
+		'A line code that puts one transition in every bit, so the clock is always recoverable at twice the bandwidth.',
+	'4b/5b': 'A block code that maps four data bits to five code bits, the extra bit chosen to avoid long runs with no transition.',
+	'8b/10b': 'A block code that maps eight data bits to ten code bits, used by gigabit Ethernet on fibre.',
+	'pam-5':
+		'Pulse amplitude modulation with five levels, used on each pair of gigabit copper so one pair carries two bits per symbol.',
+	'phy':
+		'The physical layer device: the chip that turns frames into signals on the medium and back, below the MAC.',
+	pcs: 'Physical coding sublayer, the part of the PHY that does the line coding and code-word framing.',
+	pma: 'Physical medium attachment, the part of the PHY that serialises symbols and drives them at line rate.',
+	pmd: 'Physical medium dependent, the analog part of the PHY that connects to this particular cable or fibre.',
+	mii: 'Media-independent interface, the bus between an Ethernet MAC and its PHY, so either can be swapped.',
+	fec: 'Forward error correction: extra coded bits that let the receiver fix some errors without a retransmission, at the cost of latency and bandwidth.',
+	'twisted pair':
+		'Two insulated copper wires twisted together, the common Ethernet cable. The twist cancels much of the interference the pair picks up.',
+	cat6a: 'A grade of twisted pair cable rated to carry 10 Gbit/s for about a hundred metres.',
+	fiber: 'A glass strand that carries data as pulses of light, with far less loss and far more reach than copper.',
+	sfp: 'A small pluggable transceiver that holds the optics or the copper PHY and plugs into a switch port.',
+	autonegotiation:
+		'The handshake by which two Ethernet ports agree on speed and duplex before they send frames.',
+	'duplex mismatch':
+		'One end of a link in full duplex and the other in half, which causes collisions, loss, and the look of a slow link.',
+	'collision domain':
+		'The set of ports that share one wire, where only one may transmit at a time. Full-duplex switched links have none.',
+	'csma/cd':
+		'Carrier sense multiple access with collision detection: the old shared-Ethernet rule of listening before sending and backing off after a collision.',
+	'interpacket gap':
+		'A short idle time a sender must leave between frames, twelve bytes on Ethernet.',
+	mtu: 'Maximum transmission unit: the largest payload a link will carry, 1500 bytes on standard Ethernet.',
+	'jumbo frame':
+		'An Ethernet frame larger than the standard 1500-byte payload, used on some local networks to cut header overhead.',
+	'store and forward':
+		'A switch design that receives a whole frame, checks its checksum, and then forwards it, so latency grows with frame size.',
+	'cut-through':
+		'A switch design that starts forwarding once it has read the destination address, holding latency low at the risk of forwarding a corrupt frame.',
+	'eye diagram':
+		'An overlay of many bit periods on an oscilloscope, which shows how clearly the levels can still be told apart.',
+	'link budget':
+		'The sum of a link loss and gain against the receiver sensitivity, which decides whether the signal is readable.',
+	'insertion loss': 'The signal power a cable or connector removes as the signal passes through it.',
+	crosstalk: 'Signal from one pair or channel leaking into another and adding interference.',
+	'mac address':
+		'A six-byte hardware address burned into a network interface, used to deliver a frame on one local link.',
+	// module 28
+	'csma/ca':
+		'Carrier sense multiple access with collision avoidance: listen before sending, wait a random pause, and back off further after a failure. The wireless rule, because a sender cannot hear a collision over its own signal.',
+	dcf: 'The distributed coordination function: the default 802.11 method where every station contends for the medium with no central scheduler.',
+	difs: 'The DCF interframe space, a fixed idle time a station waits before it may start contending, 34 microseconds in 802.11g.',
+	sifs: 'The short interframe space, a shorter fixed idle time that lets a reply such as an acknowledgement go first.',
+	backoff: 'A random wait, counted in slot times, that a station serves before transmitting so two stations rarely start together.',
+	'contention window': 'The range of backoff slot counts a station may choose from, which grows after a collision.',
+	'exponential backoff': 'Doubling the contention window after each failed attempt, so a crowded channel spreads retries further apart.',
+	'hidden node': 'Two stations that can both reach the access point but not each other, so each hears silence and they collide at the access point.',
+	'rts/cts': 'Request to send and clear to send: an optional short exchange that reserves the medium and works around the hidden node problem.',
+	'access point': 'The base station of a WiFi network that the clients associate with and that bridges them to the wired network.',
+	beacon: 'A periodic management frame an access point broadcasts, about every 100 milliseconds by default, announcing the network.',
+	ssid: 'The name a WiFi network advertises, which a client scans for and joins.',
+	association: 'The step where a client joins an access point and both sides agree on the parameters of the link.',
+	'channel width': 'How much spectrum one WiFi channel occupies, from 20 MHz up to 160 MHz when channels are bonded.',
+	ofdma: 'Orthogonal frequency division multiple access: splitting a channel into resource units in time and frequency so many clients share one transmission.',
+	mimo: 'Multiple input, multiple output: several antennas that send and receive at once, using the different paths through the room.',
+	'spatial stream': 'One independent stream of data in a MIMO link, carried by its own set of antenna paths.',
+	'mu-mimo': 'Multi-user MIMO: an access point serving several clients at once on the same frequency.',
+	'guard interval': 'A short pause between OFDM symbols that absorbs reflections arriving late, so symbols do not smear into each other.',
+	'frame aggregation': 'Packing several frames into one transmission so the fixed waiting around a transmission is paid once for a batch.',
+	'clear channel assessment': 'The check a station makes to decide whether the medium is idle before it counts a backoff slot down.',
+	rssi: 'Received signal strength indicator: a rough measure of how strong a signal arrives, used for link decisions.',
+	roaming: 'Moving a client from one access point to another, which is a leave and rejoin rather than a seamless handover.',
+	'co-channel interference': 'Another network using the same channel, which your own configuration cannot remove.',
+	goodput: 'The useful data rate an application actually gets, after headers, retries, and protocol overhead.',
+	// module 29
+	piconet:
+		'A Bluetooth network of one master and up to seven active slaves, the classic name for the small star.',
+	central: 'In BLE, the device that owns the clock and starts the connection, usually a phone or a hub.',
+	peripheral: 'In BLE, the device that advertises and is connected to, usually the small battery-powered thing.',
+	'adaptive frequency hopping':
+		'A Bluetooth technique that skips the channels that are busy, which keeps the link working alongside WiFi.',
+	'advertising channel':
+		'One of three BLE channels reserved for advertisements and connection requests, placed to avoid busy parts of the band.',
+	'advertising interval':
+		'How often a BLE peripheral broadcasts an advertisement, from about twenty milliseconds to about ten seconds.',
+	'connection interval':
+		'The schedule of connection events in a BLE link, from seven and a half milliseconds to four seconds.',
+	'connection event':
+		'One scheduled exchange in a BLE link: the central sends, the peripheral answers, and both then sleep until the next one.',
+	'slave latency':
+		'The number of connection events a peripheral may skip and still be counted present, which saves power and adds delay.',
+	gatt:
+		'The Generic Attribute Profile, the structure BLE uses to describe data as services and characteristics a client can read, write, or subscribe to.',
+	'gatt service':
+		'A named group of related BLE values, such as a battery service or a heart rate service.',
+	characteristic:
+		'One named value inside a BLE service, which a client can read, write, or subscribe to for notifications.',
+	pairing: 'The one-time exchange by which two Bluetooth devices agree on keys and become able to encrypt the link.',
+	bonding: 'Storing the keys from a pairing so two Bluetooth devices reconnect without repeating the exchange.',
+	scatternet: 'Two or more Bluetooth piconets sharing a device, which lets small networks overlap.',
+	gfsk: 'Gaussian frequency shift keying, the modest modulation BLE uses, which is simple and cheap to build.',
+	'le audio': 'A newer BLE audio system that runs isochronous streams on the low-energy radio, with lower power and latency than classic audio.',
+	'duty cycle': 'The fraction of time a radio is transmitting or receiving, which is most of a low-power design.',
+	'supervision timeout':
+		'The maximum time a Bluetooth link may go without a successful exchange before it is declared lost.',
+	// module 30
+	ue: 'User equipment: the phone or modem on a cellular network.',
+	'base station':
+		'The fixed radio that serves phones in its cell, an eNodeB in LTE and a gNodeB in 5G.',
+	enodeb: 'The LTE base station, the node that talks to phones over the air and to the core over a wired link.',
+	gnodeb: 'The 5G base station, the successor to the eNodeB.',
+	ran: 'The radio access network: everything from the phone modem to the edge of the core, including the base stations.',
+	epc: 'The evolved packet core, the LTE core network that authenticates phones and routes their data.',
+	'5gc': 'The 5G core network, a service-based replacement for the LTE core.',
+	amf: 'Access and mobility management function, the 5G core element that handles registration and tracking.',
+	upf: 'User plane function, the 5G core element that carries and routes the data traffic.',
+	rrc: 'Radio resource control: the signalling protocol that sets up and reconfigures the radio link, including a handover.',
+	handover: 'Moving a phone from one base station to another while keeping its session alive, which costs a brief interruption.',
+	'measurement report':
+		'The phone measurement of its own and its neighbours signals that the network uses to decide whether to hand over.',
+	'resource block':
+		'The smallest unit an LTE scheduler assigns: twelve subcarriers of 15 kHz over one slot, 180 kHz of spectrum.',
+	subframe: 'An LTE time unit, one millisecond long; ten of them make the ten millisecond radio frame.',
+	slot: 'A short time unit in the radio frame. In 5G it shortens as the subcarrier spacing grows, from one millisecond down.',
+	numerology: 'The set of radio parameters, chiefly the subcarrier spacing and the slot length, that a 5G carrier chooses.',
+	'subcarrier spacing': 'The frequency gap between OFDM subcarriers, from 15 kHz up to 240 kHz in 5G.',
+	scheduling: 'The base station\'s decision about which phone transmits or receives on which resource block in each slot.',
+	'random access': 'The procedure a phone uses to reach a base station when it has no grant, used on connect and during a handover.',
+	'carrier aggregation': 'Combining several radio carriers into one faster link to a single phone.',
+	beamforming: 'Pointing the radio energy at the phone rather than spreading it, which raises range and rate.',
+	'small cell': 'A low-power base station that covers a small area and adds capacity where people gather.',
+	embb: 'Enhanced mobile broadband: the high-rate, ordinary-latency cellular use case that carries most traffic.',
+	urllc: 'Ultra reliable low latency communication: the cellular mode aimed at a millisecond or so for control loops.',
+	mmtc: 'Massive machine type communication: a cellular mode for very many small, low-power devices.',
+	'nb-iot': 'Narrowband IoT: a slow, deep-coverage cellular mode for long-lived sensors.',
+	'lte-m': 'The low-power, lower-rate LTE variant for battery-powered devices.',
+	// module 31
+	gnss: 'Global navigation satellite system: the general name for GPS, Galileo, GLONASS, BeiDou, and their kin.',
+	gps: 'The United States global positioning system, a constellation of satellites that broadcast time for positioning.',
+	pseudorange:
+		'A satellite distance measured from signal travel time, called pseudo because it carries the receiver clock bias and an ambiguous whole number of milliseconds.',
+	'clock bias':
+		'The unknown offset between the receiver clock and satellite time, which adds the same error to every pseudorange and is solved alongside the position.',
+	'atomic clock':
+		'A clock accurate to a tiny fraction of a second over years, carried by each satellite, which is what makes the timing measurement possible.',
+	trilateration:
+		'Finding a position from distances to known points, by intersecting circles or spheres. Called multilateration when the fit uses more measurements than the four unknowns.',
+	'dilution of precision':
+		'A number that says how much a given satellite geometry amplifies timing error into position error. A wide spread of satellites is a small number and a strong fix.',
+	ionosphere:
+		'The charged upper atmosphere, which slows satellite signals slightly and adds a range error the receiver models and partly corrects.',
+	troposphere:
+		'The lower atmosphere, whose water vapour and pressure change the signal speed slightly and add another metre-scale error.',
+	multipath:
+		'A signal that arrives twice by reflecting off a building or the ground, which arrives late and moves the fix, the usual cause of a wobbling city position.',
+	ephemeris:
+		'A satellite\'s precise orbit and clock data, broadcast in the navigation message and used to place the satellite at the instant of transmission.',
+	almanac:
+		'Coarse orbit data for the whole constellation, broadcast slowly, that lets a receiver know which satellites are above the horizon.',
+	'sbas':
+		'Satellite-based augmentation system: corrections broadcast from a few geostationary satellites that lift a plain fix from metres to about one.',
+	'differential gps':
+		'A correction service that measures the error at a known point nearby and sends it out, cancelling most of the shared atmosphere error.',
+	rtk:
+		'Real-time kinematic: a carrier-phase technique with a nearby base station that reaches centimetre accuracy, used for surveying and machine guidance.',
+	ppp:
+		'Precise point positioning: a carrier-phase technique that reaches decimetres to centimetres using precise orbits and clocks, without a nearby base station.',
+	'carrier phase':
+		'The phase of the satellite carrier wave, measured far more finely than the code, which lets a receiver reach centimetres once it resolves the whole number of cycles.',
+	'ca code':
+		'The coarse acquisition code on the GPS L1 signal, the civilian pseudo-random code that repeats every millisecond and gives about 293 metres per chip.',
+	tdoa: 'Time difference of arrival: locating a transmitter from the differences between arrival times at several receivers, used for radio and cell positioning.',
+	meo: 'Medium Earth orbit, the band around 20,000 kilometres where navigation satellites fly, giving about a twelve hour period.',
+	'time transfer':
+		'Using a timing signal such as GNSS to synchronise clocks at two places, which is how much of the world\'s precise time is kept.',
 };
 
 export function define(term: string): string | null {
