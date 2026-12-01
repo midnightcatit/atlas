@@ -12,6 +12,7 @@ pnpm dev          # site on :5173
 pnpm typecheck    # tsc + svelte-check across all packages
 pnpm test         # vitest, packages/curriculum and apps/site
 pnpm build        # static build of the site
+pnpm preview      # serve the built site on :4173
 ```
 
 Scope a command to one package with `pnpm --filter @m2m/curriculum <script>`.

@@ -26,14 +26,41 @@ apps/site/              the site: the concept map, module pages, the charts
 labs/                   the runnable code, one directory per module
 ```
 
-## Commands
+## View and test it
+
+Install once:
 
 ```bash
 pnpm install
-pnpm dev          # site on :5173
-pnpm typecheck    # tsc + svelte-check
-pnpm test         # vitest
-pnpm build        # static build of the site
+```
+
+Run the site locally with hot reload:
+
+```bash
+pnpm dev
+```
+
+Open http://localhost:5173. The home page is the curriculum map, `/map` is the radial concept map, and each module is at `/<track>/<slug>`, for example `/foundations/combinational-logic`. Mermaid diagrams and the concept map need no server; they run in the page.
+
+Check the production build the way it will ship:
+
+```bash
+pnpm build     # static output in apps/site/build
+pnpm preview   # serves the build at http://localhost:4173
+```
+
+Run the checks, which are the gate a change has to pass:
+
+```bash
+pnpm typecheck   # tsc + svelte-check
+pnpm test        # vitest, the curriculum and the site
+```
+
+Run a lab:
+
+```bash
+cd labs/00-bits-and-gates/rust && cargo test
+cd labs/01-combinational-logic/python && python3 demo.py
 ```
 
 ## Status

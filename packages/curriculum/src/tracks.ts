@@ -31,8 +31,8 @@ export const tracks: Track[] = [
 				title: 'Boolean algebra and combinational logic',
 				summary:
 					'Truth tables, simplification, decoders and multiplexers, and why a circuit with no clock is just a function.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The decision logic in a matching rule or a risk check is combinational logic, and its depth sets how late in the cycle it can resolve.',
 			},
