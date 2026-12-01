@@ -75,8 +75,8 @@ export const tracks: Track[] = [
 				title: 'Microarchitecture: pipelines, hazards, out of order',
 				summary:
 					'Fetch, decode, execute, the pipeline, hazards, forwarding, branch prediction, speculation, and why IPC is not clock speed.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A mispredicted branch on a hot path costs more than the arithmetic around it, which is why branchless code shows up in tight loops.',
 			},

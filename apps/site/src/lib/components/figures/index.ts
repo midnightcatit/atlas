@@ -17,6 +17,10 @@ import IsaEncodingFigure from './IsaEncodingFigure.svelte';
 import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
 import AddressingModesFigure from './AddressingModesFigure.svelte';
 import InstructionMixFigure from './InstructionMixFigure.svelte';
+import PipelineDiagram from './PipelineDiagram.svelte';
+import PipelineExplorer from './PipelineExplorer.svelte';
+import PipelineDepthChart from './PipelineDepthChart.svelte';
+import BranchPredictor from './BranchPredictor.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -49,6 +53,11 @@ export const FIGURES: Record<string, Component> = {
 	'programmers-model': ProgrammersModelFigure,
 	'addressing-modes': AddressingModesFigure,
 	'instruction-mix': InstructionMixFigure,
+	// module 05
+	'pipeline-diagram': PipelineDiagram,
+	'pipeline-explorer': PipelineExplorer,
+	'pipeline-depth': PipelineDepthChart,
+	'branch-predictor': BranchPredictor,
 };
 
 export function figureFor(slug: string): Component | null {
