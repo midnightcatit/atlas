@@ -121,6 +121,22 @@ import GnssSegmentsFigure from './GnssSegmentsFigure.svelte';
 import PseudorangeTimingFigure from './PseudorangeTimingFigure.svelte';
 import GpsTrilaterationFigure from './GpsTrilaterationFigure.svelte';
 import GnssAccuracyChart from './GnssAccuracyChart.svelte';
+import HashTableFigure from './HashTableFigure.svelte';
+import TreeBalanceFigure from './TreeBalanceFigure.svelte';
+import GraphSearchFigure from './GraphSearchFigure.svelte';
+import StructureCostsChart from './StructureCostsChart.svelte';
+import BigOGrowthChart from './BigOGrowthChart.svelte';
+import LatencyVsNChart from './LatencyVsNChart.svelte';
+import AmortizedArrayChart from './AmortizedArrayChart.svelte';
+import ModuleDependencyFigure from './ModuleDependencyFigure.svelte';
+import CouplingCohesionFigure from './CouplingCohesionFigure.svelte';
+import DesignStateMachineFigure from './DesignStateMachineFigure.svelte';
+import TestPyramidFigure from './TestPyramidFigure.svelte';
+import CoverageCurveChart from './CoverageCurveChart.svelte';
+import PropertyFlowFigure from './PropertyFlowFigure.svelte';
+import GitDagFigure from './GitDagFigure.svelte';
+import BuildPipelineFigure from './BuildPipelineFigure.svelte';
+import SemverRulesFigure from './SemverRulesFigure.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -283,6 +299,27 @@ export const FIGURES: Record<string, Component> = {
 	'pseudorange-timing': PseudorangeTimingFigure,
 	'gps-trilateration': GpsTrilaterationFigure,
 	'gnss-accuracy': GnssAccuracyChart,
+	// module 32
+	'hash-table': HashTableFigure,
+	'tree-balance': TreeBalanceFigure,
+	'graph-search': GraphSearchFigure,
+	'structure-costs': StructureCostsChart,
+	// module 33
+	'big-o-growth': BigOGrowthChart,
+	'latency-vs-n': LatencyVsNChart,
+	'amortized-array': AmortizedArrayChart,
+	// module 34
+	'module-dependency': ModuleDependencyFigure,
+	'coupling-cohesion': CouplingCohesionFigure,
+	'design-state-machine': DesignStateMachineFigure,
+	// module 35
+	'test-pyramid': TestPyramidFigure,
+	'coverage-curve': CoverageCurveChart,
+	'property-flow': PropertyFlowFigure,
+	// module 36
+	'git-dag': GitDagFigure,
+	'build-pipeline': BuildPipelineFigure,
+	'semver-rules': SemverRulesFigure,
 };
 
 export function figureFor(slug: string): Component | null {

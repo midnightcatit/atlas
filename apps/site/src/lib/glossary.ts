@@ -882,6 +882,147 @@ export const GLOSSARY: Record<string, string> = {
 	meo: 'Medium Earth orbit, the band around 20,000 kilometres where navigation satellites fly, giving about a twelve hour period.',
 	'time transfer':
 		'Using a timing signal such as GNSS to synchronise clocks at two places, which is how much of the world\'s precise time is kept.',
+	// module 32
+	'data structure':
+		'A way of arranging data in memory so the operations a program performs most often are cheap.',
+	array:
+		'Values stored back to back in memory and reached by position, so any element is one step away.',
+	'linked list':
+		'A chain of nodes where each node holds a value and a pointer to the next. Inserting is a pointer change, but reaching the nth item is a walk.',
+	'hash function':
+		'A function that turns a key into a number, used to pick a slot in a hash table. The same key always gives the same number.',
+	'hash table':
+		'An array of buckets where a hash of the key picks the slot, so lookup is near constant time on average.',
+	bucket:
+		'One slot of a hash table. A bucket can hold a single entry or a short chain when two keys hash to it.',
+	collision:
+		'When two different keys hash to the same bucket. The table handles it by chaining the entries or probing for a free slot.',
+	'load factor':
+		'The number of stored keys divided by the number of buckets. Past a threshold the table grows and rehashes so lookups stay fast.',
+	'binary search tree':
+		'A tree where every left child is smaller and every right child larger, so a lookup drops into one half at each step.',
+	'balanced tree':
+		'A search tree that rearranges itself on insert and delete to keep its height logarithmic, so lookups stay fast.',
+	'tree rotation':
+		'A local rearrangement of a few tree nodes that changes the shape without breaking the ordering rule, used to rebalance.',
+	heap:
+		'A tree that keeps the smallest or largest value at the root, so the extreme value comes out in log n time. The home of a priority queue.',
+	graph:
+		'A set of things (vertices) and the links between them (edges). Maps, dependencies, and networks are all graphs.',
+	vertex:
+		'A node of a graph. In a road graph, a town; in a dependency graph, a package.',
+	'adjacency list':
+		'A graph stored as, for each vertex, the list of its neighbours. Uses memory and time proportional to the edges.',
+	'depth-first search':
+		'A graph search that follows one path to its end before backing up, run with a stack.',
+	'breadth-first search':
+		'A graph search that visits everything one step away, then two, run with a queue. Finds shortest paths when the edges are unweighted.',
+	queue:
+		'A first-in, first-out line: items leave in the order they arrived, with an add at the back and a take from the front.',
+	stack:
+		'A last-in, first-out pile: the most recent item comes off first, which is what a function call uses for its return addresses.',
+	'binary search':
+		'Finding a key in a sorted array by halving the range each step, so n keys take about log n comparisons.',
+	'comparison sort':
+		'A sort that learns only by comparing pairs of elements. The best any of them can do is time proportional to n log n.',
+	amortized:
+		'An average cost per operation over a long run, used when a rare expensive step is spread across many cheap ones.',
+	// module 33
+	'time complexity':
+		'How the running time of an algorithm grows as the size of its input grows, described in big O notation.',
+	'big o':
+		'A notation for the upper bound on how a cost grows with input size, written O(...), keeping only the fastest-growing term and dropping constants.',
+	asymptotic:
+		'Describing how a function behaves as its input grows very large, rather than at any particular size.',
+	'constant factor':
+		'The multiplier in front of a growth term. Big O ignores it, but it decides between two algorithms of the same class and matters most when n is small.',
+	'worst case':
+		'The input of a given size that makes an algorithm do the most work, and the safe number to quote.',
+	'dynamic array':
+		'An array that grows itself when full, usually by doubling, so appends cost constant time on average despite an occasional copy.',
+	recurrence:
+		'An equation that defines a cost in terms of the same cost on a smaller input, used for divide-and-conquer algorithms such as merge sort.',
+	// module 34
+	abstraction:
+		'A name that stands for a job and hides the details behind it, so the caller and the implementation can change independently.',
+	interface:
+		'The contract a piece of code offers: the operations, their inputs and outputs, and what they promise. The line between caller and implementation.',
+	module:
+		'A unit of code with a boundary, such as a file, a package, a class, or a crate, that publishes a small surface and hides the rest.',
+	coupling:
+		'How much one module needs to know about another. Loose coupling means a change in one rarely forces a change in the other.',
+	cohesion:
+		'How much the parts inside one module belong together. High cohesion means a module does one job and exposes little.',
+	'information hiding':
+		'Putting the decisions likely to change inside one module and publishing only what a caller needs, so the hidden details stay free to change.',
+	layering:
+		'Arranging a system in layers where each may call the one below it and nothing below calls up, which keeps the dependencies acyclic.',
+	invariant:
+		'Something that must always be true of a piece of data, enforced in one place, so every caller can rely on it.',
+	refactoring:
+		'Changing the shape of code without changing what it does, in small steps, with the tests green after each.',
+	'design pattern':
+		'A named solution to a recurring design problem, such as a factory, an adapter, or an observer. Useful shorthand, not a checklist.',
+	'dependency inversion':
+		'Making both the high-level and the low-level code depend on an interface the high-level code owns, so the concrete thing can be swapped.',
+	seam:
+		'A place in the code where a piece can be replaced or tested on its own, usually a boundary created by a good interface.',
+	// module 35
+	'unit test':
+		'A test that checks one function or class in isolation, fast to run and precise about what broke.',
+	'integration test':
+		'A test that checks several parts working together, such as the code and a real database. Slower than a unit test, but it catches wiring mistakes.',
+	'property test':
+		'A test that states a rule which must hold for all inputs, and lets a generator try many inputs to break it.',
+	'fuzz test':
+		'A test that feeds random or malformed input to a program and checks it does not crash, hang, or misbehave.',
+	fuzzer:
+		'A tool that generates malformed or random input to find crashes and other defects.',
+	assertion:
+		'A statement in a test that must be true, which fails loudly when it is not.',
+	'regression test':
+		'One test added with a bug fix that reproduces the bug, so it can never return silently.',
+	coverage:
+		'The share of lines or branches a test suite executes. A map of what is untested, not a measure of what is tested.',
+	oracle:
+		'The way a test knows the right answer, such as an expected value, a property, or a slower reference implementation.',
+	'test double':
+		'A stand-in for a real dependency so a test can run in isolation, such as a stub, a fake, or a mock.',
+	counterexample:
+		'A failing input a property test found, and after shrinking the smallest one that still fails.',
+	shrinking:
+		'Reducing a failing input step by step to the smallest one that still fails, so the bug is easy to see.',
+	'mutation testing':
+		'Injecting small faults into the code and checking whether the tests notice, which measures how much the tests really check.',
+	// module 36
+	'version control':
+		'A system that records every change to the source, so you can move between versions, compare them, and combine work from several people.',
+	commit:
+		'A snapshot of the whole source tree at a moment, with a message, an author, a time, and a pointer to the previous commit.',
+	repository:
+		'The store of a project history: every commit and the objects they point at, plus the names that point into the history.',
+	branch:
+		'A movable name pointing at a commit. Making a branch is cheap because it copies nothing, and committing moves the name forward.',
+	merge:
+		'Joining two lines of work by creating a commit with two parents, so both histories become one.',
+	rebase:
+		'Replaying your commits on top of another branch to get a linear history. It rewrites the commits, so it is for work you have not shared.',
+	diff:
+		'The change between two commits, computed on demand by comparing the snapshots.',
+	'reproducible build':
+		'A build that produces the same artifact byte for byte from the same source, whoever runs it and whenever.',
+	dependency:
+		'A library your project uses, fetched and pinned by a package manager instead of written by you.',
+	'semantic versioning':
+		'A version convention MAJOR.MINOR.PATCH where a major bump may break your code, a minor bump adds features without breaking it, and a patch fixes bugs.',
+	lockfile:
+		'The file that records the exact dependency versions and hashes that were installed, so every machine builds the same tree.',
+	monorepo:
+		'Keeping many projects in one repository, so a change can span them in one commit and be tested together.',
+	'continuous integration':
+		'Building and testing every change automatically on every push, so the main branch is always known to be good.',
+	artifact:
+		'The output of a build, such as a binary, a package, or a bundle of files, that is shipped or deployed.',
 };
 
 export function define(term: string): string | null {
