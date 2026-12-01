@@ -1,16 +1,18 @@
 <script lang="ts">
+	import { BarChart } from 'layerchart';
+
 	/**
-	 * The instruction mix a workload actually runs, drawn. Loads and branches are a
-	 * large fraction of real code, which is why a load-to-use delay and a
-	 * mispredicted branch show up so often in a profile. Numbers are indicative of
-	 * common integer workloads, not a benchmark.
+	 * The instruction mix, as a layerchart bar chart. Kept deliberately simple: one
+	 * series, a real axis and grid, in the site palette, so the numbers and the
+	 * flows share one charting stack. Numbers are indicative of common integer
+	 * workloads, not a benchmark.
 	 */
 	const mix = [
-		{ name: 'ALU and logic', pct: 40, tone: 'alu' },
-		{ name: 'Load', pct: 26, tone: 'load' },
-		{ name: 'Branch', pct: 18, tone: 'branch' },
-		{ name: 'Store', pct: 10, tone: 'store' },
-		{ name: 'Other', pct: 6, tone: 'other' },
+		{ name: 'ALU', pct: 40 },
+		{ name: 'Load', pct: 26 },
+		{ name: 'Branch', pct: 18 },
+		{ name: 'Store', pct: 10 },
+		{ name: 'Other', pct: 6 },
 	];
 </script>
 
@@ -21,19 +23,28 @@
 		<p class="lede">Rough share of dynamic instructions in a typical integer workload.</p>
 	</div>
 
-	<svg viewBox="0 0 460 200" role="img" aria-label="Bar chart of instruction mix: ALU 40 percent, load 26, branch 18, store 10, other 6">
-		{#each mix as m, i (m.name)}
-			{@const y = 16 + i * 36}
-			<text class="rowlab" x="0" y={y + 15}>{m.name}</text>
-			<rect class="track" x="150" y={y} width="250" height="20" rx="4" />
-			<rect class="bar {m.tone}" x="150" y={y} width={(m.pct / 40) * 250} height="20" rx="4" />
-			<text class="pct tabular" x={150 + (m.pct / 40) * 250 + 8} y={y + 15}>{m.pct}%</text>
-		{/each}
-	</svg>
+	<BarChart
+		data={mix}
+		x="name"
+		y="pct"
+		series={[{ key: 'pct', label: 'share', color: 'var(--chart-2)' }]}
+		axis={true}
+		grid={true}
+		legend={false}
+		props={{
+			xAxis: { tickLength: 0, stroke: 'var(--hairline)', fill: 'var(--steel)' },
+			yAxis: { tickLength: 0, stroke: 'var(--hairline)', fill: 'var(--steel)' },
+			grid: { y: { stroke: 'var(--hairline)', strokeWidth: 1 } },
+			bars: { radius: 3 },
+		}}
+		padding={{ top: 10, right: 16, bottom: 24, left: 40 }}
+		height={210}
+	/>
+
 	<figcaption>
-		Loads and branches together are nearly half of what runs. That is why the two facts worth knowing about a
-		CPU are how long a load takes to arrive and what happens on a branch, and why the ISA that makes those
-		cheap is the one that wins.
+		Loads and branches together are nearly half of what runs. That is why the two facts worth knowing
+		about a CPU are how long a load takes to arrive and what happens on a branch, and why the ISA that
+		makes those cheap is the one that wins.
 	</figcaption>
 </figure>
 
@@ -55,44 +66,9 @@
 		color: var(--steel);
 		max-width: 40rem;
 	}
-	svg {
-		display: block;
-		width: 100%;
-		height: auto;
-		max-width: 34rem;
-		margin: 0.6rem auto 0;
-	}
 	figcaption {
 		margin-top: 0.5rem;
 		font-size: 0.83rem;
 		color: var(--steel);
-	}
-	.rowlab {
-		font-family: var(--font-data);
-		font-size: 11px;
-		fill: var(--ink);
-	}
-	.track {
-		fill: var(--sunken);
-	}
-	.bar.alu {
-		fill: var(--chart-2);
-	}
-	.bar.load {
-		fill: var(--chart-5);
-	}
-	.bar.branch {
-		fill: var(--chart-3);
-	}
-	.bar.store {
-		fill: var(--chart-4);
-	}
-	.bar.other {
-		fill: var(--chart-8);
-	}
-	.pct {
-		font-family: var(--font-data);
-		font-size: 11px;
-		fill: var(--steel);
 	}
 </style>

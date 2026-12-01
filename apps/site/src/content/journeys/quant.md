@@ -13,6 +13,10 @@ A market data tick arrives and an order goes out. The whole budget is a handful 
 There are two journeys here, and they have opposite priorities. The hot path cares about one number, how long from a market event to an order, and it will spend money and complexity to shave microseconds. The research path cares about how much history you can read and how fast you can test an idea, and it is happy with seconds. The same firm runs both, and the line between them is where most of the engineering lives.
 :::
 
+## The picture
+
+:::figure[diagram]
+
 ## The whole stack, in one picture
 
 :::figure[stack]

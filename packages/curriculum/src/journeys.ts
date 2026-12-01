@@ -5,7 +5,9 @@
  * spine is depth; these are breadth, and every stage links back to the module that
  * explains the mechanism.
  *
- * The stack is shared, so the three journeys are comparable rung for rung. The
+ * A journey has three views: a stack (the rung ladder), a graph (the node-link
+ * diagram, boundaries and branches), and a sequence with its latency chart. The
+ * stack is shared, so the three journeys are comparable rung for rung. The
  * latencies are illustrative, not a datasheet, and the prose says so.
  */
 
@@ -106,6 +108,33 @@ export interface Step {
 	kind: StepKind;
 }
 
+/** A boundary in the graph: client, edge, your network, the data tier. */
+export interface GraphGroup {
+	id: string;
+	label: string;
+}
+
+/** A service or actor drawn as a node. */
+export interface GraphNode {
+	id: string;
+	label: string;
+	group: string;
+	kind: StepKind;
+}
+
+/** A call or flow, drawn as an edge, labelled with the protocol or the payload. */
+export interface GraphEdge {
+	from: string;
+	to: string;
+	label?: string;
+}
+
+export interface JourneyGraph {
+	groups: GraphGroup[];
+	nodes: GraphNode[];
+	edges: GraphEdge[];
+}
+
 export interface Journey {
 	id: string;
 	slug: string;
@@ -115,6 +144,7 @@ export interface Journey {
 	lede: string;
 	/** Stack rung ids this journey spends its time in. */
 	emphasizes: string[];
+	graph: JourneyGraph;
 	steps: Step[];
 	/** Module ids the journey leans on. */
 	modules: string[];
@@ -128,7 +158,39 @@ export const journeys: Journey[] = [
 		app: 'A marketer clicks run campaign in a browser. It has to feel instant, and it has to be correct.',
 		lede: 'The request and response journey behind any web product, from the click to the rendered frame, through the edge and the managed services underneath.',
 		emphasizes: ['edge', 'cloud', 'app', 'ui'],
-		modules: ['09', '12', '13'],
+		graph: {
+			groups: [
+				{ id: 'client', label: 'Client' },
+				{ id: 'edge', label: 'Edge' },
+				{ id: 'app', label: 'Your network' },
+				{ id: 'data', label: 'Data' },
+				{ id: 'async', label: 'Async' },
+			],
+			nodes: [
+				{ id: 'browser', label: 'Browser', group: 'client', kind: 'render' },
+				{ id: 'dns', label: 'DNS', group: 'edge', kind: 'net' },
+				{ id: 'cdn', label: 'CDN', group: 'edge', kind: 'edge' },
+				{ id: 'lb', label: 'Load balancer', group: 'edge', kind: 'net' },
+				{ id: 'api', label: 'App server', group: 'app', kind: 'compute' },
+				{ id: 'redis', label: 'Redis cache', group: 'data', kind: 'cache' },
+				{ id: 'pg', label: 'Postgres', group: 'data', kind: 'db' },
+				{ id: 'queue', label: 'Queue', group: 'async', kind: 'queue' },
+				{ id: 'worker', label: 'Worker', group: 'async', kind: 'compute' },
+				{ id: 's3', label: 'Object store', group: 'async', kind: 'store' },
+			],
+			edges: [
+				{ from: 'browser', to: 'dns', label: 'resolve' },
+				{ from: 'browser', to: 'cdn', label: 'assets' },
+				{ from: 'browser', to: 'lb', label: 'api call' },
+				{ from: 'lb', to: 'api', label: 'route' },
+				{ from: 'api', to: 'redis', label: 'session' },
+				{ from: 'api', to: 'pg', label: 'read / write' },
+				{ from: 'api', to: 'queue', label: 'enqueue' },
+				{ from: 'queue', to: 'worker', label: 'job' },
+				{ from: 'worker', to: 's3', label: 'write' },
+				{ from: 'api', to: 'browser', label: 'response' },
+			],
+		},
 		steps: [
 			{ actor: 'Browser', action: 'Click handler runs, fetch to /api/run', us: 100, kind: 'render' },
 			{ actor: 'DNS', action: 'Resolve api.example.com', us: 20000, kind: 'net' },
@@ -140,6 +202,7 @@ export const journeys: Journey[] = [
 			{ actor: 'Queue', action: 'Enqueue the async fan-out job', us: 800, kind: 'queue' },
 			{ actor: 'Browser', action: 'Render the response to a frame', us: 16000, kind: 'render' },
 		],
+		modules: ['09', '12', '13'],
 	},
 	{
 		id: 'journey-quant',
@@ -148,7 +211,40 @@ export const journeys: Journey[] = [
 		app: 'A market data tick arrives and an order goes out. The whole budget is single-digit microseconds.',
 		lede: 'The low-latency path a trading system is built around, plus the slower research path that decides what the hot path should do.',
 		emphasizes: ['power', 'core', 'kernel', 'wire'],
-		modules: ['04', '05', '06', '12', '13'],
+		graph: {
+			groups: [
+				{ id: 'exchange', label: 'Exchange' },
+				{ id: 'nic', label: 'NIC' },
+				{ id: 'hot', label: 'User space (hot path)' },
+				{ id: 'research', label: 'Research' },
+			],
+			nodes: [
+				{ id: 'ex', label: 'Matching engine', group: 'exchange', kind: 'net' },
+				{ id: 'nicin', label: 'NIC (receive)', group: 'nic', kind: 'net' },
+				{ id: 'nicout', label: 'NIC (send)', group: 'nic', kind: 'net' },
+				{ id: 'feed', label: 'Feed handler', group: 'hot', kind: 'compute' },
+				{ id: 'book', label: 'Order book', group: 'hot', kind: 'cache' },
+				{ id: 'strategy', label: 'Strategy', group: 'hot', kind: 'compute' },
+				{ id: 'risk', label: 'Risk check', group: 'hot', kind: 'compute' },
+				{ id: 'gateway', label: 'Order gateway', group: 'hot', kind: 'compute' },
+				{ id: 'lake', label: 'Object store', group: 'research', kind: 'store' },
+				{ id: 'warehouse', label: 'Warehouse', group: 'research', kind: 'db' },
+				{ id: 'backtest', label: 'Backtest', group: 'research', kind: 'compute' },
+			],
+			edges: [
+				{ from: 'ex', to: 'nicin', label: 'tick' },
+				{ from: 'nicin', to: 'feed', label: 'DMA ring' },
+				{ from: 'feed', to: 'book', label: 'update' },
+				{ from: 'book', to: 'strategy', label: 'signal' },
+				{ from: 'strategy', to: 'risk', label: 'check' },
+				{ from: 'risk', to: 'gateway', label: 'order' },
+				{ from: 'gateway', to: 'nicout', label: 'encode' },
+				{ from: 'nicout', to: 'ex', label: 'send' },
+				{ from: 'lake', to: 'warehouse', label: 'scan history' },
+				{ from: 'warehouse', to: 'backtest', label: 'features' },
+				{ from: 'backtest', to: 'strategy', label: 'deploy' },
+			],
+		},
 		steps: [
 			{ actor: 'NIC', action: 'Packet lands, DMA into a ring', us: 1, kind: 'net' },
 			{ actor: 'User space', action: 'Poll-mode driver reads the ring, no kernel', us: 0.2, kind: 'net' },
@@ -158,6 +254,7 @@ export const journeys: Journey[] = [
 			{ actor: 'NIC', action: 'Send toward the exchange', us: 1, kind: 'net' },
 			{ actor: 'Exchange', action: 'Half round trip to the matching engine', us: 30, kind: 'net' },
 		],
+		modules: ['04', '05', '06', '12', '13'],
 	},
 	{
 		id: 'journey-inference',
@@ -166,7 +263,34 @@ export const journeys: Journey[] = [
 		app: 'A user sends a prompt and the model streams the answer back, token by token.',
 		lede: 'The inference path behind an LLM product: gateway, retrieval, and a GPU-bound prefill and decode, where the accelerator sets the pace.',
 		emphasizes: ['cloud', 'app'],
-		modules: ['19'],
+		graph: {
+			groups: [
+				{ id: 'client', label: 'Client' },
+				{ id: 'gw', label: 'Gateway' },
+				{ id: 'svc', label: 'Services' },
+				{ id: 'data', label: 'Retrieval' },
+				{ id: 'gpu', label: 'Accelerator' },
+			],
+			nodes: [
+				{ id: 'browser', label: 'Client app', group: 'client', kind: 'render' },
+				{ id: 'apigw', label: 'API gateway', group: 'gw', kind: 'compute' },
+				{ id: 'router', label: 'Router', group: 'svc', kind: 'compute' },
+				{ id: 'scheduler', label: 'Batch scheduler', group: 'svc', kind: 'queue' },
+				{ id: 'vs', label: 'Vector store', group: 'data', kind: 'store' },
+				{ id: 'gpu', label: 'GPU (prefill, decode)', group: 'gpu', kind: 'gpu' },
+				{ id: 'stream', label: 'Token stream', group: 'svc', kind: 'net' },
+			],
+			edges: [
+				{ from: 'browser', to: 'apigw', label: 'prompt' },
+				{ from: 'apigw', to: 'router', label: 'auth, route' },
+				{ from: 'router', to: 'vs', label: 'retrieve' },
+				{ from: 'vs', to: 'scheduler', label: 'context' },
+				{ from: 'router', to: 'scheduler', label: 'batch' },
+				{ from: 'scheduler', to: 'gpu', label: 'prefill, decode' },
+				{ from: 'gpu', to: 'stream', label: 'tokens' },
+				{ from: 'stream', to: 'browser', label: 'SSE stream' },
+			],
+		},
 		steps: [
 			{ actor: 'API gateway', action: 'Authenticate, rate limit, admit the request', us: 2000, kind: 'compute' },
 			{ actor: 'Router', action: 'Pick an inference cluster with capacity', us: 1000, kind: 'compute' },
@@ -176,6 +300,7 @@ export const journeys: Journey[] = [
 			{ actor: 'GPU', action: 'Decode one token', us: 30000, kind: 'gpu' },
 			{ actor: 'Stream', action: 'Send the token to the client', us: 5000, kind: 'net' },
 		],
+		modules: ['19'],
 	},
 ];
 

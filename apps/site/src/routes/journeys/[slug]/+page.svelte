@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { allModules } from '@m2m/curriculum';
+	import JourneyDiagram from '$lib/components/journeys/JourneyDiagram.svelte';
 	import StackFigure from '$lib/components/journeys/StackFigure.svelte';
 	import SequenceFigure from '$lib/components/journeys/SequenceFigure.svelte';
 	import LatencyFigure from '$lib/components/journeys/LatencyFigure.svelte';
@@ -32,6 +33,8 @@
 	{#each data.segments as seg, i (i)}
 		{#if seg.kind === 'html'}
 			<div class="prose">{@html seg.html}</div>
+		{:else if seg.slug === 'diagram'}
+			<JourneyDiagram {journey} />
 		{:else if seg.slug === 'stack'}
 			<StackFigure {journey} />
 		{:else if seg.slug === 'sequence'}
