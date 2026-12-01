@@ -41,6 +41,13 @@ The parser is `apps/site/src/lib/frontmatter.ts` and it is tested. A module mark
 
 Diagrams are fenced ` ```mermaid ` blocks. `apps/site/src/lib/content.ts` turns them into `<div class="mermaid">`, `apps/site/src/lib/mermaid.ts` draws them on the client in the site palette, and `apps/site/static/diagram-zoom.js` upgrades each one into a pannable, zoomable, fullscreen viewer. A deep dive should explain a mechanism in prose first, then show it as a diagram, then (where one exists) as an interactive chart.
 
+Two readability conventions are built into the same pipeline, and both are expected in every module:
+
+- **Plain-terms callout.** Wrap a short plain-English framing in `:::plain[In plain terms]` ... `:::`. It renders as an aside near the top of a deep dive.
+- **Inline terms.** Write `[[term]]` (or `[[term|shown text]]`) to turn a word into a dotted popover with a definition from `apps/site/src/lib/glossary.ts`. Add a missing term to the glossary rather than inlining an explanation. An unknown term simply renders as plain text.
+
+Aim for depth and breadth of visuals: most concepts deserve at least one diagram, and the ones with a mechanism worth playing with deserve an interactive chart under `apps/site/src/lib/components/viz/`.
+
 ## Writing rules (every user-facing string)
 
 All text a person can read (page prose, chart labels, empty states, errors) must read as human-written. Follow the `human-writing` skill.

@@ -20,4 +20,16 @@ describe('module content', () => {
 		expect(html).toContain('class="mermaid"');
 		expect(html).not.toContain('language-mermaid');
 	});
+
+	it('turns [[term]] into a plain-English popover', () => {
+		const html = loadDoc('02')?.html ?? '';
+		expect(html).toContain('class="term"');
+		expect(html).toContain('class="term-def"');
+	});
+
+	it('turns :::plain blocks into a plain-terms callout', () => {
+		const html = loadDoc('02')?.html ?? '';
+		expect(html).toContain('class="plain"');
+		expect(html).toContain('In plain terms');
+	});
 });

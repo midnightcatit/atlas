@@ -5,6 +5,7 @@
 	import type { Component } from 'svelte';
 	import FullAdderExplorer from '$lib/components/viz/FullAdderExplorer.svelte';
 	import KarnaughMap from '$lib/components/viz/KarnaughMap.svelte';
+	import SequentialTiming from '$lib/components/viz/SequentialTiming.svelte';
 	import { renderMermaid } from '$lib/mermaid';
 	import { trackColor } from '$lib/tokens';
 	import type { PageData } from './$types';
@@ -17,7 +18,11 @@
 	const meta = $derived(data.meta);
 
 	/** The interactive chart for a module, keyed by id. Only some modules have one. */
-	const VIZ: Record<string, Component> = { '00': FullAdderExplorer, '01': KarnaughMap };
+	const VIZ: Record<string, Component> = {
+		'00': FullAdderExplorer,
+		'01': KarnaughMap,
+		'02': SequentialTiming,
+	};
 	const viz = $derived(VIZ[mod.id] ?? null);
 
 	const langLabel: Record<string, string> = {
