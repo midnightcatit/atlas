@@ -377,8 +377,6 @@ export const GLOSSARY: Record<string, string> = {
 		'A clock that reports the time in the world and can be set or nudged, so a difference between two readings can be wrong after an adjustment.',
 	'steady clock':
 		'A clock whose rate does not change, used for timing rather than for naming the moment. The C++ name for a monotonic clock.',
-	vdso:
-		'A small piece of kernel code mapped into every process, so fast calls like clock_gettime are answered without entering the kernel.',
 	'invariant tsc':
 		'A timestamp counter that ticks at a fixed rate no matter the core clock speed, which makes it usable as a steady ruler on modern CPUs.',
 	rdtsc:
@@ -425,8 +423,6 @@ export const GLOSSARY: Record<string, string> = {
 		'A system call that gives the kernel a hint about a memory range, such as asking for transparent huge pages on a hot region.',
 	'pre-fault':
 		'Touching every page of a region at startup so the page faults happen during warm-up and never on the hot path.',
-	'allocator':
-		'The code that hands out and reclaims memory, such as malloc. General-purpose, so it takes locks and walks free lists on the hot path.',
 	arena:
 		'A large block of memory reserved up front and carved into smaller pieces, so allocation never calls the general allocator.',
 	'memory pool':
