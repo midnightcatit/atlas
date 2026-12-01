@@ -20,7 +20,7 @@ export const tracks: Track[] = [
 				title: 'Bits and gates: from a switch to a working machine',
 				summary:
 					'How a voltage becomes a bit, how transistors become gates, and how gates compose into an adder and a latch that holds state.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'Every latency number you will ever quote is counts of these switching events at a clock, so the clock period and the gate delay set the floor.',
@@ -31,7 +31,7 @@ export const tracks: Track[] = [
 				title: 'Boolean algebra and combinational logic',
 				summary:
 					'Truth tables, simplification, decoders and multiplexers, and why a circuit with no clock is just a function.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The decision logic in a matching rule or a risk check is combinational logic, and its depth sets how late in the cycle it can resolve.',
@@ -42,7 +42,7 @@ export const tracks: Track[] = [
 				title: 'Sequential logic: clocks, latches, flip-flops, state machines',
 				summary:
 					'Feedback, why a clock exists, setup and hold, metastability, and finite state machines as the skeleton of control.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'A protocol state machine in a feed handler is a clocked FSM, and a missed timing constraint is a dropped message under load.',
@@ -54,7 +54,7 @@ export const tracks: Track[] = [
 				title: 'Number systems and arithmetic circuits',
 				summary:
 					"Two's complement, overflow, fixed point, adders, comparators, and multipliers. How arithmetic is actually built.",
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'Pricing and position math is integer and fixed point on the fast path, and knowing where overflow bites is the difference between a check and a bug.',
@@ -66,7 +66,7 @@ export const tracks: Track[] = [
 				title: "Instruction set architecture: the machine's contract",
 				summary:
 					'Registers, the ISA as an interface, addressing modes, and the split between what the ISA promises and how it is implemented.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The ISA decides what is cheap: a load, a branch, an atomic. Latency work is steering the compiler to the cheap instructions.',
@@ -78,7 +78,7 @@ export const tracks: Track[] = [
 				title: 'Microarchitecture: pipelines, hazards, out of order',
 				summary:
 					'Fetch, decode, execute, the pipeline, hazards, forwarding, branch prediction, speculation, and why IPC is not clock speed.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'A mispredicted branch on a hot path costs more than the arithmetic around it, which is why branchless code shows up in tight loops.',
@@ -90,7 +90,7 @@ export const tracks: Track[] = [
 				title: 'The memory hierarchy: caches, locality, the latency gap',
 				summary:
 					'The gap between a register and DRAM, caches as the fix, locality, associativity, replacement, and the numbers that define performance work.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The single most useful table in the field: if a cache miss costs a hundred cycles and a branch a fraction of that, layout beats cleverness.',
@@ -102,7 +102,7 @@ export const tracks: Track[] = [
 				title: 'Virtual memory: pages, TLB, protection',
 				summary:
 					'Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'Page faults and TLB misses on a hot path are outages, which is why latency systems pre-fault, pin memory, and use huge pages.',
@@ -114,7 +114,7 @@ export const tracks: Track[] = [
 				title: 'Storage and I/O: disks, SSDs, DMA, buses',
 				summary:
 					'Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'Any path that touches a device is orders of magnitude slower than one that does not, so the first move is always to keep it off the hot path.',
@@ -136,7 +136,7 @@ export const tracks: Track[] = [
 				title: 'The operating system: processes, threads, scheduling, syscalls',
 				summary:
 					'The kernel boundary, context switches, the scheduler, and what a system call really costs.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'A scheduler preemption on a latency thread is a spike, which is why trading processes pin cores and avoid the kernel on the hot path.',
@@ -148,7 +148,7 @@ export const tracks: Track[] = [
 				title: 'Concurrency and the memory model',
 				summary:
 					'Threads, data races, atomics, fences, the C++ and Rust memory models, and what happens-before buys you.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'A lock-free queue between a feed thread and a strategy thread is only correct if the ordering is right, and the bug is invisible in tests.',

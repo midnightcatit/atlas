@@ -31,6 +31,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `memmodel`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/memmodel
+```
+
 Python:
 
 ```bash

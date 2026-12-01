@@ -19,6 +19,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `vm`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/vm
+```
+
 Python:
 
 ```bash
