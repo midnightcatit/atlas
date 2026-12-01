@@ -97,8 +97,8 @@ export const tracks: Track[] = [
 				title: 'Virtual memory: pages, TLB, protection',
 				summary:
 					'Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Page faults and TLB misses on a hot path are outages, which is why latency systems pre-fault, pin memory, and use huge pages.',
 			},

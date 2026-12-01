@@ -126,6 +126,47 @@ export const GLOSSARY: Record<string, string> = {
 		'The rules for a function call: which registers pass arguments, which return values, and which the callee must preserve.',
 	'stack frame':
 		'The block of stack a function uses for its locals, saved registers, and return address.',
+	'virtual memory':
+		'An indirection layer where a program uses virtual addresses that the hardware maps to physical memory, so each process sees its own large, private space.',
+	'virtual address':
+		'The address a program uses. The MMU translates it to a physical address before memory is touched.',
+	'physical address': 'The address the memory chips actually see, after translation.',
+	mmu:
+		'Memory management unit: the part of the CPU that translates every virtual address to a physical one, using the TLB and the page table.',
+	'page table':
+		'The per-process table that maps each virtual page to a physical frame, plus permission and status bits.',
+	'page table entry':
+		'One row of the page table: the physical frame for a virtual page, with its permission and status bits.',
+	'page fault':
+		'A trap the MMU raises when an access cannot be translated, either because the page is not mapped or is not in memory yet.',
+	'page walk':
+		'The hardware reading the page table, level by level, to find the translation a TLB miss needs.',
+	'tlb reach': 'How much memory the TLB can cover: its number of entries times the page size.',
+	'huge page':
+		'A much larger page, such as 2 MiB or 1 GiB, that lets one TLB entry cover far more memory.',
+	'virtual page number':
+		'The high bits of a virtual address, which name the page; the low bits are the offset within it.',
+	offset:
+		'The low bits of an address that select a byte within a page; translation leaves them unchanged.',
+	'present bit':
+		'A page table entry bit saying whether the page is currently in physical memory.',
+	'dirty bit':
+		'A page table entry bit set when the page has been written, so the kernel knows it must be saved before eviction.',
+	'accessed bit':
+		'A page table entry bit the hardware sets on use, so the kernel can see which pages are hot.',
+	'nx bit':
+		'A page table entry bit that forbids executing code from that page, which blocks many attacks.',
+	'copy-on-write':
+		'Sharing a page read-only until someone writes it, then copying it so each process gets its own.',
+	'demand paging': 'Loading a page into memory only when it is first touched, not when it is allocated.',
+	pinned:
+		'A page locked in physical memory so it is never paged out, needed for DMA and latency work.',
+	'working set': 'The pages a program is actively using; if they do not fit in memory, it thrashes.',
+	thrashing:
+		'When a program spends more time faulting pages in and out than doing useful work.',
+	asid:
+		'Address space identifier: a tag that lets the TLB hold translations for several processes at once.',
+	frame: 'A physical page: the unit of physical memory a virtual page is mapped to.',
 };
 
 export function define(term: string): string | null {
