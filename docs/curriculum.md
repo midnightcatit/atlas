@@ -1,0 +1,55 @@
+# Curriculum
+
+The spine, ordered from the bottom up. Each module is a deep dive, a lab, and a chart. Modules are built one at a time; the site reads this list from `packages/curriculum/src/tracks.ts`, which is the machine-readable copy, and this file is the human one. Keep the two in step.
+
+The order is a dependency order, not a ranking. A module assumes the ones above it.
+
+## Track 0: Foundations (the ground floor)
+
+Everything above rests here. If these are shaky, everything above is memorized rather than understood.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 00 | Bits and gates: from a switch to a working machine | A bit as a voltage, a transistor as a switch, gates from transistors, and how gates compose into an adder and a latch. Ends with a machine that computes. |
+| 01 | Boolean algebra and combinational logic | Truth tables, simplification, decoders, multiplexers, and why a circuit with no clock is a function. |
+| 02 | Sequential logic: clocks, latches, flip-flops, state machines | Feedback, why a clock exists, setup and hold, metastability, and finite state machines as the skeleton of control. |
+| 03 | Number systems and arithmetic circuits | Two's complement, overflow, fixed point, adders, comparators, and multipliers. How arithmetic is actually built. |
+| 04 | Instruction set architecture: the machine's contract | Registers, the ISA as an interface, addressing modes, and the split between what the ISA promises and how it is implemented. |
+| 05 | Microarchitecture: pipelines, hazards, out of order | Fetch, decode, execute, the pipeline, hazards, forwarding, branch prediction, speculation, and why IPC is not clock speed. |
+| 06 | The memory hierarchy: caches, locality, the latency gap | The gap between a register and DRAM, caches as the fix, locality, associativity, replacement, and the numbers that define performance work. |
+| 07 | Virtual memory: pages, TLB, protection | Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine. |
+| 08 | Storage and I/O: disks, SSDs, DMA, buses | Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device. |
+
+## Track 1: Systems
+
+The machine with an operating system and a network on top.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 09 | The operating system: processes, threads, scheduling, syscalls | The kernel boundary, context switches, the scheduler, and what a system call really costs. |
+| 10 | Concurrency and the memory model | Threads, data races, atomics, fences, the C++ and Rust memory models, and what "happens-before" buys you. |
+| 11 | Systems programming in C and Rust | Manual memory, ownership, RAII, undefined behaviour, and why these two languages own the low-latency world. |
+| 12 | Networking: from wires to sockets | Frames, packets, TCP and UDP, the socket API, and the latency path from NIC to application. |
+| 13 | The kernel network stack and kernel bypass | Interrupts, NAPI, copy costs, then DPDK, AF_XDP, io_uring, and RDMA. Where the microseconds hide. |
+| 14 | Compilers, linkers, and runtimes | Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume. |
+| 15 | Performance engineering | Profiling, `perf`, cache effects, false sharing, SIMD, and measuring instead of guessing. |
+
+## Track 2: Low-latency systems (quant-native, framed as systems)
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 16 | Measuring time | Monotonic clocks, the TSC, latency versus throughput, and percentiles that do not lie. |
+| 17 | Lock-free data structures and the ring buffer | The single-producer single-consumer ring, memory ordering, cache-line padding, and why locks are not always the enemy. |
+| 18 | NUMA, memory pools, and allocation-free paths | Non-uniform memory, first touch, huge pages, and removing the allocator from the hot path. |
+| 19 | Hardware acceleration: FPGAs, SmartNICs, GPUs | When to move work off the CPU, and the shape of a hardware pipeline. |
+| 20 | The trading path: feed handlers, gateways, sequencing | How a market data and order path is assembled, and where each stage spends its time. |
+
+## Track 3: Quant foundations (the lens)
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 21 | Probability and stochastic processes | The tools the rest of quant is written in, motivated by prices. |
+| 22 | Numerical methods and floating point | IEEE 754, error, stability, and why the naive formula is often the wrong one. |
+| 23 | Market microstructure and order books | The limit order book, the matching rules, and the mechanics behind a quoted price. |
+| 24 | Matching engines and exchange protocols | How an exchange matches, the wire protocols, and what a co-located participant actually talks to. |
+| 25 | Backtesting, execution, and risk systems | Turning a signal into orders without fooling yourself. |

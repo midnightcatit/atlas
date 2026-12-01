@@ -1,0 +1,41 @@
+# metal-to-market
+
+A study of how a computer actually works, from a transistor switching on up to a trading system that has to answer in nanoseconds. Depth first, then breadth.
+
+Every topic has the same three parts:
+
+- **A deep dive.** The mechanism, written out, not glossed. Why it exists, what it costs, where it breaks.
+- **A lab.** Runnable code you write and understand yourself, in C++, Rust, or Python. Not generated, not copied.
+- **A diagram.** The mechanism sketched inline as a mermaid figure, pannable and zoomable.
+- **A chart.** An interactive visualization that shows the mechanism doing something, so you can explain it rather than recite it.
+
+The whole spine is also drawn as one radial concept map at `/map`, generated from the curriculum data so it cannot drift.
+
+Then one more part, kept short: **where it bites in trading and low latency.** Computer architecture and systems are the backbone of quant work. The market is the lens at the end, not the organizing principle.
+
+## Why this exists
+
+Most engineers learn their stack top down. You use a framework, then a runtime, then an OS, then a network, and the layers below stay opaque. That is fine until the job is to make something fast or to explain why it is slow. At that point you need the machine, bottom up: gates, clocks, caches, virtual memory, the kernel, sockets, and the memory model. This repo builds that, one brick at a time, starting as low as it goes.
+
+## Layout
+
+```
+docs/curriculum.md      the full ordered spine, low to high
+packages/curriculum/    the spine as typed data: tracks, modules, the quant lens
+apps/site/              the site: the concept map, module pages, the charts
+labs/                   the runnable code, one directory per module
+```
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev          # site on :5173
+pnpm typecheck    # tsc + svelte-check
+pnpm test         # vitest
+pnpm build        # static build of the site
+```
+
+## Status
+
+Phase 0: the skeleton, the curriculum spine, and the first module built end to end (**00, bits and gates**). The rest of the spine is stubbed and filled in one module at a time.
