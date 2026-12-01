@@ -882,6 +882,211 @@ export const GLOSSARY: Record<string, string> = {
 	meo: 'Medium Earth orbit, the band around 20,000 kilometres where navigation satellites fly, giving about a twelve hour period.',
 	'time transfer':
 		'Using a timing signal such as GNSS to synchronise clocks at two places, which is how much of the world\'s precise time is kept.',
+	// module 37
+	'relational model':
+		'A way to store data as tables of rows and columns, where tables relate to each other by key, and a query asks for the rows that match.',
+	schema:
+		'The declared shape of a database: the tables, the columns and their types, and the rules a valid row must meet.',
+	'primary key':
+		'The column or columns whose value names one row uniquely, so nothing else can stand in for it.',
+	'foreign key':
+		'A column whose value must be the key of a row in another table, which the database enforces.',
+	sql:
+		'The declarative language for asking a relational database for data: you say what you want, and the engine works out how to get it.',
+	'query plan':
+		'The tree of steps the database chooses to answer a query, such as which index to use and how to join, picked by a cost estimate.',
+	'b-tree':
+		'A balanced, sorted search tree whose nodes are disk pages, so a lookup reads one page per level and a range walks the sorted leaf level.',
+	transaction:
+		'A group of statements that either all take effect or none do, so the database is never seen half changed.',
+	acid:
+		'The four promises of a transaction: atomicity, consistency, isolation, and durability.',
+	'write-ahead log':
+		'A log the database appends a change to and flushes before the page itself changes, so a crash can be replayed or undone on restart.',
+	'isolation level':
+		'How much one transaction is shielded from another running at the same time, trading some correctness anomalies for concurrency.',
+	mvcc:
+		'Multi-version concurrency control: keeping several versions of a row so a reader sees a consistent snapshot and never blocks a writer.',
+	normalization:
+		'Storing each fact once, in one table, and letting joins reassemble it, so a change never has to be made in several places.',
+	denormalization:
+		'Deliberately copying a value into more than one table for speed, a trade made on purpose after measuring.',
+	'key-value store':
+		'A store that holds one value under one key and answers lookups by key, with no schema and no joins.',
+	'document store':
+		'A store that keeps a whole nested record as one document, read and written as a unit, usually without cross-document joins.',
+	// module 38
+	replication:
+		'Keeping copies of the same data on several machines, so the data survives one of them failing and reads can be served close by.',
+	leader:
+		'The one node in a replicated set that accepts writes and decides their order, with the others copying it.',
+	follower:
+		'A node that copies the leader writes in order and can serve reads, possibly a little behind.',
+	quorum:
+		'A majority of nodes, floor(N/2) + 1, whose agreement is enough to accept a value. It allows a minority to fail.',
+	consensus:
+		'Getting several nodes to agree on one value even when some fail, such as the next log entry or who is in charge.',
+	raft:
+		'A consensus algorithm with an elected leader and a replicated log, built to be easier to understand than Paxos.',
+	'replicated log':
+		'An ordered list of commands copied to every node, applied in the same order, so every node reaches the same state.',
+	'split brain':
+		'Two nodes both acting as leader at once. A majority vote per term is what prevents it.',
+	'cap theorem':
+		'The result that under a network partition a system cannot be both linearizable and available, so it must give up one.',
+	partition:
+		'Splitting data across nodes by a key so no single node holds everything. Also the network fault where nodes cannot reach each other.',
+	'consistent hashing':
+		'Hashing keys and nodes onto a ring so adding or removing a node moves only a share of the keys, not almost all of them.',
+	idempotent:
+		'An operation that has the same effect whether it runs once or several times, so a retry is safe.',
+	'at-least-once':
+		'A delivery guarantee that a message arrives one or more times, with duplicates possible.',
+	'exactly-once':
+		'An effect that happens once and only once. Often built as at-least-once delivery plus an idempotent handler.',
+	'two-phase commit':
+		'An atomic protocol across several nodes: a coordinator asks all to prepare, then tells all to commit. Simple to describe and fragile when the coordinator fails.',
+	linearizability:
+		'The strongest useful consistency: every operation appears to take effect at a single instant, in an order consistent with real time.',
+	'causal consistency':
+		'Operations that are causally related keep their order, while unrelated ones may be seen in different orders. The strongest model that stays available under a partition.',
+	'eventual consistency':
+		'If writes stop, all copies converge on the same value eventually, with no promise about when.',
+	failover:
+		'Moving the leader role to another node when the current leader stops responding.',
+	// module 39
+	'hash function':
+		'A function that maps any input to a fixed-size digest, fast and deterministically, and hard to run backwards or to collide.',
+	'preimage resistance':
+		'Given a digest, no one can find an input that produces it. Costs about 2^n tries for an n-bit digest.',
+	'collision resistance':
+		'No one can find two different inputs with the same digest. Costs about 2^(n/2), the birthday bound, for an n-bit digest.',
+	hmac:
+		'A keyed message authentication code built from a hash and a secret key, which also defeats length-extension tricks against the plain hash.',
+	'key derivation function':
+		'A deliberately slow function that turns a password into a key, so guessing is expensive, used instead of a fast hash for stored passwords.',
+	salt:
+		'A random value stored with each password before hashing, so two users with the same password hash differently and precomputed tables do not work.',
+	'symmetric encryption':
+		'Encryption that uses one shared key to encrypt and decrypt, fast enough for bulk data.',
+	'block cipher':
+		'A cipher that encrypts a fixed-size block of data under a key, used inside a mode that handles a whole message.',
+	aes:
+		'The Advanced Encryption Standard, a block cipher with a 128-bit block and a key of 128, 192, or 256 bits.',
+	iv:
+		'An initialisation vector: a value combined with the first block of a message so identical plaintexts encrypt differently. Must not repeat under one key.',
+	nonce:
+		'A number used once. In encryption it keeps repeated messages from producing repeated ciphertext, and reusing it can leak plaintext.',
+	aead:
+		'Authenticated encryption with associated data: one operation that both encrypts and authenticates, such as AES-GCM, so tampering is detected.',
+	'asymmetric encryption':
+		'Encryption with a public and private key pair, where one key locks and the other unlocks, slow but solving key distribution.',
+	'public key':
+		'The half of a key pair that anyone may hold, used to encrypt to the owner or to verify their signature.',
+	'private key':
+		'The secret half of a key pair, used to decrypt or to sign. Whoever holds it acts as that identity.',
+	'digital signature':
+		'A value made with a private key that anyone with the public key can verify, proving the signer and that the data is unchanged.',
+	'diffie-hellman':
+		'A key exchange where two parties each publish a value derived from a secret, and both compute the same shared key that a watcher cannot.',
+	'forward secrecy':
+		'The property that stealing a long-term key later does not reveal past session keys, because each session used a fresh secret.',
+	certificate:
+		'A signed statement that a public key belongs to a name, issued by a certificate authority the client trusts.',
+	'certificate authority':
+		'An organization whose signature on a certificate is trusted by browsers and systems to vouch for a public key.',
+	mfa:
+		'Multi-factor authentication: proving identity with more than one kind of factor, such as a password plus a code from a device.',
+	jwt:
+		'A JSON Web Token: a signed, often readable token carrying claims, which the holder presents as proof of a prior login. Signed, not secret.',
+	// module 40
+	http:
+		'The request and response protocol of the web: a method, a path, headers, and a body out, and a status code, headers, and a body back.',
+	header:
+		'A named value in an HTTP message that carries metadata such as content type, caching rules, or credentials, separate from the body.',
+	'status code':
+		'A three-digit number in an HTTP reply whose first digit says the family: information, success, redirect, client error, or server error.',
+	quic:
+		'A transport built on UDP that carries streams independently, so a lost packet blocks only its stream. The base of HTTP/3.',
+	'head-of-line blocking':
+		'A stall where one slow item holds up everything queued behind it, as one response on an HTTP/1.1 connection blocks the next.',
+	rest:
+		'An API style that models resources with addresses and uses the HTTP methods and status codes for their operations.',
+	grpc:
+		'A remote procedure call system that uses a compiled schema and binary messages over HTTP/2, common between internal services.',
+	protobuf:
+		'Protocol buffers: a compact binary format for typed messages, generated from a schema file, used by gRPC.',
+	graphql:
+		'An API style with one endpoint where the client sends a query naming the fields it wants, so the response is exactly that shape.',
+	cookie:
+		'A small value a site asks a browser to store and send back on later requests, often an opaque session id.',
+	oauth:
+		'An authorization framework that lets an app act on a user behalf through a token from the provider, without seeing the password.',
+	'cache-control':
+		'A response header that tells caches whether and how long they may store a reply, and whether it is private to one user.',
+	etag:
+		'A fingerprint of a response body a server sends, which a client returns in a later request so the server can answer with a cheap 304 if nothing changed.',
+	'content negotiation':
+		'Serving different representations of the same URL based on request headers such as Accept, for example JSON or HTML.',
+	pagination:
+		'Splitting a large list into pages, by an offset or, more stably, by a cursor naming the last item seen.',
+	'rate limit':
+		'A cap on how many requests a client may make in a window, usually answered with a 429 and a Retry-After.',
+	// module 41
+	deploy:
+		'Putting a built version of the software into the environment where it runs and serves traffic.',
+	artifact:
+		'The built, self-contained thing you deploy, such as a container image or a binary, that does not change after it is built.',
+	immutable:
+		'Unchanging. An immutable artifact or server is replaced rather than edited, so every instance is identical and reproducible.',
+	'blue-green':
+		'A deploy that runs the old and new versions side by side and flips traffic at once, so a rollback is flipping back.',
+	canary:
+		'A deploy that sends a small slice of real traffic to the new version first, watches it, and widens only if it looks healthy.',
+	'rolling deploy':
+		'Replacing running instances of a service a few at a time, so the change is gradual and capacity dips slightly.',
+	'infrastructure as code':
+		'Describing servers, networks and clusters in versioned files that a tool applies, instead of configuring machines by hand.',
+	observability:
+		'Being able to ask new questions of a running system from its output, without shipping new code to answer them.',
+	telemetry:
+		'The data a system emits about itself: metrics, logs, and traces.',
+	metric:
+		'A number measured over time, such as request rate, error count, or latency percentile, cheap to store and to alert on.',
+	log:
+		'A timestamped record of an event, with context, used to reconstruct what happened to one request or one process.',
+	'distributed tracing':
+		'Following one request across services as a tree of timed spans, to find where the time went.',
+	'golden signals':
+		'The four service health signals: latency, traffic, errors, and saturation.',
+	sli:
+		'A service level indicator: a measured quantity of service, such as the fraction of requests under a latency bound.',
+	slo:
+		'A service level objective: a target or range for an indicator, such as 99.9 percent of requests under 300 milliseconds.',
+	sla:
+		'A service level agreement: an SLO with a contract and a consequence for missing it, a business document as much as an engineering one.',
+	'error budget':
+		'The failure an SLO allows, such as the fraction of a period a service may be down. Spending it is a decision, and exhausting it means stop and fix.',
+	'burn rate':
+		'How fast the error budget is being spent, one meaning a steady pace and ten meaning ten times the allowed rate.',
+	alert:
+		'An automated notification that a condition needs attention, best fired on a user-visible symptom rather than a guessed cause.',
+	'on-call':
+		'The person whose turn it is to carry the pager and respond first when a service breaks.',
+	runbook:
+		'The written steps for a known situation, such as how to roll back or fail over, so the response does not depend on one person.',
+	postmortem:
+		'A blameless account of an incident: what happened, the impact, the timeline, and the changes that would prevent a repeat.',
+	incident:
+		'A service problem that affects users and needs a coordinated response.',
+	mttr:
+		'Mean time to recovery: the average time a service is down per incident. Lowering it often cuts total outage more than preventing rare failures.',
+	'load shedding':
+		'Rejecting some requests early and cheaply when a system is saturated, so the rest can be served instead of everything failing slowly.',
+	'feature flag':
+		'A switch that turns behavior on or off without a deploy, so shipping code and releasing it are separate steps.',
+	'circuit breaker':
+		'A guard that stops calling a failing dependency for a while, so the caller does not waste time and the dependency can recover.',
 };
 
 export function define(term: string): string | null {
