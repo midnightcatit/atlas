@@ -19,6 +19,7 @@
 
 		<nav class="nav" aria-label="Curriculum">
 			<a class="map-link" href="/map" class:active={isActive('/map')}>Concept map</a>
+			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')}>Journeys</a>
 			{#each tracks as track (track.id)}
 				<div class="group">
 					<p class="eyebrow group-label">{track.title}</p>
