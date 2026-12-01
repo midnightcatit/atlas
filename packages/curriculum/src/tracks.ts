@@ -294,54 +294,59 @@ export const tracks: Track[] = [
 		modules: [
 			{
 				id: '21',
+				lab: '21-probability',
 				slug: 'probability-and-stochastic-processes',
 				title: 'Probability and stochastic processes',
 				summary: 'The tools the rest of quant is written in, motivated by prices.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Every signal is a claim about a distribution, and the hard part is that the distribution moves.',
 			},
 			{
 				id: '22',
+				lab: '22-numerics',
 				slug: 'numerical-methods',
 				title: 'Numerical methods and floating point',
 				summary:
 					'IEEE 754, error, stability, and why the naive formula is often the wrong one.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Two formulas that are equal on paper are not equal in binary, and the gap shows up as a wrong price at the worst time.',
 			},
 			{
 				id: '23',
+				lab: '23-order-book',
 				slug: 'market-microstructure',
 				title: 'Market microstructure and order books',
 				summary:
 					'The limit order book, the matching rules, and the mechanics behind a quoted price.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The order book is the data structure the whole business reads, and its update rules are a systems problem as much as an economics one.',
 			},
 			{
 				id: '24',
+				lab: '24-matching-engine',
 				slug: 'matching-engines',
 				title: 'Matching engines and exchange protocols',
 				summary:
 					'How an exchange matches, the wire protocols, and what a co-located participant actually talks to.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Knowing the match algorithm and the protocol is knowing exactly what your order will do and how long the round trip is.',
 			},
 			{
 				id: '25',
+				lab: '25-backtest',
 				slug: 'backtesting-and-execution',
 				title: 'Backtesting, execution, and risk systems',
 				summary: 'Turning a signal into orders without fooling yourself.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A backtest that ignores queue position, latency, and fees is a story, and the systems track is what keeps it honest.',
 			},
