@@ -53,3 +53,16 @@ The machine with an operating system and a network on top.
 | 23 | Market microstructure and order books | The limit order book, the matching rules, and the mechanics behind a quoted price. |
 | 24 | Matching engines and exchange protocols | How an exchange matches, the wire protocols, and what a co-located participant actually talks to. |
 | 25 | Backtesting, execution, and risk systems | Turning a signal into orders without fooling yourself. |
+
+## Track 4: The physical world
+
+The layers below the wire: how a bit becomes an electromagnetic wave and comes back, over copper, radio, and light. Everything above assumes the signal arrives. This track is how, and what the medium costs. These modules are planned.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 26 | Radio and signals: bits in the air | Carrier waves, modulation, bandwidth, antennas, and how a bit becomes an electromagnetic wave and back. |
+| 27 | Ethernet and the physical layer | Encoding on the wire, links and PHYs, and how a frame physically moves between two ports. |
+| 28 | WiFi and 802.11 | Contention, the MAC, channels, and why wireless latency is bursty. |
+| 29 | Bluetooth and BLE | Pairing, piconets, the low-energy profile, and where it is used. |
+| 30 | Cellular: 4G, 5G, and the radio access network | Cells, handover, the radio access network, and the latency from phone to core. |
+| 31 | GPS, satellite, and positioning | Time of flight, trilateration, and why the clock is the whole trick. |
