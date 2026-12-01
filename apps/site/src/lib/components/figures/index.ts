@@ -168,7 +168,6 @@ export const FIGURES: Record<string, Component> = {
 	// module 17
 	'ring-buffer': RingBufferSchematic,
 	'spsc-sequence': SpscSequenceFigure,
-	'false-sharing': FalseSharingSchematic,
 	'throughput-compare': ThroughputCompare,
 	// module 18
 	'numa-topology': NumaTopologyFigure,
