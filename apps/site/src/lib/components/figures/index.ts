@@ -17,6 +17,7 @@ import IsaEncodingFigure from './IsaEncodingFigure.svelte';
 import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
 import AddressingModesFigure from './AddressingModesFigure.svelte';
 import InstructionMixFigure from './InstructionMixFigure.svelte';
+<<<<<<< HEAD
 import PipelineDiagram from './PipelineDiagram.svelte';
 import PipelineExplorer from './PipelineExplorer.svelte';
 import PipelineDepthChart from './PipelineDepthChart.svelte';
@@ -25,6 +26,16 @@ import MemoryHierarchyFigure from './MemoryHierarchyFigure.svelte';
 import CacheGeometryFigure from './CacheGeometryFigure.svelte';
 import CacheSimulator from './CacheSimulator.svelte';
 import LocalityChart from './LocalityChart.svelte';
+import AddressTranslationFigure from './AddressTranslationFigure.svelte';
+import PageWalkFigure from './PageWalkFigure.svelte';
+import TlbCoverageChart from './TlbCoverageChart.svelte';
+import PageTableExplorer from './PageTableExplorer.svelte';
+=======
+import AddressTranslationFigure from './AddressTranslationFigure.svelte';
+import PageWalkFigure from './PageWalkFigure.svelte';
+import TlbCoverageChart from './TlbCoverageChart.svelte';
+import PageTableExplorer from './PageTableExplorer.svelte';
+>>>>>>> feat/module-07-virtual-memory
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -67,6 +78,11 @@ export const FIGURES: Record<string, Component> = {
 	'cache-geometry': CacheGeometryFigure,
 	'cache-simulator': CacheSimulator,
 	locality: LocalityChart,
+	// module 07
+	'address-translation': AddressTranslationFigure,
+	'page-walk': PageWalkFigure,
+	'tlb-coverage': TlbCoverageChart,
+	'page-table-explorer': PageTableExplorer,
 };
 
 export function figureFor(slug: string): Component | null {
