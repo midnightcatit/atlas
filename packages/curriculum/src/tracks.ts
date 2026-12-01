@@ -218,56 +218,60 @@ export const tracks: Track[] = [
 		modules: [
 			{
 				id: '16',
+				lab: '16-measuring-time',
 				slug: 'measuring-time',
 				title: 'Measuring time',
 				summary:
 					'Monotonic clocks, the TSC, latency versus throughput, and percentiles that do not lie.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'You cannot improve a number you cannot measure, and an average latency hides the tail that actually hurts.',
 			},
 			{
 				id: '17',
+				lab: '17-lock-free-ring-buffer',
 				slug: 'lock-free-ring-buffer',
 				title: 'Lock-free data structures and the ring buffer',
 				summary:
 					'The single-producer single-consumer ring, memory ordering, cache-line padding, and why locks are not always the enemy.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The ring between stages of a trading path is the canonical lock-free structure, and getting its fencing wrong is silent data loss.',
 			},
 			{
 				id: '18',
+				lab: '18-numa-and-memory-pools',
 				slug: 'numa-and-memory-pools',
 				title: 'NUMA, memory pools, and allocation-free paths',
 				summary:
 					'Non-uniform memory, first touch, huge pages, and removing the allocator from the hot path.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Touching memory that belongs to the wrong socket costs as much as a cache miss you could have avoided by placing it well.',
 			},
 			{
 				id: '19',
+				lab: '19-hardware-acceleration',
 				slug: 'hardware-acceleration',
 				title: 'Hardware acceleration: FPGAs, SmartNICs, GPUs',
-				summary:
-					'When to move work off the CPU, and the shape of a hardware pipeline.',
-				languages: [],
-				status: 'stub',
+				summary: 'When to move work off the CPU, and the shape of a hardware pipeline.',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The lowest-latency shops parse and filter market data in hardware, which moves the design question from software to pipeline.',
 			},
 			{
 				id: '20',
+				lab: '20-trading-path',
 				slug: 'trading-path',
 				title: 'The trading path: feed handlers, gateways, sequencing',
 				summary:
 					'How a market data and order path is assembled, and where each stage spends its time.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'This is the systems track in production form: a pipeline with a budget per stage and a clock that does not stop.',
 			},
