@@ -17,6 +17,10 @@ import IsaEncodingFigure from './IsaEncodingFigure.svelte';
 import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
 import AddressingModesFigure from './AddressingModesFigure.svelte';
 import InstructionMixFigure from './InstructionMixFigure.svelte';
+import MemoryHierarchyFigure from './MemoryHierarchyFigure.svelte';
+import CacheGeometryFigure from './CacheGeometryFigure.svelte';
+import CacheSimulator from './CacheSimulator.svelte';
+import LocalityChart from './LocalityChart.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -49,6 +53,11 @@ export const FIGURES: Record<string, Component> = {
 	'programmers-model': ProgrammersModelFigure,
 	'addressing-modes': AddressingModesFigure,
 	'instruction-mix': InstructionMixFigure,
+	// module 06
+	'memory-hierarchy': MemoryHierarchyFigure,
+	'cache-geometry': CacheGeometryFigure,
+	'cache-simulator': CacheSimulator,
+	locality: LocalityChart,
 };
 
 export function figureFor(slug: string): Component | null {
