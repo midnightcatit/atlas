@@ -11,6 +11,7 @@ export const TRACK_SLOT: Record<string, number> = {
 	'low-latency': 5, // copper
 	quant: 3, // violet
 	physical: 6, // gold
+	software: 2, // azure
 };
 
 /** The CSS colour a track draws in, everywhere it appears. */
