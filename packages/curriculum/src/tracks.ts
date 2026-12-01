@@ -131,78 +131,85 @@ export const tracks: Track[] = [
 		modules: [
 			{
 				id: '09',
+				lab: '09-operating-system',
 				slug: 'operating-system',
 				title: 'The operating system: processes, threads, scheduling, syscalls',
 				summary:
 					'The kernel boundary, context switches, the scheduler, and what a system call really costs.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A scheduler preemption on a latency thread is a spike, which is why trading processes pin cores and avoid the kernel on the hot path.',
 			},
 			{
 				id: '10',
+				lab: '10-concurrency-and-memory-model',
 				slug: 'concurrency-and-memory-model',
 				title: 'Concurrency and the memory model',
 				summary:
 					'Threads, data races, atomics, fences, the C++ and Rust memory models, and what happens-before buys you.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A lock-free queue between a feed thread and a strategy thread is only correct if the ordering is right, and the bug is invisible in tests.',
 			},
 			{
 				id: '11',
+				lab: '11-systems-programming',
 				slug: 'systems-programming',
 				title: 'Systems programming in C and Rust',
 				summary:
 					'Manual memory, ownership, RAII, undefined behaviour, and why these two languages own the low-latency world.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The hot path is written here, so control over allocation, layout, and the generated code is the job.',
 			},
 			{
 				id: '12',
+				lab: '12-networking',
 				slug: 'networking',
 				title: 'Networking: from wires to sockets',
 				summary:
 					'Frames, packets, TCP and UDP, the socket API, and the latency path from NIC to application.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Market data arrives on a socket, so the kernel path and its copies are a direct cost on every message.',
 			},
 			{
 				id: '13',
+				lab: '13-kernel-bypass',
 				slug: 'kernel-bypass',
 				title: 'The kernel network stack and kernel bypass',
 				summary:
 					'Interrupts, NAPI, copy costs, then DPDK, AF_XDP, io_uring, and RDMA. Where the microseconds hide.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'This is where the last microseconds of a receive path come from, and the reason co-located boxes run poll-mode drivers.',
 			},
 			{
 				id: '14',
+				lab: '14-compilers-and-runtimes',
 				slug: 'compilers-and-runtimes',
 				title: 'Compilers, linkers, and runtimes',
 				summary:
 					'Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'You cannot reason about latency without knowing what the optimizer kept, removed, or reordered, and what it is forbidden to touch.',
 			},
 			{
 				id: '15',
+				lab: '15-performance-engineering',
 				slug: 'performance-engineering',
 				title: 'Performance engineering',
 				summary:
 					'Profiling, perf, cache effects, false sharing, SIMD, and measuring instead of guessing.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The whole discipline in one rule: measure first, and know your counters, because intuition about the machine is usually wrong.',
 			},
