@@ -44,6 +44,23 @@
 		{/if}
 	{/each}
 
+	{#if journey.concepts.length}
+		<section class="concepts">
+			<p class="eyebrow">Drill down</p>
+			<ul>
+				{#each journey.concepts as c (c.slug)}
+					<li>
+						<a href={`/journeys/${journey.slug}/${c.slug}`}>
+							<span class="ctitle">{c.title}</span>
+							<span class="cled">{c.lede}</span>
+							<span class="cgo">Open →</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	{#if links.length}
 		<section class="links">
 			<p class="eyebrow">Modules this journey leans on</p>
@@ -95,6 +112,46 @@
 		margin-top: 2.6rem;
 		padding-top: 1.3rem;
 		border-top: 1px solid var(--hairline);
+	}
+	.concepts {
+		margin-top: 2.6rem;
+	}
+	.concepts ul {
+		list-style: none;
+		margin: 0.6rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 0.6rem;
+	}
+	.concepts a {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.2rem 1rem;
+		border: 1px solid var(--hairline);
+		border-left: 3px solid var(--copper);
+		border-radius: var(--radius);
+		background: var(--die);
+		padding: 0.7rem 0.9rem;
+	}
+	.concepts a:hover {
+		border-color: var(--copper);
+	}
+	.ctitle {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 0.98rem;
+	}
+	.cled {
+		grid-column: 1;
+		font-size: 0.86rem;
+		color: var(--steel);
+	}
+	.cgo {
+		grid-row: 1 / span 2;
+		align-self: center;
+		font-family: var(--font-data);
+		font-size: 0.75rem;
+		color: var(--copper);
 	}
 	.links ul {
 		list-style: none;
