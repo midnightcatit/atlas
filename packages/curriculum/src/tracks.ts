@@ -352,4 +352,76 @@ export const tracks: Track[] = [
 			},
 		],
 	},
+	{
+		id: 'track-4',
+		slug: 'physical',
+		index: 4,
+		title: 'The physical world',
+		level: 'foundations',
+		lede: 'The layers below the wire: how a bit becomes an electromagnetic wave and comes back, over copper, radio, and light. Everything above assumes the signal arrives. This track is how, and what the medium costs.',
+		modules: [
+			{
+				id: '26',
+				slug: 'radio-and-signals',
+				title: 'Radio and signals: bits in the air',
+				summary:
+					'Carrier waves, modulation, bandwidth, antennas, and how a bit becomes an electromagnetic wave and back.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Every wireless hop is a shared medium with a collision and retry cost, which is the latency a wired path does not pay.',
+			},
+			{
+				id: '27',
+				slug: 'ethernet-and-phy',
+				title: 'Ethernet and the physical layer',
+				summary:
+					'Encoding on the wire, links and PHYs, and how a frame physically moves between two ports.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The last metre is copper or fibre, and its error and retry behaviour sets the floor on a co-located link.',
+			},
+			{
+				id: '28',
+				slug: 'wifi',
+				title: 'WiFi and 802.11',
+				summary: 'Contention, the MAC, channels, and why wireless latency is bursty.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'WiFi is a shared, contended medium, so its tail latency is far worse than its average, which is fatal for anything real-time.',
+			},
+			{
+				id: '29',
+				slug: 'bluetooth',
+				title: 'Bluetooth and BLE',
+				summary: 'Pairing, piconets, the low-energy profile, and where it is used.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A short-range, low-power link whose connection interval is measured in milliseconds: fine for peripherals, useless for a fast loop.',
+			},
+			{
+				id: '30',
+				slug: 'cellular',
+				title: 'Cellular: 4G, 5G, and the radio access network',
+				summary: 'Cells, handover, the radio access network, and the latency from phone to core.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Radio access adds tens of milliseconds and varies with signal, so a mobile path is for reach, not for speed.',
+			},
+			{
+				id: '31',
+				slug: 'positioning-and-satellite',
+				title: 'GPS, satellite, and positioning',
+				summary: 'Time of flight, trilateration, and why the clock is the whole trick.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Positioning is a timing problem solved with atomic clocks, and the same time transfer underpins precise timestamping.',
+			},
+		],
+	},
 ];
