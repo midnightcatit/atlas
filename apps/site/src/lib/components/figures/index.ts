@@ -33,6 +33,26 @@ import IoLatencyChart from './IoLatencyChart.svelte';
 import IoPathFigure from './IoPathFigure.svelte';
 import DmaSchematic from './DmaSchematic.svelte';
 import InterruptVsPollingFigure from './InterruptVsPollingFigure.svelte';
+import DistributionTails from './DistributionTails.svelte';
+import RandomWalkPaths from './RandomWalkPaths.svelte';
+import MarkovChainFigure from './MarkovChainFigure.svelte';
+import McConvergence from './McConvergence.svelte';
+import Ieee754Layout from './Ieee754Layout.svelte';
+import FloatGaps from './FloatGaps.svelte';
+import CancellationError from './CancellationError.svelte';
+import KahanError from './KahanError.svelte';
+import OrderBookLadder from './OrderBookLadder.svelte';
+import SpreadChart from './SpreadChart.svelte';
+import OrderBookFlow from './OrderBookFlow.svelte';
+import PriceImpact from './PriceImpact.svelte';
+import MatchingEngineFlow from './MatchingEngineFlow.svelte';
+import FifoVsProrata from './FifoVsProrata.svelte';
+import TradeLifecycle from './TradeLifecycle.svelte';
+import ProtocolLatency from './ProtocolLatency.svelte';
+import BacktestLoop from './BacktestLoop.svelte';
+import EquityCurve from './EquityCurve.svelte';
+import LossDistribution from './LossDistribution.svelte';
+import RiskCheckPath from './RiskCheckPath.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -85,6 +105,31 @@ export const FIGURES: Record<string, Component> = {
 	'io-path': IoPathFigure,
 	dma: DmaSchematic,
 	'interrupt-vs-polling': InterruptVsPollingFigure,
+	// module 21
+	'distribution-tails': DistributionTails,
+	'random-walk-paths': RandomWalkPaths,
+	'markov-chain': MarkovChainFigure,
+	'mc-convergence': McConvergence,
+	// module 22
+	'ieee754-layout': Ieee754Layout,
+	'float-gaps': FloatGaps,
+	'cancellation-error': CancellationError,
+	'kahan-error': KahanError,
+	// module 23
+	'order-book-ladder': OrderBookLadder,
+	'spread-chart': SpreadChart,
+	'order-book-flow': OrderBookFlow,
+	'price-impact': PriceImpact,
+	// module 24
+	'matching-engine-flow': MatchingEngineFlow,
+	'fifo-vs-prorata': FifoVsProrata,
+	'trade-lifecycle': TradeLifecycle,
+	'protocol-latency': ProtocolLatency,
+	// module 25
+	'backtest-loop': BacktestLoop,
+	'equity-curve': EquityCurve,
+	'loss-distribution': LossDistribution,
+	'risk-check-path': RiskCheckPath,
 };
 
 export function figureFor(slug: string): Component | null {
