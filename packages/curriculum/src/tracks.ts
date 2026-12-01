@@ -160,7 +160,7 @@ export const tracks: Track[] = [
 				title: 'Systems programming in C and Rust',
 				summary:
 					'Manual memory, ownership, RAII, undefined behaviour, and why these two languages own the low-latency world.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The hot path is written here, so control over allocation, layout, and the generated code is the job.',
@@ -172,7 +172,7 @@ export const tracks: Track[] = [
 				title: 'Networking: from wires to sockets',
 				summary:
 					'Frames, packets, TCP and UDP, the socket API, and the latency path from NIC to application.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'Market data arrives on a socket, so the kernel path and its copies are a direct cost on every message.',
@@ -184,7 +184,7 @@ export const tracks: Track[] = [
 				title: 'The kernel network stack and kernel bypass',
 				summary:
 					'Interrupts, NAPI, copy costs, then DPDK, AF_XDP, io_uring, and RDMA. Where the microseconds hide.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'This is where the last microseconds of a receive path come from, and the reason co-located boxes run poll-mode drivers.',
@@ -196,7 +196,7 @@ export const tracks: Track[] = [
 				title: 'Compilers, linkers, and runtimes',
 				summary:
 					'Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'You cannot reason about latency without knowing what the optimizer kept, removed, or reordered, and what it is forbidden to touch.',
@@ -208,7 +208,7 @@ export const tracks: Track[] = [
 				title: 'Performance engineering',
 				summary:
 					'Profiling, perf, cache effects, false sharing, SIMD, and measuring instead of guessing.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The whole discipline in one rule: measure first, and know your counters, because intuition about the machine is usually wrong.',
@@ -230,7 +230,7 @@ export const tracks: Track[] = [
 				title: 'Measuring time',
 				summary:
 					'Monotonic clocks, the TSC, latency versus throughput, and percentiles that do not lie.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'You cannot improve a number you cannot measure, and an average latency hides the tail that actually hurts.',
@@ -242,7 +242,7 @@ export const tracks: Track[] = [
 				title: 'Lock-free data structures and the ring buffer',
 				summary:
 					'The single-producer single-consumer ring, memory ordering, cache-line padding, and why locks are not always the enemy.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The ring between stages of a trading path is the canonical lock-free structure, and getting its fencing wrong is silent data loss.',
@@ -254,7 +254,7 @@ export const tracks: Track[] = [
 				title: 'NUMA, memory pools, and allocation-free paths',
 				summary:
 					'Non-uniform memory, first touch, huge pages, and removing the allocator from the hot path.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'Touching memory that belongs to the wrong socket costs as much as a cache miss you could have avoided by placing it well.',
@@ -265,7 +265,7 @@ export const tracks: Track[] = [
 				slug: 'hardware-acceleration',
 				title: 'Hardware acceleration: FPGAs, SmartNICs, GPUs',
 				summary: 'When to move work off the CPU, and the shape of a hardware pipeline.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'The lowest-latency shops parse and filter market data in hardware, which moves the design question from software to pipeline.',
@@ -277,7 +277,7 @@ export const tracks: Track[] = [
 				title: 'The trading path: feed handlers, gateways, sequencing',
 				summary:
 					'How a market data and order path is assembled, and where each stage spends its time.',
-				languages: ['rust', 'python'],
+				languages: ['cpp', 'rust', 'python'],
 				status: 'built',
 				quantLens:
 					'This is the systems track in production form: a pipeline with a budget per stage and a clock that does not stop.',
