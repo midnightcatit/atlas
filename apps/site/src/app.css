@@ -370,3 +370,17 @@ h4 {
 	opacity: 1;
 	visibility: visible;
 }
+
+/*
+ * Layerchart draws a hover highlight over the hovered mark, filled with
+ * `var(--color-primary, currentColor)`. With no primary colour set it falls back
+ * to currentColor, which is black, so a hovered bar went solid black. Give it a
+ * site tint, and take the default black outline off the bars.
+ */
+.lc-root-container {
+	--color-primary: color-mix(in oklab, var(--signal) 38%, transparent);
+	--color-surface-content: var(--ink);
+}
+.lc-bar {
+	stroke: none;
+}
