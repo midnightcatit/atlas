@@ -18,6 +18,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `sequential_logic`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/sequential_logic
+```
+
 Python:
 
 ```bash
