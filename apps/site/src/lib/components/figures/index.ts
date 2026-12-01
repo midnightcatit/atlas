@@ -7,21 +7,39 @@ import FlipFlopSchematic from './FlipFlopSchematic.svelte';
 import SynchronizerSchematic from './SynchronizerSchematic.svelte';
 import StateMachineFigure from './StateMachineFigure.svelte';
 import ClockBudget from './ClockBudget.svelte';
+import RippleCarrySchematic from './RippleCarrySchematic.svelte';
+import MuxSchematic from './MuxSchematic.svelte';
+import TwosComplementFigure from './TwosComplementFigure.svelte';
+import FixedPointFigure from './FixedPointFigure.svelte';
+import AdderDelayChart from './AdderDelayChart.svelte';
+import ArrayMultiplierSchematic from './ArrayMultiplierSchematic.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
- * These are the real charts: hand-drawn SVG or interactive, in the site palette.
- * Mermaid stays for quick flow sketches; a figure here is the deliberate one.
+ * These are the real charts: hand-drawn SVG or layerchart, in the site palette.
+ * Mermaid stays for the occasional quick sketch; a figure here is the deliberate
+ * one, and the default. Add a new figure by dropping a component here and using
+ * its slug in the content.
  */
 export const FIGURES: Record<string, Component> = {
+	// module 00
 	'full-adder': FullAdderExplorer,
+	'ripple-carry': RippleCarrySchematic,
+	// module 01
 	karnaugh: KarnaughMap,
+	mux: MuxSchematic,
+	// module 02
 	'flip-flop-timing': SequentialTiming,
 	'latch-schematic': LatchSchematic,
 	'flip-flop-schematic': FlipFlopSchematic,
 	synchronizer: SynchronizerSchematic,
 	'state-machine': StateMachineFigure,
 	'clock-budget': ClockBudget,
+	// module 03
+	'twos-complement': TwosComplementFigure,
+	'fixed-point': FixedPointFigure,
+	'adder-delay': AdderDelayChart,
+	'array-multiplier': ArrayMultiplierSchematic,
 };
 
 export function figureFor(slug: string): Component | null {
