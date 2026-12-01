@@ -175,6 +175,24 @@ export const GLOSSARY: Record<string, string> = {
 		'The rules for a function call: which registers pass arguments, which return values, and which the callee must preserve.',
 	'stack frame':
 		'The block of stack a function uses for its locals, saved registers, and return address.',
+	'memory hierarchy':
+		'The ladder of storage from the registers to the SSD, each level larger and slower than the one above it, so a load walks down only as far as it must.',
+	'cache hit':
+		'A memory access that finds its data already in the cache, so the core never waits on the slower levels below.',
+	index:
+		'The middle bits of an address, used to pick which set in the cache a line can live in.',
+	tag:
+		'The top bits of an address, stored with a cached line and compared on every access to confirm the right block is present.',
+	'working set':
+		'The slice of memory a program is actively using over a short window of time. When it outgrows a cache level, that level stops helping.',
+	'direct-mapped':
+		'A cache with one line per set, so each address has exactly one place it can go and two addresses can force each other out.',
+	associativity:
+		'How many lines each set of a cache holds. More ways mean fewer collisions and more comparators, up to the point where the gains flatten out.',
+	'lru':
+		'Least recently used: a replacement policy that evicts the line untouched for the longest, on the guess that the past is a guide to the near future.',
+	stall:
+		'A cycle or cycles in which the core can do no useful work, often because it is waiting on a value from a slower level of memory.',
 };
 
 export function define(term: string): string | null {

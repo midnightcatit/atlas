@@ -86,8 +86,8 @@ export const tracks: Track[] = [
 				title: 'The memory hierarchy: caches, locality, the latency gap',
 				summary:
 					'The gap between a register and DRAM, caches as the fix, locality, associativity, replacement, and the numbers that define performance work.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The single most useful table in the field: if a cache miss costs a hundred cycles and a branch a fraction of that, layout beats cleverness.',
 			},

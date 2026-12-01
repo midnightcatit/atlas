@@ -21,6 +21,10 @@ import PipelineDiagram from './PipelineDiagram.svelte';
 import PipelineExplorer from './PipelineExplorer.svelte';
 import PipelineDepthChart from './PipelineDepthChart.svelte';
 import BranchPredictor from './BranchPredictor.svelte';
+import MemoryHierarchyFigure from './MemoryHierarchyFigure.svelte';
+import CacheGeometryFigure from './CacheGeometryFigure.svelte';
+import CacheSimulator from './CacheSimulator.svelte';
+import LocalityChart from './LocalityChart.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -58,6 +62,11 @@ export const FIGURES: Record<string, Component> = {
 	'pipeline-explorer': PipelineExplorer,
 	'pipeline-depth': PipelineDepthChart,
 	'branch-predictor': BranchPredictor,
+	// module 06
+	'memory-hierarchy': MemoryHierarchyFigure,
+	'cache-geometry': CacheGeometryFigure,
+	'cache-simulator': CacheSimulator,
+	locality: LocalityChart,
 };
 
 export function figureFor(slug: string): Component | null {
