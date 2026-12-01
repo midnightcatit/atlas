@@ -33,6 +33,12 @@ cd rust
 cargo test
 ```
 
+C++:
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/numa_memory_pools
+```
+
 Python:
 
 ```bash
