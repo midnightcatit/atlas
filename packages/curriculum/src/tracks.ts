@@ -49,6 +49,7 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '03',
+				lab: '03-number-systems',
 				slug: 'arithmetic-circuits',
 				title: 'Number systems and arithmetic circuits',
 				summary:
@@ -60,6 +61,7 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '04',
+				lab: '04-isa',
 				slug: 'instruction-set-architecture',
 				title: "Instruction set architecture: the machine's contract",
 				summary:
@@ -71,6 +73,7 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '05',
+				lab: '05-pipeline',
 				slug: 'microarchitecture',
 				title: 'Microarchitecture: pipelines, hazards, out of order',
 				summary:
@@ -82,6 +85,7 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '06',
+				lab: '06-cache',
 				slug: 'memory-hierarchy',
 				title: 'The memory hierarchy: caches, locality, the latency gap',
 				summary:
@@ -93,6 +97,7 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '07',
+				lab: '07-vm',
 				slug: 'virtual-memory',
 				title: 'Virtual memory: pages, TLB, protection',
 				summary:
@@ -104,6 +109,7 @@ export const tracks: Track[] = [
 			},
 			{
 				id: '08',
+				lab: '08-io',
 				slug: 'storage-and-io',
 				title: 'Storage and I/O: disks, SSDs, DMA, buses',
 				summary:
