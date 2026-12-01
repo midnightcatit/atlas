@@ -17,6 +17,10 @@ import IsaEncodingFigure from './IsaEncodingFigure.svelte';
 import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
 import AddressingModesFigure from './AddressingModesFigure.svelte';
 import InstructionMixFigure from './InstructionMixFigure.svelte';
+import AddressTranslationFigure from './AddressTranslationFigure.svelte';
+import PageWalkFigure from './PageWalkFigure.svelte';
+import TlbCoverageChart from './TlbCoverageChart.svelte';
+import PageTableExplorer from './PageTableExplorer.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -49,6 +53,11 @@ export const FIGURES: Record<string, Component> = {
 	'programmers-model': ProgrammersModelFigure,
 	'addressing-modes': AddressingModesFigure,
 	'instruction-mix': InstructionMixFigure,
+	// module 07
+	'address-translation': AddressTranslationFigure,
+	'page-walk': PageWalkFigure,
+	'tlb-coverage': TlbCoverageChart,
+	'page-table-explorer': PageTableExplorer,
 };
 
 export function figureFor(slug: string): Component | null {
