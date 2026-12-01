@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { fade } from 'svelte/transition';
 	import { tracks } from '@m2m/curriculum';
 	import { page } from '$app/state';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
@@ -50,7 +51,9 @@
 	</aside>
 
 	<main class="content">
-		{@render children()}
+		{#key path}
+			<div in:fade={{ duration: 180 }}>{@render children()}</div>
+		{/key}
 	</main>
 </div>
 

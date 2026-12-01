@@ -384,3 +384,47 @@ h4 {
 .lc-bar {
 	stroke: none;
 }
+
+/*
+ * Motion. Quiet and purposeful: figures and cards rise in on load, links and
+ * buttons ease their colour, flow nodes and edges fade as the graph changes, and
+ * navigation cross-fades through the View Transitions API where it is supported.
+ * Everything here is cancelled by the prefers-reduced-motion block above.
+ */
+@keyframes reveal {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+figure,
+.card,
+.lens,
+.plain {
+	animation: reveal 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+a,
+button {
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease,
+		border-color 0.15s ease;
+}
+
+:where(.svelte-flow__node, .svelte-flow__edge) {
+	transition: opacity 0.25s ease;
+}
+
+@view-transition {
+	navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.18s;
+}
