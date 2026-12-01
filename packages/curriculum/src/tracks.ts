@@ -1,0 +1,333 @@
+import type { Track } from './types';
+
+/**
+ * The spine, bottom up. A module assumes the ones above it. `level` is the band
+ * a track belongs to, and the order of the array is the dependency order the
+ * site renders. Add a topic here first; the map, nav, and progress follow.
+ */
+export const tracks: Track[] = [
+	{
+		id: 'track-0',
+		slug: 'foundations',
+		index: 0,
+		title: 'Foundations',
+		level: 'foundations',
+		lede: 'The ground floor. A bit as a voltage, a gate as a switch, and how switches compose into something that computes. Everything above rests here, so a gap here shows up everywhere.',
+		modules: [
+			{
+				id: '00',
+				slug: 'bits-and-gates',
+				title: 'Bits and gates: from a switch to a working machine',
+				summary:
+					'How a voltage becomes a bit, how transistors become gates, and how gates compose into an adder and a latch that holds state.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Every latency number you will ever quote is counts of these switching events at a clock, so the clock period and the gate delay set the floor.',
+			},
+			{
+				id: '01',
+				slug: 'combinational-logic',
+				title: 'Boolean algebra and combinational logic',
+				summary:
+					'Truth tables, simplification, decoders and multiplexers, and why a circuit with no clock is just a function.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The decision logic in a matching rule or a risk check is combinational logic, and its depth sets how late in the cycle it can resolve.',
+			},
+			{
+				id: '02',
+				slug: 'sequential-logic',
+				title: 'Sequential logic: clocks, latches, flip-flops, state machines',
+				summary:
+					'Feedback, why a clock exists, setup and hold, metastability, and finite state machines as the skeleton of control.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A protocol state machine in a feed handler is a clocked FSM, and a missed timing constraint is a dropped message under load.',
+			},
+			{
+				id: '03',
+				slug: 'arithmetic-circuits',
+				title: 'Number systems and arithmetic circuits',
+				summary:
+					"Two's complement, overflow, fixed point, adders, comparators, and multipliers. How arithmetic is actually built.",
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Pricing and position math is integer and fixed point on the fast path, and knowing where overflow bites is the difference between a check and a bug.',
+			},
+			{
+				id: '04',
+				slug: 'instruction-set-architecture',
+				title: "Instruction set architecture: the machine's contract",
+				summary:
+					'Registers, the ISA as an interface, addressing modes, and the split between what the ISA promises and how it is implemented.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The ISA decides what is cheap: a load, a branch, an atomic. Latency work is steering the compiler to the cheap instructions.',
+			},
+			{
+				id: '05',
+				slug: 'microarchitecture',
+				title: 'Microarchitecture: pipelines, hazards, out of order',
+				summary:
+					'Fetch, decode, execute, the pipeline, hazards, forwarding, branch prediction, speculation, and why IPC is not clock speed.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A mispredicted branch on a hot path costs more than the arithmetic around it, which is why branchless code shows up in tight loops.',
+			},
+			{
+				id: '06',
+				slug: 'memory-hierarchy',
+				title: 'The memory hierarchy: caches, locality, the latency gap',
+				summary:
+					'The gap between a register and DRAM, caches as the fix, locality, associativity, replacement, and the numbers that define performance work.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The single most useful table in the field: if a cache miss costs a hundred cycles and a branch a fraction of that, layout beats cleverness.',
+			},
+			{
+				id: '07',
+				slug: 'virtual-memory',
+				title: 'Virtual memory: pages, TLB, protection',
+				summary:
+					'Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Page faults and TLB misses on a hot path are outages, which is why latency systems pre-fault, pin memory, and use huge pages.',
+			},
+			{
+				id: '08',
+				slug: 'storage-and-io',
+				title: 'Storage and I/O: disks, SSDs, DMA, buses',
+				summary:
+					'Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Any path that touches a device is orders of magnitude slower than one that does not, so the first move is always to keep it off the hot path.',
+			},
+		],
+	},
+	{
+		id: 'track-1',
+		slug: 'systems',
+		index: 1,
+		title: 'Systems',
+		level: 'systems',
+		lede: 'The machine with an operating system and a network on top. This is where the abstractions you use every day actually live, and where their costs are set.',
+		modules: [
+			{
+				id: '09',
+				slug: 'operating-system',
+				title: 'The operating system: processes, threads, scheduling, syscalls',
+				summary:
+					'The kernel boundary, context switches, the scheduler, and what a system call really costs.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A scheduler preemption on a latency thread is a spike, which is why trading processes pin cores and avoid the kernel on the hot path.',
+			},
+			{
+				id: '10',
+				slug: 'concurrency-and-memory-model',
+				title: 'Concurrency and the memory model',
+				summary:
+					'Threads, data races, atomics, fences, the C++ and Rust memory models, and what happens-before buys you.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A lock-free queue between a feed thread and a strategy thread is only correct if the ordering is right, and the bug is invisible in tests.',
+			},
+			{
+				id: '11',
+				slug: 'systems-programming',
+				title: 'Systems programming in C and Rust',
+				summary:
+					'Manual memory, ownership, RAII, undefined behaviour, and why these two languages own the low-latency world.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The hot path is written here, so control over allocation, layout, and the generated code is the job.',
+			},
+			{
+				id: '12',
+				slug: 'networking',
+				title: 'Networking: from wires to sockets',
+				summary:
+					'Frames, packets, TCP and UDP, the socket API, and the latency path from NIC to application.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Market data arrives on a socket, so the kernel path and its copies are a direct cost on every message.',
+			},
+			{
+				id: '13',
+				slug: 'kernel-bypass',
+				title: 'The kernel network stack and kernel bypass',
+				summary:
+					'Interrupts, NAPI, copy costs, then DPDK, AF_XDP, io_uring, and RDMA. Where the microseconds hide.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'This is where the last microseconds of a receive path come from, and the reason co-located boxes run poll-mode drivers.',
+			},
+			{
+				id: '14',
+				slug: 'compilers-and-runtimes',
+				title: 'Compilers, linkers, and runtimes',
+				summary:
+					'Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'You cannot reason about latency without knowing what the optimizer kept, removed, or reordered, and what it is forbidden to touch.',
+			},
+			{
+				id: '15',
+				slug: 'performance-engineering',
+				title: 'Performance engineering',
+				summary:
+					'Profiling, perf, cache effects, false sharing, SIMD, and measuring instead of guessing.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The whole discipline in one rule: measure first, and know your counters, because intuition about the machine is usually wrong.',
+			},
+		],
+	},
+	{
+		id: 'track-2',
+		slug: 'low-latency',
+		index: 2,
+		title: 'Low-latency systems',
+		level: 'low-latency',
+		lede: 'The systems track pointed at a hard deadline. These topics are quant-native, but they are systems problems first: data structures, memory placement, and hardware.',
+		modules: [
+			{
+				id: '16',
+				slug: 'measuring-time',
+				title: 'Measuring time',
+				summary:
+					'Monotonic clocks, the TSC, latency versus throughput, and percentiles that do not lie.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'You cannot improve a number you cannot measure, and an average latency hides the tail that actually hurts.',
+			},
+			{
+				id: '17',
+				slug: 'lock-free-ring-buffer',
+				title: 'Lock-free data structures and the ring buffer',
+				summary:
+					'The single-producer single-consumer ring, memory ordering, cache-line padding, and why locks are not always the enemy.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The ring between stages of a trading path is the canonical lock-free structure, and getting its fencing wrong is silent data loss.',
+			},
+			{
+				id: '18',
+				slug: 'numa-and-memory-pools',
+				title: 'NUMA, memory pools, and allocation-free paths',
+				summary:
+					'Non-uniform memory, first touch, huge pages, and removing the allocator from the hot path.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Touching memory that belongs to the wrong socket costs as much as a cache miss you could have avoided by placing it well.',
+			},
+			{
+				id: '19',
+				slug: 'hardware-acceleration',
+				title: 'Hardware acceleration: FPGAs, SmartNICs, GPUs',
+				summary:
+					'When to move work off the CPU, and the shape of a hardware pipeline.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The lowest-latency shops parse and filter market data in hardware, which moves the design question from software to pipeline.',
+			},
+			{
+				id: '20',
+				slug: 'trading-path',
+				title: 'The trading path: feed handlers, gateways, sequencing',
+				summary:
+					'How a market data and order path is assembled, and where each stage spends its time.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'This is the systems track in production form: a pipeline with a budget per stage and a clock that does not stop.',
+			},
+		],
+	},
+	{
+		id: 'track-3',
+		slug: 'quant',
+		index: 3,
+		title: 'Quant foundations',
+		level: 'quant',
+		lede: 'The lens at the end. These are the models and mechanisms the trading side is written in, kept last so the systems underneath are already in place.',
+		modules: [
+			{
+				id: '21',
+				slug: 'probability-and-stochastic-processes',
+				title: 'Probability and stochastic processes',
+				summary: 'The tools the rest of quant is written in, motivated by prices.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Every signal is a claim about a distribution, and the hard part is that the distribution moves.',
+			},
+			{
+				id: '22',
+				slug: 'numerical-methods',
+				title: 'Numerical methods and floating point',
+				summary:
+					'IEEE 754, error, stability, and why the naive formula is often the wrong one.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Two formulas that are equal on paper are not equal in binary, and the gap shows up as a wrong price at the worst time.',
+			},
+			{
+				id: '23',
+				slug: 'market-microstructure',
+				title: 'Market microstructure and order books',
+				summary:
+					'The limit order book, the matching rules, and the mechanics behind a quoted price.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The order book is the data structure the whole business reads, and its update rules are a systems problem as much as an economics one.',
+			},
+			{
+				id: '24',
+				slug: 'matching-engines',
+				title: 'Matching engines and exchange protocols',
+				summary:
+					'How an exchange matches, the wire protocols, and what a co-located participant actually talks to.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Knowing the match algorithm and the protocol is knowing exactly what your order will do and how long the round trip is.',
+			},
+			{
+				id: '25',
+				slug: 'backtesting-and-execution',
+				title: 'Backtesting, execution, and risk systems',
+				summary: 'Turning a signal into orders without fooling yourself.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A backtest that ignores queue position, latency, and fees is a story, and the systems track is what keeps it honest.',
+			},
+		],
+	},
+];

@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+dist/
+build/
+.svelte-kit/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+
+# Rust
+target/
+
+# Python
+__pycache__/
+.venv/
+*.pyc
