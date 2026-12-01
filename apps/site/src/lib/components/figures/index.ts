@@ -57,6 +57,26 @@ import PerfWorkflowFigure from './PerfWorkflowFigure.svelte';
 import StrideEffectsChart from './StrideEffectsChart.svelte';
 import FalseSharingFigure from './FalseSharingFigure.svelte';
 import SimdSpeedupChart from './SimdSpeedupChart.svelte';
+import ClockSourcesFigure from './ClockSourcesFigure.svelte';
+import LatencyHistogram from './LatencyHistogram.svelte';
+import PercentileCurve from './PercentileCurve.svelte';
+import MeasurementLoop from './MeasurementLoop.svelte';
+import RingBufferSchematic from './RingBufferSchematic.svelte';
+import SpscSequenceFigure from './SpscSequenceFigure.svelte';
+import FalseSharingSchematic from './FalseSharingSchematic.svelte';
+import ThroughputCompare from './ThroughputCompare.svelte';
+import NumaTopologyFigure from './NumaTopologyFigure.svelte';
+import FirstTouchFigure from './FirstTouchFigure.svelte';
+import NumaLatencyChart from './NumaLatencyChart.svelte';
+import MemoryPoolFigure from './MemoryPoolFigure.svelte';
+import AcceleratorTaxonomyFigure from './AcceleratorTaxonomyFigure.svelte';
+import FpgaPipelineFigure from './FpgaPipelineFigure.svelte';
+import BatchLatencyChart from './BatchLatencyChart.svelte';
+import DeviceTimeline from './DeviceTimeline.svelte';
+import TradingPathFigure from './TradingPathFigure.svelte';
+import FeedPipelineFigure from './FeedPipelineFigure.svelte';
+import StageBudgetChart from './StageBudgetChart.svelte';
+import SequenceGap from './SequenceGap.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -140,6 +160,31 @@ export const FIGURES: Record<string, Component> = {
 	'stride-effects': StrideEffectsChart,
 	'false-sharing': FalseSharingFigure,
 	'simd-speedup': SimdSpeedupChart,
+	// module 16
+	'clock-sources': ClockSourcesFigure,
+	'latency-histogram': LatencyHistogram,
+	'percentile-curve': PercentileCurve,
+	'measurement-loop': MeasurementLoop,
+	// module 17
+	'ring-buffer': RingBufferSchematic,
+	'spsc-sequence': SpscSequenceFigure,
+	'false-sharing': FalseSharingSchematic,
+	'throughput-compare': ThroughputCompare,
+	// module 18
+	'numa-topology': NumaTopologyFigure,
+	'first-touch': FirstTouchFigure,
+	'numa-latency': NumaLatencyChart,
+	'memory-pool': MemoryPoolFigure,
+	// module 19
+	'accelerator-taxonomy': AcceleratorTaxonomyFigure,
+	'fpga-pipeline': FpgaPipelineFigure,
+	'batch-latency': BatchLatencyChart,
+	'device-timeline': DeviceTimeline,
+	// module 20
+	'trading-path': TradingPathFigure,
+	'feed-pipeline': FeedPipelineFigure,
+	'stage-budget': StageBudgetChart,
+	'sequence-gap': SequenceGap,
 };
 
 export function figureFor(slug: string): Component | null {
