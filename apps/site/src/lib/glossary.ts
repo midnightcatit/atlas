@@ -75,6 +75,55 @@ export const GLOSSARY: Record<string, string> = {
 		'A processor that runs instructions as their inputs become ready, not strictly in program order.',
 	'speculation':
 		'A processor guessing the outcome of a branch and running ahead, discarding the work if the guess was wrong.',
+	'instruction fetch':
+		'The pipeline stage that reads the next instruction from memory, at the address in the program counter.',
+	'instruction decode':
+		'The pipeline stage that reads the instruction fields and works out which operation and registers it names.',
+	execute:
+		'The pipeline stage that does the arithmetic or logic, and works out the address for a load or store.',
+	'write back':
+		'The last pipeline stage, which writes a result into the register file.',
+	'pipelining':
+		'Overlapping the stages of many instructions so a new one starts before the last has finished.',
+	'data hazard':
+		'A need to read a value that an earlier instruction still in the pipeline has not written yet.',
+	'load-use hazard':
+		'A data hazard where an instruction needs a value a load has not yet brought back from memory, so it costs a stall even with forwarding.',
+	'control hazard':
+		'A hazard from a branch: the next instruction to fetch depends on a branch whose outcome is not known yet.',
+	'structural hazard':
+		'A hazard from two instructions wanting the same hardware in one cycle, such as one memory port for both a fetch and a load.',
+	'operand forwarding':
+		'Wiring a result from a later pipeline stage straight to the stage that needs it, so the value skips the trip through the register file.',
+	bypassing: 'See operand forwarding.',
+	'pipeline stall':
+		'Holding the front of the pipeline for a cycle so a later instruction waits for a value to be ready.',
+	bubble:
+		'A do-nothing slot inserted into the pipeline during a stall. It carries no work but still costs a cycle.',
+	'branch prediction':
+		'Guessing a branch outcome before it is computed, so the pipeline keeps fetching instead of waiting.',
+	'branch predictor':
+		'The circuit that makes the branch guess and tracks how it has gone, often a small table of counters indexed by branch address.',
+	'branch misprediction':
+		'A wrong branch guess. The speculatively run work is thrown away and the correct path restarts, costing the fetch-to-execute distance in cycles.',
+	'saturating counter':
+		'A small counter that steps one toward taken or not-taken per outcome and stops at the ends. Two bits give four states.',
+	superscalar:
+		'A processor that can fetch, decode, and issue more than one instruction in a cycle.',
+	'in-order':
+		'Running instructions strictly in program order, one after another.',
+	'instruction-level parallelism':
+		'Independent instructions a processor can overlap or run at once, which is what the pipeline and an out-of-order core exploit.',
+	cpi:
+		'Cycles per instruction: how many clock cycles each instruction costs on average. The reciprocal of IPC.',
+	'register renaming':
+		'Mapping the few architectural registers onto a larger pool of physical ones, so independent uses of one register name stop looking dependent.',
+	'reorder buffer':
+		'A queue that holds in-flight instructions and retires their results in program order, so an out-of-order core still commits in order.',
+	branchless:
+		'Code that computes both sides of a condition and selects, instead of branching, so there is no guess to mispredict.',
+	'misprediction penalty':
+		'The cycles lost to a wrong branch guess, roughly the distance from fetch to execute.',
 	'cache miss':
 		'A memory read that is not in the cache, so the CPU must wait for a slower level of memory.',
 	'write-back':
