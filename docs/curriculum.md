@@ -66,3 +66,24 @@ The layers below the wire: how a bit becomes an electromagnetic wave and comes b
 | 29 | Bluetooth and BLE | Pairing, piconets, the low-energy profile, and where it is used. |
 | 30 | Cellular: 4G, 5G, and the radio access network | Cells, handover, the radio access network, and the latency from phone to core. |
 | 31 | GPS, satellite, and positioning | Time of flight, trilateration, and why the clock is the whole trick. |
+
+## Track 5: Software engineering
+
+The other half of building software: the ideas and tools that are not about the machine but about the code. Algorithms, design, testing, data, distribution, security, and running a service. This track turns "understand computers" into "build anything". These modules are being written.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 32 | Algorithms and data structures | Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure. |
+| 33 | Complexity and the cost of code | Big O, the cost model, amortised analysis, and the constant when n is small. |
+| 34 | Software design: abstraction, modules, interfaces | Decomposition, coupling and cohesion, and the patterns that keep a system changeable. |
+| 35 | Testing and correctness | Unit, property, and integration tests, fuzzing, and how to trust the code. |
+| 36 | Version control, builds, and dependencies | Git, branching, reproducible builds, and CI. |
+| 37 | Databases and data modeling | The relational model, indexes, transactions, and where to use a store that is not relational. |
+| 38 | Distributed systems | Consistency, replication, partitioning, consensus, and idempotency. |
+| 39 | Security and cryptography | Hashing, symmetric and asymmetric crypto, TLS, auth, and the bugs that leak data. |
+| 40 | Web, APIs, and protocols | HTTP, REST, gRPC, GraphQL, sessions and tokens. |
+| 41 | Operating a service | Deploy, observability, SLOs, incidents, and on-call. |
+
+## Build it
+
+Guided, end-to-end projects that tie the spine together: a URL shortener, a key-value store, a tiny compiler, a matching engine, and an inference service. Each one pulls in several modules and produces a running thing you understand from the wire up. The list lives in `packages/curriculum/src/projects.ts`.

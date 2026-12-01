@@ -430,4 +430,122 @@ export const tracks: Track[] = [
 			},
 		],
 	},
+	{
+		id: 'track-5',
+		slug: 'software',
+		index: 5,
+		title: 'Software engineering',
+		level: 'systems',
+		lede: 'The other half of building software: the ideas and tools that are not about the machine but about the code. Algorithms, design, testing, data, distribution, security, and how to run a service. This track turns "understand computers" into "build anything".',
+		modules: [
+			{
+				id: '32',
+				slug: 'algorithms-and-data-structures',
+				title: 'Algorithms and data structures',
+				summary:
+					'Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure for the job.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The wrong structure turns a linear walk into a quadratic crawl, and on a hot path that is the whole budget.',
+			},
+			{
+				id: '33',
+				slug: 'complexity',
+				title: 'Complexity and the cost of code',
+				summary:
+					'Big O, the cost model behind it, amortised analysis, and why the constant matters when n is small.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Complexity is the first-order question; after that the constant and the cache behaviour decide.',
+			},
+			{
+				id: '34',
+				slug: 'software-design',
+				title: 'Software design: abstraction, modules, interfaces',
+				summary:
+					'Decomposition, interfaces, coupling and cohesion, and the patterns that keep a system changeable.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A system you cannot change is a system you cannot make fast, so design is a performance concern too.',
+			},
+			{
+				id: '35',
+				slug: 'testing-and-correctness',
+				title: 'Testing and correctness',
+				summary:
+					'Unit, property, and integration tests, fuzzing, and how to be confident the code is right.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A latency bug is found by a test that runs the path, not by staring at it, so correctness work is the base of the fast path.',
+			},
+			{
+				id: '36',
+				slug: 'version-control-and-builds',
+				title: 'Version control, builds, and dependencies',
+				summary:
+					'Git, branching, reproducible builds, package management, and the CI that ties them together.',
+				languages: [],
+				status: 'stub',
+				quantLens: 'A build you cannot reproduce is a benchmark you cannot trust.',
+			},
+			{
+				id: '37',
+				slug: 'databases',
+				title: 'Databases and data modeling',
+				summary:
+					'The relational model, indexes, transactions, normalization, and where to reach for a store that is not relational.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The data model decides the query plan, and the query plan decides the latency, long before any tuning.',
+			},
+			{
+				id: '38',
+				slug: 'distributed-systems',
+				title: 'Distributed systems',
+				summary:
+					'Consistency, replication, partitioning, consensus, idempotency, and the failure modes a network introduces.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A distributed system trades latency for a guarantee, and the guarantee is the thing you are actually buying.',
+			},
+			{
+				id: '39',
+				slug: 'security-and-cryptography',
+				title: 'Security and cryptography',
+				summary:
+					'Hashing, symmetric and asymmetric crypto, TLS, authentication, and the classes of bug that leak data.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A trade is a security event, and a broken auth path is a release blocker, not a backlog item.',
+			},
+			{
+				id: '40',
+				slug: 'web-and-apis',
+				title: 'Web, APIs, and protocols',
+				summary: 'HTTP, REST, gRPC, GraphQL, sessions and tokens, and how a client and server agree.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The API is the contract with the outside world, and its shape sets the latency of every call.',
+			},
+			{
+				id: '41',
+				slug: 'operating-a-service',
+				title: 'Operating a service',
+				summary:
+					'Deploy, observability, SLOs, incidents, and the on-call reality of running software for other people.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The p99 you promise is the p99 someone will notice, and observability is how you find out before they do.',
+			},
+		],
+	},
 ];
