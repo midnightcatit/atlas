@@ -121,6 +121,26 @@ import GnssSegmentsFigure from './GnssSegmentsFigure.svelte';
 import PseudorangeTimingFigure from './PseudorangeTimingFigure.svelte';
 import GpsTrilaterationFigure from './GpsTrilaterationFigure.svelte';
 import GnssAccuracyChart from './GnssAccuracyChart.svelte';
+import QueryPlanFigure from './QueryPlanFigure.svelte';
+import BtreePage from './BtreePage.svelte';
+import IndexCostChart from './IndexCostChart.svelte';
+import StorageFamiliesFigure from './StorageFamiliesFigure.svelte';
+import ReplicationTopologyFigure from './ReplicationTopologyFigure.svelte';
+import RaftElectionFigure from './RaftElectionFigure.svelte';
+import QuorumBars from './QuorumBars.svelte';
+import HashingRingFigure from './HashingRingFigure.svelte';
+import TlsHandshakeFigure from './TlsHandshakeFigure.svelte';
+import BlockCipherRound from './BlockCipherRound.svelte';
+import HashAttackCost from './HashAttackCost.svelte';
+import KeyExchangeFigure from './KeyExchangeFigure.svelte';
+import HttpRequestPathFigure from './HttpRequestPathFigure.svelte';
+import HttpVersionsChart from './HttpVersionsChart.svelte';
+import RestVsRpcFigure from './RestVsRpcFigure.svelte';
+import StatusCodesFigure from './StatusCodesFigure.svelte';
+import DeployPipelineFigure from './DeployPipelineFigure.svelte';
+import GoldenSignalsFigure from './GoldenSignalsFigure.svelte';
+import SloErrorBudget from './SloErrorBudget.svelte';
+import CanaryRollout from './CanaryRollout.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -283,6 +303,31 @@ export const FIGURES: Record<string, Component> = {
 	'pseudorange-timing': PseudorangeTimingFigure,
 	'gps-trilateration': GpsTrilaterationFigure,
 	'gnss-accuracy': GnssAccuracyChart,
+	// module 37
+	'query-plan': QueryPlanFigure,
+	'btree-page': BtreePage,
+	'index-cost': IndexCostChart,
+	'storage-families': StorageFamiliesFigure,
+	// module 38
+	'replication-topology': ReplicationTopologyFigure,
+	'raft-election': RaftElectionFigure,
+	'quorum-bars': QuorumBars,
+	'hashing-ring': HashingRingFigure,
+	// module 39
+	'tls-handshake': TlsHandshakeFigure,
+	'block-cipher-round': BlockCipherRound,
+	'hash-attack-cost': HashAttackCost,
+	'key-exchange': KeyExchangeFigure,
+	// module 40
+	'http-request-path': HttpRequestPathFigure,
+	'http-versions': HttpVersionsChart,
+	'rest-vs-rpc': RestVsRpcFigure,
+	'status-codes': StatusCodesFigure,
+	// module 41
+	'deploy-pipeline': DeployPipelineFigure,
+	'golden-signals': GoldenSignalsFigure,
+	'slo-error-budget': SloErrorBudget,
+	'canary-rollout': CanaryRollout,
 };
 
 export function figureFor(slug: string): Component | null {
