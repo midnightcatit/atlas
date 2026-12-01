@@ -440,56 +440,61 @@ export const tracks: Track[] = [
 		modules: [
 			{
 				id: '32',
+				lab: '32-algorithms',
 				slug: 'algorithms-and-data-structures',
 				title: 'Algorithms and data structures',
 				summary:
 					'Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure for the job.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The wrong structure turns a linear walk into a quadratic crawl, and on a hot path that is the whole budget.',
 			},
 			{
 				id: '33',
+				lab: '33-complexity',
 				slug: 'complexity',
 				title: 'Complexity and the cost of code',
 				summary:
 					'Big O, the cost model behind it, amortised analysis, and why the constant matters when n is small.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Complexity is the first-order question; after that the constant and the cache behaviour decide.',
 			},
 			{
 				id: '34',
+				lab: '34-software-design',
 				slug: 'software-design',
 				title: 'Software design: abstraction, modules, interfaces',
 				summary:
 					'Decomposition, interfaces, coupling and cohesion, and the patterns that keep a system changeable.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A system you cannot change is a system you cannot make fast, so design is a performance concern too.',
 			},
 			{
 				id: '35',
+				lab: '35-testing',
 				slug: 'testing-and-correctness',
 				title: 'Testing and correctness',
 				summary:
 					'Unit, property, and integration tests, fuzzing, and how to be confident the code is right.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A latency bug is found by a test that runs the path, not by staring at it, so correctness work is the base of the fast path.',
 			},
 			{
 				id: '36',
+				lab: '36-version-control',
 				slug: 'version-control-and-builds',
 				title: 'Version control, builds, and dependencies',
 				summary:
 					'Git, branching, reproducible builds, package management, and the CI that ties them together.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens: 'A build you cannot reproduce is a benchmark you cannot trust.',
 			},
 			{
