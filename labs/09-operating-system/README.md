@@ -33,6 +33,12 @@ cd rust
 cargo test
 ```
 
+C++ (C++20, standard library only; target `scheduler`):
+
+```bash
+cmake -S cpp -B cpp/build && cmake --build cpp/build && ./cpp/build/scheduler
+```
+
 Python:
 
 ```bash
