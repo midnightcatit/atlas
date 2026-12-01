@@ -3,6 +3,7 @@
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
 	import { waveformPath } from '$lib/viz/waveform';
 	import { trackColor } from '$lib/tokens';
+	import TrackProgressFigure from '$lib/components/figures/TrackProgressFigure.svelte';
 
 	const built = allModules.filter((m) => m.status === 'built').length;
 	const total = allModules.length;
@@ -56,6 +57,8 @@
 		<a class="start" href="/foundations/bits-and-gates">Start at 00: bits and gates →</a>
 	</div>
 </section>
+
+<TrackProgressFigure />
 
 <section class="map" aria-label="Curriculum map">
 	{#each tracks as track (track.id)}
