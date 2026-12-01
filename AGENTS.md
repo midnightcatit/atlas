@@ -48,6 +48,8 @@ Two readability conventions are built into the same pipeline, and both are expec
 
 Aim for depth and breadth of visuals: most concepts deserve at least one diagram, and the ones with a mechanism worth playing with deserve an interactive chart under `apps/site/src/lib/components/viz/`.
 
+- **Figures.** `:::figure[slug]` on its own line places a custom figure from `apps/site/src/lib/components/figures` in the prose. These are the real charts: hand-drawn SVG or layerchart in the site palette. Use mermaid for a quick flow sketch, and a figure when the mechanism deserves a deliberate diagram or an interactive chart.
+
 ## Writing rules (every user-facing string)
 
 All text a person can read (page prose, chart labels, empty states, errors) must read as human-written. Follow the `human-writing` skill.

@@ -8,10 +8,13 @@ import { define } from './glossary';
  * static. Content is authored in this repo, so it is trusted and rendered without
  * sanitizing.
  *
- * Two conveniences are built in for readability:
+ * Conventions built in for readability:
  * - `[[term]]` or `[[term|shown]]` becomes an inline popover with a plain-English
  *   definition from the glossary.
  * - `:::plain[Title]` ... `:::` becomes a plain-terms callout.
+ * - `:::figure[slug]` on its own line becomes a custom figure component, chosen by
+ *   slug from `$lib/components/figures`. This is how the real, hand-drawn and
+ *   interactive charts are placed in the prose.
  * Fenced `mermaid` blocks become `<div class="mermaid">` for the client to draw.
  */
 const files = import.meta.glob('../content/*.md', {
@@ -58,6 +61,24 @@ marked.use({
 	},
 });
 
+/** A run of rendered prose, or a slot for a custom figure. */
+export type Segment = { kind: 'html'; html: string } | { kind: 'figure'; slug: string };
+
+/** Split rendered html on the `<!--figure:slug-->` markers into ordered segments. */
+function splitFigures(html: string): Segment[] {
+	const parts = html.split(/<!--figure:([a-z0-9-]+)-->/);
+	const segments: Segment[] = [];
+	for (let i = 0; i < parts.length; i++) {
+		const part = parts[i] ?? '';
+		if (i % 2 === 0) {
+			if (part.trim()) segments.push({ kind: 'html', html: part });
+		} else {
+			segments.push({ kind: 'figure', slug: part });
+		}
+	}
+	return segments;
+}
+
 function rawFor(id: string): string | null {
 	const entry = Object.entries(files).find(([path]) => path.endsWith(`/${id}.md`));
 	return entry ? entry[1] : null;
@@ -65,7 +86,10 @@ function rawFor(id: string): string | null {
 
 export interface Doc {
 	meta: DocMeta;
+	/** The whole rendered body, figures included as their marker comments. */
 	html: string;
+	/** The body split into prose runs and figure slots, in order. */
+	segments: Segment[];
 }
 
 /** Parse and render a module's content, or null when it has none yet. */
@@ -73,8 +97,9 @@ export function loadDoc(id: string): Doc | null {
 	const raw = rawFor(id);
 	if (raw == null) return null;
 	const { meta, body } = parseFrontmatter(raw);
-	const html = marked.parse(inlineTerms(renderPlainBlocks(body)), { async: false }) as string;
-	return { meta, html };
+	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
+	const html = marked.parse(inlineTerms(renderPlainBlocks(withMarkers)), { async: false }) as string;
+	return { meta, html, segments: splitFigures(html) };
 }
 
 /** Whether a module has authored content. */

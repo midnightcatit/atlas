@@ -32,4 +32,12 @@ describe('module content', () => {
 		expect(html).toContain('class="plain"');
 		expect(html).toContain('In plain terms');
 	});
+
+	it('splits :::figure[slug] markers into figure segments', () => {
+		const slugs = (loadDoc('02')?.segments ?? [])
+			.filter((s) => s.kind === 'figure')
+			.map((s) => (s.kind === 'figure' ? s.slug : ''));
+		expect(slugs).toContain('state-machine');
+		expect(slugs).toContain('clock-budget');
+	});
 });

@@ -17,5 +17,6 @@ export const load: PageLoad = ({ params }) => {
 		module: mod,
 		html: doc?.html ?? null,
 		meta: doc?.meta ?? null,
+		segments: doc?.segments ?? [],
 	};
 };
