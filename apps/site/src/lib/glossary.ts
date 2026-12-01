@@ -279,6 +279,124 @@ export const GLOSSARY: Record<string, string> = {
 	'retrieval augmented generation':
 		'Fetching relevant text with a search or a vector store and putting it in the prompt, so the model answers from your data.',
 	rag: 'Short for retrieval augmented generation.',
+	'monotonic clock':
+		'A clock that never runs backwards, so the difference between two readings is always a real elapsed time. On Linux, CLOCK_MONOTONIC.',
+	'wall clock':
+		'A clock that reports the time in the world and can be set or nudged, so a difference between two readings can be wrong after an adjustment.',
+	'steady clock':
+		'A clock whose rate does not change, used for timing rather than for naming the moment. The C++ name for a monotonic clock.',
+	vdso:
+		'A small piece of kernel code mapped into every process, so fast calls like clock_gettime are answered without entering the kernel.',
+	'invariant tsc':
+		'A timestamp counter that ticks at a fixed rate no matter the core clock speed, which makes it usable as a steady ruler on modern CPUs.',
+	rdtsc:
+		'The x86 instruction that reads the timestamp counter. A handful of cycles, the cheapest timestamp a program can take.',
+	histogram:
+		'A count of how many samples fall in each value range, so a distribution can be seen instead of averaged away.',
+	'tail latency':
+		'The slow end of a latency distribution, such as the 99th percentile. The events a client notices and an average hides.',
+	"little's law":
+		'In a stable system, the average number of items in it equals the arrival rate times the average time each spends inside.',
+	'coordinated omission':
+		'A measurement bug where a load generator waits for each response before sending the next, so a stall hides the requests it should have sent and the reported tail is too optimistic.',
+	'producer':
+		'A thread that puts work into a queue or buffer for another thread to take out.',
+	'consumer':
+		'A thread that takes work out of a queue or buffer and processes it.',
+	'memory barrier':
+		'An instruction or compiler statement that stops loads and stores from being reordered across it, used to make a hand-off between threads visible in the right order.',
+	fence:
+		'A standalone memory barrier, used when the ordering cannot be attached to a particular load or store.',
+	acquire:
+		'A load ordering that guarantees everything written before a matching release is visible after this load. Pairs with release.',
+	release:
+		'A store ordering that guarantees everything written before it is visible before the store. Pairs with acquire.',
+	'compare-and-swap':
+		'An atomic instruction that stores a new value only if the old value is still what was expected, retrying otherwise. The building block of lock-free updates to a single word.',
+	spsc:
+		'Single-producer single-consumer: a queue with exactly one writer and one reader, which needs no lock and no compare-and-swap, only two counters and a fence.',
+	disruptor:
+		'A pre-allocated bounded ring buffer from LMAX, with producers and consumers coordinated by sequence counters and memory barriers instead of locks.',
+	backpressure:
+		'Slowing or refusing a producer when the consumer cannot keep up, so an unbounded queue never grows until memory runs out.',
+	'first touch':
+		'The rule that a page of physical memory is placed on the node of the CPU that writes it first, so whoever touches it first decides where it lives.',
+	interleaving:
+		'Spreading memory pages across every NUMA node, so no single node owns a shared buffer and the bandwidth is shared rather than concentrated.',
+	'local memory':
+		'DRAM attached to the same socket as the running core, reached through that socket own memory controller.',
+	'remote memory':
+		'DRAM attached to another socket, reached across the inter-socket link, so an access costs more than a local one.',
+	numactl:
+		'A Linux tool and library that binds a process or thread to a set of NUMA nodes and controls where its memory is placed.',
+	madvise:
+		'A system call that gives the kernel a hint about a memory range, such as asking for transparent huge pages on a hot region.',
+	'pre-fault':
+		'Touching every page of a region at startup so the page faults happen during warm-up and never on the hot path.',
+	'allocator':
+		'The code that hands out and reclaims memory, such as malloc. General-purpose, so it takes locks and walks free lists on the hot path.',
+	arena:
+		'A large block of memory reserved up front and carved into smaller pieces, so allocation never calls the general allocator.',
+	'memory pool':
+		'A fixed set of pre-allocated blocks reused over and over, so allocating and freeing on the hot path is a pointer operation and never a call into the kernel.',
+	'free list':
+		'A list of unused blocks threaded together, popped to allocate and pushed to free. A stack of pointers, not a general allocator.',
+	'bump allocator':
+		'The simplest pool: a pointer that marches forward through an arena and is reset to the start when the whole region can be reused at once.',
+	fpga:
+		'Field-programmable gate array: a chip whose logic is configured in the field into a circuit you design, so the algorithm runs as wired logic with no fetch or decode.',
+	smartnic:
+		'A network card with a programmable engine, so parsing, filtering, and steering of packets happen on the card instead of on the host CPU.',
+	pcie:
+		'PCI Express: the bus between the CPU and add-in devices, with a round-trip latency in the hundreds of nanoseconds and finite bandwidth.',
+	simt:
+		'Single-instruction multiple-thread: the GPU model where many lanes run the same instruction over different data at once.',
+	offload:
+		'Moving work off the CPU onto another device that can do it more cheaply or closer to the data.',
+	bitstream:
+		'The configuration loaded into an FPGA that defines the circuit its logic blocks and routing form.',
+	'hardware pipeline':
+		'Stages laid out as physical circuits, so data flows through them one item per clock rather than through an instruction stream.',
+	'hardware description language':
+		'A language such as Verilog or VHDL used to describe a digital circuit, which synthesis turns into gates and routing.',
+	'place and route':
+		'The tool step that fits a synthesised design onto an FPGA or chip and wires the blocks together, subject to timing constraints.',
+	'clock domain':
+		'A region of a design running on one clock. Signals crossing between domains need synchronisation to avoid metastability.',
+	'kernel launch':
+		'The round trip that hands work to a GPU and starts it, costing microseconds before any compute happens.',
+	batching:
+		'Collecting several items and processing them together, so a fixed per-batch cost is shared instead of paid per item.',
+	asic:
+		'Application-specific integrated circuit: a chip built for one job, faster and cheaper per unit than an FPGA at volume but with a large fixed design cost.',
+	deterministic:
+		'Producing the same result and the same timing every time, which a fixed hardware pipeline does and a general CPU path does not.',
+	'market data':
+		'The stream of quotes and trades an exchange publishes, which a feed handler decodes into an order book.',
+	'feed handler':
+		'The process that receives a market data feed, decodes the wire format, arbitrates duplicate lines, and maintains the order book.',
+	sequencer:
+		'The part of a feed handler that tracks the last sequence number seen, so a missing message is detected rather than silently dropped.',
+	'sequence number':
+		'A counter on every feed message, in order, so a gap shows a lost packet and a duplicate can be dropped.',
+	'gap fill':
+		'Recovering missed feed messages, by asking a replay service or by rebuilding the book from a snapshot, before serving the next message.',
+	arbitration:
+		'Choosing between two feeds that carry the same messages, taking the copy with the next sequence number rather than whichever arrives first.',
+	'order book':
+		'The set of resting buy and sell orders, maintained as feed messages arrive, which a strategy reads to see the market.',
+	'order gateway':
+		'The process that takes a strategy decision, runs risk checks, encodes the order in the exchange protocol, and puts it on the wire.',
+	'risk check':
+		'A fast, deterministic test that an order is within limits and against a valid position, done on the hot path so it must not call out to anything.',
+	'tick-to-trade':
+		'The end-to-end time from a market data message arriving to an order leaving for the exchange. The number a low-latency team owns.',
+	'co-location':
+		'Placing a participant server in the exchange data center, close in space so it is close in time, since light sets a floor on the round trip.',
+	snapshot:
+		'A full copy of the order book at a point in time, used to rebuild after a gap too large to fill by replay.',
+	ptp:
+		'Precision Time Protocol, IEEE 1588: synchronises clocks across a local network to sub-microsecond accuracy, often with hardware timestamping in the NIC.',
 };
 
 export function define(term: string): string | null {
