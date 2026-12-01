@@ -390,6 +390,9 @@ h4 {
 :where(.lc-highlight-bar, .lc-highlight-point) {
 	--fill-color: rgba(13, 125, 140, 0.28) !important;
 }
+:where(.lc-highlight-area, .lc-highlight-shadow) {
+	--fill-color: rgba(13, 125, 140, 0.1) !important;
+}
 .lc-bar {
 	stroke: none !important;
 }
