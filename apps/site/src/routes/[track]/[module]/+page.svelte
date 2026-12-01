@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { neighbours } from '@m2m/curriculum';
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
 	import { FIGURES } from '$lib/components/figures';
-	import { renderMermaid } from '$lib/mermaid';
 	import { trackColor } from '$lib/tokens';
 	import type { PageData } from './$types';
 
@@ -21,11 +19,6 @@
 		rust: 'Rust',
 		python: 'Python',
 	};
-
-	// Diagrams load and draw on the client only; the zoom viewer picks them up.
-	onMount(() => {
-		void renderMermaid();
-	});
 </script>
 
 <svelte:head>
