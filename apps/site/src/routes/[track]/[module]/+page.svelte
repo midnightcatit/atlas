@@ -2,10 +2,7 @@
 	import { onMount } from 'svelte';
 	import { neighbours } from '@m2m/curriculum';
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
-	import type { Component } from 'svelte';
-	import FullAdderExplorer from '$lib/components/viz/FullAdderExplorer.svelte';
-	import KarnaughMap from '$lib/components/viz/KarnaughMap.svelte';
-	import SequentialTiming from '$lib/components/viz/SequentialTiming.svelte';
+	import { FIGURES } from '$lib/components/figures';
 	import { renderMermaid } from '$lib/mermaid';
 	import { trackColor } from '$lib/tokens';
 	import type { PageData } from './$types';
@@ -16,14 +13,6 @@
 	const nav = $derived(neighbours(mod.id));
 	const hue = $derived(trackColor(mod.track.slug));
 	const meta = $derived(data.meta);
-
-	/** The interactive chart for a module, keyed by id. Only some modules have one. */
-	const VIZ: Record<string, Component> = {
-		'00': FullAdderExplorer,
-		'01': KarnaughMap,
-		'02': SequentialTiming,
-	};
-	const viz = $derived(VIZ[mod.id] ?? null);
 
 	const langLabel: Record<string, string> = {
 		c: 'C',
@@ -76,16 +65,27 @@
 		<p>{mod.quantLens}</p>
 	</aside>
 
-	{#if data.html}
-		<div class="prose">
-			{@html data.html}
-		</div>
+	{#if data.segments.length}
+		{#each data.segments as seg, i (i)}
+			{#if seg.kind === 'html'}
+				<div class="prose">{@html seg.html}</div>
+			{:else}
+				{@const Fig = FIGURES[seg.slug]}
+				{#if Fig}
+					<Fig />
+				{:else}
+					<div class="prose">
+						<p><em>Missing figure: {seg.slug}</em></p>
+					</div>
+				{/if}
+			{/if}
+		{/each}
 	{:else}
 		<div class="empty card">
 			<p class="eyebrow">Planned</p>
 			<p>
-				This module is on the spine but not written yet. The deep dive, the lab, and the chart land
-				here next. Start at
+				This module is on the spine but not written yet. The deep dive, the lab, and the charts
+				land here next. Start at
 				<a href="/foundations/bits-and-gates">00, bits and gates</a>.
 			</p>
 		</div>
@@ -102,16 +102,10 @@
 		</section>
 	{/if}
 
-	{#if viz}
-		{@const Viz = viz}
-		<section class="viz">
-			<Viz />
-			{#if mod.languages.length}
-				<p class="viz-note">
-					The lab for this module lives in <code>labs/{mod.id}-{mod.slug}/</code>.
-				</p>
-			{/if}
-		</section>
+	{#if mod.languages.length}
+		<p class="viz-note">
+			The lab for this module lives in <code>labs/{mod.id}-{mod.slug}/</code>.
+		</p>
 	{/if}
 
 	<nav class="pager" aria-label="Module">
@@ -216,11 +210,8 @@
 	.refs li + li {
 		margin-top: 0.3rem;
 	}
-	.viz {
-		margin: 2.5rem 0;
-	}
 	.viz-note {
-		margin-top: 0.8rem;
+		margin-top: 2rem;
 		font-size: 0.84rem;
 		color: var(--steel);
 	}
@@ -235,7 +226,7 @@
 		display: flex;
 		justify-content: space-between;
 		gap: 1rem;
-		margin-top: 3rem;
+		margin-top: 2.5rem;
 		padding-top: 1.4rem;
 		border-top: 1px solid var(--hairline);
 	}
