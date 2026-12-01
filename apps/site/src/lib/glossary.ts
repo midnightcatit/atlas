@@ -108,6 +108,24 @@ export const GLOSSARY: Record<string, string> = {
 	resolution: 'The smallest step between two representable values.',
 	"ones' complement": 'A signed format where negation flips every bit. It has two zeros and is rarely used today.',
 	'sign-magnitude': 'A signed format where the top bit is the sign and the rest is the size.',
+	'instruction set':
+		'The set of operations a processor understands, and the contract a program is written against. Also called the ISA.',
+	isa: 'Instruction set architecture: the programmer-visible contract of a processor.',
+	opcode: 'The part of an instruction that says which operation it is.',
+	'addressing mode':
+		'How an instruction names its operand: a constant, a register, or a memory address computed from registers.',
+	'load/store':
+		'A style of ISA where only load and store touch memory; arithmetic works on registers.',
+	risc: 'Reduced instruction set: few, simple, fixed-length instructions that are easy to decode.',
+	cisc: 'Complex instruction set: many instructions, often variable length, that do more per instruction.',
+	'pc-relative':
+		'An address formed from the program counter plus an offset, so code can move without changing its branches.',
+	abi:
+		'Application binary interface: the calling convention and data layout that let separately compiled code work together.',
+	'calling convention':
+		'The rules for a function call: which registers pass arguments, which return values, and which the callee must preserve.',
+	'stack frame':
+		'The block of stack a function uses for its locals, saved registers, and return address.',
 };
 
 export function define(term: string): string | null {

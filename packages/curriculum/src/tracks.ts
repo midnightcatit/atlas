@@ -64,8 +64,8 @@ export const tracks: Track[] = [
 				title: "Instruction set architecture: the machine's contract",
 				summary:
 					'Registers, the ISA as an interface, addressing modes, and the split between what the ISA promises and how it is implemented.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The ISA decides what is cheap: a load, a branch, an atomic. Latency work is steering the compiler to the cheap instructions.',
 			},

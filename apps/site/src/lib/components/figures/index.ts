@@ -13,6 +13,10 @@ import TwosComplementFigure from './TwosComplementFigure.svelte';
 import FixedPointFigure from './FixedPointFigure.svelte';
 import AdderDelayChart from './AdderDelayChart.svelte';
 import ArrayMultiplierSchematic from './ArrayMultiplierSchematic.svelte';
+import IsaEncodingFigure from './IsaEncodingFigure.svelte';
+import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
+import AddressingModesFigure from './AddressingModesFigure.svelte';
+import InstructionMixFigure from './InstructionMixFigure.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -40,6 +44,11 @@ export const FIGURES: Record<string, Component> = {
 	'fixed-point': FixedPointFigure,
 	'adder-delay': AdderDelayChart,
 	'array-multiplier': ArrayMultiplierSchematic,
+	// module 04
+	'isa-encoding': IsaEncodingFigure,
+	'programmers-model': ProgrammersModelFigure,
+	'addressing-modes': AddressingModesFigure,
+	'instruction-mix': InstructionMixFigure,
 };
 
 export function figureFor(slug: string): Component | null {
