@@ -2,7 +2,9 @@
 	import { onMount } from 'svelte';
 	import { neighbours } from '@m2m/curriculum';
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
+	import type { Component } from 'svelte';
 	import FullAdderExplorer from '$lib/components/viz/FullAdderExplorer.svelte';
+	import KarnaughMap from '$lib/components/viz/KarnaughMap.svelte';
 	import { renderMermaid } from '$lib/mermaid';
 	import { trackColor } from '$lib/tokens';
 	import type { PageData } from './$types';
@@ -13,6 +15,10 @@
 	const nav = $derived(neighbours(mod.id));
 	const hue = $derived(trackColor(mod.track.slug));
 	const meta = $derived(data.meta);
+
+	/** The interactive chart for a module, keyed by id. Only some modules have one. */
+	const VIZ: Record<string, Component> = { '00': FullAdderExplorer, '01': KarnaughMap };
+	const viz = $derived(VIZ[mod.id] ?? null);
 
 	const langLabel: Record<string, string> = {
 		c: 'C',
@@ -91,13 +97,15 @@
 		</section>
 	{/if}
 
-	{#if mod.id === '00'}
+	{#if viz}
+		{@const Viz = viz}
 		<section class="viz">
-			<FullAdderExplorer />
-			<p class="viz-note">
-				The lab for this module (a gate library, an adder, and a register, with tests) lives in
-				<code>labs/00-bits-and-gates/</code>.
-			</p>
+			<Viz />
+			{#if mod.languages.length}
+				<p class="viz-note">
+					The lab for this module lives in <code>labs/{mod.id}-{mod.slug}/</code>.
+				</p>
+			{/if}
 		</section>
 	{/if}
 
