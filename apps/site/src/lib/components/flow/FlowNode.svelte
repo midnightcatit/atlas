@@ -1,14 +1,19 @@
 <script lang="ts">
+	import { Handle, Position } from '@xyflow/svelte';
+
 	/**
 	 * A node in a flow diagram. One look for every diagram in the site, tinted by
-	 * the colour the graph assigns.
+	 * the colour the graph assigns. The handles are what let the edges in and out;
+	 * without them the graph has no paths, only boxes.
 	 */
 	let { data }: { data: { label: string; color: string } } = $props();
 </script>
 
 <div class="fn" style={`--c: ${data.color}`}>
+	<Handle type="target" position={Position.Left} />
 	<span class="dot"></span>
 	<span class="label">{data.label}</span>
+	<Handle type="source" position={Position.Right} />
 </div>
 
 <style>
@@ -32,5 +37,12 @@
 		border-radius: 50%;
 		background: var(--c);
 		flex: none;
+	}
+	/* Keep the handles small and quiet; they are anchors, not decoration. */
+	:global(.fn .svelte-flow__handle) {
+		width: 6px;
+		height: 6px;
+		background: var(--c);
+		border: 1px solid var(--die);
 	}
 </style>
