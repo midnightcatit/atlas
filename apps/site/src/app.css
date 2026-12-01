@@ -378,11 +378,20 @@ h4 {
  * site tint, and take the default black outline off the bars.
  */
 .lc-root-container {
-	--color-primary: color-mix(in oklab, var(--signal) 38%, transparent);
+	--color-primary: var(--signal);
 	--color-surface-content: var(--ink);
 }
+/*
+ * Layerchart's hover highlight fills with `var(--color-primary, currentColor)`.
+ * If that resolves to something the browser rejects, the fill falls back to
+ * currentColor, and a hovered mark goes black. Force a plain tint that no
+ * browser can reject, and take the default black outline off the bars.
+ */
+:where(.lc-highlight-bar, .lc-highlight-point) {
+	--fill-color: rgba(13, 125, 140, 0.28) !important;
+}
 .lc-bar {
-	stroke: none;
+	stroke: none !important;
 }
 
 /*
