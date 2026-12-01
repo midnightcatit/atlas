@@ -17,7 +17,6 @@ import IsaEncodingFigure from './IsaEncodingFigure.svelte';
 import ProgrammersModelFigure from './ProgrammersModelFigure.svelte';
 import AddressingModesFigure from './AddressingModesFigure.svelte';
 import InstructionMixFigure from './InstructionMixFigure.svelte';
-<<<<<<< HEAD
 import PipelineDiagram from './PipelineDiagram.svelte';
 import PipelineExplorer from './PipelineExplorer.svelte';
 import PipelineDepthChart from './PipelineDepthChart.svelte';
@@ -30,12 +29,10 @@ import AddressTranslationFigure from './AddressTranslationFigure.svelte';
 import PageWalkFigure from './PageWalkFigure.svelte';
 import TlbCoverageChart from './TlbCoverageChart.svelte';
 import PageTableExplorer from './PageTableExplorer.svelte';
-=======
-import AddressTranslationFigure from './AddressTranslationFigure.svelte';
-import PageWalkFigure from './PageWalkFigure.svelte';
-import TlbCoverageChart from './TlbCoverageChart.svelte';
-import PageTableExplorer from './PageTableExplorer.svelte';
->>>>>>> feat/module-07-virtual-memory
+import IoLatencyChart from './IoLatencyChart.svelte';
+import IoPathFigure from './IoPathFigure.svelte';
+import DmaSchematic from './DmaSchematic.svelte';
+import InterruptVsPollingFigure from './InterruptVsPollingFigure.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -83,6 +80,11 @@ export const FIGURES: Record<string, Component> = {
 	'page-walk': PageWalkFigure,
 	'tlb-coverage': TlbCoverageChart,
 	'page-table-explorer': PageTableExplorer,
+	// module 08
+	'io-latency': IoLatencyChart,
+	'io-path': IoPathFigure,
+	dma: DmaSchematic,
+	'interrupt-vs-polling': InterruptVsPollingFigure,
 };
 
 export function figureFor(slug: string): Component | null {
