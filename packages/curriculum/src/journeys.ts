@@ -238,6 +238,21 @@ export const journeys: Journey[] = [
 				title: 'The queue and workers',
 				lede: 'Turning a slow job into a fast response, and the delivery guarantees that decide your failure modes.',
 			},
+			{
+				slug: 'auth-service',
+				title: 'The auth service',
+				lede: 'Who you are, and how every service knows it on every request without asking the database.',
+			},
+			{
+				slug: 'search',
+				title: 'Search',
+				lede: 'Turning a query into ranked results over a tenant, an inverted index, and where ranking happens.',
+			},
+			{
+				slug: 'observability',
+				title: 'Observability',
+				lede: 'Logs, metrics, and traces, and how you find out what broke before a customer tells you.',
+			},
 		],
 	},
 	{
@@ -307,6 +322,16 @@ export const journeys: Journey[] = [
 				title: 'The order gateway',
 				lede: 'The last hop before the exchange, and the risk checks that must not slow it down.',
 			},
+			{
+				slug: 'colocation',
+				title: 'Colocation',
+				lede: 'The physical edge: cabinets, cross-connects, and the speed of light as an engineering constraint.',
+			},
+			{
+				slug: 'data-pipeline',
+				title: 'The data pipeline',
+				lede: 'Tick data to features to a backtest, the research path at scale, and why it is a different job from the hot path.',
+			},
 		],
 	},
 	{
@@ -369,6 +394,16 @@ export const journeys: Journey[] = [
 				slug: 'gpu-serving',
 				title: 'GPU serving and batching',
 				lede: 'Keeping an expensive chip busy with continuous batching, and the latency it trades away.',
+			},
+			{
+				slug: 'prompt-cache',
+				title: 'The prompt cache',
+				lede: 'Reusing the expensive prefill when prompts share a prefix, and how a cache key is built for tokens.',
+			},
+			{
+				slug: 'evaluation',
+				title: 'Evaluation',
+				lede: 'How you know a model change is an improvement, from offline sets to online experiments.',
 			},
 		],
 	},
