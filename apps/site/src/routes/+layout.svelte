@@ -22,6 +22,7 @@
 			<a class="map-link" href="/start" class:active={isActive('/start')}>Start here</a>
 			<a class="map-link" href="/map" class:active={isActive('/map')}>Concept map</a>
 			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')}>Journeys</a>
+			<a class="map-link" href="/design" class:active={path.startsWith('/design')}>System design</a>
 			<a class="map-link" href="/build" class:active={path.startsWith('/build')}>Build it</a>
 			{#each tracks as track (track.id)}
 				<div class="group">

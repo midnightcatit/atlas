@@ -40,6 +40,12 @@ const projectFiles = import.meta.glob('../content/build/*.md', {
 	eager: true,
 }) as Record<string, string>;
 
+const designFiles = import.meta.glob('../content/design/*.md', {
+	query: '?raw',
+	import: 'default',
+	eager: true,
+}) as Record<string, string>;
+
 function escapeHtml(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -141,6 +147,15 @@ export function loadJourneyConcept(journey: string, concept: string): Doc | null
 /** Parse and render a guided project, or null when it has none yet. */
 export function loadProject(slug: string): Doc | null {
 	const entry = Object.entries(projectFiles).find(([path]) => path.endsWith(`/${slug}.md`));
+	if (!entry) return null;
+	const { meta, body } = parseFrontmatter(entry[1]);
+	const { html, segments } = renderMarkdown(body);
+	return { meta, html, segments };
+}
+
+/** Parse and render a system design, or null when it has none yet. */
+export function loadDesign(slug: string): Doc | null {
+	const entry = Object.entries(designFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
 	const { html, segments } = renderMarkdown(body);
