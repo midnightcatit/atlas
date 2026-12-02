@@ -1263,6 +1263,14 @@ export const GLOSSARY: Record<string, string> = {
 		'A term score that multiplies how often the term appears in a document by how rare it is across the corpus, so a rare word counts for more.',
 	bm25:
 		'The standard relevance score, a refinement of tf-idf that saturates term frequency and normalises for document length.',
+	'kv cache':
+		'The attention state a model keeps for the tokens it has already read, so decoding a new token does not recompute them.',
+	'feature store':
+		'A shared store of computed features, so one definition serves the backtest and the live path.',
+	token:
+		'In auth, the signed credential a client presents. In a model, the unit of text it reads and writes.',
+	rbac:
+		'Role-based access control: permissions grouped into roles, and roles assigned to identities, instead of per-user rules.',
 };
 
 export function define(term: string): string | null {
