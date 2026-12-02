@@ -4,6 +4,7 @@ import type { Module, Track } from './types';
 export * from './types';
 export * from './journeys';
 export * from './projects';
+export * from './designs';
 export { tracks };
 
 /** A module with the track it belongs to, for rendering without a second lookup. */

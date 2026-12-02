@@ -87,3 +87,7 @@ The other half of building software: the ideas and tools that are not about the 
 ## Build it
 
 Guided, end-to-end projects that tie the spine together: a URL shortener, a key-value store, a tiny compiler, a matching engine, and an inference service. Each one pulls in several modules and produces a running thing you understand from the wire up. The list lives in `packages/curriculum/src/projects.ts`.
+
+## System design
+
+Classic design-a-system problems worked through the way a senior engineer would on a whiteboard: requirements, then the API, the data model, the scaling, and the failure modes, with the parts linked back to the modules and the journeys. A rate limiter, a news feed, a chat service, a metrics pipeline, a payment system, and a search service. The list lives in `packages/curriculum/src/designs.ts`.

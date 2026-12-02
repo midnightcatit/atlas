@@ -1224,6 +1224,10 @@ export const GLOSSARY: Record<string, string> = {
 		'A switch that turns behavior on or off without a deploy, so shipping code and releasing it are separate steps.',
 	'circuit breaker':
 		'A guard that stops calling a failing dependency for a while, so the caller does not waste time and the dependency can recover.',
+	'market microstructure':
+		'The rules and frictions of trading: the order book, the spread, depth, and how an order moves the price.',
+	'trade lifecycle':
+		'The path of an order from submission through acceptance, fills, and settlement, and the record kept of each step.',
 };
 
 export function define(term: string): string | null {
