@@ -1228,6 +1228,41 @@ export const GLOSSARY: Record<string, string> = {
 		'The rules and frictions of trading: the order book, the spread, depth, and how an order moves the price.',
 	'trade lifecycle':
 		'The path of an order from submission through acceptance, fills, and settlement, and the record kept of each step.',
+	// system design
+	'token bucket':
+		'A limiter that holds a bucket of tokens, refills it at a fixed rate, and lets a request through only if it can take a token.',
+	'sliding window':
+		'A rate limit that counts the requests in the last N seconds by keeping their timestamps, so the window moves with the clock instead of resetting on a boundary.',
+	websocket:
+		'A connection that stays open after an HTTP upgrade, so the client and server can push small frames to each other without a new request.',
+	'vector clock':
+		'A set of per-node counters that lets several nodes compare two events and tell whether one caused the other or they were concurrent.',
+	'dead letter queue':
+		'A side queue for messages a consumer could not process, kept out of the way so one bad message does not block the rest.',
+	cardinality:
+		'The number of distinct time series a metric produces, which is the product of the value counts of its labels.',
+	'time-series database':
+		'A store built for append-only samples keyed by a series and a time, compressed and indexed for range reads over time.',
+	watermark:
+		'A bound on how late data may arrive, so the system can decide when a window is complete and whether a late sample is dropped or placed in the past.',
+	'scatter-gather':
+		'Sending one query to many shards in parallel and merging their partial results into one answer.',
+	outbox:
+		'A table written in the same transaction as the data, holding events a relay publishes afterward, so the event cannot be lost or sent without the data.',
+	saga:
+		'A long transaction split into local steps, each with a compensating action, so a failure is undone by reversing the steps already done.',
+	'inverted index':
+		'A map from each term to the list of documents that contain it, so a query is a lookup instead of a scan.',
+	'posting list':
+		'The sorted list of documents that contain one term, with the term frequency and positions, used to answer a query.',
+	tokenization:
+		'Splitting text into terms, the words the index stores, with language-specific rules about what counts as one word.',
+	stemming:
+		'Reducing a word to its root so that running, runs, and run all match, which raises recall and can over-reach.',
+	'tf-idf':
+		'A term score that multiplies how often the term appears in a document by how rare it is across the corpus, so a rare word counts for more.',
+	bm25:
+		'The standard relevance score, a refinement of tf-idf that saturates term frequency and normalises for document length.',
 };
 
 export function define(term: string): string | null {
