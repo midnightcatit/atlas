@@ -23,6 +23,11 @@ export interface LayoutInput {
 	edges: LayoutEdge[];
 	/** The container's width over height, so the layout fills the space it is given. */
 	aspect?: number;
+	/**
+	 * Fold a long chain into rows to fit the canvas (auto layout). Off for a manual
+	 * direction, which lays the graph out one way however wide or tall it gets.
+	 */
+	wrap?: boolean;
 }
 
 export type LayoutPositions = Record<string, { x: number; y: number }>;
@@ -50,6 +55,7 @@ export interface LayoutReply {
  */
 export function buildElkGraph(input: LayoutInput) {
 	const known = new Set(input.nodes.map((node) => node.id));
+	const wrap = input.wrap ?? true;
 	return {
 		id: 'root',
 		layoutOptions: {
@@ -60,15 +66,19 @@ export function buildElkGraph(input: LayoutInput) {
 			'elk.spacing.nodeNode': '60',
 			'elk.layered.spacing.edgeNodeBetweenLayers': '32',
 			'elk.padding': '[top=72,left=56,bottom=64,right=72]',
-			// A long chain (a track's modules, the course's tracks) has no two-
-			// dimensional freedom in a plain layered layout, so it comes out as one
-			// very wide row and fit-view shrinks it to unreadable. The wrapping pass
-			// folds long layers into rows, and the aspect ratio tells it the shape of
-			// the canvas, so the folded graph fills the space instead of a thin strip.
-			'elk.layered.wrapping.strategy': 'MULTI_EDGE',
-			'elk.layered.wrapping.cutting.strategy': 'MSD',
-			'elk.layered.wrapping.cutting.msd.freedom': '1',
-			...(input.aspect ? { 'elk.aspectRatio': input.aspect.toFixed(2) } : {})
+			// Auto layout: a long chain has no two-dimensional freedom in a plain
+			// layered layout, so it comes out as one very wide row and fit-view
+			// shrinks it to unreadable. The wrapping pass folds long layers into
+			// rows, and the aspect ratio tells it the shape of the canvas. A manual
+			// direction skips both, so it goes fully one way.
+			...(wrap
+				? {
+						'elk.layered.wrapping.strategy': 'MULTI_EDGE',
+						'elk.layered.wrapping.cutting.strategy': 'MSD',
+						'elk.layered.wrapping.cutting.msd.freedom': '1',
+						...(input.aspect ? { 'elk.aspectRatio': input.aspect.toFixed(2) } : {})
+					}
+				: {})
 		} as Record<string, string>,
 		children: input.nodes.map((node) => ({
 			id: node.id,

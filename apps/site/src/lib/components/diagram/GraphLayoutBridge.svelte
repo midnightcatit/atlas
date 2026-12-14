@@ -16,6 +16,7 @@
 		reduced,
 		focusedId,
 		fitIds,
+		layoutKey,
 		container,
 		onMeasured,
 	}: {
@@ -24,6 +25,8 @@
 		reduced: boolean;
 		focusedId: string | null;
 		fitIds: string[];
+		/** Changes whenever the layout changes, so the fit re-runs even on a cached one. */
+		layoutKey: string;
 		container: HTMLElement | null;
 		onMeasured: (view: GraphView, sizes: LayoutNode[]) => void;
 	} = $props();
@@ -51,12 +54,12 @@
 	 */
 	$effect(() => {
 		if (!initialized.current || !laidOut) return;
-		const id = view.id;
+		const key = layoutKey;
 		const focus = focusedId;
 		const ids = fitIds;
 		const duration = reduced ? 0 : 320;
 		const el = container;
-		void id;
+		void key;
 		const frame = requestAnimationFrame(() => {
 			// A second frame: the new positions have to be committed to the store
 			// before the bounds can be measured, or the graph clips at the edges.
