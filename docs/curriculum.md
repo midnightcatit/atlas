@@ -91,3 +91,32 @@ Guided, end-to-end projects that tie the spine together: a URL shortener, a key-
 ## System design
 
 Classic design-a-system problems worked through the way a senior engineer would on a whiteboard: requirements, then the API, the data model, the scaling, and the failure modes, with the parts linked back to the modules and the journeys. A rate limiter, a news feed, a chat service, a metrics pipeline, a payment system, and a search service. The list lives in `packages/curriculum/src/designs.ts`.
+
+## Track 6: Cloud foundations
+
+The primitives of cloud computing, provider-agnostic. Not "this is how AWS works", but the concepts that are true across AWS, GCP, Cloudflare and Azure, each with its equivalents. These modules are being written.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 42 | The cloud model | Regions, zones, tenancy, control and data plane, shared responsibility. |
+| 43 | Compute: VMs, containers, serverless | The three shapes of compute and when each fits. |
+| 44 | Storage: object, block, file | The three storage primitives, durability versus availability, tiers. |
+| 45 | Cloud networking | VPCs, subnets, load balancers, DNS, CDN, private connectivity. |
+| 46 | Managed data stores | Relational, key-value, document, wide-column, warehouse, cache, search. |
+| 47 | Messaging and streaming | Queues, pub/sub, event buses, streams, delivery guarantees. |
+| 48 | Identity and secrets | IAM, roles, service accounts, secret stores. |
+| 49 | Observability and operations | Logging, metrics, tracing, configuration. |
+| 50 | Reliability and disaster recovery | Multi-zone, backups, failover, recovery objectives, drills. |
+| 51 | Cost as a design constraint | The pricing models and how cost shapes architecture. |
+
+## Track 7: Foundations of the field
+
+The connective layer the whole site rests on: the few numbers, the few trade-offs, the abstraction stack, and the reasoning method that generate everything else. These modules are being written.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 52 | The numbers that define everything | Latency and throughput, and the speed of light, each with an interactive. |
+| 53 | The trade-offs | Consistency, latency, cost, area, and what you give up for each. |
+| 54 | The abstraction stack | From electricity to a distributed system: what each layer hides and costs. |
+| 55 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
+| 56 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |

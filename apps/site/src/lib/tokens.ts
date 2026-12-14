@@ -12,6 +12,8 @@ export const TRACK_SLOT: Record<string, number> = {
 	quant: 3, // violet
 	physical: 6, // gold
 	software: 2, // azure
+	cloud: 1, // cyan
+	'mental-model': 7, // rose
 };
 
 /** The CSS colour a track draws in, everywhere it appears. */
