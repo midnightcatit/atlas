@@ -32,6 +32,7 @@
 
 <svelte:window onkeydown={onKey} />
 
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="shell">
 	<aside class="rail">
 		<a href="/" class="brand" class:active={path === '/'}>
@@ -39,7 +40,7 @@
 			<span class="brand-name">metal to market</span>
 		</a>
 
-		<form class="search" onsubmit={submitSearch} role="search">
+		<form class="search" onsubmit={submitSearch} role="search" aria-label="Search the site">
 			<input
 				bind:this={searchEl}
 				bind:value={searchQ}
@@ -54,11 +55,11 @@
 		</form>
 
 		<nav class="nav" aria-label="Curriculum">
-			<a class="map-link" href="/start" class:active={isActive('/start')}>Start here</a>
-			<a class="map-link" href="/map" class:active={isActive('/map')}>Concept map</a>
-			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')}>Journeys</a>
-			<a class="map-link" href="/design" class:active={path.startsWith('/design')}>System design</a>
-			<a class="map-link" href="/build" class:active={path.startsWith('/build')}>Build it</a>
+			<a class="map-link" href="/start" class:active={isActive('/start')} aria-current={isActive('/start') ? 'page' : undefined}>Start here</a>
+			<a class="map-link" href="/map" class:active={isActive('/map')} aria-current={isActive('/map') ? 'page' : undefined}>Concept map</a>
+			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')} aria-current={path.startsWith('/journeys') ? 'page' : undefined}>Journeys</a>
+			<a class="map-link" href="/design" class:active={path.startsWith('/design')} aria-current={path.startsWith('/design') ? 'page' : undefined}>System design</a>
+			<a class="map-link" href="/build" class:active={path.startsWith('/build')} aria-current={path.startsWith('/build') ? 'page' : undefined}>Build it</a>
 			{#each tracks as track (track.id)}
 				<div class="group">
 					<p class="eyebrow group-label">{track.title}</p>
@@ -88,7 +89,7 @@
 		</div>
 	</aside>
 
-	<main class="content">
+	<main id="main" class="content" tabindex="-1">
 		{#key path}
 			<div in:fade={{ duration: 180 }}>{@render children()}</div>
 		{/key}
