@@ -43,7 +43,9 @@
 	--radius: 8px;
 	--radius-lg: 12px;
 	--rail: 17rem;
-	--measure: 68ch;
+	/* Body line length. Baymard puts the comfortable range at 50 to 75 characters
+	   and WCAG 1.4.8 caps it at 80, so 74 is wide but still readable. */
+	--measure: 74ch;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -696,7 +698,7 @@ a.card:hover,
 	--space-3: 1.4rem;
 	--space-4: 2rem;
 	--space-5: 3rem;
-	--rail-col: 15rem;
+	--rail-col: 17rem;
 }
 
 /*

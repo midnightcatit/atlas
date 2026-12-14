@@ -142,9 +142,11 @@
 	// graph fills the canvas it is given rather than a fixed axis.
 	const dir = $derived(dirMode !== 'auto' ? dirMode : autoDirection(view, aspect));
 	const horizontal = $derived(dir === 'LR');
-	// Positions are cached per view and direction, so flipping direction relayouts
-	// and switching back is instant.
-	const viewKey = $derived(`${view.id}:${dir}:${relayoutTick}`);
+	// Positions are cached per view, direction mode, and size, so flipping
+	// direction relayouts and switching back is instant. The mode, not the
+	// resolved axis, is in the key, because auto folds the graph and a manual
+	// direction does not even when they land on the same axis.
+	const viewKey = $derived(`${view.id}:${dirMode}:${relayoutTick}`);
 
 	const provisional = $derived(provisionalPositions(view.nodes.map((n) => n.id)));
 	const positions = $derived(positionsByView[viewKey] ?? provisional);
@@ -177,12 +179,14 @@
 	 * when the API is unavailable or refused.
 	 */
 	function toggleFull() {
-		if (fullscreen) {
-			setFull(false);
-			return;
-		}
+		// The browser's fullscreen element is the source of truth: exit that first,
+		// so a click always leaves fullscreen in one press.
 		if (document.fullscreenElement) {
 			void document.exitFullscreen();
+			return;
+		}
+		if (fullscreen) {
+			setFull(false);
 			return;
 		}
 		const el = root;
@@ -270,7 +274,11 @@
 			edgeRouting: 'POLYLINE',
 			nodes: sizes,
 			edges: target.edges.map((edge) => ({ from: edge.from, to: edge.to })),
-			aspect
+			aspect,
+			// Auto folds a long chain to fit the canvas; a manual direction lays the
+			// graph out one way, however wide or tall that gets, and the fit just
+			// zooms out to show all of it.
+			wrap: dirMode === 'auto',
 		};
 		const result = await runner.layout(input);
 		sizesByView = { ...sizesByView, [viewKey]: sizes };
@@ -337,6 +345,7 @@
 				{reduced}
 				{focusedId}
 				{fitIds}
+				layoutKey={viewKey}
 				container={root}
 				onMeasured={handleMeasured}
 			/>
@@ -491,6 +500,10 @@
 		position: fixed;
 		inset: 0;
 		z-index: 60;
+		width: 100vw;
+		height: 100svh;
+		border: 0;
+		border-radius: 0;
 	}
 
 	/*
