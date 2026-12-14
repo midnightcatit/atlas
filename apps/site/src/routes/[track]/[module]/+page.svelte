@@ -72,6 +72,18 @@
 			{/each}
 
 			<aside class="rail" aria-label="Module details">
+				{#if data.headings.length > 1}
+					<nav class="rail-block outline" aria-label="On this page">
+						<p class="eyebrow">On this page</p>
+						<ul>
+							{#each data.headings as h (h.id)}
+								<li class:sub={h.depth === 3}>
+									<a href={`#${h.id}`}>{h.text}</a>
+								</li>
+							{/each}
+						</ul>
+					</nav>
+				{/if}
 				<div class="rail-block spec">
 					<p class="eyebrow">At a glance</p>
 					<dl>
@@ -235,6 +247,27 @@
 		margin: 0;
 		font-size: 0.9rem;
 		line-height: 1.6;
+	}
+
+	.outline ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		font-size: 0.85rem;
+	}
+	.outline li.sub {
+		padding-left: 0.9rem;
+	}
+	.outline a {
+		display: block;
+		color: var(--steel);
+		line-height: 1.35;
+	}
+	.outline a:hover {
+		color: var(--signal);
 	}
 
 	.empty {

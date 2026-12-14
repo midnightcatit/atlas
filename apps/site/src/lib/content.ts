@@ -95,6 +95,41 @@ function renderCheckBlocks(md: string): string {
 /** A run of rendered prose, or a slot for a custom figure. */
 export type Segment = { kind: 'html'; html: string } | { kind: 'figure'; slug: string };
 
+/** A section heading, for the on-this-page outline. */
+export interface Heading {
+	id: string;
+	text: string;
+	depth: 2 | 3;
+}
+
+function slugify(text: string): string {
+	const base = text
+		.replace(/<[^>]+>/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+		.slice(0, 60);
+	return base || 'section';
+}
+
+/** Give every h2 and h3 an id and collect them, so the page can show an outline. */
+function indexHeadings(html: string): { html: string; headings: Heading[] } {
+	const headings: Heading[] = [];
+	const seen = new Map<string, number>();
+	const out = html.replace(
+		/<h([23])>([\s\S]*?)<\/h\1>/g,
+		(_match, d: string, inner: string) => {
+			let id = slugify(inner);
+			const n = seen.get(id) ?? 0;
+			seen.set(id, n + 1);
+			if (n > 0) id = `${id}-${n}`;
+			headings.push({ id, text: inner.replace(/<[^>]+>/g, '').trim(), depth: Number(d) as 2 | 3 });
+			return `<h${d} id="${id}">${inner}</h${d}>`;
+		},
+	);
+	return { html: out, headings };
+}
+
 /** Split rendered html on the `<!--figure:slug-->` markers into ordered segments. */
 function splitFigures(html: string): Segment[] {
 	const parts = html.split(/<!--figure:([a-z0-9-]+)-->/);
@@ -121,14 +156,21 @@ export interface Doc {
 	html: string;
 	/** The body split into prose runs and figure slots, in order. */
 	segments: Segment[];
+	/** Section headings, for the on-this-page outline. */
+	headings: Heading[];
 }
 
 /** Render a markdown body to html plus ordered segments, applying every convention. */
-export function renderMarkdown(body: string): { html: string; segments: Segment[] } {
+export function renderMarkdown(body: string): {
+	html: string;
+	segments: Segment[];
+	headings: Heading[];
+} {
 	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
 	const withBlocks = renderCheckBlocks(renderPlainRead(withMarkers));
-	const html = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), { async: false }) as string;
-	return { html, segments: splitFigures(html) };
+	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), { async: false }) as string;
+	const { html, headings } = indexHeadings(rendered);
+	return { html, segments: splitFigures(html), headings };
 }
 
 /** Parse and render a module's content, or null when it has none yet. */
@@ -136,8 +178,8 @@ export function loadDoc(id: string): Doc | null {
 	const raw = rawFor(id);
 	if (raw == null) return null;
 	const { meta, body } = parseFrontmatter(raw);
-	const { html, segments } = renderMarkdown(body);
-	return { meta, html, segments };
+	const { html, segments, headings } = renderMarkdown(body);
+	return { meta, html, segments, headings };
 }
 
 /** Whether a module has authored content. */
@@ -150,8 +192,8 @@ export function loadJourney(slug: string): Doc | null {
 	const entry = Object.entries(journeyFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments } = renderMarkdown(body);
-	return { meta, html, segments };
+	const { html, segments, headings } = renderMarkdown(body);
+	return { meta, html, segments, headings };
 }
 
 /** Parse and render a journey concept drill-down, or null when it has none yet. */
@@ -161,8 +203,8 @@ export function loadJourneyConcept(journey: string, concept: string): Doc | null
 	);
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments } = renderMarkdown(body);
-	return { meta, html, segments };
+	const { html, segments, headings } = renderMarkdown(body);
+	return { meta, html, segments, headings };
 }
 
 /** Parse and render a guided project, or null when it has none yet. */
@@ -170,8 +212,8 @@ export function loadProject(slug: string): Doc | null {
 	const entry = Object.entries(projectFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments } = renderMarkdown(body);
-	return { meta, html, segments };
+	const { html, segments, headings } = renderMarkdown(body);
+	return { meta, html, segments, headings };
 }
 
 /** Parse and render a system design, or null when it has none yet. */
@@ -179,6 +221,6 @@ export function loadDesign(slug: string): Doc | null {
 	const entry = Object.entries(designFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments } = renderMarkdown(body);
-	return { meta, html, segments };
+	const { html, segments, headings } = renderMarkdown(body);
+	return { meta, html, segments, headings };
 }
