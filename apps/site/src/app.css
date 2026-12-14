@@ -698,8 +698,10 @@ a.card:hover,
 	--space-3: 1.4rem;
 	--space-4: 2rem;
 	--space-5: 3rem;
-	--rail-col: 18rem;
-	--outline-col: 14rem;
+	/* The two side columns are the same width, so a wide figure that spans the
+	   block is centered on the reading column rather than shifted. */
+	--rail-col: 17rem;
+	--outline-col: 17rem;
 }
 
 /*
@@ -823,11 +825,13 @@ a.card:hover,
  */
 .module-grid {
 	display: grid;
-	grid-template-columns: var(--outline-col) minmax(0, var(--measure)) var(--rail-col);
+	grid-template-columns: var(--outline-col) minmax(0, 1fr) var(--rail-col);
 	column-gap: var(--space-4);
 	row-gap: var(--space-4);
 	align-items: start;
 	justify-content: center;
+	max-width: 100rem;
+	margin-inline: auto;
 }
 .module-grid > .outline {
 	grid-column: 1;
@@ -836,10 +840,19 @@ a.card:hover,
 .module-grid > .prose {
 	grid-column: 2;
 	max-width: var(--measure);
+	margin-inline: auto;
 }
+/* A figure may be wider than the text, so it spans the whole block; the equal
+   side columns keep it centered on the prose, not shifted to one side. */
 .module-grid > figure,
 .module-grid > .figure-bleed {
-	grid-column: 2 / -1;
+	grid-column: 1 / -1;
+}
+/* A tall figure still has to fit the screen: cap a figure's SVG at the viewport
+   height, so no chart forces a scroll to be seen whole. */
+.module-grid > figure svg,
+.module-grid > .figure-bleed svg {
+	max-height: min(82svh, 46rem);
 }
 .module-grid > .rail {
 	grid-column: 3;
