@@ -24,7 +24,7 @@
 <figure class="grid">
 	<div class="head">
 		<p class="eyebrow">Structure</p>
-		<h3>A slot in time and frequency</h3>
+		<h3>A grid in time and frequency</h3>
 		<p class="lede">
 			The LTE resource grid: each small box is one subcarrier for one OFDM symbol. The outlined
 			block is a resource block, twelve subcarriers by one slot. The scheduler fills the grid with
@@ -36,12 +36,12 @@
 		{#each cells as c (c.x + '-' + c.y)}
 			<rect x={c.x} y={c.y} width={CELL - 2} height={CELL - 2} rx="1" fill="var(--wash)" opacity="0.55" />
 		{/each}
-		<rect x={OX} y={OY} width={CELL * SYMBOLS - 2} height={CELL * 2 - 2} rx="2"
+		<rect x={OX} y={OY} width={CELL * 7 - 2} height={CELL * SUBCS - 2} rx="2"
 			fill="var(--signal)" opacity="0.25" stroke="var(--signal)" />
-		<text x={OX + 4} y={OY + 14} class="cap">one resource block = 180 kHz wide</text>
+		<text x={OX + 4} y={OY + 14} class="cap">one resource block = 12 subcarriers, 180 kHz</text>
 
 		<text x="8" y={OY + CELL * 6} class="cap" transform={`rotate(-90 8 ${OY + CELL * 6})`}>subcarriers (15 kHz each)</text>
-		<text x={OX} y={height - 12} class="cap">14 OFDM symbols = one 1 ms slot</text>
+		<text x={OX} y={height - 12} class="cap">14 OFDM symbols = one 1 ms subframe (two 0.5 ms slots)</text>
 	</svg>
 
 	<figcaption>
