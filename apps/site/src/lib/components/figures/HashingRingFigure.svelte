@@ -8,9 +8,9 @@
 	const cx = 170;
 	const cy = 168;
 	const r = 118;
-	const at = (deg: number) => {
+	const at = (deg: number, rad: number = r) => {
 		const a = (deg * Math.PI) / 180;
-		return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+		return { x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) };
 	};
 	const nodes = [
 		{ name: 'A', deg: -90, color: 'var(--chart-1)' },
@@ -25,7 +25,12 @@
 		{ name: 'k1', deg: -40, to: at(30) },
 		{ name: 'k2', deg: 100, to: at(150) },
 		{ name: 'k3', deg: -150, to: at(-90) },
-	].map((k) => ({ ...k, ...at(k.deg) }));
+	].map((k) => {
+		// The label sits radially outside the ring, like the node labels, so it
+		// never touches the ring stroke or the key dot on it.
+		const lp = at(k.deg, r + 24);
+		return { ...k, ...at(k.deg), lx: lp.x, ly: lp.y };
+	});
 </script>
 
 <figure class="schematic">
@@ -47,7 +52,7 @@
 		{#each keys as k (k.name)}
 			<circle class="key" cx={k.x} cy={k.y} r="4.5" />
 			<line class="link" x1={k.x} y1={k.y} x2={k.to.x} y2={k.to.y} />
-			<text class="klabel" x={k.x} y={k.y - 9}>{k.name}</text>
+			<text class="klabel" x={k.lx} y={k.ly}>{k.name}</text>
 		{/each}
 		<text class="cap" x="330" y="60">a key lands on the</text>
 		<text class="cap" x="330" y="76">first node clockwise</text>
@@ -122,6 +127,7 @@
 		font-size: 10px;
 		fill: var(--steel);
 		text-anchor: middle;
+		dominant-baseline: middle;
 	}
 	.cap {
 		font-family: var(--font-body);

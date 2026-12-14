@@ -58,24 +58,24 @@
 			{/if}
 		{/each}
 
-		<aside class="rail">
-			{#if journey.concepts.length}
-				<div class="rail-block">
-					<p class="eyebrow">Drill down</p>
-					<ul class="concepts">
-						{#each journey.concepts as c (c.slug)}
-							<li>
-								<a href={`/journeys/${journey.slug}/${c.slug}`}>
-									<span class="ctitle">{c.title}</span>
-									<span class="cled">{c.lede}</span>
-									<span class="cgo">Open →</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
+		{#if journey.concepts.length}
+			<section class="drill" aria-label="Drill down">
+				<p class="eyebrow">Drill down</p>
+				<ul>
+					{#each journey.concepts as c (c.slug)}
+						<li>
+							<a href={`/journeys/${journey.slug}/${c.slug}`}>
+								<span class="ctitle">{c.title}</span>
+								<span class="cgo">Open →</span>
+								<span class="cled">{c.lede}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
+		<aside class="rail">
 			{#if links.length}
 				<div class="rail-block">
 					<p class="eyebrow">Modules it leans on</p>
@@ -135,42 +135,53 @@
 		display: block;
 		margin-bottom: 0.55rem;
 	}
-	.concepts {
+	/* A drill-down is content, not a sidebar note: it spans the reading column and
+	   lays its cards out across the width. */
+	.drill {
+		grid-column: 2;
+	}
+	.drill > .eyebrow {
+		display: block;
+		margin-bottom: 0.6rem;
+	}
+	.drill ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: flex;
-		flex-direction: column;
+		display: grid;
 		gap: 0.6rem;
+		grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
 	}
-	.concepts a {
+	.drill a {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 0.2rem 0.6rem;
+		align-content: start;
 		border: 1px solid var(--hairline);
 		border-left: 3px solid var(--copper);
 		border-radius: var(--radius);
-		background: var(--sunken);
-		padding: 0.6rem 0.7rem;
+		background: var(--die);
+		padding: 0.7rem 0.85rem;
+		height: 100%;
 	}
-	.concepts a:hover {
+	.drill a:hover {
 		border-color: var(--copper);
+		transform: translateY(-2px);
 	}
 	.ctitle {
 		font-family: var(--font-display);
 		font-weight: 600;
-		font-size: 0.88rem;
+		font-size: 0.92rem;
 	}
 	.cled {
-		grid-column: 1;
-		font-size: 0.8rem;
+		grid-column: 1 / -1;
+		font-size: 0.82rem;
+		line-height: 1.5;
 		color: var(--steel);
 	}
 	.cgo {
-		grid-row: 1 / span 2;
-		align-self: center;
 		font-family: var(--font-data);
-		font-size: 0.7rem;
+		font-size: 0.72rem;
 		color: var(--copper);
 	}
 	.links {
