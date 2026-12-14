@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { neighbours } from '@m2m/curriculum';
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
+	import InfoButton from '$lib/components/InfoButton.svelte';
 	import { FIGURES } from '$lib/components/figures';
 	import { trackColor } from '$lib/tokens';
 	import type { PageData } from './$types';
@@ -37,43 +38,70 @@
 			</span>
 			<h1>{mod.title}</h1>
 		</div>
-		<p class="summary">{mod.summary}</p>
+		<p class="lede">{mod.summary}</p>
 
-		<div class="meta">
-			<span class="mod-id tabular">Module {mod.id}</span>
-			<span class="dot">·</span>
-			<span>{mod.status === 'built' ? 'Built' : 'Planned'}</span>
+		<div class="badges">
+			<span class="badge is-track"><span class="dot"></span>{mod.track.title}</span>
+			<span class="badge" class:is-built={mod.status === 'built'} class:is-planned={mod.status !== 'built'}>
+				<span class="dot"></span>{mod.status === 'built' ? 'Built' : 'Planned'}
+			</span>
 			{#if meta?.last_reviewed}
-				<span class="dot">·</span>
-				<span>Last reviewed <span class="tabular">{meta.last_reviewed}</span></span>
+				<span class="badge">Reviewed <span class="tabular">{meta.last_reviewed}</span></span>
 			{/if}
-			{#if mod.languages.length}
-				<span class="dot">·</span>
-				<span class="langs">{mod.languages.map((l) => langLabel[l] ?? l).join(', ')}</span>
-			{/if}
+			{#each mod.languages as l (l)}
+				<span class="pill">{langLabel[l] ?? l}</span>
+			{/each}
 		</div>
 	</header>
 
-	<aside class="lens">
-		<p class="eyebrow">Where this bites, quant lens</p>
-		<p>{mod.quantLens}</p>
-	</aside>
-
 	{#if data.segments.length}
-		{#each data.segments as seg, i (i)}
-			{#if seg.kind === 'html'}
-				<div class="prose">{@html seg.html}</div>
-			{:else}
-				{@const Fig = FIGURES[seg.slug]}
-				{#if Fig}
-					<Fig />
+		<div class="module-grid">
+			{#each data.segments as seg, i (i)}
+				{#if seg.kind === 'html'}
+					<div class="prose">{@html seg.html}</div>
 				{:else}
-					<div class="prose">
-						<p><em>Missing figure: {seg.slug}</em></p>
-					</div>
+					{@const Fig = FIGURES[seg.slug]}
+					{#if Fig}
+						<Fig />
+					{:else}
+						<div class="prose">
+							<p><em>Missing figure: {seg.slug}</em></p>
+						</div>
+					{/if}
 				{/if}
-			{/if}
-		{/each}
+			{/each}
+
+			<aside class="rail" aria-label="Module details">
+				<div class="rail-block spec">
+					<p class="eyebrow">At a glance</p>
+					<dl>
+						<div><dt>Track</dt><dd>{mod.track.title}</dd></div>
+						<div><dt>Module</dt><dd class="tabular">{mod.id}</dd></div>
+						<div><dt>Status</dt><dd>{mod.status === 'built' ? 'Built' : 'Planned'}</dd></div>
+						{#if meta?.last_reviewed}
+							<div><dt>Reviewed</dt><dd class="tabular">{meta.last_reviewed}</dd></div>
+						{/if}
+						{#if mod.languages.length}
+							<div>
+								<dt>Labs</dt>
+								<dd>{mod.languages.map((l) => langLabel[l] ?? l).join(', ')}</dd>
+							</div>
+						{/if}
+					</dl>
+				</div>
+
+				<div class="rail-block lens">
+					<p class="eyebrow">
+						Where this bites
+						<InfoButton
+							label="What this section is"
+							text="How this topic shows up in trading and low latency. The spine is architecture and systems; this is the lens at the end, not the point."
+						/>
+					</p>
+					<p>{mod.quantLens}</p>
+				</div>
+			</aside>
+		</div>
 	{:else}
 		<div class="empty card">
 			<p class="eyebrow">Planned</p>
@@ -122,7 +150,8 @@
 
 <style>
 	.module {
-		max-width: 52rem;
+		max-width: calc(var(--measure) + var(--rail-col) + var(--space-5));
+		margin-inline: auto;
 	}
 	.crumb {
 		font-size: 0.82rem;
@@ -132,7 +161,7 @@
 		color: var(--signal);
 	}
 	.head {
-		margin: 1.4rem 0 1.6rem;
+		margin: 1.4rem 0 1.8rem;
 		border-bottom: 2px solid var(--track);
 		padding-bottom: 1.3rem;
 	}
@@ -147,42 +176,67 @@
 		flex: none;
 	}
 	.head h1 {
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: var(--t-6);
+		letter-spacing: -0.02em;
 	}
-	.summary {
-		color: var(--steel);
-		font-size: 1.05rem;
-		max-width: 46rem;
+	.lede {
+		color: var(--ink);
+		font-size: var(--t-3);
+		line-height: 1.5;
+		max-width: 44rem;
+		margin: 0;
 	}
-	.meta {
+	.badges {
 		display: flex;
 		align-items: center;
-		gap: 0.45rem;
-		margin-top: 0.9rem;
-		font-size: 0.84rem;
-		color: var(--steel);
+		gap: 0.4rem;
+		margin-top: 1.1rem;
 		flex-wrap: wrap;
 	}
-	.mod-id {
-		color: var(--copper);
+
+	/* The datasheet spec rail: the module's facts as a small definition list. */
+	.rail-block {
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-lg);
+		background: var(--die);
+		padding: 0.9rem 1rem;
 	}
-	.langs {
-		font-family: var(--font-data);
+	.rail-block .eyebrow {
+		display: block;
+		margin-bottom: 0.55rem;
 	}
-	.dot {
-		color: var(--hairline-strong);
+	.spec dl {
+		margin: 0;
+		display: grid;
+		gap: 0.45rem;
+	}
+	.spec dl > div {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.85rem;
+	}
+	.spec dt {
+		color: var(--steel);
+	}
+	.spec dd {
+		margin: 0;
+		text-align: right;
+		color: var(--ink);
 	}
 	.lens {
+		border-left: 3px solid var(--track);
 		background: var(--wash);
-		border-left: 2px solid var(--track);
-		border-radius: 0 var(--radius) var(--radius) 0;
-		padding: 0.8rem 1rem;
-		margin-bottom: 2rem;
 	}
-	.lens p {
-		margin: 0.2rem 0 0;
-		font-size: 0.92rem;
+	.lens .eyebrow {
+		color: color-mix(in oklab, var(--track) 60%, var(--ink));
 	}
+	.lens p:last-child {
+		margin: 0;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+
 	.empty {
 		padding: 1.2rem 1.3rem;
 	}
@@ -200,6 +254,7 @@
 		padding-left: 1.2rem;
 		color: var(--steel);
 		font-size: 0.9rem;
+		max-width: var(--measure);
 	}
 	.refs li + li {
 		margin-top: 0.3rem;
