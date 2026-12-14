@@ -91,13 +91,16 @@ whiteboard answer. Planned additions in section 7.8.
 URL shortener, key-value store, tiny compiler, matching engine, inference service. Guides today;
 runnable starters are a gap (section 7.9).
 
-### 5.5 Foundations of the field (to build, the next big piece)
+### 5.5 Foundations of the field (the connective layer) — BUILT (52 to 56)
 
-Not yet built. Section 7.1 is the spec.
+The connective layer is built: 52 (the numbers), 53 to 56 (the trade-offs, the
+abstraction stack, the reasoning method, the master pipeline). Section 7.1 has the
+spec and the small remainder.
 
-### 5.6 Cloud foundations (to build)
+### 5.6 Cloud foundations — BUILT (42 to 51)
 
-Not yet built. Ten modules, section 7.2.
+Ten provider-agnostic modules, each with an equivalents table (AWS, GCP,
+Cloudflare, Azure). Section 7.2 has the spec.
 
 ## 6. The interactive primitives
 
@@ -124,7 +127,7 @@ Two flagship demos exist (Big O, speed of light) on `/lab`. `/lab` is a preview,
 
 Each has a status and a definition of done. This is the list of what is left.
 
-### 7.1 Foundations of the field (the connective layer) — IN PROGRESS (52 built)
+### 7.1 Foundations of the field (the connective layer) — DONE (52 to 56 built)
 
 The rules the whole site rests on. A new section (or track) with:
 
@@ -194,8 +197,10 @@ quantitative tracks.
 
 ### 7.6 Interactivity and animation — IN PROGRESS
 
-Primitives built (section 6). Still to do: Sandbox and TraceMap; and every module's figures
-upgraded so at least one is interactive or animated, drawn from the primitives.
+The diagram engine is unified: the concept map, the journeys, and every figure now draw on the
+ported study-guide engine (Svelte Flow plus an ELK worker), with typed nodes, colored arrows, a
+direction toggle, hover focus, and fullscreen. Still to do: Sandbox and TraceMap; and every
+module's figures upgraded so at least one is interactive or animated, drawn from the primitives.
 
 Done when: every module has at least one interactive/animated figure, and the primitives cover
 the five shapes.
@@ -251,17 +256,17 @@ Worker with static assets, same shape.
 - **Mobile polish**: the rail as a drawer; term popovers on touch.
 - **Accessibility audit**: keyboard traversal in Svelte Flow; contrast; focus order.
 
-### 7.14 The concept map as a relationship graph — TODO
+### 7.14 The concept map as a relationship graph — DONE
 
-Our map is a containment tree in Svelte Flow; the study site's maps are concept graphs. Rework ours to match the model:
+The map is on the ported study-guide engine: labeled edges, kind-colored card nodes, a detail
+panel, hover focus, the minimap hidden until fullscreen, and the course → track drill-down. The
+engine is shared with the journeys and every figure.
 
-- **Labeled edges.** An edge carries meaning ("the forecast feeds every model"), not just "belongs to".
-- **A hierarchy with drill-down.** The course, then a track, then a module, then the concepts inside it, each its own map, opened by clicking a node.
-- **A detail panel.** Clicking a node opens a side panel (a bottom sheet on mobile) with the concept, its definition, and its links.
-- **A concept-map look.** Kind-colored card nodes and labeled edges, restyled so it reads as a concept map, not a flow editor (tone down the dot background, the minimap, the controls).
-- **A per-map summary.** "N nodes · M edges", and a fullscreen button (already have fullscreen).
-
-Done when: the map opens as a course map of labeled relationships, each node drills into its own map, and a click opens the detail panel.
+- **Labeled edges.** An edge carries meaning ("builds on", "leads to"), not just "belongs to".
+- **A hierarchy with drill-down.** The course, then a track, then a module's page, opened by clicking a node.
+- **A detail panel.** Clicking a node opens a panel with the concept, its note, and its links.
+- **A concept-map look.** Kind-colored card nodes and labeled edges, a quieter background, and the minimap only in fullscreen.
+- **Fullscreen and re-fit.** The Fullscreen API (with a fixed-overlay fallback), re-laying out and re-fitting on entry and exit.
 
 ## 8. References (free and legal)
 

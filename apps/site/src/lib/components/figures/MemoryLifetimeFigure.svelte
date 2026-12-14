@@ -18,9 +18,9 @@
 		{ label: 'block B (leaked)', x: 330, w: 190, tone: 'leak' },
 	];
 	const marks = [
-		{ t: 280, label: 'free(A)' },
-		{ t: 330, label: 'use A after free' },
-		{ t: 520, label: 'program exits' },
+		{ t: 250, label: 'free(A)', dy: 0 },
+		{ t: 360, label: 'use A after free', dy: 15 },
+		{ t: 540, label: 'program exits', dy: 0 },
 	];
 </script>
 
@@ -40,7 +40,7 @@
 		<line class="axis" x1="40" y1="200" x2="640" y2="200" />
 		{#each marks as m (m.label)}
 			<line class="mark" x1={40 + m.t} y1="200" x2={40 + m.t} y2="206" />
-			<text class="marklbl" x={40 + m.t} y="222" text-anchor="middle">{m.label}</text>
+			<text class="marklbl" x={40 + m.t} y={222 + m.dy} text-anchor="middle">{m.label}</text>
 		{/each}
 
 		{#each stack as b (b.label + b.x)}

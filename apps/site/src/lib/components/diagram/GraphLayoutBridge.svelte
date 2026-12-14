@@ -50,7 +50,7 @@
 		const options =
 			focus && ids.length
 				? { nodes: ids.map((nodeId) => ({ id: nodeId })), padding: 0.35, duration }
-				: { padding: 0.15, duration };
+				: { padding: 0.2, duration };
 		void id;
 		const frame = requestAnimationFrame(() => {
 			// A second frame: the new positions have to be committed to the store
