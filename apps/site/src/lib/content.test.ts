@@ -40,4 +40,15 @@ describe('module content', () => {
 		expect(slugs).toContain('state-machine');
 		expect(slugs).toContain('clock-budget');
 	});
+
+	it('turns :::check blocks into a self-check disclosure', () => {
+		const { html } = renderMarkdown(':::check[Why does it work?]\nBecause of the loop.\n:::');
+		expect(html).toContain('<details class="check"');
+		expect(html).toContain('Why does it work?');
+	});
+
+	it('turns :::plain-read into the plain-read box', () => {
+		const { html } = renderMarkdown(':::plain-read\nAll of it in plain terms.\n:::');
+		expect(html).toContain('class="plain-read"');
+	});
 });

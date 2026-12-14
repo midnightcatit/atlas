@@ -251,6 +251,18 @@ Worker with static assets, same shape.
 - **Mobile polish**: the rail as a drawer; term popovers on touch.
 - **Accessibility audit**: keyboard traversal in Svelte Flow; contrast; focus order.
 
+### 7.14 The concept map as a relationship graph — TODO
+
+Our map is a containment tree in Svelte Flow; the study site's maps are concept graphs. Rework ours to match the model:
+
+- **Labeled edges.** An edge carries meaning ("the forecast feeds every model"), not just "belongs to".
+- **A hierarchy with drill-down.** The course, then a track, then a module, then the concepts inside it, each its own map, opened by clicking a node.
+- **A detail panel.** Clicking a node opens a side panel (a bottom sheet on mobile) with the concept, its definition, and its links.
+- **A concept-map look.** Kind-colored card nodes and labeled edges, restyled so it reads as a concept map, not a flow editor (tone down the dot background, the minimap, the controls).
+- **A per-map summary.** "N nodes · M edges", and a fullscreen button (already have fullscreen).
+
+Done when: the map opens as a course map of labeled relationships, each node drills into its own map, and a click opens the detail panel.
+
 ## 8. References (free and legal)
 
 The books are used as reference and cited, never copied: **Designing Data-Intensive

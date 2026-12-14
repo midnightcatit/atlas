@@ -72,6 +72,26 @@ function renderPlainBlocks(md: string): string {
 	);
 }
 
+/** Replace :::plain-read ... ::: blocks with the whole-plain-read box. */
+function renderPlainRead(md: string): string {
+	return md.replace(/:::plain-read\n([\s\S]*?)\n:::/g, (_match, body: string) => {
+		const inner = marked.parse(inlineTerms(body.trim())) as string;
+		return `\n\n<aside class="plain-read" role="note"><p class="plain-read-title">In plain terms, the whole thing</p>${inner}</aside>\n\n`;
+	});
+}
+
+/** Replace :::check[Question] ... ::: blocks with a self-check disclosure. */
+function renderCheckBlocks(md: string): string {
+	return md.replace(
+		/:::check(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
+		(_match, question: string | undefined, answer: string) => {
+			const q = escapeHtml((question ?? 'Check yourself').trim());
+			const inner = marked.parseInline(inlineTerms(answer.trim())) as string;
+			return `\n\n<details class="check"><summary>${q}</summary><div class="check-body">${inner}</div></details>\n\n`;
+		},
+	);
+}
+
 /** A run of rendered prose, or a slot for a custom figure. */
 export type Segment = { kind: 'html'; html: string } | { kind: 'figure'; slug: string };
 
@@ -106,7 +126,8 @@ export interface Doc {
 /** Render a markdown body to html plus ordered segments, applying every convention. */
 export function renderMarkdown(body: string): { html: string; segments: Segment[] } {
 	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
-	const html = marked.parse(inlineTerms(renderPlainBlocks(withMarkers)), { async: false }) as string;
+	const withBlocks = renderCheckBlocks(renderPlainRead(withMarkers));
+	const html = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), { async: false }) as string;
 	return { html, segments: splitFigures(html) };
 }
 
