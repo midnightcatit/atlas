@@ -1,44 +1,52 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { FlowGraph } from './types';
+	import type { GraphView } from '$lib/components/diagram/types';
 
 	/**
-	 * A flow diagram: a pannable, zoomable Svelte Flow graph with a minimap, the
-	 * strideguide feel. Flow is client-only, so it is imported on mount and a plain
-	 * static outline is shown until it loads, which keeps the prerendered page
-	 * useful and the diagram interactive once the page is live.
+	 * A figure-level diagram, drawn by the study-guide engine rather than the old
+	 * canvas. The figure's own graph shape is converted into a GraphView, so every
+	 * figure gets the same look as the concept maps: ELK layout, colored arrows,
+	 * hover focus, and fullscreen.
 	 */
 	let {
 		graph,
 		highlight = [],
 		height = 360,
 		caption = '',
-	}: { graph: FlowGraph; highlight?: string[]; height?: number; caption?: string } = $props();
+	}: {
+		graph: import('$lib/components/flow/types').FlowGraph;
+		highlight?: string[];
+		height?: number;
+		caption?: string;
+	} = $props();
 
-	type CanvasComponent = typeof import('./FlowCanvas.svelte')['default'];
-	let Canvas = $state<CanvasComponent | null>(null);
+	type SystemGraphComponent = typeof import('$lib/components/diagram/SystemGraph.svelte')['default'];
+	let SystemGraph = $state<SystemGraphComponent | null>(null);
+
+	const view = $derived.by(() => ({
+		id: 'figure',
+		title: '',
+		lede: '',
+		direction: 'LR' as const,
+		nodes: graph.nodes.map((n) => ({ id: n.id, label: n.label, kind: 'concept' as const })),
+		edges: graph.edges.map((e) => ({ from: e.from, to: e.to, kind: 'feeds' as const, label: e.label })),
+	}));
 
 	onMount(async () => {
-		Canvas = (await import('./FlowCanvas.svelte')).default;
+		SystemGraph = (await import('$lib/components/diagram/SystemGraph.svelte')).default;
 	});
 </script>
 
 <figure class="diagram">
-	{#if Canvas}
-		{@const C = Canvas}
-		<div class="host" style={`height: ${height}px`}><C {graph} {highlight} /></div>
+	{#if SystemGraph}
+		{@const SG = SystemGraph}
+		<div class="host" style={`height: ${height}px`}>
+			<SG {view} focusedId={highlight[0] ?? null} onNode={() => {}} fill />
+		</div>
 	{:else}
-		<div class="fallback">
-			{#each graph.groups as g (g.id)}
-				<div class="fg">
-					<span class="fgl">{g.label}</span>
-					<span class="fgn">
-						{graph.nodes
-							.filter((n) => n.group === g.id)
-							.map((n) => n.label)
-							.join(' · ')}
-					</span>
-				</div>
+		<div class="fallback" style={`min-height: ${height}px`}>
+			{#each graph.nodes as n (n.id)}
+				<span>{n.label}</span>
 			{/each}
 		</div>
 	{/if}
@@ -59,27 +67,12 @@
 	}
 	.fallback {
 		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 		border: 1px solid var(--hairline);
 		border-radius: var(--radius-lg);
 		background: var(--die);
 		padding: 1rem 1.1rem;
-	}
-	.fg {
-		display: flex;
-		gap: 0.7rem;
-		align-items: baseline;
-	}
-	.fgl {
-		font-family: var(--font-data);
-		font-size: 0.68rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--steel);
-		min-width: 8rem;
-	}
-	.fgn {
 		font-size: 0.85rem;
 	}
 	figcaption {
