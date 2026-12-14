@@ -1,0 +1,289 @@
+# PLAN.md
+
+The exhaustive plan for this repo, written so it survives a loss of context. If you are an
+agent picking this up cold: read this file, then `AGENTS.md`, then `docs/curriculum.md`. This
+document is the source of truth for what we are building and what is left.
+
+## 1. The north star
+
+A personal, exhaustive atlas of computer science and software engineering, from a transistor to
+a distributed system and the cloud, that gives a reader the **complete mental model** so they
+can understand and build almost anything, and walk into a system design interview with nothing
+hidden from them.
+
+The reader this is for: someone technically strong but without the inherited "how it all fits"
+model, who can blend in and get by but wants the connective tissue that makes the field feel
+obvious. The diagnosis is that the missing piece is not facts but the small set of **invariants,
+trade-offs, and the reasoning method** that generate the facts, plus the map that shows how the
+parts relate. This repo exists to make that explicit.
+
+## 2. The shape of the site
+
+Four modes, and they fit together:
+
+- **The spine.** Modules in dependency order, from the ground up. Depth.
+- **The journeys.** A request followed from electricity to screen through a real system, with a
+  drill-down page per component. Breadth.
+- **System design.** Classic design problems worked the way a senior engineer would, with the
+  repeatable method applied. Reasoning.
+- **Build it.** Guided end-to-end projects that produce a running thing. Practice.
+- **Foundations of the field.** The rules the other four rest on: the numbers, the trade-offs,
+  the stack, the reasoning method, and a master pipeline. The connective layer.
+- **The atlas.** Every concept, one line, linked, with cloud equivalents. Nothing hidden, and
+  searchable.
+
+## 3. The four conventions every piece of content follows
+
+1. **Dual register.** Every module is written twice: a plain-terms read and a technical read,
+   toggleable. The `:::plain[In plain terms]` callout is the seed of this, grown into a full
+   second register.
+2. **Evidence-based study.** Retrieval practice (self-check questions with hidden answers),
+   spacing (a review queue), interleaving (the atlas and cross-links), dual coding (a visual
+   with every concept), elaboration (the "why" of each mechanism), and concrete examples (the
+   labs, the projects, the "where you meet this" blocks).
+3. **Visual and interactive.** Every module has at least one figure, and at least one that is
+   interactive or animated, drawn from a small set of reusable primitives (section 6).
+4. **Relate it to the world.** Every concept carries a "where you meet this" anchor: a number, an
+   everyday experience, or a named system, plus one elaboration question.
+
+## 4. Writing rules (all user-facing text)
+
+Human-written, no em dashes, no AI tells, mono for data never prose, specifics over adjectives.
+The `human-writing` skill is the reference. Generated content (coach text, summaries) carries the
+same rules. This is enforced by grep before every commit.
+
+## 5. The full inventory
+
+### 5.1 The spine today (42 modules, tracks 0 to 5)
+
+- **Track 0 Foundations (00 to 08):** bits and gates, combinational logic, sequential logic,
+  arithmetic, ISA, microarchitecture, memory hierarchy, virtual memory, storage and I/O. All
+  built, Rust and Python labs, C++ for 00 to 08.
+- **Track 1 Systems (09 to 15):** OS, concurrency and the memory model, systems programming,
+  networking, kernel bypass, compilers and runtimes, performance engineering. Built.
+- **Track 2 Low-latency (16 to 20):** measuring time, lock-free ring buffer, NUMA and memory
+  pools, hardware acceleration, the trading path. Built.
+- **Track 3 Quant (21 to 25):** probability and stochastic processes, numerical methods, market
+  microstructure, matching engines, backtesting and execution. Built.
+- **Track 4 The physical world (26 to 31):** radio and signals, ethernet and the PHY, WiFi,
+  Bluetooth, cellular, GPS and positioning. Built.
+- **Track 5 Software engineering (32 to 41):** algorithms and data structures, complexity,
+  software design, testing and correctness, version control and builds, databases, distributed
+  systems, security and cryptography, web and APIs, operating a service. Built.
+
+### 5.2 The journeys (3, with 18 drill-downs)
+
+- **SaaS:** load balancer, app server, Redis cache, database, queue, auth service, search,
+  observability.
+- **Quant:** matching engine, feed handler, order gateway, colocation, data pipeline.
+- **Inference:** API gateway, vector store, GPU serving, prompt cache, evaluation.
+
+Each journey has a stack diagram, a request sequence, a where-the-time-goes chart, and a
+Svelte Flow architecture diagram.
+
+### 5.3 System design (6, more planned)
+
+Rate limiter, news feed, chat, metrics pipeline, payment system, search. Each is a full
+whiteboard answer. Planned additions in section 7.8.
+
+### 5.4 Build it (5 projects)
+
+URL shortener, key-value store, tiny compiler, matching engine, inference service. Guides today;
+runnable starters are a gap (section 7.9).
+
+### 5.5 Foundations of the field (to build, the next big piece)
+
+Not yet built. Section 7.1 is the spec.
+
+### 5.6 Cloud foundations (to build)
+
+Not yet built. Ten modules, section 7.2.
+
+## 6. The interactive primitives
+
+A small library under `apps/site/src/lib/components/interactive/`. Built so far:
+
+- **SliderCurve.** A parameter drives curves with live readouts and a Race button.
+- **Racer.** Agents cross a distance at different speeds.
+- **TimelineStepper.** Play, pause, step through a sequence.
+- **Spatial animation.** A mechanism drawn in space and time (a clock cycle as a length).
+
+Planned:
+
+- **Sandbox.** A perturbable simulation with counters and a verdict (a rate limiter you flood, a
+  cache you resize, a quorum you break).
+- **TraceMap.** A driven graph (expand, filter, trace a path) built on the Svelte Flow engine.
+
+Rules: every interactive is keyboard-controllable, has play and pause, and under
+`prefers-reduced-motion` shows the end state as a static frame with the same readout and a text
+description. An animation is an enhancement of a figure that already works as a figure.
+
+Two flagship demos exist (Big O, speed of light) on `/lab`. `/lab` is a preview, not in the nav.
+
+## 7. The workstreams (exhaustive)
+
+Each has a status and a definition of done. This is the list of what is left.
+
+### 7.1 Foundations of the field (the connective layer) — NEXT, highest priority
+
+The rules the whole site rests on. A new section (or track) with:
+
+- **The numbers.** The latency and throughput table (register, cache, DRAM, SSD, network, the
+  speed of light), each with an interactive (a racer, a slider). Where you meet this.
+- **The trade-offs.** Consistency versus availability (CAP and PACELC), latency versus throughput
+  (Little's law), cost versus durability, area versus depth, each with a figure and a "which do
+  you give up" exercise.
+- **The abstraction stack.** What each layer hides and what it costs, from electricity to a
+  distributed system, as one figure, linked to the modules.
+- **The reasoning method.** A repeatable way to answer any design question: requirements,
+  back-of-envelope, API, data model, scaling, failure modes, trade-offs. Worked once in full.
+- **The master pipeline.** One linear view of the whole field, so nothing is unmapped.
+
+Done when: the five pages exist, each with at least one interactive, linked into the atlas, and
+the reasoning method is applied in every system design.
+
+### 7.2 Cloud foundations track (10 modules) — NEXT
+
+Provider-agnostic concepts, each with an equivalents table (AWS, GCP, Cloudflare, Azure):
+
+1. The cloud model: regions, AZs, tenancy, control versus data plane, shared responsibility.
+2. Compute: VMs, containers, serverless, when each.
+3. Storage: object, block, file; durability versus availability; tiers.
+4. Cloud networking: VPCs, subnets, load balancers, DNS, CDN, private connectivity.
+5. Managed data: relational, key-value, document, wide-column, warehouse, cache, search.
+6. Messaging and streaming: queues, pub/sub, event buses, streams.
+7. Identity and secrets: IAM, roles, service accounts, secret stores.
+8. Observability and ops: logging, metrics, tracing, config, on-call.
+9. Reliability: multi-AZ, backups, DR, SLOs.
+10. Cost: the pricing models and how they shape design.
+
+Done when: ten modules built (content, figures, glossary, lab), each with an equivalents table,
+and the atlas lists every concept with its equivalents.
+
+### 7.3 Design system, level two — DONE (first pass), extend
+
+Adopted the study site's token and motion structure in our CSS: semantic aliases
+(`surface`/`ink`/`line`/`accent`), a motion vocabulary (`anim-rise`, `.stagger`, `pop-in`), a skip
+link, a high-contrast pass. Still to add:
+
+- A small inline SVG **icon set** (module, track, journey, design, project, cloud kinds).
+- A header **search** (feeds 7.7).
+- A component pass: cards, chips, tabs, callouts, the interactive chrome, all tokenised.
+- A contrast audit in both themes.
+
+Done when: a component library exists under `components/ui/`, every page uses it, and both themes
+pass a contrast check.
+
+### 7.4 Dual register on every module — TODO
+
+Every module gets a plain-terms read and a technical read, toggleable, with the plain read first
+by default. The `:::plain` callout becomes the top of the plain read.
+
+Done when: every module has both registers and the toggle, and the plain read is a complete
+standalone read.
+
+### 7.5 Study mechanics — TODO
+
+- **Retrieval.** Self-check questions at the end of every module (and journey and design),
+  answers hidden until revealed, with a small "did you get it" mark.
+- **Spacing.** A review queue: marked modules resurface after a delay. Local storage is fine.
+- **Interleaving.** The atlas and cross-links mix topics; drills mix problems.
+
+Done when: every module has questions, the queue exists and works, and drills exist for the
+quantitative tracks.
+
+### 7.6 Interactivity and animation — IN PROGRESS
+
+Primitives built (section 6). Still to do: Sandbox and TraceMap; and every module's figures
+upgraded so at least one is interactive or animated, drawn from the primitives.
+
+Done when: every module has at least one interactive/animated figure, and the primitives cover
+the five shapes.
+
+### 7.7 The atlas plus search — TODO
+
+- One page listing every concept across the whole site (modules, journeys, designs, foundations,
+  cloud), one line each, grouped, linked, with cloud equivalents inline.
+- Search over it (client-side, over the built index), with a header box and a `/` shortcut.
+
+Done when: the atlas is generated from the data, search works offline, and every concept resolves
+to its page.
+
+### 7.8 System design expansion — TODO
+
+More worked designs (consistent hashing, unique ID generator, web crawler, notification service,
+autocomplete, YouTube, Drive, from Alex Xu's list; replication and partitioning from DDIA), each
+applying the reasoning method and linking to the cloud primitives.
+
+Done when: at least twelve designs exist and each uses the method.
+
+### 7.9 Build it: runnable starters — TODO
+
+Each project gets a starter directory under `projects/<slug>/` with a minimal runnable skeleton
+and a test, matching its guide.
+
+Done when: every project has a starter that builds and runs.
+
+### 7.10 Content review pass — TODO
+
+Read every subagent-built module (09 to 41) for accuracy, voice, and figure correctness. Fix what
+is wrong.
+
+Done when: every built module has been read and either fixed or confirmed.
+
+### 7.11 Labs — IN PROGRESS
+
+Rust and Python for all 42; C++ for 00 to 20. Still to do: C++ for 21 to 41; and a way to run the
+Rust and C++ labs (a local script and, eventually, CI).
+
+Done when: every module has C++, Rust, and Python labs that build, and a script runs them all.
+
+### 7.12 CI and deploy — HELD
+
+No `.github/workflows`. When resumed: a CI gate (install, typecheck, test, build, and the labs)
+and a deploy. The study site is a Cloudflare **Worker** (not Pages), so the deploy target is a
+Worker with static assets, same shape.
+
+### 7.13 The earlier gaps
+
+- A **404 page** (`adapter-static` has no fallback).
+- A **glossary index** page (700+ terms exist only as popovers).
+- **Mobile polish**: the rail as a drawer; term popovers on touch.
+- **Accessibility audit**: keyboard traversal in Svelte Flow; contrast; focus order.
+
+## 8. References (free and legal)
+
+The books are used as reference and cited, never copied: **Designing Data-Intensive
+Applications** (Kleppmann), **System Design Interview** (Alex Xu), **Cracking the Coding
+Interview** (McDowell). Free sources that cover the same ground: the `system-design-primer`,
+Google's SRE Book, van Steen and Tanenbaum's *Distributed Systems*, *Operating Systems: Three
+Easy Pieces*, *Computer Networks: A Systems Approach*, and the provider documentation (AWS, GCP,
+Cloudflare, Azure) which is current where a 2020 book is not.
+
+## 9. Sequencing
+
+1. **Foundations of the field** (7.1) with the primitives, and the design-system extend (7.3).
+2. **Cloud foundations** (7.2), in parallel across subagents.
+3. **Dual register** (7.4), **study mechanics** (7.5), and the **atlas plus search** (7.7).
+4. **Interactivity** across modules (7.6) and **system design** expansion (7.8).
+5. **Runnable projects** (7.9), the **content review** (7.10), and **labs** (7.11).
+6. **CI and deploy** (7.12) and the **earlier gaps** (7.13).
+
+## 10. How to run the work (delegation)
+
+- Independent, parallelizable content goes to subagents, one module or one small batch each, in
+  its own worktree, with a brief that starts with research, requires verification, and ends by
+  opening a PR. The coordinator (the main session) reviews and merges.
+- The connective layer (Foundations of the field) and the design system are built by the
+  coordinator directly, because they hold the voice and the structure.
+- Shared files (`tracks.ts`, `glossary.ts`, `figures/index.ts`, `journeys.ts`, `designs.ts`,
+  `app.css`) are merged by hand. Never a blanket `git add -A`.
+- Every PR is verified: typecheck, test, build, and the labs, plus a headless render of any new
+  page. No em dashes. Human writing.
+
+## 11. Definition of done, overall
+
+The site is done when a reader can start at the beginning with no inherited model, read the spine
+in order, follow a journey to see how a system fits, work a design problem with the method, build
+a project, and look anything up in the atlas, and finish with the feeling that nothing in the
+field is hidden from them, because they can derive it from the rules.

@@ -20,6 +20,7 @@ Most engineers learn their stack top down. You use a framework, then a runtime, 
 ## Layout
 
 ```
+docs/PLAN.md            the exhaustive plan and the roadmap
 docs/curriculum.md      the full ordered spine, low to high
 packages/curriculum/    the spine as typed data: tracks, modules, the quant lens
 apps/site/              the site: the concept map, module pages, the charts

@@ -2,7 +2,7 @@
 
 Guidance for AI agents and humans working in this repo. Keep changes small, verified, and consistent with what is here.
 
-**Read first.** [README.md](./README.md) for the shape of the project, [docs/curriculum.md](./docs/curriculum.md) for the ordered spine, and [SYSTEM.md](./SYSTEM.md) if it exists. The curriculum is the source of truth for what exists; the site renders it, it does not invent it.
+**Read first.** [docs/PLAN.md](./docs/PLAN.md) is the exhaustive plan and the source of truth for what we are building and what is left. Then [README.md](./README.md) for the shape of the project, and [docs/curriculum.md](./docs/curriculum.md) for the ordered spine. The curriculum is the source of truth for what exists; the site renders it, it does not invent it.
 
 ## Commands
 
