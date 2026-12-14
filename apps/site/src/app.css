@@ -592,3 +592,70 @@ a.card:hover,
 .readout-row b {
 	color: var(--ink);
 }
+
+/* Dual register: the whole thing in plain terms. */
+.plain-read {
+	background: var(--wash);
+	border: 1px solid color-mix(in oklab, var(--signal) 35%, var(--hairline));
+	border-radius: var(--radius-lg);
+	padding: 1rem 1.15rem;
+	margin: 1.7rem 0;
+}
+.plain-read-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--signal);
+	margin: 0 0 0.5rem;
+}
+.plain-read p {
+	line-height: 1.7;
+}
+.plain-read p:last-child {
+	margin-bottom: 0;
+}
+
+/* Retrieval practice: a self-check question with the answer hidden. */
+.check {
+	border: 1px solid var(--hairline);
+	border-radius: var(--radius);
+	background: var(--die);
+	margin: 1.2rem 0;
+	overflow: hidden;
+}
+.check summary {
+	cursor: pointer;
+	padding: 0.7rem 0.9rem;
+	font-weight: 600;
+	list-style: none;
+	display: flex;
+	align-items: baseline;
+}
+.check summary::-webkit-details-marker {
+	display: none;
+}
+.check summary::before {
+	content: '?';
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.2rem;
+	height: 1.2rem;
+	margin-right: 0.6rem;
+	border-radius: 999px;
+	background: var(--wash);
+	color: var(--signal);
+	font-family: var(--font-data);
+	font-size: 0.72rem;
+	flex: none;
+}
+.check[open] summary {
+	border-bottom: 1px solid var(--hairline);
+}
+.check-body {
+	padding: 0.8rem 0.9rem;
+}
+.check-body p:last-child {
+	margin-bottom: 0;
+}
