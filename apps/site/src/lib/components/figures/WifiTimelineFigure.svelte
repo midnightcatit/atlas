@@ -37,9 +37,9 @@
 	</div>
 
 	<svg viewBox="0 0 {W} 150" role="img" aria-label="Timeline of a WiFi transmission with interframe spaces">
-		{#each boxes as b (b.label)}
+		{#each boxes as b, i (b.label)}
 			<rect x={b.x} y="40" width={b.w} height="34" rx="3" fill={b.color} opacity="0.85" />
-			<text x={b.x + 4} y="34" class="cap">{b.label}</text>
+			<text x={b.x + 4} y={i % 2 === 0 ? 36 : 20} class="cap">{b.label}</text>
 		{/each}
 		<line x1={PAD} y1="92" x2={W - PAD} y2="92" stroke="var(--hairline)" />
 		<text x={PAD} y="112" class="cap">time &rarr;</text>

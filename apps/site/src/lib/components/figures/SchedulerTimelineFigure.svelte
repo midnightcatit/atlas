@@ -42,7 +42,8 @@
 
 		<line class="preempt" x1="540" y1="30" x2="540" y2="100" />
 		<text class="plabel" x="540" y="24" text-anchor="middle">timer interrupt: switch</text>
-		<text class="note" x="40" y="172">a slice is a few milliseconds; the work pinned to this core may be a few microseconds, so one preemption can cost far more than it interrupts.</text>
+		<text class="note" x="40" y="164">a slice is a few milliseconds; the work pinned to this core may be a few microseconds,</text>
+		<text class="note" x="40" y="180">so one preemption can cost far more than it interrupts.</text>
 	</svg>
 	<figcaption>
 		Round-robin is fair and cheap, and blind to what it interrupts. The lower the latency you need, the more you want the scheduler out of the picture: pin the thread, give it a core of its own, and keep the timer from taking it.

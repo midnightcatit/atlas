@@ -39,7 +39,8 @@
 		<text class="lbl work-lbl" x={(tStart + tEnd) / 2} y={high - 8} text-anchor="middle">the work</text>
 		<text class="lbl" x={(tEnd + t1) / 2} y={high - 8} text-anchor="middle">read t1</text>
 
-		<text class="mark" x="30" y="134">t0 and t1 are clock reads a few tens of nanoseconds apart from the work; the reported duration is t1 minus t0, overhead included.</text>
+		<text class="mark" x="30" y="126">t0 and t1 are clock reads a few tens of nanoseconds apart from the work;</text>
+		<text class="mark" x="30" y="142">the reported duration is t1 minus t0, overhead included.</text>
 	</svg>
 	<figcaption>
 		The gap you report is the gap between the two reads, so the cost of reading the clock sits inside every sample. In a tight loop that overhead is a measurable fraction of the number, which is why the lab measures and reports it rather than pretending it is zero.

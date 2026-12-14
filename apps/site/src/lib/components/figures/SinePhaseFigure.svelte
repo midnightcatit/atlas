@@ -23,9 +23,9 @@
 	}
 
 	const top = [
-		{ label: '0 deg', color: 'var(--signal)', d: path(2, 0, 40, 70) },
-		{ label: '90 deg', color: 'var(--copper)', d: path(2, 0.25, 40, 70) },
-		{ label: '180 deg', color: 'var(--clock)', d: path(2, 0.5, 40, 70) },
+		{ label: '0 deg', color: 'var(--signal)', d: path(2, 0, 40, 88) },
+		{ label: '90 deg', color: 'var(--copper)', d: path(2, 0.25, 40, 88) },
+		{ label: '180 deg', color: 'var(--clock)', d: path(2, 0.5, 40, 88) },
 	];
 	const bottom = [
 		{ label: 'full amplitude', color: 'var(--signal)', d: path(2, 0, 40, 70 + ROW) },
@@ -44,13 +44,13 @@
 	</div>
 
 	<svg viewBox="0 0 {W} 260" role="img" aria-label="Sine waves with different phase and amplitude">
-		<line x1={PAD} y1="70" x2={W - PAD} y2="70" stroke="var(--hairline)" />
+		<line x1={PAD} y1="88" x2={W - PAD} y2="88" stroke="var(--hairline)" />
 		{#each top as s (s.label)}
 			<path d={s.d} fill="none" stroke={s.color} stroke-width="2" />
 		{/each}
 		<text x={PAD} y="18" class="cap">phase shifts the wave left or right, the shape is the same</text>
 		{#each top as s, i (s.label)}
-			<text x={W - PAD} y={26 + i * 15} text-anchor="end" class="key" fill={s.color}>{s.label}</text>
+			<text x={W - PAD} y={12 + i * 15} text-anchor="end" class="key" fill={s.color}>{s.label}</text>
 		{/each}
 
 		<line x1={PAD} y1={70 + ROW} x2={W - PAD} y2={70 + ROW} stroke="var(--hairline)" />

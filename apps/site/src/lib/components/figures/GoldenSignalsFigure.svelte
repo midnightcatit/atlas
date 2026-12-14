@@ -51,12 +51,12 @@
 				<text class="name" x="18" y="34">{c.name}</text>
 				<text class="q" x="18" y="60">{c.q}</text>
 				<text class="detail" x="18" y="86">
-					<tspan x="18" dy="0">{c.detail.length > 62 ? c.detail.slice(0, 62) : c.detail}</tspan>
-					{#if c.detail.length > 62}
-						<tspan x="18" dy="16">{c.detail.slice(62)}</tspan>
+					<tspan x="18" dy="0">{c.detail.length > 45 ? c.detail.slice(0, 45) : c.detail}</tspan>
+					{#if c.detail.length > 45}
+						<tspan x="18" dy="16">{c.detail.slice(45, 90)}</tspan>
 					{/if}
-					{#if c.detail.length > 124}
-						<tspan x="18" dy="16">{c.detail.slice(124)}</tspan>
+					{#if c.detail.length > 90}
+						<tspan x="18" dy="16">{c.detail.slice(90)}</tspan>
 					{/if}
 				</text>
 			</g>

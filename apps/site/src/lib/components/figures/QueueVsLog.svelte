@@ -64,7 +64,8 @@
 		<text class="group-label" x="581" y="256" text-anchor="middle">group B, at 2</text>
 		<line class="arrow" x1="581" y1="236" x2="489" y2="158" marker-end="url(#la)" />
 
-		<text class="note" x="366" y="296">both groups read the same messages, at their own pace</text>
+		<text class="note" x="366" y="290">both groups read the same messages,</text>
+		<text class="note" x="366" y="304">at their own pace</text>
 	</svg>
 	<figcaption>
 		The queue on the left is empty when the work is done, which is what you want when a message is a

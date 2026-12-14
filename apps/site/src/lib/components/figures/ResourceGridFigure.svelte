@@ -17,7 +17,7 @@
 			cells.push({ x: OX + c * CELL, y: OY + r * CELL });
 		}
 	}
-	const width = OX + SYMBOLS * CELL + 10;
+	const width = OX + SYMBOLS * CELL + 48;
 	const height = OY + SUBCS * CELL + 30;
 </script>
 

@@ -32,7 +32,8 @@
 			<text class="lbl" x={s.x + s.w / 2} y={y + 4} text-anchor="middle">{s.label}</text>
 		{/each}
 		<line class="axis" x1="30" y1={y + 30} x2="530" y2={y + 30} />
-		<text class="note" x="30" y="128">launch and bus crossing cost microseconds; the compute on the far side is often the small part.</text>
+		<text class="note" x="30" y="120">launch and bus crossing cost microseconds;</text>
+		<text class="note" x="30" y="134">the compute on the far side is often the small part.</text>
 	</svg>
 	<figcaption>
 		The device may be very fast and the round trip still slow, because the launch and the bus crossing sit between the host and the work. Keep the data on the device that already has it, and the crossing disappears from the critical path.

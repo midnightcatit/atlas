@@ -53,7 +53,8 @@
 		<line class="leader write-lead" x1={wp.x - 22} y1={wp.y - 20} x2="450" y2="40" />
 		<text class="lbl write-lbl" x="392" y="32">write cursor</text>
 
-		<text class="note" x="20" y="292">slot = index &amp; (N - 1). The cursors count messages ever, so they never wrap; only the slot does.</text>
+		<text class="note" x="20" y="284">slot = index &amp; (N - 1). The cursors count messages ever,</text>
+		<text class="note" x="20" y="300">so they never wrap; only the slot does.</text>
 	</svg>
 	<figcaption>
 		The writer fills the next slot and moves its cursor; the reader drains the oldest and moves its own. Because each cursor is written by one thread only, the two never contend on a word, and the shaded region is the queue.

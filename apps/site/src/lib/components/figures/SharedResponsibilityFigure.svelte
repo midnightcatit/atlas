@@ -5,7 +5,7 @@
 	 * model you still own the code, the data, the identity rules, and the
 	 * configuration. The dashed line is the boundary that moves.
 	 */
-	const W = 600;
+	const W = 620;
 	const H = 340;
 	const top = 70;
 	const bottom = 300;
