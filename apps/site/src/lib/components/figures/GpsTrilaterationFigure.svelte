@@ -38,9 +38,10 @@
 		{/each}
 		<circle cx={fix.x} cy={fix.y} r="6" fill="var(--chart-2)" />
 		<text x={fix.x + 10} y={fix.y + 4} class="cap">your fix</text>
-		<text x="20" y="416" class="cap">
-			An unknown clock bias adds the same extra distance to every circle, which is the fourth unknown.
+		<text x="20" y="406" class="cap">
+			An unknown clock bias adds the same extra distance to every circle,
 		</text>
+		<text x="20" y="422" class="cap">which is the fourth unknown.</text>
 	</svg>
 
 	<figcaption>

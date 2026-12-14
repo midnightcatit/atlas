@@ -29,7 +29,7 @@
 			these rounds with a different round key each time.
 		</p>
 	</div>
-	<svg viewBox="0 0 700 230" role="img" aria-label="A 4 by 4 byte grid passing through SubBytes, ShiftRows, MixColumns, and AddRoundKey into a new grid, with a round key feeding the last step">
+	<svg viewBox="0 0 700 240" role="img" aria-label="A 4 by 4 byte grid passing through SubBytes, ShiftRows, MixColumns, and AddRoundKey into a new grid, with a round key feeding the last step">
 		<text class="cap" x="20" y="56">state, 16 bytes</text>
 		{#each left as c, i (i)}
 			<rect class="cell" x={c.x} y={c.y} width={cell} height={cell} />
@@ -54,7 +54,7 @@
 		<rect class="stage key" x="466" y="176" width="86" height="34" rx="6" />
 		<text class="sname" x="509" y="197">round key</text>
 		<path class="key-flow" d="M509 176 L509 148" />
-		<text class="cap" x="20" y="196">every byte of the grid is changed by every round, so one flipped input bit flips about half the output bits</text>
+		<text class="cap" x="20" y="226">every byte of the grid is changed by every round, so one flipped input bit flips about half the output bits</text>
 	</svg>
 	<figcaption>
 		SubBytes is the only nonlinear step, a lookup table that makes the whole round hard to invert in

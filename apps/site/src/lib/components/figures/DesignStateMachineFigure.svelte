@@ -17,7 +17,7 @@
 		{ d: 'M140 168 L190 168', label: 'submit', lx: 165, ly: 158 },
 		{ d: 'M310 160 L370 108', label: 'partial fill', lx: 340, ly: 122 },
 		{ d: 'M310 176 L370 228', label: 'full fill', lx: 338, ly: 218 },
-		{ d: 'M250 190 Q330 240 540 196', label: 'cancel', lx: 395, ly: 262 },
+		{ d: 'M250 190 Q330 240 540 196', label: 'cancel', lx: 320, ly: 262 },
 		{ d: 'M430 136 L430 200', label: 'rest fills', lx: 436, ly: 172 },
 		{ d: 'M490 92 Q560 120 600 148', label: 'cancel rest', lx: 545, ly: 96 },
 	];

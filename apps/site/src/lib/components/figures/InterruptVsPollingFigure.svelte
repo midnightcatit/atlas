@@ -47,14 +47,14 @@
 		<text class="band" x="220" y="167">CPU busy: read status, branch, repeat</text>
 		<line class="sig" x1="540" y1="140" x2="540" y2="152" marker-end="url(#m2m-arrow-ivp)" />
 		<text class="edge" x="540" y="132" text-anchor="middle">data ready</text>
-		<text class="note" x="20" y="196">
-			highest CPU cost, and the latency is the poll interval: you notice readiness no sooner than the
-			next check.
+		<text class="note" x="20" y="190">
+			highest CPU cost, and the latency is the poll interval:
 		</text>
-		<text class="note" x="20" y="224">
-			the trade is old and sharp: polling spends a core to save microseconds, interrupts save the core
-			and spend the microseconds.
+		<text class="note" x="20" y="204">you notice readiness no sooner than the next check.</text>
+		<text class="note" x="20" y="220">
+			the trade is old and sharp: polling spends a core to save microseconds,
 		</text>
+		<text class="note" x="20" y="234">interrupts save the core and spend the microseconds.</text>
 	</svg>
 	<figcaption>
 		Polling wins on latency and loses on CPU; interrupts win on CPU and lose a little on latency. A

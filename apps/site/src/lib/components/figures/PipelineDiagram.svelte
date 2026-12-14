@@ -55,7 +55,7 @@
 
 <figure class="schematic">
 	<svg
-		viewBox="0 0 560 330"
+		viewBox="0 0 560 340"
 		role="img"
 		aria-label="Five-stage pipeline grid: a load, then an add that uses the load, with a one-cycle stall bubble"
 	>
@@ -109,7 +109,7 @@
 		<text class="stall-note" x={x(4) + W / 2} y={y(4) + H + 26} text-anchor="middle">stall</text>
 
 		<!-- legend -->
-		<g transform="translate(70, 305)">
+		<g transform="translate(70, 322)">
 			<rect class="cell" x="0" y="-10" width="14" height="14" rx="3" fill={LOAD} />
 			<text class="legend-label" x="20" y="1">load</text>
 			<rect class="cell" x="78" y="-10" width="14" height="14" rx="3" fill={ADD} />

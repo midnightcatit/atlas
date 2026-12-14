@@ -47,11 +47,11 @@
 		<line class="observe" x1="220" y1="199" x2="420" y2="99" />
 		<line class="observe" x1="220" y1="239" x2="305" y2="114" />
 
-		<text class="note" x="440" y="180">what the source says: flag is set only</text>
-		<text class="note" x="440" y="196">after x. what thread 2 sees: flag set,</text>
-		<text class="note" x="440" y="212">x still zero. a release store on the flag</text>
-		<text class="note" x="440" y="228">drains the buffer first, and then the</text>
-		<text class="note" x="440" y="244">reader sees x = 1.</text>
+		<text class="note" x="360" y="180">what the source says: flag is set only</text>
+		<text class="note" x="360" y="196">after x. what thread 2 sees: flag set,</text>
+		<text class="note" x="360" y="212">x still zero. a release store on the flag</text>
+		<text class="note" x="360" y="228">drains the buffer first, and then the</text>
+		<text class="note" x="360" y="244">reader sees x = 1.</text>
 	</svg>
 	<figcaption>
 		No interleaving of the two threads' source lines produces this outcome, yet the hardware does it on its own. That is why a data race is undefined behaviour and not merely a coin toss: the mental model of turns is wrong, and the memory model is the fix.
