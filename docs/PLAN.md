@@ -268,6 +268,30 @@ engine is shared with the journeys and every figure.
 - **A concept-map look.** Kind-colored card nodes and labeled edges, a quieter background, and the minimap only in fullscreen.
 - **Fullscreen and re-fit.** The Fullscreen API (with a fixed-overlay fallback), re-laying out and re-fitting on entry and exit.
 
+### 7.15 UX and design-system overhaul — IN PROGRESS
+
+Elevate the whole site's layout, typography, and components so it uses the width
+and reads like a well-set technical document.
+
+Done so far:
+- A fluid type scale and spacing tokens in one place.
+- Badges, pills, and a quiet animated info button as shared components.
+- The module page reworked: a measured reading column with a supporting rail (a
+  datasheet "at a glance" spec box and the "where this bites" lens), figures
+  spanning both columns, a display-size title, and a badge row.
+- The background grid softened into a substrate that fades toward the edges.
+
+Still to do:
+- Apply the same layout and type treatment to the home, start, journeys, designs,
+  build, and map pages.
+- A figure-by-figure pass so no label, axis, or line clashes (two fixed; more to
+  check across the 60+ figures).
+- Wire the info button where a short explanation helps, and give every control a
+  consistent hover, focus, and press affordance.
+
+Done when: every page uses the tokens and the shared components, and a read of any
+page shows no clash, no wasted width, and a clear visual hierarchy.
+
 ## 8. References (free and legal)
 
 The books are used as reference and cited, never copied: **Designing Data-Intensive
