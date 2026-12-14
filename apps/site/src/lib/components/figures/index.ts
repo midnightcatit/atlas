@@ -178,6 +178,26 @@ import StoreSelectionFigure from './StoreSelectionFigure.svelte';
 import StoreLatency from './StoreLatency.svelte';
 import WritePath from './WritePath.svelte';
 import ScaleCurve from './ScaleCurve.svelte';
+import QueueVsLog from './QueueVsLog.svelte';
+import DeliverySemantics from './DeliverySemantics.svelte';
+import StreamPartitions from './StreamPartitions.svelte';
+import Backpressure from './Backpressure.svelte';
+import AuthnAuthz from './AuthnAuthz.svelte';
+import PolicyEvaluator from './PolicyEvaluator.svelte';
+import LeastPrivilege from './LeastPrivilege.svelte';
+import SecretRotation from './SecretRotation.svelte';
+import CardinalityCost from './CardinalityCost.svelte';
+import ThreePillars from './ThreePillars.svelte';
+import TraceWaterfall from './TraceWaterfall.svelte';
+import BurnRateAlert from './BurnRateAlert.svelte';
+import RedundancyLadder from './RedundancyLadder.svelte';
+import RpoRto from './RpoRto.svelte';
+import FailoverTimeline from './FailoverTimeline.svelte';
+import Backup321 from './Backup321.svelte';
+import CostStack from './CostStack.svelte';
+import EgressModel from './EgressModel.svelte';
+import IdleCost from './IdleCost.svelte';
+import PricingCrossover from './PricingCrossover.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -410,6 +430,31 @@ export const FIGURES: Record<string, Component> = {
 	'store-latency': StoreLatency,
 	'write-path': WritePath,
 	'scale-curve': ScaleCurve,
+	// module 47
+	'queue-vs-log': QueueVsLog,
+	'delivery-semantics': DeliverySemantics,
+	'stream-partitions': StreamPartitions,
+	backpressure: Backpressure,
+	// module 48
+	'authn-authz': AuthnAuthz,
+	'policy-evaluator': PolicyEvaluator,
+	'least-privilege': LeastPrivilege,
+	'secret-rotation': SecretRotation,
+	// module 49
+	'cardinality-cost': CardinalityCost,
+	'three-pillars': ThreePillars,
+	'trace-waterfall': TraceWaterfall,
+	'burn-rate-alert': BurnRateAlert,
+	// module 50
+	'redundancy-ladder': RedundancyLadder,
+	'rpo-rto': RpoRto,
+	'failover-timeline': FailoverTimeline,
+	'backup-3-2-1': Backup321,
+	// module 51
+	'cost-stack': CostStack,
+	'egress-model': EgressModel,
+	'idle-cost': IdleCost,
+	'pricing-crossover': PricingCrossover,
 	// foundations of the field
 	'big-o-growth': BigOGrowth,
 	'speed-of-light': SpeedOfLight,
