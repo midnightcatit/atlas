@@ -569,55 +569,60 @@ export const tracks: Track[] = [
 		modules: [
 			{
 				id: '42',
+				lab: '42-cloud-model',
 				slug: 'cloud-model',
 				title: 'The cloud model',
 				summary:
 					'Regions, availability zones, tenancy, the control plane and the data plane, and the shared responsibility model.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'A region is a latency choice and a failure domain, and where you place a service sets both its floor and its blast radius.',
 			},
 			{
 				id: '43',
+				lab: '43-cloud-compute',
 				slug: 'cloud-compute',
 				title: 'Compute: VMs, containers, serverless',
 				summary: 'The three shapes of compute, when each fits, and what each hides from you.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Serverless trades a cold start for no idle cost; a VM trades a boot for control, and the choice is a latency decision.',
 			},
 			{
 				id: '44',
+				lab: '44-cloud-storage',
 				slug: 'cloud-storage',
 				title: 'Storage: object, block, file',
 				summary:
 					'The three storage primitives, durability versus availability, and the tiers between them.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Object storage is cheap and slow, block storage is fast and attached, and the wrong one is a latency bug you cannot fix in code.',
 			},
 			{
 				id: '45',
+				lab: '45-cloud-networking',
 				slug: 'cloud-networking',
 				title: 'Cloud networking',
 				summary:
 					'VPCs, subnets, load balancers, DNS, the CDN, and private connectivity between them.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'Every hop a packet takes inside the cloud is a few hundred microseconds, and the topology decides how many hops there are.',
 			},
 			{
 				id: '46',
+				lab: '46-managed-data',
 				slug: 'managed-data',
 				title: 'Managed data stores',
 				summary:
 					'Relational, key-value, document, wide-column, warehouse, cache, and search, and when each is the right shape.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				status: 'built',
 				quantLens:
 					'The store you pick fixes the query plan, the consistency, and the latency, so it is the first decision, not the last.',
 			},
