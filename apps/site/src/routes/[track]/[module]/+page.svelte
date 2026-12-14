@@ -74,7 +74,7 @@
 				{:else}
 					{@const Fig = FIGURES[seg.slug]}
 					{#if Fig}
-						<Fig />
+						<div class="figure-bleed"><Fig /></div>
 					{:else}
 						<div class="prose">
 							<p><em>Missing figure: {seg.slug}</em></p>
