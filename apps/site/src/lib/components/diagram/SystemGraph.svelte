@@ -315,12 +315,14 @@
 	bind:this={root}
 	class="sg-graph"
 	class:sg-fill={fill}
+	class:sg-locked={!interactive}
 	class:sg-fullscreen={fullscreen}
 	style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
 	data-engine={engine ?? 'pending'}
 	onpointerdown={() => (interactive = true)}
 	onmouseleave={() => (interactive = false)}
-	role="presentation"
+	role="group"
+	aria-label={view.lede || view.title || 'Diagram. Click to interact: scroll to zoom, drag to pan.'}
 >
 	<div class="sg-stage" class:is-ready={laidOut}>
 		{#key dir}
@@ -397,7 +399,7 @@
 		{/key}
 	</div>
 	{#if !interactive && laidOut && view.nodes.length > 0}
-		<span class="sg-lock-chip" aria-hidden="true">Click to interact</span>
+		<span class="sg-lock-chip">Click to interact</span>
 	{/if}
 	{#if view.nodes.length === 0}
 		<p class="sg-status">This view has no nodes yet.</p>
@@ -417,6 +419,12 @@
 		color: var(--g-ink);
 		overflow: hidden;
 		touch-action: none;
+
+		/* While locked, a vertical swipe on the canvas scrolls the page, the same
+		   deal the wheel gets. Only an unlocked canvas owns the whole gesture. */
+		&.sg-locked {
+			touch-action: pan-y;
+		}
 	}
 
 	/* In the full-screen overlay the canvas takes the space the flex column
