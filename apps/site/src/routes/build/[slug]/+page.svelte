@@ -27,56 +27,58 @@
 		<p class="lede">{project.lede}</p>
 	</header>
 
-	{#if data.segments.length}
-		{#each data.segments as seg, i (i)}
-			{#if seg.kind === 'html'}
-				<div class="prose">{@html seg.html}</div>
-			{:else}
-				{@const Fig = FIGURES[seg.slug]}
-				{#if Fig}
-					<Fig />
+	<div class="module-grid">
+		{#if data.segments.length}
+			{#each data.segments as seg, i (i)}
+				{#if seg.kind === 'html'}
+					<div class="prose">{@html seg.html}</div>
+				{:else}
+					{@const Fig = FIGURES[seg.slug]}
+					{#if Fig}
+						<div class="figure-bleed"><Fig /></div>
+					{/if}
 				{/if}
+			{/each}
+		{:else}
+			<div class="prose">
+				<div class="empty card">
+					<p class="eyebrow">Planned</p>
+					<p>This project is on the list but not written yet.</p>
+				</div>
+			</div>
+		{/if}
+
+		<aside class="rail">
+			{#if links.length}
+				<div class="rail-block">
+					<p class="eyebrow">Modules it draws on</p>
+					<ul class="links">
+						{#each links as m (m.id)}
+							<li>
+								<a href={`/${m.track.slug}/${m.slug}`}>
+									<span class="mid tabular">{m.id}</span>
+									{m.title.split(':')[0]}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</div>
 			{/if}
-		{/each}
-	{:else}
-		<div class="empty card">
-			<p class="eyebrow">Planned</p>
-			<p>This project is on the list but not written yet.</p>
-		</div>
-	{/if}
-
-	{#if meta?.references?.length}
-		<section class="refs">
-			<p class="eyebrow">References</p>
-			<ol>
-				{#each meta.references as ref, i (i)}
-					<li>{ref}</li>
-				{/each}
-			</ol>
-		</section>
-	{/if}
-
-	{#if links.length}
-		<section class="links">
-			<p class="eyebrow">Modules this project draws on</p>
-			<ul>
-				{#each links as m (m.id)}
-					<li>
-						<a href={`/${m.track.slug}/${m.slug}`}>
-							<span class="mid tabular">{m.id}</span>
-							{m.title.split(':')[0]}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
+			{#if meta?.references?.length}
+				<div class="rail-block">
+					<p class="eyebrow">References</p>
+					<ol class="refs">
+						{#each meta.references as ref, i (i)}
+							<li>{ref}</li>
+						{/each}
+					</ol>
+				</div>
+			{/if}
+		</aside>
+	</div>
 </article>
 
 <style>
-	.project {
-		max-width: 52rem;
-	}
 	.crumb {
 		font-size: 0.82rem;
 		color: var(--steel);
@@ -90,54 +92,56 @@
 		padding-bottom: 1.3rem;
 	}
 	.head h1 {
-		font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+		font-size: var(--t-6);
+		letter-spacing: -0.02em;
 		margin: 0.4rem 0 0.6rem;
 	}
 	.lede {
-		color: var(--steel);
-		font-size: 1.02rem;
+		color: var(--ink);
+		font-size: var(--t-3);
+		line-height: 1.5;
 		max-width: 44rem;
+		margin: 0;
+	}
+	.rail-block {
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-lg);
+		background: var(--die);
+		padding: 0.9rem 1rem;
+	}
+	.rail-block .eyebrow {
+		display: block;
+		margin-bottom: 0.55rem;
 	}
 	.empty {
 		padding: 1.2rem 1.3rem;
 	}
 	.refs {
-		margin-top: 2.4rem;
-		padding-top: 1.3rem;
-		border-top: 1px solid var(--hairline);
-	}
-	.refs ol {
-		margin: 0.6rem 0 0;
+		margin: 0;
 		padding-left: 1.2rem;
 		color: var(--steel);
-		font-size: 0.9rem;
+		font-size: 0.82rem;
+	}
+	.refs li + li {
+		margin-top: 0.35rem;
 	}
 	.links {
-		margin-top: 2.4rem;
-		padding-top: 1.3rem;
-		border-top: 1px solid var(--hairline);
-	}
-	.links ul {
 		list-style: none;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 0.6rem 0 0;
+		flex-direction: column;
+		gap: 0.35rem;
+		margin: 0;
 		padding: 0;
+		font-size: 0.85rem;
 	}
 	.links a {
-		display: inline-flex;
+		display: flex;
 		gap: 0.5rem;
 		align-items: baseline;
-		border: 1px solid var(--hairline-strong);
-		border-radius: 999px;
-		padding: 0.25rem 0.8rem;
-		font-size: 0.85rem;
 		color: var(--steel);
 	}
 	.links a:hover {
-		color: var(--ink);
-		border-color: var(--signal);
+		color: var(--signal);
 	}
 	.mid {
 		color: var(--copper);
