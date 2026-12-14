@@ -135,10 +135,20 @@ html {
 body {
 	margin: 0;
 	background-color: var(--substrate);
+	/*
+	 * The datasheet substrate: graph paper that fades out toward the edges, so the
+	 * grid is a texture under the content rather than a full-page grid competing
+	 * with it.
+	 */
 	background-image:
+		radial-gradient(150% 105% at 50% -5%, transparent 32%, var(--substrate) 90%),
 		linear-gradient(var(--grid-line) 1px, transparent 1px),
 		linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-	background-size: 28px 28px;
+	background-size:
+		100% 100%,
+		28px 28px,
+		28px 28px;
+	background-repeat: no-repeat, repeat, repeat;
 	color: var(--ink);
 	font-family: var(--font-body);
 	font-size: 16px;
@@ -663,3 +673,181 @@ a.card:hover,
 .check-body p:last-child {
 	margin-bottom: 0;
 }
+
+/*
+ * Design system, level three: a fluid type scale, badges and pills, an info
+ * button, and a reading layout that uses the width. The subject is the datasheet,
+ * so the reading column stays measured while figures and the annotation rail use
+ * the space around it.
+ */
+
+/* Fluid type scale and spacing. One place to change the rhythm of the site. */
+:root {
+	--t--1: 0.78rem;
+	--t-0: 0.875rem;
+	--t-1: 1rem;
+	--t-2: 1.0625rem;
+	--t-3: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+	--t-4: clamp(1.45rem, 1.3rem + 0.9vw, 1.85rem);
+	--t-5: clamp(1.85rem, 1.6rem + 1.4vw, 2.5rem);
+	--t-6: clamp(2.1rem, 1.8rem + 2.2vw, 3.1rem);
+	--space-1: 0.5rem;
+	--space-2: 0.9rem;
+	--space-3: 1.4rem;
+	--space-4: 2rem;
+	--space-5: 3rem;
+	--rail-col: 15rem;
+}
+
+/*
+ * Badges and pills: a module's facts as small objects rather than a line of
+ * dot-separated text, so status, track and languages read at a glance.
+ */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.16rem 0.6rem;
+	border: 1px solid var(--hairline-strong);
+	border-radius: 999px;
+	background: var(--die);
+	color: var(--steel);
+	font-family: var(--font-data);
+	font-size: var(--t--1);
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+.badge > .dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: currentColor;
+}
+.badge.is-built {
+	color: color-mix(in oklab, var(--chart-4) 52%, var(--ink));
+	border-color: color-mix(in oklab, var(--chart-4) 34%, var(--hairline-strong));
+	background: color-mix(in oklab, var(--chart-4) 8%, var(--die));
+}
+.badge.is-planned {
+	border-style: dashed;
+}
+.badge.is-track {
+	border-color: color-mix(in oklab, var(--track, var(--signal)) 38%, var(--hairline-strong));
+	color: color-mix(in oklab, var(--track, var(--signal)) 60%, var(--ink));
+	background: color-mix(in oklab, var(--track, var(--signal)) 8%, var(--die));
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.12rem 0.5rem;
+	border: 1px solid var(--hairline);
+	border-radius: 6px;
+	background: var(--sunken);
+	color: var(--steel);
+	font-family: var(--font-data);
+	font-size: var(--t--1);
+}
+
+/* Info button: a quiet "i" that opens a definition, animated and keyboard friendly. */
+.info {
+	position: relative;
+	display: inline-flex;
+	vertical-align: middle;
+}
+.info-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.15rem;
+	height: 1.15rem;
+	padding: 0;
+	border: 1px solid var(--hairline-strong);
+	border-radius: 999px;
+	background: var(--die);
+	color: var(--steel);
+	font-family: var(--font-data);
+	font-size: 0.68rem;
+	font-style: normal;
+	line-height: 1;
+	cursor: help;
+	transition:
+		color var(--dur-1) ease,
+		border-color var(--dur-1) ease,
+		transform var(--dur-1) var(--ease-standard);
+}
+.info-btn:hover {
+	color: var(--signal);
+	border-color: var(--signal);
+	transform: scale(1.08);
+}
+.info-pop {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 9px);
+	width: max-content;
+	max-width: 18rem;
+	padding: 0.55rem 0.75rem;
+	border-radius: var(--radius);
+	background: var(--ink);
+	color: var(--substrate);
+	font-family: var(--font-body);
+	font-size: 0.82rem;
+	line-height: 1.45;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	z-index: 40;
+	transform: translateX(-50%) translateY(4px) scale(0.97);
+	transition:
+		opacity var(--dur-1) ease,
+		transform var(--dur-2) var(--ease-out),
+		visibility var(--dur-1) ease;
+}
+.info:hover .info-pop,
+.info:focus-within .info-pop,
+.info.is-open .info-pop {
+	opacity: 1;
+	visibility: visible;
+	transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/*
+ * The reading layout. On a wide screen the body is a measured reading column with
+ * a supporting rail beside it, and figures span both, so a chart gets the full
+ * width while the prose keeps a comfortable line length.
+ */
+.module-grid {
+	display: grid;
+	grid-template-columns: minmax(0, var(--measure)) var(--rail-col);
+	column-gap: var(--space-5);
+	row-gap: var(--space-4);
+	align-items: start;
+	justify-content: center;
+}
+.module-grid > .prose {
+	grid-column: 1;
+}
+.module-grid > figure,
+.module-grid > .figure-bleed {
+	grid-column: 1 / -1;
+}
+.module-grid > .rail {
+	grid-column: 2;
+	grid-row: 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+@media (max-width: 1080px) {
+	.module-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.module-grid > .rail,
+	.module-grid > figure,
+	.module-grid > .figure-bleed {
+		grid-column: 1;
+	}
+}
+
