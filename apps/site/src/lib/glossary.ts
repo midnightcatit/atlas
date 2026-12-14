@@ -1271,6 +1271,124 @@ export const GLOSSARY: Record<string, string> = {
 		'In auth, the signed credential a client presents. In a model, the unit of text it reads and writes.',
 	rbac:
 		'Role-based access control: permissions grouped into roles, and roles assigned to identities, instead of per-user rules.',
+	// module 47
+	'message broker':
+		'The system in the middle of a queue: it accepts produced messages, stores them, and hands them to consumers on request.',
+	'pub/sub':
+		'Publish-subscribe: a producer publishes to a topic and every subscriber gets a copy, instead of one consumer taking each message.',
+	topic:
+		'A named channel in a publish-subscribe system. In a log, the topic is split into partitions, and each holds its own ordered messages.',
+	'consumer group':
+		'A set of consumers that share one topic: each partition goes to exactly one member, so the group scales by adding members up to the partition count.',
+	'event bus':
+		'A publish-subscribe channel with routing rules, so an event of a given type reaches the targets subscribed to that type.',
+	'stream processing':
+		'Computing over a stream as it arrives, such as a windowed count or a join, instead of reading a stored batch after the fact.',
+	'at-most-once':
+		'A delivery guarantee that sends a message without retrying, so it may be lost but is never delivered twice.',
+	'idempotency key':
+		'A unique value carried with a message and stored with its effect, so a redelivery is recognised as a repeat and changes nothing.',
+	'log offset':
+		'A consumer position in an append-only log, a number that marks how far that consumer has read. Each consumer keeps its own.',
+	'fan-out':
+		'One message delivered to many subscribers, the pattern publish-subscribe provides and a plain work queue does not.',
+	// module 48
+	authentication:
+		'Proving an identity, such as a password plus a code from a device, so the system knows who is making a request.',
+	authorization:
+		'Deciding what an authenticated identity may do, such as whether this role may delete this resource. A separate decision from who the caller is.',
+	iam: 'Identity and access management: the system that holds identities, roles, and policies and enforces them on every request.',
+	principal:
+		'An identity a policy can be written about: a user, a group, a service account, or a role being assumed.',
+	'service account':
+		'An identity for a workload rather than a person, so a service can call another service or an API without a human login.',
+	'least privilege':
+		'Granting an identity only the permissions its job needs and nothing more, so a leaked credential has a small blast radius.',
+	'secret store':
+		'A managed service for credentials: encrypted at rest, access-controlled, versioned, and audited, so a secret never lives in code or config.',
+	'secret rotation':
+		'Replacing a credential on a schedule or on demand, so a leaked copy is already stale by the time anyone finds it.',
+	'workload identity':
+		'Letting a workload prove who it is through the platform it runs on, such as Kubernetes or a CI system, so the cloud issues short-lived credentials and no long-lived key is stored.',
+	'short-lived credential':
+		'A temporary credential that expires in minutes or hours, the safe alternative to a long-lived key that must be stored and protected forever.',
+	federation:
+		'Two systems trusting each other through a signed token from an identity provider, instead of copying accounts or sharing a password.',
+	'identity provider':
+		'The system that authenticates a user or workload and issues a signed assertion the cloud is configured to trust.',
+	'zero trust':
+		'Making every request prove identity and be authorized, on the assumption the network is hostile, so being inside the perimeter buys nothing.',
+	// module 49
+	'structured log':
+		'A log line written as named fields rather than a sentence, so it can be queried and aggregated by field instead of parsed by eye.',
+	counter:
+		'A metric that only goes up, such as requests served or errors raised. You alert on its rate of change, not its value.',
+	gauge:
+		'A metric that goes up and down, such as queue depth or memory in use, where the current level is the thing you watch.',
+	sampling:
+		'Keeping a fraction of a high-volume signal, such as traces, instead of all of it, so cost stays bounded while enough detail remains.',
+	aggregation:
+		'Combining many samples into a summary, such as a rate, a sum, or a percentile over a window, which is how a metric becomes a chart.',
+	span:
+		'One timed unit of work inside a trace, with a start, a duration, and a parent. A trace is the tree of spans for one request.',
+	'trace context':
+		'The identifiers carried in a header from one service to the next, so each span can name its parent and the parts rejoin into one trace.',
+	'symptom-based alert':
+		'An alert that fires on something a user would notice, such as failing requests, rather than on a guessed cause such as high CPU.',
+	'configuration as code':
+		'Keeping the settings a system runs with in versioned files, reviewed and rolled back like code, instead of changed by hand in a console.',
+	// module 50
+	rpo:
+		'Recovery point objective: how much data you may lose, measured as the age of the newest copy you can restore to.',
+	rto:
+		'Recovery time objective: how long the service may be down, from the failure to serving traffic again.',
+	'availability zone':
+		'An isolated set of data centres within a region, with its own power and cooling, so a zone failure does not take the whole region.',
+	region:
+		'A geographic area holding several availability zones, close enough for low latency between them and far enough to fail separately.',
+	redundancy:
+		'Having more than one of a component so the loss of one is absorbed, in series it builds a chain, in parallel it removes a single point of failure.',
+	backup:
+		'A copy of data you can restore from, ideally held where the running system cannot delete it.',
+	restore:
+		'Bringing data back from a backup, a separate skill from taking the backup and the only one that counts in an incident.',
+	'health check':
+		'A probe that asks whether a component is answering, used to route traffic away from a failed instance or to trigger a failover.',
+	'active-passive':
+		'A redundant pair where one instance serves and a standby waits, promoted only when the primary is lost.',
+	'active-active':
+		'A redundant pair where several instances all serve at once, so a loss lowers capacity rather than stopping the service.',
+	'disaster recovery':
+		'The plan and the machinery for bringing a service back after a large failure such as a lost region.',
+	'chaos engineering':
+		'Breaking things on purpose, in a controlled way, to find out whether the redundancy and the failover actually work.',
+	'game day':
+		'A rehearsed failure, with the people who would respond to a real one, so the plan meets reality before an incident does.',
+	durability:
+		'The promise that data written and acknowledged will not be lost, even through a failure, which is a different promise from availability.',
+	// module 51
+	egress:
+		'Data leaving a cloud to the internet, or often to another region, charged by the gigabyte and the most common surprise on a bill.',
+	ingress:
+		'Data coming in to a cloud, usually free. The trap is that the free direction is in and the billed direction is out.',
+	idle:
+		'Capacity paid for and not used, such as a server running near empty. It is charged whether or not it works.',
+	tiering:
+		'Moving data between storage classes by how often it is read, so an archive class stores cold data at a fraction of the hot price.',
+	serverless:
+		'A compute model that charges per request and per unit of time and nothing while idle, trading a busy-time premium for the absence of an idle bill.',
+	'reserved instance':
+		'A commitment to a year or more of compute in exchange for a lower hourly price, cheaper per hour and worse if the size was guessed wrong.',
+	'spot instance':
+		'Spare capacity sold at a deep discount, reclaimable at short notice, fit for an interruptible job and wrong for a database.',
+	rightsizing:
+		'Matching an instance to the work it does, so an over-provisioned instance is not idle capacity with extra steps.',
+	'data gravity':
+		'The tendency of data to attract the services that read it, so moving data is expensive and the compute should go where the data already is.',
+	'cost allocation':
+		'Attributing a bill to the teams, services, or features that caused it, usually through tags, so the cost has an owner and a fix.',
+	'unit-economics':
+		'Cost per request, per user, or per transaction. A total that grows is fine if the unit cost falls with scale, and a problem if it rises.',
 };
 
 export function define(term: string): string | null {
