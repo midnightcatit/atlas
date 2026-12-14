@@ -56,6 +56,18 @@
 
 	{#if data.segments.length}
 		<div class="module-grid">
+			{#if data.headings.length > 1}
+				<nav class="outline" aria-label="On this page">
+					<p class="eyebrow">On this page</p>
+					<ul>
+						{#each data.headings as h (h.id)}
+							<li class:sub={h.depth === 3}>
+								<a href={`#${h.id}`}>{h.text}</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+			{/if}
 			{#each data.segments as seg, i (i)}
 				{#if seg.kind === 'html'}
 					<div class="prose">{@html seg.html}</div>
@@ -72,18 +84,6 @@
 			{/each}
 
 			<aside class="rail" aria-label="Module details">
-				{#if data.headings.length > 1}
-					<nav class="rail-block outline" aria-label="On this page">
-						<p class="eyebrow">On this page</p>
-						<ul>
-							{#each data.headings as h (h.id)}
-								<li class:sub={h.depth === 3}>
-									<a href={`#${h.id}`}>{h.text}</a>
-								</li>
-							{/each}
-						</ul>
-					</nav>
-				{/if}
 				<div class="rail-block spec">
 					<p class="eyebrow">At a glance</p>
 					<dl>
@@ -162,7 +162,7 @@
 
 <style>
 	.module {
-		max-width: calc(var(--measure) + var(--rail-col) + var(--space-5));
+		max-width: none;
 		margin-inline: auto;
 	}
 	.crumb {
