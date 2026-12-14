@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { fade } from 'svelte/transition';
+	import { goto } from '$app/navigation';
 	import { tracks } from '@m2m/curriculum';
 	import { page } from '$app/state';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
@@ -9,7 +10,27 @@
 
 	const path = $derived(page.url.pathname);
 	const isActive = (href: string) => path === href;
+
+	let searchQ = $state('');
+	let searchEl = $state<HTMLInputElement | null>(null);
+
+	function submitSearch(event: SubmitEvent) {
+		event.preventDefault();
+		const q = searchQ.trim();
+		void goto(q ? `/atlas?q=${encodeURIComponent(q)}` : '/atlas');
+	}
+
+	function onKey(event: KeyboardEvent) {
+		if (event.key !== '/') return;
+		const el = event.target as HTMLElement | null;
+		const tag = el?.tagName;
+		if (tag === 'INPUT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
+		event.preventDefault();
+		searchEl?.focus();
+	}
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 <div class="shell">
 	<aside class="rail">
@@ -17,6 +38,20 @@
 			<span class="brand-id tabular">m→m</span>
 			<span class="brand-name">metal to market</span>
 		</a>
+
+		<form class="search" onsubmit={submitSearch} role="search">
+			<input
+				bind:this={searchEl}
+				bind:value={searchQ}
+				type="search"
+				name="q"
+				placeholder="Search the site"
+				aria-label="Search the whole site"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+			<kbd class="hint" aria-hidden="true">/</kbd>
+		</form>
 
 		<nav class="nav" aria-label="Curriculum">
 			<a class="map-link" href="/start" class:active={isActive('/start')}>Start here</a>
@@ -98,6 +133,44 @@
 		font-size: 0.82rem;
 		letter-spacing: 0.02em;
 		color: var(--steel);
+	}
+
+	/* The search lands on the atlas, which holds every named thing on the site.
+	   The / hint is decoration: the shortcut is wired on the window. */
+	.search {
+		position: relative;
+		margin: 0.1rem 0.2rem 0.7rem;
+	}
+	.search input {
+		width: 100%;
+		padding: 0.42rem 2rem 0.42rem 0.6rem;
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius);
+		background: var(--sunken);
+		color: var(--ink);
+		font: inherit;
+		font-size: 0.85rem;
+	}
+	.search input::placeholder {
+		color: var(--steel);
+	}
+	.search input:focus-visible {
+		outline: 2px solid var(--signal);
+		outline-offset: 1px;
+		border-color: var(--hairline-strong);
+	}
+	.search .hint {
+		position: absolute;
+		right: 0.5rem;
+		top: 50%;
+		transform: translateY(-50%);
+		font-family: var(--font-data);
+		font-size: 0.7rem;
+		color: var(--steel);
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		padding: 0 0.3rem;
+		pointer-events: none;
 	}
 
 	.nav {
