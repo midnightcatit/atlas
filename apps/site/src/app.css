@@ -861,6 +861,26 @@ a.card:hover,
 	flex-direction: column;
 	gap: var(--space-3);
 }
+.module-grid > .outline ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	font-size: var(--t-0);
+}
+.module-grid > .outline li.sub {
+	padding-left: 0.9rem;
+}
+.module-grid > .outline a {
+	display: block;
+	color: var(--steel);
+	line-height: 1.35;
+}
+.module-grid > .outline a:hover {
+	color: var(--signal);
+}
 @media (max-width: 1400px) {
 	.module-grid {
 		grid-template-columns: minmax(0, 1fr) var(--rail-col);
