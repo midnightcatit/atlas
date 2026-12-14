@@ -268,7 +268,7 @@ engine is shared with the journeys and every figure.
 - **A concept-map look.** Kind-colored card nodes and labeled edges, a quieter background, and the minimap only in fullscreen.
 - **Fullscreen and re-fit.** The Fullscreen API (with a fixed-overlay fallback), re-laying out and re-fitting on entry and exit.
 
-### 7.15 UX and design-system overhaul — IN PROGRESS
+### 7.15 UX and design-system overhaul — DONE (first pass)
 
 Elevate the whole site's layout, typography, and components so it uses the width
 and reads like a well-set technical document.
