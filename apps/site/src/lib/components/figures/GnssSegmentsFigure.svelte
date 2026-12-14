@@ -37,6 +37,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="The satellite is the clock, the ground network keeps the clock honest, and the receiver turns travel time into a position. Take away the control segment and the orbits drift, in hours, by enough to ruin the fix, which is why the system is three segments and not one."
 />

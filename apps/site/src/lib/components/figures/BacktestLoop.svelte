@@ -36,6 +36,6 @@
 
 <FlowDiagram
 	{graph}
-	height={280}
+	height={420}
 	caption="The fill model is where a backtest tells the truth or lies. It decides the price and quantity you actually got, and a model that fills at the midpoint for free is optimistic by half the spread on every trade. Everything downstream, the PnL and the drawdown, inherits that optimism."
 />

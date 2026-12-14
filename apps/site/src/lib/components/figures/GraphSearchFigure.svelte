@@ -38,6 +38,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="Breadth-first search from A visits A, then B and C, then D and E, then F and G: the columns are the layers. Depth-first search from A goes A, B, D, back to E, down to G, then C and F. Both touch every vertex and edge once, so each costs time proportional to vertices plus edges; only BFS promises the fewest edges to each vertex."
 />

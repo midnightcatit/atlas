@@ -34,6 +34,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="Four data lines, two address bits, one output. A four-input LUT in an FPGA is exactly this mux over a small memory."
 />

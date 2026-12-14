@@ -32,6 +32,6 @@
 
 <FlowDiagram
 	{graph}
-	height={280}
+	height={420}
 	caption="The stages run in parallel across messages: while one message is being parsed, the one ahead is being filtered and the one ahead of that is updating the book. A fixed pipeline gives a fixed latency, and the host is touched only for the messages that survive the filter."
 />

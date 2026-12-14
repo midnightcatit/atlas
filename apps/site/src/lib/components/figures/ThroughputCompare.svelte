@@ -46,7 +46,7 @@
 			bars: { radius: 3 },
 		}}
 		padding={{ top: 10, right: 16, bottom: 24, left: 40 }}
-		height={200}
+		height={460}
 	/>
 	<p class="axis-note tabular">y: million operations per second (1P, 1C)</p>
 

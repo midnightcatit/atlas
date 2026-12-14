@@ -45,7 +45,7 @@
 			bars: { radius: 3 },
 		}}
 		padding={{ top: 10, right: 16, bottom: 34, left: 40 }}
-		height={220}
+		height={340}
 	/>
 
 	<p class="axis-note tabular">y: log10 Mbit/s, so each step of one is ten times the rate</p>

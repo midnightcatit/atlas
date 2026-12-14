@@ -32,6 +32,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="Registers hold the working values, the program counter points at the next instruction, flags record the last comparison, and memory is the rest."
 />

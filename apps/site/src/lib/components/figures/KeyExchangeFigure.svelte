@@ -35,6 +35,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="The security rests on a one-way function: computing g^a from a is easy, and recovering a from g^a is hard. A watcher sees A and B but not either private exponent, so cannot reach the shared value. An attacker who records the traffic and steals a long-term key later still cannot derive past session keys, which is why ephemeral Diffie-Hellman, a fresh exponent per session, is what gives forward secrecy."
 />

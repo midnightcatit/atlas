@@ -32,6 +32,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="The chain has no long memory: only the current state matters. The probabilities are illustrative, but the shape is the point. Stressed states are the least sticky and the most dangerous, and they cluster, which is why volatility comes in bursts."
 />

@@ -11,7 +11,7 @@
 	let {
 		graph,
 		highlight = [],
-		height = 360,
+		height = 460,
 		caption = '',
 	}: {
 		graph: import('$lib/components/flow/types').FlowGraph;
@@ -27,7 +27,7 @@
 		id: 'figure',
 		title: '',
 		lede: '',
-		direction: 'LR' as const,
+		direction: 'auto' as const,
 		nodes: graph.nodes.map((n) => ({ id: n.id, label: n.label, kind: 'concept' as const })),
 		edges: graph.edges.map((e) => ({ from: e.from, to: e.to, kind: 'feeds' as const, label: e.label })),
 	}));

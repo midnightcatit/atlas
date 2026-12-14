@@ -30,6 +30,6 @@
 
 <FlowDiagram
 	{graph}
-	height={240}
+	height={360}
 	caption="For measuring a duration, stay in the elapsed-time column: CLOCK_MONOTONIC reads through the vDSO and never steps back. The wall clock is only for stamping events in absolute time, and the raw counter is for the tightest loops, where you accept its per-core nature."
 />

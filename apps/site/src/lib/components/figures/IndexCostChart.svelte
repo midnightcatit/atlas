@@ -36,7 +36,7 @@
 		grid={true}
 		legend={false}
 		padding={{ top: 10, right: 18, bottom: 28, left: 46 }}
-		height={220}
+		height={340}
 	/>
 	<div class="legend">
 		<span><i style="background: var(--chart-7)"></i>full scan</span>

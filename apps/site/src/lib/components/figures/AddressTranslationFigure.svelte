@@ -30,6 +30,6 @@
 
 <FlowDiagram
 	{graph}
-	height={280}
+	height={420}
 	caption="Translation maps the page number to a frame and leaves the offset alone. It is a lookup on the high bits, and the low bits pass straight through."
 />

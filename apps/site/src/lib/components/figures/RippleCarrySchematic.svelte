@@ -29,6 +29,6 @@
 
 <FlowDiagram
 	{graph}
-	height={200}
+	height={460}
 	caption="A carry that has to reach the top bit costs a full-adder delay per stage. At sixty-four bits that is sixty-four delays deep, which is the problem carry-lookahead exists to solve."
 />

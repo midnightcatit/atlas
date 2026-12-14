@@ -34,6 +34,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="Between sending an order and its ack, the order is in flight and its state is uncertain: it may or may not be live at the venue. A system that assumes it is not can send a second order and double its position. Track the state, and reconcile on any timeout rather than guessing."
 />

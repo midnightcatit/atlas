@@ -35,6 +35,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="A core on socket 0 reads socket 0's DRAM through its own controller. To read socket 1's DRAM it goes across the link, through the other controller, and the reply comes back the same way. That round trip is the remote-memory tax."
 />

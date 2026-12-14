@@ -28,6 +28,6 @@
 
 <FlowDiagram
 	{graph}
-	height={200}
+	height={460}
 	caption="A two-level walk is two dependent loads; a four-level walk on 64-bit x86 is four, and each one can miss in the data cache too."
 />

@@ -33,6 +33,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="The release on the producer's cursor store and the acquire on the consumer's cursor load form a synchronizes-with edge. Once the consumer sees the new cursor value, the message body written before it is guaranteed visible too."
 />

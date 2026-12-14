@@ -33,6 +33,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="One owner, moves that retire the old name, many shared borrows or one exclusive borrow, and exactly one drop. That is the whole rule set, and it is why a use-after-free or a double free cannot compile."
 />

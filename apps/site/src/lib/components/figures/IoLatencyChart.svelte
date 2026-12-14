@@ -42,7 +42,7 @@
 			bars: { radius: 3 },
 		}}
 		padding={{ top: 10, right: 16, bottom: 24, left: 36 }}
-		height={220}
+		height={340}
 	/>
 
 	<figcaption>

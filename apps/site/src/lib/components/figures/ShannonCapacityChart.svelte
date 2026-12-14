@@ -34,7 +34,7 @@
 		grid={true}
 		legend={false}
 		padding={{ top: 10, right: 18, bottom: 30, left: 42 }}
-		height={220}
+		height={340}
 	/>
 
 	<p class="axis-note tabular">x: signal-to-noise ratio (dB) &nbsp; y: capacity (bits/s/Hz)</p>

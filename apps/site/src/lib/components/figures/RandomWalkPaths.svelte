@@ -58,7 +58,7 @@
 			grid={true}
 			legend={false}
 			padding={{ top: 10, right: 18, bottom: 28, left: 46 }}
-			height={220}
+			height={340}
 		/>
 	</div>
 	<div class="legend">

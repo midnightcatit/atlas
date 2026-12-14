@@ -27,6 +27,6 @@
 
 <FlowDiagram
 	{graph}
-	height={200}
+	height={460}
 	caption="A metastable value from stage 1 has a whole clock to settle before stage 2 reads it, which turns an unbounded risk into a mean time between failures you can quote."
 />

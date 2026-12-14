@@ -418,7 +418,11 @@ figure,
 .card,
 .lens,
 .plain {
-	animation: reveal 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	/* `backwards`, not `both`: a retained `to` frame leaves a transform on the
+	   element, which turns it into a containing block and breaks `position: fixed`
+	   descendants (the full-screen diagram overlay). Base styles equal the end
+	   state, so holding the start state through the delay is all that is needed. */
+	animation: reveal 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 a,
@@ -452,7 +456,7 @@ button {
 	}
 }
 .lc-root-container {
-	animation: reveal 0.5s ease both;
+	animation: reveal 0.5s ease backwards;
 }
 .svelte-flow__node {
 	animation: fade-in 0.28s ease both;
@@ -511,10 +515,10 @@ a.card:hover,
 	animation: pop-in var(--dur-1) var(--ease-standard) both;
 }
 .anim-rise {
-	animation: reveal var(--dur-2) var(--ease-standard) both;
+	animation: reveal var(--dur-2) var(--ease-standard) backwards;
 }
 .stagger > * {
-	animation: reveal var(--dur-3) var(--ease-standard) both;
+	animation: reveal var(--dur-3) var(--ease-standard) backwards;
 }
 .stagger > :nth-child(1) {
 	animation-delay: 0.02s;

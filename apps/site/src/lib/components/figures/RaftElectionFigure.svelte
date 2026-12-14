@@ -26,6 +26,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="Each election bumps a monotonic number called the term, and a node votes at most once per term, so two leaders cannot be elected in the same term. The election timeout is randomized so that nodes do not all become candidates at once, which would split the vote and stall progress. A leader rules only while a majority hears its heartbeats."
 />

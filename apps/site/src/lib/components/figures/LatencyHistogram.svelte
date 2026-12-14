@@ -43,7 +43,7 @@
 			bars: { radius: 3 },
 		}}
 		padding={{ top: 10, right: 16, bottom: 30, left: 40 }}
-		height={220}
+		height={340}
 	/>
 	<p class="axis-note tabular">x: latency bin (µs) &nbsp; y: percent of operations</p>
 

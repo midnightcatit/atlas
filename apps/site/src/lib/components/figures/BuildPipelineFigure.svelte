@@ -35,6 +35,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="The pipeline fails fast: a broken change stops at the first stage that catches it, so nothing bad reaches the artifact. Every stage runs from the committed lockfile, so the same commit produces the same result on every machine. A green pipeline is the gate a change has to pass before it reaches the main branch."
 />

@@ -40,7 +40,7 @@
 			bars: { radius: 3 },
 		}}
 		padding={{ top: 10, right: 16, bottom: 40, left: 40 }}
-		height={220}
+		height={340}
 	/>
 	<p class="axis-note tabular">y: log10 time series. endpoint 20, +status 100, +region 1000, +user id 20,000,000</p>
 

@@ -28,6 +28,6 @@
 
 <FlowDiagram
 	{graph}
-	height={280}
+	height={420}
 	caption="Programmed I/O costs the CPU time proportional to the number of bytes; DMA costs a fixed, small setup and moves the per-byte cost onto the engine."
 />
