@@ -135,7 +135,10 @@
 		const distort = (w: number, h: number) => Math.abs(Math.log(w / h / containerAspect));
 		const tb = distort(breadth * (NW + NG), depth * (NH + LG));
 		const lr = distort(depth * (NW + LG), breadth * (NH + NG));
-		return tb <= lr ? 'TB' : 'LR';
+		// Prefer left to right unless the container is clearly tall: a chain folded
+		// left to right reads as a snake, while one folded top to bottom tends to
+		// cross itself with a long return edge.
+		return tb + 0.6 <= lr ? 'TB' : 'LR';
 	}
 
 	// A manual override wins; in auto mode the container's shape decides, so the
@@ -311,7 +314,8 @@
 	role="presentation"
 >
 	<div class="sg-stage" class:is-ready={laidOut}>
-		<SvelteFlow
+		{#key dir}
+			<SvelteFlow
 			{nodes}
 			{edges}
 			{nodeTypes}
@@ -380,6 +384,7 @@
 				</div>
 			</Panel>
 		</SvelteFlow>
+		{/key}
 	</div>
 	{#if !interactive && laidOut && view.nodes.length > 0}
 		<span class="sg-lock-chip" aria-hidden="true">Click to interact</span>
