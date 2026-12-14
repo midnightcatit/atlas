@@ -38,6 +38,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="Advertising is a broadcast on three channels; the connection is a private, scheduled conversation on the rest. The central keeps the clock, and the peripheral wakes for each connection event it is allowed to skip or answer. Everything about the link's latency comes from that schedule."
 />

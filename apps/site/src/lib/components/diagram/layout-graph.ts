@@ -21,6 +21,8 @@ export interface LayoutInput {
 	edgeRouting: 'POLYLINE';
 	nodes: LayoutNode[];
 	edges: LayoutEdge[];
+	/** The container's width over height, so the layout fills the space it is given. */
+	aspect?: number;
 }
 
 export type LayoutPositions = Record<string, { x: number; y: number }>;
@@ -54,10 +56,19 @@ export function buildElkGraph(input: LayoutInput) {
 			'elk.algorithm': 'layered',
 			'elk.direction': input.direction === 'TB' ? 'DOWN' : 'RIGHT',
 			'elk.edgeRouting': input.edgeRouting,
-			'elk.layered.spacing.nodeNodeBetweenLayers': '64',
-			'elk.spacing.nodeNode': '44',
-			'elk.layered.spacing.edgeNodeBetweenLayers': '24',
-			'elk.padding': '[top=8,left=8,bottom=8,right=8]',
+			'elk.layered.spacing.nodeNodeBetweenLayers': '90',
+			'elk.spacing.nodeNode': '60',
+			'elk.layered.spacing.edgeNodeBetweenLayers': '32',
+			'elk.padding': '[top=64,left=56,bottom=64,right=64]',
+			// A long chain (a track's modules, the course's tracks) has no two-
+			// dimensional freedom in a plain layered layout, so it comes out as one
+			// very wide row and fit-view shrinks it to unreadable. The wrapping pass
+			// folds long layers into rows, and the aspect ratio tells it the shape of
+			// the canvas, so the folded graph fills the space instead of a thin strip.
+			'elk.layered.wrapping.strategy': 'MULTI_EDGE',
+			'elk.layered.wrapping.cutting.strategy': 'MSD',
+			'elk.layered.wrapping.cutting.msd.freedom': '1',
+			...(input.aspect ? { 'elk.aspectRatio': input.aspect.toFixed(2) } : {})
 		} as Record<string, string>,
 		children: input.nodes.map((node) => ({
 			id: node.id,

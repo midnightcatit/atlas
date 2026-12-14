@@ -30,7 +30,7 @@
 		grid={true}
 		legend={false}
 		padding={{ top: 10, right: 18, bottom: 30, left: 40 }}
-		height={220}
+		height={340}
 	/>
 
 	<p class="axis-note tabular">x: connection interval (ms) &nbsp; y: connection events per second</p>

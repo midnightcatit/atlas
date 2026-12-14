@@ -35,6 +35,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="A pass goes back for another input, so the loop covers many cases. A failure goes down the reduce column, where the failing input is shrunk step by step to the smallest one that still fails. The shrinking is what turns a property result from a wall of random data into a bug report you can read."
 />

@@ -34,6 +34,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="The two lines carry the same messages, so the handler takes whichever copy has the next sequence number, not whichever arrives first. A gap is a signal to replay, and the strategy keeps reading the last good book until the gap is closed."
 />

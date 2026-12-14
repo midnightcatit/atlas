@@ -34,6 +34,6 @@
 
 <FlowDiagram
 	{graph}
-	height={280}
+	height={420}
 	caption="The matcher processes one message at a time, in the sequence the sequencer assigned. That serial step is what makes the output deterministic: the same input sequence produces the same trades and the same book on every machine, which is what lets every participant hold a perfect replica."
 />

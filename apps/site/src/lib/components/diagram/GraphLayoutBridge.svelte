@@ -53,7 +53,9 @@
 				: { padding: 0.15, duration };
 		void id;
 		const frame = requestAnimationFrame(() => {
-			void flow.fitView(options);
+			// A second frame: the new positions have to be committed to the store
+			// before the viewport can fit them, or the graph clips at the edges.
+			requestAnimationFrame(() => void flow.fitView(options));
 		});
 		return () => cancelAnimationFrame(frame);
 	});

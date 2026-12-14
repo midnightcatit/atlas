@@ -61,7 +61,7 @@
 			<button type="button" class="reset" onclick={reset}>Reset</button>
 		</div>
 	</div>
-	<FlowDiagram {graph} highlight={[current]} height={240} />
+	<FlowDiagram {graph} highlight={[current]} height={360} />
 	<div class="readout">
 		<span>State</span><b>{current}</b>
 		<span class="op">·</span>

@@ -24,6 +24,6 @@
 
 <FlowDiagram
 	{graph}
-	height={180}
+	height={440}
 	caption="The master is transparent while the clock is low, the slave while it is high. In between, the value is frozen, so state changes once per edge."
 />

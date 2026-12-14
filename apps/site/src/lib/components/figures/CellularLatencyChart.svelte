@@ -45,7 +45,7 @@
 			grid: { y: { stroke: 'var(--hairline)', strokeWidth: 1 } },
 		}}
 		padding={{ top: 10, right: 16, bottom: 40, left: 36 }}
-		height={240}
+		height={360}
 	/>
 
 	<p class="axis-note tabular">y: milliseconds of a round trip</p>

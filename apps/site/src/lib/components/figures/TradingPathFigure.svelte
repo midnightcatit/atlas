@@ -36,6 +36,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="The two ends belong to the exchange, and their latency is not yours to change. The middle is the tick-to-trade budget you own: receive, decode, decide, check, and encode, each with a target and a histogram."
 />

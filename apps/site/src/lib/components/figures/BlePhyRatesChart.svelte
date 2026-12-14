@@ -43,7 +43,7 @@
 			grid: { y: { stroke: 'var(--hairline)', strokeWidth: 1 } },
 		}}
 		padding={{ top: 10, right: 16, bottom: 60, left: 36 }}
-		height={240}
+		height={360}
 	/>
 
 	<figcaption>

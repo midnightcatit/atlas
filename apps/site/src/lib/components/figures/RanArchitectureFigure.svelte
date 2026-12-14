@@ -38,6 +38,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="The data path goes through the base station and the user plane; the decisions, including the handover decision, go through the control plane. A handover moves the session from one base station to the next while both planes stay intact, which is why it takes signalling and a brief interruption."
 />

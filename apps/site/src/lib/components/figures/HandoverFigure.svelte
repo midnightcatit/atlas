@@ -38,6 +38,6 @@
 
 <FlowDiagram
 	{graph}
-	height={300}
+	height={440}
 	caption="The phone is off the air between the moment it leaves the old cell and the moment it is ready on the new one. In a well-tuned network that gap is tens of milliseconds; in a bad one it is a dropped call. It is the same shape of problem as WiFi roaming, done on purpose rather than by chance."
 />

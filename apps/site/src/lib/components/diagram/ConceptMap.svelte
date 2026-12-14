@@ -6,8 +6,9 @@
 
 	/**
 	 * The concept map, on the study-guide diagram engine: Svelte Flow with an ELK
-	 * layout in a worker, typed nodes and edges, hover focus, and a detail panel.
-	 * The engine is client-only, so it is imported on mount with a text fallback.
+	 * layout in a worker, typed nodes and edges, hover focus, and a detail panel
+	 * that opens on click. The engine is client-only, so it is imported on mount
+	 * with a text fallback.
 	 */
 	let { view }: { view: GraphView } = $props();
 
@@ -27,11 +28,11 @@
 </script>
 
 <div class="wrap">
-	{#if Graph}
+	{#if Graph && Detail}
 		{@const G = Graph}
+		{@const D = Detail}
 		<G {view} onNode={(n) => (selected = n)} onPane={() => (selected = null)} />
-		{#if selected && Detail}
-			{@const D = Detail}
+		{#if selected}
 			<D node={selected} onClose={() => (selected = null)} />
 		{/if}
 	{:else}
@@ -68,6 +69,11 @@
 		flex-direction: column;
 		gap: 0.8rem;
 	}
+	/* The map spans the content width with a height big enough to read a layer at
+	   a time, without taking the whole page. */
+	.wrap :global(.sg-graph) {
+		height: 560px;
+	}
 	.fallback {
 		display: flex;
 		flex-wrap: wrap;
@@ -83,7 +89,7 @@
 		flex-wrap: wrap;
 		gap: 1.4rem;
 	}
-	.key ul {
+	.key-group ul {
 		list-style: none;
 		display: flex;
 		flex-wrap: wrap;

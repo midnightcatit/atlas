@@ -45,6 +45,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="A bit becomes a symbol, the symbol becomes a shape on a carrier, and the antenna turns the current into a wave. The medium does not care what the bits meant. It adds noise and fading, and the receiver has to decide which symbol came back."
 />

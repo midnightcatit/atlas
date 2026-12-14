@@ -70,7 +70,7 @@
 			<button type="button" class="reset" onclick={reset}>Reset</button>
 		</div>
 	</div>
-	<FlowDiagram {graph} highlight={active} height={180} />
+	<FlowDiagram {graph} highlight={active} height={440} />
 	<div class="readout">
 		<span>TLB hits</span><b class="tabular">{hits}</b>
 		<span class="op">·</span>

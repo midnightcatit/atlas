@@ -75,6 +75,8 @@
 	let hoveredId = $state<string | null>(null);
 	let localFocusId = $state<string | null>(null);
 	let fullscreen = $state(false);
+	/** Bumped when the fullscreen state changes, so the layout re-runs for the new size. */
+	let relayoutTick = $state(0);
 
 	let root = $state<HTMLElement | null>(null);
 	let aspect = $state(1.6);
@@ -130,14 +132,13 @@
 		return tb <= lr ? 'TB' : 'LR';
 	}
 
-	// A manual override wins; else the view's own choice; else decide from shape.
-	const dir = $derived(
-		dirMode !== 'auto' ? dirMode : view.direction === 'auto' ? autoDirection(view, aspect) : view.direction
-	);
+	// A manual override wins; in auto mode the container's shape decides, so the
+	// graph fills the canvas it is given rather than a fixed axis.
+	const dir = $derived(dirMode !== 'auto' ? dirMode : autoDirection(view, aspect));
 	const horizontal = $derived(dir === 'LR');
 	// Positions are cached per view and direction, so flipping direction relayouts
 	// and switching back is instant.
-	const viewKey = $derived(`${view.id}:${dir}`);
+	const viewKey = $derived(`${view.id}:${dir}:${relayoutTick}`);
 
 	const provisional = $derived(provisionalPositions(view.nodes.map((n) => n.id)));
 	const positions = $derived(positionsByView[viewKey] ?? provisional);
@@ -151,6 +152,43 @@
 	/** Cycle the layout direction: auto, then horizontal, then vertical. */
 	function cycleDir() {
 		dirMode = dirMode === 'auto' ? 'LR' : dirMode === 'LR' ? 'TB' : 'auto';
+	}
+
+	/** Re-run the layout for the new size whenever the fullscreen state changes. */
+	function setFull(next: boolean) {
+		fullscreen = next;
+		relayoutTick += 1;
+	}
+
+	function syncFull() {
+		setFull(document.fullscreenElement === root);
+	}
+
+	/**
+	 * Fullscreen via the Fullscreen API, which moves the element to the browser's
+	 * top layer: it escapes any transformed ancestor and is sized to the screen, so
+	 * the layout can re-fit for the new size. The fixed overlay is the fallback for
+	 * when the API is unavailable or refused.
+	 */
+	function toggleFull() {
+		if (fullscreen) {
+			setFull(false);
+			return;
+		}
+		if (document.fullscreenElement) {
+			void document.exitFullscreen();
+			return;
+		}
+		const el = root;
+		if (el?.requestFullscreen) {
+			void el.requestFullscreen().catch(() => setFull(true));
+		} else {
+			setFull(true);
+		}
+	}
+
+	function onKey(e: KeyboardEvent) {
+		if (e.key === 'Escape' && fullscreen) setFull(false);
 	}
 
 	const activeId = $derived(hoveredId ?? localFocusId ?? focusedId ?? null);
@@ -225,7 +263,8 @@
 			direction: dir,
 			edgeRouting: 'POLYLINE',
 			nodes: sizes,
-			edges: target.edges.map((edge) => ({ from: edge.from, to: edge.to }))
+			edges: target.edges.map((edge) => ({ from: edge.from, to: edge.to })),
+			aspect
 		};
 		const result = await runner.layout(input);
 		sizesByView = { ...sizesByView, [viewKey]: sizes };
@@ -244,7 +283,7 @@
 	}
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && fullscreen && (fullscreen = false)} />
+<svelte:window onkeydown={onKey} onfullscreenchange={syncFull} />
 
 <div
 	bind:this={root}
@@ -305,7 +344,7 @@
 					<button
 						type="button"
 						class="sg-btn"
-						onclick={() => (fullscreen = !fullscreen)}
+						onclick={toggleFull}
 						aria-label={fullscreen ? 'Exit full screen' : 'View the map full screen'}
 						title={fullscreen ? 'Exit full screen' : 'Full screen'}
 					>
@@ -404,19 +443,30 @@
 		padding: 0 10px;
 	}
 
-	.sg-graph.sg-fullscreen {
-		position: fixed;
-		inset: 0;
-		z-index: 60;
+	/* The real fullscreen element fills the screen; the fixed overlay below is the
+	   fallback when the Fullscreen API is unavailable or refused. */
+	.sg-graph:fullscreen {
 		width: 100vw;
 		height: 100svh;
 		border: 0;
 		border-radius: 0;
 	}
 
-	@media (max-width: 640px) {
-		.sg-graph :global(.svelte-flow__minimap) {
-			display: none;
-		}
+	.sg-graph.sg-fullscreen {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+	}
+
+	/*
+	 * The minimap is the least important element on the canvas: hide it until the
+	 * map is fullscreen, so it never sits on top of a node. In fullscreen there is
+	 * room for it and it earns its place.
+	 */
+	.sg-graph :global(.svelte-flow__minimap) {
+		display: none;
+	}
+	.sg-graph:fullscreen :global(.svelte-flow__minimap) {
+		display: block;
 	}
 </style>

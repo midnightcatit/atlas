@@ -28,6 +28,6 @@
 
 <FlowDiagram
 	{graph}
-	height={200}
+	height={460}
 	caption="Each stage above the device is cheap, and the device is the whole cost. The one software piece that matters is the page cache, because a read that hits it never reaches the device."
 />

@@ -40,7 +40,7 @@
 
 <style>
 	.map {
-		max-width: 62rem;
+		max-width: none;
 	}
 	.crumb {
 		display: flex;

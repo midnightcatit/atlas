@@ -38,7 +38,7 @@
 			legend={false}
 			props={{ spline: { stroke: 'var(--chart-2)', strokeWidth: 2 } }}
 			padding={{ top: 10, right: 18, bottom: 28, left: 46 }}
-			height={200}
+			height={460}
 		>
 			{#snippet marks()}
 				<Spline y="ghz" stroke="var(--chart-2)" />

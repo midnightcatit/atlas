@@ -37,6 +37,6 @@
 
 <FlowDiagram
 	{graph}
-	height={320}
+	height={460}
 	caption="Each commit points back at its parent, so the history is a directed acyclic graph: nothing can point forward in time. The merge commit M has two parents, C on main and E on the feature branch, and its tree is the combination of both. Because a branch is only a pointer, the whole feature cost two nodes and one merge."
 />
