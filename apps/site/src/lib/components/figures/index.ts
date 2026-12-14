@@ -199,6 +199,19 @@ import CostStack from './CostStack.svelte';
 import EgressModel from './EgressModel.svelte';
 import IdleCost from './IdleCost.svelte';
 import PricingCrossover from './PricingCrossover.svelte';
+import CapExplorer from './CapExplorer.svelte';
+import LatencyThroughputRace from './LatencyThroughputRace.svelte';
+import QueueingTail from './QueueingTail.svelte';
+import ConsistencyLadder from './ConsistencyLadder.svelte';
+import AbstractionStack from './AbstractionStack.svelte';
+import LayerCostBudget from './LayerCostBudget.svelte';
+import RecurringPatterns from './RecurringPatterns.svelte';
+import MethodStepper from './MethodStepper.svelte';
+import EstimateStorage from './EstimateStorage.svelte';
+import RequirementsToDesign from './RequirementsToDesign.svelte';
+import MasterPipeline from './MasterPipeline.svelte';
+import PipelineTimeline from './PipelineTimeline.svelte';
+import LatencyBudget from './LatencyBudget.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -460,6 +473,23 @@ export const FIGURES: Record<string, Component> = {
 	'big-o-growth': BigOGrowth,
 	'speed-of-light': SpeedOfLight,
 	'latency-ladder': LatencyLadder,
+	// module 53
+	'cap-explorer': CapExplorer,
+	'latency-throughput-race': LatencyThroughputRace,
+	'queueing-tail': QueueingTail,
+	'consistency-ladder': ConsistencyLadder,
+	// module 54
+	'abstraction-stack': AbstractionStack,
+	'layer-cost-budget': LayerCostBudget,
+	'recurring-patterns': RecurringPatterns,
+	// module 55
+	'method-stepper': MethodStepper,
+	'estimate-storage': EstimateStorage,
+	'requirements-to-design': RequirementsToDesign,
+	// module 56
+	'master-pipeline': MasterPipeline,
+	'pipeline-timeline': PipelineTimeline,
+	'latency-budget': LatencyBudget,
 };
 
 export function figureFor(slug: string): Component | null {
