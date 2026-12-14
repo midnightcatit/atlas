@@ -559,4 +559,183 @@ export const tracks: Track[] = [
 			},
 		],
 	},
+	{
+		id: 'track-6',
+		slug: 'cloud',
+		index: 6,
+		title: 'Cloud foundations',
+		level: 'systems',
+		lede: 'The primitives of cloud computing, provider-agnostic. Not "this is how AWS works", but the concepts that are true across AWS, GCP, Cloudflare and Azure, each with its equivalents. Object storage is object storage wherever you rent it.',
+		modules: [
+			{
+				id: '42',
+				slug: 'cloud-model',
+				title: 'The cloud model',
+				summary:
+					'Regions, availability zones, tenancy, the control plane and the data plane, and the shared responsibility model.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A region is a latency choice and a failure domain, and where you place a service sets both its floor and its blast radius.',
+			},
+			{
+				id: '43',
+				slug: 'cloud-compute',
+				title: 'Compute: VMs, containers, serverless',
+				summary: 'The three shapes of compute, when each fits, and what each hides from you.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Serverless trades a cold start for no idle cost; a VM trades a boot for control, and the choice is a latency decision.',
+			},
+			{
+				id: '44',
+				slug: 'cloud-storage',
+				title: 'Storage: object, block, file',
+				summary:
+					'The three storage primitives, durability versus availability, and the tiers between them.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Object storage is cheap and slow, block storage is fast and attached, and the wrong one is a latency bug you cannot fix in code.',
+			},
+			{
+				id: '45',
+				slug: 'cloud-networking',
+				title: 'Cloud networking',
+				summary:
+					'VPCs, subnets, load balancers, DNS, the CDN, and private connectivity between them.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Every hop a packet takes inside the cloud is a few hundred microseconds, and the topology decides how many hops there are.',
+			},
+			{
+				id: '46',
+				slug: 'managed-data',
+				title: 'Managed data stores',
+				summary:
+					'Relational, key-value, document, wide-column, warehouse, cache, and search, and when each is the right shape.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The store you pick fixes the query plan, the consistency, and the latency, so it is the first decision, not the last.',
+			},
+			{
+				id: '47',
+				slug: 'messaging-and-streaming',
+				title: 'Messaging and streaming',
+				summary: 'Queues, publish-subscribe, event buses, and streams, and the delivery guarantees of each.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A queue decouples a fast producer from a slow consumer, and the guarantee it gives decides your failure modes.',
+			},
+			{
+				id: '48',
+				slug: 'identity-and-secrets',
+				title: 'Identity and secrets',
+				summary: 'IAM, roles, service accounts, and where the keys actually live.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The identity model is the security boundary, and a too-wide role is the quietest outage waiting to happen.',
+			},
+			{
+				id: '49',
+				slug: 'observability-and-ops',
+				title: 'Observability and operations',
+				summary: 'Logging, metrics, tracing, configuration, and running a service without guessing.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The three signals answer three questions, and the one you skipped is the one the incident needs.',
+			},
+			{
+				id: '50',
+				slug: 'reliability-and-dr',
+				title: 'Reliability and disaster recovery',
+				summary: 'Multi-zone, backups, failover, recovery objectives, and the drills that prove them.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A backup you have not restored is a hope, and an RTO you have not tested is a number in a document.',
+			},
+			{
+				id: '51',
+				slug: 'cloud-cost',
+				title: 'Cost as a design constraint',
+				summary: 'The pricing models, where the money goes, and how cost shapes architecture.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Egress and idle capacity are where the bill hides, so cost is a design axis, not an afterthought.',
+			},
+		],
+	},
+	{
+		id: 'track-7',
+		slug: 'mental-model',
+		index: 7,
+		title: 'Foundations of the field',
+		level: 'foundations',
+		lede: 'The connective layer the whole site rests on: the few numbers, the few trade-offs, the abstraction stack, and the reasoning method that generate everything else. Learn these and the field stops hiding things, because you can derive the rest.',
+		modules: [
+			{
+				id: '52',
+				slug: 'the-numbers',
+				title: 'The numbers that define everything',
+				summary:
+					'Latency and throughput from a register to a network round trip, and the speed of light, each with an interactive.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Almost every "it is slow" and "it is fast" reduces to a handful of numbers and how many of them a path spends.',
+			},
+			{
+				id: '53',
+				slug: 'the-tradeoffs',
+				title: 'The trade-offs',
+				summary:
+					'Consistency versus availability, latency versus throughput, cost versus durability, area versus depth. You always pay for one with another.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'A design is a set of choices about which cost to pay, and the interview is watching you name them.',
+			},
+			{
+				id: '54',
+				slug: 'the-abstraction-stack',
+				title: 'The abstraction stack',
+				summary:
+					'From electricity to a distributed system, what each layer hides and what it costs, in one figure linked to the modules.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'Every abstraction is a promise about what you may ignore and a bill for when the promise breaks.',
+			},
+			{
+				id: '55',
+				slug: 'the-reasoning-method',
+				title: 'The reasoning method',
+				summary:
+					'A repeatable way to answer any design question, worked once in full: requirements, estimates, API, data model, scaling, failure, trade-offs.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The method is the difference between recalling an answer and deriving one, which is what makes you unshakeable.',
+			},
+			{
+				id: '56',
+				slug: 'the-master-pipeline',
+				title: 'The master pipeline',
+				summary:
+					'The whole field as one linear view, from a bit to a distributed request, so nothing is unmapped.',
+				languages: [],
+				status: 'stub',
+				quantLens:
+					'The map is the model: when you can place any new thing on it, you are never lost.',
+			},
+		],
+	},
 ];
