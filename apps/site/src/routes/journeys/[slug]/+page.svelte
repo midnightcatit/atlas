@@ -30,52 +30,69 @@
 		<p class="app">{journey.app}</p>
 	</header>
 
-	{#each data.segments as seg, i (i)}
-		{#if seg.kind === 'html'}
-			<div class="prose">{@html seg.html}</div>
-		{:else if seg.slug === 'diagram'}
-			<JourneyDiagram {journey} />
-		{:else if seg.slug === 'stack'}
-			<StackFigure {journey} />
-		{:else if seg.slug === 'sequence'}
-			<SequenceFigure {journey} />
-		{:else if seg.slug === 'latency'}
-			<LatencyFigure {journey} />
+	<div class="module-grid">
+		{#if data.headings.length > 1}
+			<nav class="outline" aria-label="On this page">
+				<p class="eyebrow">On this page</p>
+				<ul>
+					{#each data.headings as h (h.id)}
+						<li class:sub={h.depth === 3}>
+							<a href={`#${h.id}`}>{h.text}</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
 		{/if}
-	{/each}
 
-	{#if journey.concepts.length}
-		<section class="concepts">
-			<p class="eyebrow">Drill down</p>
-			<ul>
-				{#each journey.concepts as c (c.slug)}
-					<li>
-						<a href={`/journeys/${journey.slug}/${c.slug}`}>
-							<span class="ctitle">{c.title}</span>
-							<span class="cled">{c.lede}</span>
-							<span class="cgo">Open →</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
+		{#each data.segments as seg, i (i)}
+			{#if seg.kind === 'html'}
+				<div class="prose">{@html seg.html}</div>
+			{:else if seg.slug === 'diagram'}
+				<div class="figure-bleed"><JourneyDiagram {journey} /></div>
+			{:else if seg.slug === 'stack'}
+				<div class="figure-bleed"><StackFigure {journey} /></div>
+			{:else if seg.slug === 'sequence'}
+				<div class="figure-bleed"><SequenceFigure {journey} /></div>
+			{:else if seg.slug === 'latency'}
+				<div class="figure-bleed"><LatencyFigure {journey} /></div>
+			{/if}
+		{/each}
 
-	{#if links.length}
-		<section class="links">
-			<p class="eyebrow">Modules this journey leans on</p>
-			<ul>
-				{#each links as m (m.id)}
-					<li>
-						<a href={`/${m.track.slug}/${m.slug}`}>
-							<span class="mid tabular">{m.id}</span>
-							{m.title.split(':')[0]}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
+		<aside class="rail">
+			{#if journey.concepts.length}
+				<div class="rail-block">
+					<p class="eyebrow">Drill down</p>
+					<ul class="concepts">
+						{#each journey.concepts as c (c.slug)}
+							<li>
+								<a href={`/journeys/${journey.slug}/${c.slug}`}>
+									<span class="ctitle">{c.title}</span>
+									<span class="cled">{c.lede}</span>
+									<span class="cgo">Open →</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+
+			{#if links.length}
+				<div class="rail-block">
+					<p class="eyebrow">Modules it leans on</p>
+					<ul class="links">
+						{#each links as m (m.id)}
+							<li>
+								<a href={`/${m.track.slug}/${m.slug}`}>
+									<span class="mid tabular">{m.id}</span>
+									{m.title.split(':')[0]}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		</aside>
+	</div>
 
 	<nav class="pager" aria-label="Journeys">
 		<a href="/journeys">All journeys</a>
@@ -84,9 +101,6 @@
 </article>
 
 <style>
-	.journey {
-		max-width: 52rem;
-	}
 	.crumb {
 		font-size: 0.82rem;
 		color: var(--steel);
@@ -100,38 +114,44 @@
 		padding-bottom: 1.3rem;
 	}
 	.head h1 {
-		font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+		font-size: var(--t-6);
+		letter-spacing: -0.02em;
 		margin: 0.4rem 0 0.6rem;
 	}
 	.app {
-		color: var(--steel);
-		font-size: 1.02rem;
+		color: var(--ink);
+		font-size: var(--t-3);
+		line-height: 1.5;
 		max-width: 44rem;
+		margin: 0;
 	}
-	.links {
-		margin-top: 2.6rem;
-		padding-top: 1.3rem;
-		border-top: 1px solid var(--hairline);
+	.rail-block {
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-lg);
+		background: var(--die);
+		padding: 0.9rem 1rem;
+	}
+	.rail-block .eyebrow {
+		display: block;
+		margin-bottom: 0.55rem;
 	}
 	.concepts {
-		margin-top: 2.6rem;
-	}
-	.concepts ul {
 		list-style: none;
-		margin: 0.6rem 0 0;
+		margin: 0;
 		padding: 0;
-		display: grid;
+		display: flex;
+		flex-direction: column;
 		gap: 0.6rem;
 	}
 	.concepts a {
 		display: grid;
 		grid-template-columns: 1fr auto;
-		gap: 0.2rem 1rem;
+		gap: 0.2rem 0.6rem;
 		border: 1px solid var(--hairline);
 		border-left: 3px solid var(--copper);
 		border-radius: var(--radius);
-		background: var(--die);
-		padding: 0.7rem 0.9rem;
+		background: var(--sunken);
+		padding: 0.6rem 0.7rem;
 	}
 	.concepts a:hover {
 		border-color: var(--copper);
@@ -139,41 +159,37 @@
 	.ctitle {
 		font-family: var(--font-display);
 		font-weight: 600;
-		font-size: 0.98rem;
+		font-size: 0.88rem;
 	}
 	.cled {
 		grid-column: 1;
-		font-size: 0.86rem;
+		font-size: 0.8rem;
 		color: var(--steel);
 	}
 	.cgo {
 		grid-row: 1 / span 2;
 		align-self: center;
 		font-family: var(--font-data);
-		font-size: 0.75rem;
+		font-size: 0.7rem;
 		color: var(--copper);
 	}
-	.links ul {
+	.links {
 		list-style: none;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 0.6rem 0 0;
+		flex-direction: column;
+		gap: 0.35rem;
+		margin: 0;
 		padding: 0;
+		font-size: 0.85rem;
 	}
 	.links a {
-		display: inline-flex;
+		display: flex;
 		gap: 0.5rem;
 		align-items: baseline;
-		border: 1px solid var(--hairline-strong);
-		border-radius: 999px;
-		padding: 0.25rem 0.8rem;
-		font-size: 0.85rem;
 		color: var(--steel);
 	}
 	.links a:hover {
-		color: var(--ink);
-		border-color: var(--signal);
+		color: var(--signal);
 	}
 	.mid {
 		color: var(--copper);
