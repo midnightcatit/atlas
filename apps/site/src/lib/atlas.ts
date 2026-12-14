@@ -1,0 +1,80 @@
+import { designs, journeys, projects, tracks } from '@m2m/curriculum';
+import { GLOSSARY } from './glossary';
+
+export interface AtlasEntry {
+	title: string;
+	text: string;
+	href: string;
+	/** Extra words the row does not show but the filter still matches, so a term
+	    the deep dive discusses can find its module. */
+	search?: string;
+}
+
+export interface AtlasGroup {
+	id: string;
+	title: string;
+	entries: AtlasEntry[];
+}
+
+/** The same display rule the glossary index uses, so anchors line up. */
+function displayTerm(key: string): string {
+	const spaced = key.replace(/-/g, ' ');
+	return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+/**
+ * Every named thing on the site, one line each, grouped the way the site is
+ * organized: the spine track by track, then the glossary, the journeys, the
+ * system designs, and the projects.
+ */
+export function atlasGroups(): AtlasGroup[] {
+	const groups: AtlasGroup[] = [];
+
+	for (const track of tracks) {
+		groups.push({
+			id: `track-${track.slug}`,
+			title: `Track ${track.index} · ${track.title}`,
+			entries: track.modules.map((m) => ({
+				title: `${m.id} ${m.title.split(':')[0]}`,
+				text: m.summary,
+				href: `/${track.slug}/${m.slug}`,
+				search: m.quantLens,
+			})),
+		});
+	}
+
+	groups.push({
+		id: 'glossary',
+		title: 'Glossary',
+		entries: Object.entries(GLOSSARY)
+			.map(([key, definition]) => {
+				const term = displayTerm(key);
+				return { title: term, text: definition, href: `/glossary#${term.charAt(0).toLowerCase()}` };
+			})
+			.sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' })),
+	});
+
+	groups.push({
+		id: 'journeys',
+		title: 'Journeys',
+		entries: journeys.map((j) => ({ title: j.title, text: j.app, href: `/journeys/${j.slug}` })),
+	});
+
+	groups.push({
+		id: 'designs',
+		title: 'System designs',
+		entries: designs.map((d) => ({ title: d.title, text: d.lede, href: `/design/${d.slug}` })),
+	});
+
+	groups.push({
+		id: 'projects',
+		title: 'Build it',
+		entries: projects.map((p) => ({ title: p.title, text: p.lede, href: `/build/${p.slug}` })),
+	});
+
+	return groups;
+}
+
+export function countEntries(groups: AtlasGroup[]): number {
+	return groups.reduce((n, g) => n + g.entries.length, 0);
+}
