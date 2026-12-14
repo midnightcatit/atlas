@@ -1271,6 +1271,102 @@ export const GLOSSARY: Record<string, string> = {
 		'In auth, the signed credential a client presents. In a model, the unit of text it reads and writes.',
 	rbac:
 		'Role-based access control: permissions grouped into roles, and roles assigned to identities, instead of per-user rules.',
+	// module 42
+	region:
+		'A named geographic area a provider runs data centres in, such as us-east-1, and the unit you pick when you create a resource.',
+	'availability zone':
+		'A separate group of buildings inside a region, with its own power and network, that a provider treats as one failure domain.',
+	'blast radius':
+		'How much of a system goes down when one part fails, which is the thing a placement decision actually chooses.',
+	'fault domain': 'A part of a system that can fail on its own, such as one zone or one machine.',
+	'control plane':
+		'The management side of a cloud service: the API and console that create, change, and delete resources.',
+	'data plane':
+		'The working side of a cloud service: the path your application traffic takes to read and write real data.',
+	tenancy:
+		'Whether the physical hardware under a resource is shared with other customers or kept for you alone.',
+	'multi-tenant':
+		'Sharing one physical machine among many customers, with software keeping each one apart.',
+	'virtual machine':
+		'A software copy of a computer that runs its own operating system on shared hardware.',
+	hypervisor:
+		'The layer that runs several virtual machines on one physical machine and keeps them apart.',
+	'noisy neighbour':
+		'Another tenant on the same hardware whose heavy work competes for memory, network, or disk and moves your latency.',
+	'api token':
+		'A credential a service presents to prove who it is, usually a long random string you can scope and revoke.',
+	// module 43
+	container:
+		'A packaged app and its dependencies that run on a shared host kernel, started in a second or two.',
+	'container image':
+		'The frozen file that holds a container: the app, its libraries, and the settings, the same bytes everywhere.',
+	serverless:
+		'Running code without managing a server: the provider starts copies on demand, scales them, and bills per use.',
+	autoscaling:
+		'Adding or removing copies of a service automatically as load changes, so you do not provision for the peak.',
+	'cold start':
+		'The delay when a platform must start a fresh copy of your code before it can answer the first request.',
+	'provisioned concurrency':
+		'Keeping some copies of a function warm in advance, so you pay a little all the time to avoid a cold start.',
+	'warm start':
+		'A request that lands on a copy that is already running, so it skips the cold-start delay.',
+	'scale to zero':
+		'Running no copies when there is no traffic, which is what makes a serverless service free when it is idle.',
+	instance:
+		'One running copy of a compute resource, whether that is a virtual machine, a container, or a function.',
+	orchestration:
+		'Software that decides where containers run, restarts the ones that fail, and scales them, such as Kubernetes.',
+	// module 44
+	durability:
+		'The chance your data is not lost over a period, usually stated as a number of nines over a year.',
+	availability:
+		'The chance a system can be reached and answers right now, which is a different promise from not losing the data.',
+	'storage class':
+		'A tier of object storage, trading a lower storage price for slower or rarer access and a minimum storage duration.',
+	'block storage':
+		'A virtual disk attached to one machine, with fast random reads and writes, what a database runs on.',
+	'file storage':
+		'A shared network filesystem several machines can mount at once, so they see the same files.',
+	'erasure coding':
+		'Splitting data into fragments plus parity, so any large enough subset rebuilds the whole, storing protection for less space than full copies.',
+	redundancy:
+		'Keeping more than one copy of data, or fragments that can rebuild it, so one failure does not lose it.',
+	egress:
+		'Data leaving a provider to the internet, which is billed on most providers and free on Cloudflare R2.',
+	'retrieval fee':
+		'A charge for reading data out of a cold storage tier, on top of the storage price.',
+	// module 45
+	vpc:
+		'A private network you define inside a cloud provider, with your own address range, that the internet cannot reach directly.',
+	subnet:
+		'A slice of a private network pinned to one zone, marked public or private to decide whether the internet can reach it.',
+	'internet gateway':
+		'The door between a private network and the internet, attached to the subnets you want reachable.',
+	'nat gateway':
+		'A gateway that lets machines in a private subnet make outbound connections while blocking inbound ones.',
+	'security group':
+		'A set of rules deciding which traffic is allowed in and out of a machine or subnet, the cloud firewall.',
+	dns:
+		'The Domain Name System: the service that turns a name into an address, and the first place traffic can be steered.',
+	'private link':
+		'A private address for a managed service, or a private connection between two networks, so traffic skips the open internet.',
+	anycast:
+		'Advertising one address from many locations so each user reaches the nearest one, the trick behind a global edge network.',
+	// module 46
+	'relational database':
+		'A store of rows in tables that can be filtered and joined, answering an ad-hoc query with a plan the engine chooses.',
+	'wide-column store':
+		'A store that spreads a huge table across many machines by key, built for enormous write volume and range scans.',
+	'data warehouse':
+		'A columnar store built for wide scans and aggregations over history, fast at summing and slow at fetching one row.',
+	'search index':
+		'A store built for free-text queries and relevance ranking, whose job is to rank matches, not to be exact.',
+	'connection pool':
+		'A set of open database connections reused across requests, so each request does not pay for a new one over the network.',
+	consistency:
+		'What a read is allowed to see: the latest write, or a value that may be a moment behind.',
+	'source of truth':
+		'The one store that holds the correct value, which every cache and replica is only a copy of.',
 };
 
 export function define(term: string): string | null {

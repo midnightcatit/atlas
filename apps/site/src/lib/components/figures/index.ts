@@ -158,6 +158,26 @@ import DeployPipelineFigure from './DeployPipelineFigure.svelte';
 import GoldenSignalsFigure from './GoldenSignalsFigure.svelte';
 import SloErrorBudget from './SloErrorBudget.svelte';
 import CanaryRollout from './CanaryRollout.svelte';
+import RegionTopologyFigure from './RegionTopologyFigure.svelte';
+import ZoneFailureCurve from './ZoneFailureCurve.svelte';
+import ProvisionTimeline from './ProvisionTimeline.svelte';
+import SharedResponsibilityFigure from './SharedResponsibilityFigure.svelte';
+import ComputeShapesFigure from './ComputeShapesFigure.svelte';
+import ComputeCostCurve from './ComputeCostCurve.svelte';
+import IsolationLayersFigure from './IsolationLayersFigure.svelte';
+import ColdStartLatency from './ColdStartLatency.svelte';
+import StoragePrimitivesFigure from './StoragePrimitivesFigure.svelte';
+import TierCostCurve from './TierCostCurve.svelte';
+import DurabilityNines from './DurabilityNines.svelte';
+import ObjectVsBlockRace from './ObjectVsBlockRace.svelte';
+import VpcTopologyFigure from './VpcTopologyFigure.svelte';
+import RequestHops from './RequestHops.svelte';
+import NetworkHopLatency from './NetworkHopLatency.svelte';
+import RegionalRace from './RegionalRace.svelte';
+import StoreSelectionFigure from './StoreSelectionFigure.svelte';
+import StoreLatency from './StoreLatency.svelte';
+import WritePath from './WritePath.svelte';
+import ScaleCurve from './ScaleCurve.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -365,6 +385,31 @@ export const FIGURES: Record<string, Component> = {
 	'golden-signals': GoldenSignalsFigure,
 	'slo-error-budget': SloErrorBudget,
 	'canary-rollout': CanaryRollout,
+	// module 42
+	'region-topology': RegionTopologyFigure,
+	'zone-failure-curve': ZoneFailureCurve,
+	'provision-timeline': ProvisionTimeline,
+	'shared-responsibility': SharedResponsibilityFigure,
+	// module 43
+	'compute-shapes': ComputeShapesFigure,
+	'compute-cost-curve': ComputeCostCurve,
+	'isolation-layers': IsolationLayersFigure,
+	'cold-start-latency': ColdStartLatency,
+	// module 44
+	'storage-primitives': StoragePrimitivesFigure,
+	'tier-cost-curve': TierCostCurve,
+	'durability-nines': DurabilityNines,
+	'object-vs-block-race': ObjectVsBlockRace,
+	// module 45
+	'vpc-topology': VpcTopologyFigure,
+	'request-hops': RequestHops,
+	'network-hop-latency': NetworkHopLatency,
+	'regional-race': RegionalRace,
+	// module 46
+	'store-selection': StoreSelectionFigure,
+	'store-latency': StoreLatency,
+	'write-path': WritePath,
+	'scale-curve': ScaleCurve,
 	// foundations of the field
 	'big-o-growth': BigOGrowth,
 	'speed-of-light': SpeedOfLight,
