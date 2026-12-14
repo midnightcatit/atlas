@@ -75,6 +75,12 @@
 	let hoveredId = $state<string | null>(null);
 	let localFocusId = $state<string | null>(null);
 	let fullscreen = $state(false);
+	/**
+	 * The canvas does not capture the wheel until the reader clicks it. Scrolling
+	 * past a map should scroll the page, not zoom the map by accident; the overlay
+	 * is the affordance that says "click me to interact". It re-locks on mouse-leave.
+	 */
+	let interactive = $state(false);
 	/** Bumped when the fullscreen state changes, so the layout re-runs for the new size. */
 	let relayoutTick = $state(0);
 
@@ -292,6 +298,8 @@
 	class:sg-fullscreen={fullscreen}
 	style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
 	data-engine={engine ?? 'pending'}
+	onmouseleave={() => (interactive = false)}
+	role="presentation"
 >
 	<div class="sg-stage" class:is-ready={laidOut}>
 		<SvelteFlow
@@ -310,8 +318,9 @@
 			nodesFocusable={false}
 			edgesFocusable={false}
 			panOnScroll={false}
-			zoomOnScroll={true}
-			zoomOnPinch={true}
+			panOnDrag={interactive}
+			zoomOnScroll={interactive}
+			zoomOnPinch={interactive}
 			zoomOnDoubleClick={false}
 			minZoom={0.2}
 			maxZoom={2}
@@ -361,6 +370,16 @@
 			</Panel>
 		</SvelteFlow>
 	</div>
+	{#if !interactive && laidOut && view.nodes.length > 0}
+		<button
+			type="button"
+			class="sg-lock"
+			onclick={() => (interactive = true)}
+			aria-label="Click to interact with this map: scroll to zoom, drag to pan"
+		>
+			<span class="sg-lock-chip">Click to interact</span>
+		</button>
+	{/if}
 	{#if view.nodes.length === 0}
 		<p class="sg-status">This view has no nodes yet.</p>
 	{:else if !laidOut}
@@ -405,6 +424,42 @@
 		margin: 0;
 		color: var(--g-note);
 		font-size: 0.8125rem;
+	}
+
+	/*
+	 * The locked state: a transparent layer that keeps the wheel for the page and
+	 * shows a quiet "click to interact" hint, so scrolling past a map does not grab
+	 * it. Clicking hands control to the canvas; leaving it locks it again.
+	 */
+	.sg-lock {
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding: 0 0 14px;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+	.sg-lock-chip {
+		padding: 5px 12px;
+		border: 1px solid var(--g-hairline);
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--g-surface) 88%, transparent);
+		color: var(--g-note);
+		font-size: 0.75rem;
+		backdrop-filter: blur(2px);
+	}
+	.sg-lock:hover .sg-lock-chip {
+		color: var(--g-ink);
+		border-color: var(--g-focus-ring);
+	}
+
+	/* The controls sit above the lock layer so they stay clickable while locked. */
+	.sg-graph :global(.svelte-flow__panel) {
+		z-index: 6;
 	}
 
 	.sg-panel {

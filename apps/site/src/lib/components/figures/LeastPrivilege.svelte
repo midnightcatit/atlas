@@ -18,30 +18,30 @@
 			resources the leak can reach.
 		</p>
 	</div>
-	<svg viewBox="0 0 660 280" role="img" aria-label="A wildcard role reaching almost every resource, next to a narrowly scoped role reaching one, showing the difference in blast radius">
-		<rect class="plane" x="12" y="30" width="306" height="228" rx="10" />
-		<rect class="plane" x="342" y="30" width="306" height="228" rx="10" />
+	<svg viewBox="0 0 660 300" role="img" aria-label="A wildcard role reaching almost every resource, next to a narrowly scoped role reaching one, showing the difference in blast radius">
+		<rect class="plane" x="12" y="30" width="306" height="232" rx="10" />
+		<rect class="plane" x="342" y="30" width="306" height="232" rx="10" />
 		<text class="ptitle" x="28" y="54">wildcard role</text>
 		<text class="ptitle" x="358" y="54">scoped role</text>
 
 		<!-- resource dots, left -->
 		{#each Array(5 * 5) as _, i (i)}
 			{@const cx = 70 + (i % 5) * 46}
-			{@const cy = 96 + Math.floor(i / 5) * 38}
+			{@const cy = 88 + Math.floor(i / 5) * 34}
 			<circle class="res" cx={cx} cy={cy} r="7" />
 		{/each}
-		<circle class="reach wide" cx="168" cy="168" r={wildcard.reach * 120} />
-		<text class="rlabel" x="28" y="248">{wildcard.label}</text>
+		<circle class="reach wide" cx="168" cy="150" r={wildcard.reach * 120} />
+		<text class="rlabel" x="28" y="250">{wildcard.label}</text>
 
 		<!-- resource dots, right -->
 		{#each Array(5 * 5) as _, i (i)}
 			{@const cx = 400 + (i % 5) * 46}
-			{@const cy = 96 + Math.floor(i / 5) * 38}
+			{@const cy = 88 + Math.floor(i / 5) * 34}
 			<circle class="res" cx={cx} cy={cy} r="7" />
 		{/each}
-		<circle class="reach narrow" cx="446" cy="96" r={scoped.reach * 120} />
-		<circle class="res on" cx="446" cy="96" r="7" />
-		<text class="rlabel" x="358" y="248">{scoped.label}</text>
+		<circle class="reach narrow" cx="446" cy="88" r={scoped.reach * 120} />
+		<circle class="res on" cx="446" cy="88" r="7" />
+		<text class="rlabel" x="358" y="250">{scoped.label}</text>
 	</svg>
 	<figcaption>
 		The wildcard role is the shape most likely to ship by accident, because `s3:*` on `*` is shorter

@@ -59,7 +59,7 @@ export function buildElkGraph(input: LayoutInput) {
 			'elk.layered.spacing.nodeNodeBetweenLayers': '90',
 			'elk.spacing.nodeNode': '60',
 			'elk.layered.spacing.edgeNodeBetweenLayers': '32',
-			'elk.padding': '[top=64,left=56,bottom=64,right=64]',
+			'elk.padding': '[top=72,left=56,bottom=64,right=72]',
 			// A long chain (a track's modules, the course's tracks) has no two-
 			// dimensional freedom in a plain layered layout, so it comes out as one
 			// very wide row and fit-view shrinks it to unreadable. The wrapping pass
