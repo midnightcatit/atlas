@@ -35,6 +35,7 @@ import DmaSchematic from './DmaSchematic.svelte';
 import InterruptVsPollingFigure from './InterruptVsPollingFigure.svelte';
 import BigOGrowth from './BigOGrowth.svelte';
 import SpeedOfLight from './SpeedOfLight.svelte';
+import LatencyLadder from './LatencyLadder.svelte';
 import ProcessAddressSpaceFigure from './ProcessAddressSpaceFigure.svelte';
 import SyscallPathFigure from './SyscallPathFigure.svelte';
 import SchedulerTimelineFigure from './SchedulerTimelineFigure.svelte';
@@ -458,6 +459,7 @@ export const FIGURES: Record<string, Component> = {
 	// foundations of the field
 	'big-o-growth': BigOGrowth,
 	'speed-of-light': SpeedOfLight,
+	'latency-ladder': LatencyLadder,
 };
 
 export function figureFor(slug: string): Component | null {

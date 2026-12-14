@@ -124,7 +124,7 @@ Two flagship demos exist (Big O, speed of light) on `/lab`. `/lab` is a preview,
 
 Each has a status and a definition of done. This is the list of what is left.
 
-### 7.1 Foundations of the field (the connective layer) — NEXT, highest priority
+### 7.1 Foundations of the field (the connective layer) — IN PROGRESS (52 built)
 
 The rules the whole site rests on. A new section (or track) with:
 
@@ -142,7 +142,7 @@ The rules the whole site rests on. A new section (or track) with:
 Done when: the five pages exist, each with at least one interactive, linked into the atlas, and
 the reasoning method is applied in every system design.
 
-### 7.2 Cloud foundations track (10 modules) — NEXT
+### 7.2 Cloud foundations track (10 modules) — DONE (42 to 51 built)
 
 Provider-agnostic concepts, each with an equivalents table (AWS, GCP, Cloudflare, Azure):
 
@@ -224,7 +224,7 @@ and a test, matching its guide.
 
 Done when: every project has a starter that builds and runs.
 
-### 7.10 Content review pass — TODO
+### 7.10 Content review pass — DONE (read 09 to 41; four errors fixed)
 
 Read every subagent-built module (09 to 41) for accuracy, voice, and figure correctness. Fix what
 is wrong.

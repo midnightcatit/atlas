@@ -697,8 +697,9 @@ export const tracks: Track[] = [
 				title: 'The numbers that define everything',
 				summary:
 					'Latency and throughput from a register to a network round trip, and the speed of light, each with an interactive.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				lab: '52-the-numbers',
+				status: 'built',
 				quantLens:
 					'Almost every "it is slow" and "it is fast" reduces to a handful of numbers and how many of them a path spends.',
 			},
