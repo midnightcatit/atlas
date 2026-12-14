@@ -20,6 +20,27 @@
 		rust: 'Rust',
 		python: 'Python',
 	};
+
+	// The reading register: the full deep dive, or the plain path through it. The
+	// choice is remembered, and the filtering itself is CSS on the rendered body.
+	let register = $state<'full' | 'plain'>('full');
+
+	$effect(() => {
+		try {
+			const saved = localStorage.getItem('m2m-register');
+			if (saved === 'plain' || saved === 'full') register = saved;
+		} catch {
+			// Storage can be unavailable; the default stands.
+		}
+	});
+
+	$effect(() => {
+		try {
+			localStorage.setItem('m2m-register', register);
+		} catch {
+			// Same deal on write.
+		}
+	});
 </script>
 
 <svelte:head>
@@ -27,7 +48,7 @@
 	<meta name="description" content={mod.summary} />
 </svelte:head>
 
-<article class="module" style={`--track: ${hue}`}>
+<article class="module" class:plain-only={register === 'plain'} style={`--track: ${hue}`}>
 	<a class="crumb" href="/">← Curriculum</a>
 
 	<header class="head">
@@ -51,6 +72,21 @@
 			{#each mod.languages as l (l)}
 				<span class="pill">{langLabel[l] ?? l}</span>
 			{/each}
+		</div>
+
+		<div class="register" role="group" aria-label="Reading register">
+			<button
+				type="button"
+				class:active={register === 'full'}
+				aria-pressed={register === 'full'}
+				onclick={() => (register = 'full')}
+			>Full read</button>
+			<button
+				type="button"
+				class:active={register === 'plain'}
+				aria-pressed={register === 'plain'}
+				onclick={() => (register = 'plain')}
+			>Plain read</button>
 		</div>
 	</header>
 
@@ -268,6 +304,33 @@
 	}
 	.outline a:hover {
 		color: var(--signal);
+	}
+
+	.register {
+		display: inline-flex;
+		gap: 2px;
+		margin-top: 0.9rem;
+		padding: 2px;
+		border: 1px solid var(--hairline-strong);
+		border-radius: 999px;
+	}
+	.register button {
+		border: 0;
+		background: transparent;
+		border-radius: 999px;
+		padding: 0.25rem 0.85rem;
+		font-family: var(--font-data);
+		font-size: 0.78rem;
+		color: var(--steel);
+		cursor: pointer;
+		transition: color var(--dur-1) ease, background var(--dur-1) ease;
+	}
+	.register button:hover {
+		color: var(--ink);
+	}
+	.register button.active {
+		background: var(--ink);
+		color: var(--substrate);
 	}
 
 	.empty {

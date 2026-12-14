@@ -881,6 +881,23 @@ a.card:hover,
 .module-grid > .outline a:hover {
 	color: var(--signal);
 }
+
+/*
+ * The plain register. A module can be read two ways: the full deep dive, or the
+ * plain path. In the plain path everything that is not a plain box, a heading
+ * framing one, or a figure is hidden, so the asides become the whole read.
+ */
+.plain-only .prose > :not(.plain):not(.plain-read):not(h2):not(h3):not(h4):not(figure):not(.figure-bleed) {
+	display: none;
+}
+.plain-only .prose > h2,
+.plain-only .prose > h3 {
+	margin-top: 2rem;
+}
+.plain-only .prose > .plain,
+.plain-only .prose > .plain-read {
+	border-left-width: 3px;
+}
 @media (max-width: 1400px) {
 	.module-grid {
 		grid-template-columns: minmax(0, 1fr) var(--rail-col);
