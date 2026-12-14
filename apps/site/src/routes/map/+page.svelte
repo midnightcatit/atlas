@@ -1,9 +1,9 @@
 <script lang="ts">
 	import ConceptMap from '$lib/components/diagram/ConceptMap.svelte';
 	import TrackProgressFigure from '$lib/components/figures/TrackProgressFigure.svelte';
-	import { courseView } from '$lib/map/views';
+	import { courseOverview } from '$lib/map/views';
 
-	const view = courseView();
+	const view = courseOverview();
 </script>
 
 <svelte:head>
