@@ -15,6 +15,7 @@
 	import { tracks } from '@m2m/curriculum';
 	import { goto } from '$app/navigation';
 	import FlowNode from '$lib/components/flow/FlowNode.svelte';
+	import { autoLayout } from '$lib/components/flow/layout';
 
 	/**
 	 * The concept map, on the same Svelte Flow engine as the journeys. A root node
@@ -33,6 +34,7 @@
 	const GAP = 44;
 
 	let expanded = $state<Set<string>>(new Set());
+	let autoOn = $state(false);
 	let full = $state(false);
 	let host = $state<HTMLDivElement | null>(null);
 
@@ -98,6 +100,19 @@
 			data: { label: 'metal to market', color: 'var(--ink)' },
 		});
 
+		if (autoOn) {
+			const fg = {
+				groups: [],
+				nodes: nodes.map((n) => ({ id: n.id, label: '', group: '' })),
+				edges: edges.map((e) => ({ from: e.source, to: e.target })),
+			};
+			const pos = autoLayout(fg);
+			for (const n of nodes) {
+				const p = pos[n.id];
+				if (p) n.position = p;
+			}
+		}
+
 		return { nodes, edges };
 	});
 
@@ -134,7 +149,16 @@
 		maxZoom={1.8}
 	>
 		<Controls />
-		<MiniMap pannable zoomable />
+		<MiniMap
+			pannable
+			zoomable
+			width={128}
+			height={84}
+			position="bottom-right"
+			nodeBorderRadius={2}
+			style="margin: 10px"
+			class="mm"
+		/>
 		<Background variant={BackgroundVariant.Dots} />
 		<Panel position="top-left">
 			<div class="hint">Click a track to expand or collapse it. Click a module to open it.</div>
@@ -145,6 +169,8 @@
 					Expand all
 				</button>
 				<button type="button" onclick={() => (expanded = new Set())}>Collapse all</button>
+				<button type="button" onclick={() => (autoOn = true)}>Auto layout</button>
+				<button type="button" onclick={() => (autoOn = false)}>Reset</button>
 				<button type="button" onclick={toggleFull}>
 					{full ? 'Exit full screen' : 'Full screen'}
 				</button>
@@ -181,6 +207,11 @@
 		height: 100vh;
 		border-radius: 0;
 		background: var(--substrate);
+	}
+	.canvas :global(.svelte-flow__minimap) {
+		border: 1px solid var(--hairline);
+		border-radius: 8px;
+		overflow: hidden;
 	}
 	.hint {
 		background: color-mix(in oklab, var(--die) 88%, transparent);
