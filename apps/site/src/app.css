@@ -476,3 +476,119 @@ a.card:hover,
 .path:hover {
 	transform: translateY(-2px);
 }
+
+/*
+ * Design system, level two. Semantic aliases over the palette, a motion
+ * vocabulary, a skip link, and a high-contrast pass. The names mirror the
+ * study site so the two feel like one family: surface, ink, line, accent.
+ */
+:root {
+	--surface-1: var(--die);
+	--surface-0: var(--sunken);
+	--ink-1: var(--ink);
+	--ink-2: var(--steel);
+	--line-1: var(--hairline);
+	--line-2: var(--hairline-strong);
+	--accent-1: var(--signal);
+	--dur-1: 0.14s;
+	--dur-2: 0.22s;
+	--dur-3: 0.32s;
+	--ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		transform: translateY(-4px) scale(0.98);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.anim-pop {
+	animation: pop-in var(--dur-1) var(--ease-standard) both;
+}
+.anim-rise {
+	animation: reveal var(--dur-2) var(--ease-standard) both;
+}
+.stagger > * {
+	animation: reveal var(--dur-3) var(--ease-standard) both;
+}
+.stagger > :nth-child(1) {
+	animation-delay: 0.02s;
+}
+.stagger > :nth-child(2) {
+	animation-delay: 0.05s;
+}
+.stagger > :nth-child(3) {
+	animation-delay: 0.08s;
+}
+.stagger > :nth-child(4) {
+	animation-delay: 0.11s;
+}
+.stagger > :nth-child(5) {
+	animation-delay: 0.14s;
+}
+.stagger > :nth-child(6) {
+	animation-delay: 0.17s;
+}
+.stagger > :nth-child(n + 7) {
+	animation-delay: 0.2s;
+}
+
+/* Skip link: hidden until focused, then a real control at the top. */
+.skip-link {
+	position: absolute;
+	left: -9999px;
+	top: 0;
+	z-index: 100;
+}
+.skip-link:focus {
+	left: 1rem;
+	top: 1rem;
+	padding: 0.5rem 0.8rem;
+	border: 1px solid var(--hairline-strong);
+	border-radius: var(--radius);
+	background: var(--die);
+	color: var(--ink);
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--hairline: #c3ccd9;
+		--hairline-strong: #9aa6b8;
+		--steel: #333b47;
+	}
+	:root[data-theme='dark'] {
+		--hairline: #47505e;
+		--hairline-strong: #6b7789;
+		--steel: #cfd6e0;
+	}
+	:focus-visible {
+		outline-width: 3px;
+	}
+}
+
+/* Interactive figures: shared chrome for the primitives. */
+.interactive {
+	border: 1px solid var(--hairline);
+	border-radius: var(--radius-lg);
+	background: var(--die);
+	padding: 1rem 1.1rem 0.9rem;
+}
+.interactive input[type='range'] {
+	accent-color: var(--signal);
+}
+.readout-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.2rem;
+	margin-top: 0.6rem;
+	font-size: 0.82rem;
+	color: var(--steel);
+}
+.readout-row b {
+	color: var(--ink);
+}

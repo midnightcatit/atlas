@@ -33,6 +33,8 @@ import IoLatencyChart from './IoLatencyChart.svelte';
 import IoPathFigure from './IoPathFigure.svelte';
 import DmaSchematic from './DmaSchematic.svelte';
 import InterruptVsPollingFigure from './InterruptVsPollingFigure.svelte';
+import BigOGrowth from './BigOGrowth.svelte';
+import SpeedOfLight from './SpeedOfLight.svelte';
 import ProcessAddressSpaceFigure from './ProcessAddressSpaceFigure.svelte';
 import SyscallPathFigure from './SyscallPathFigure.svelte';
 import SchedulerTimelineFigure from './SchedulerTimelineFigure.svelte';
@@ -125,7 +127,6 @@ import HashTableFigure from './HashTableFigure.svelte';
 import TreeBalanceFigure from './TreeBalanceFigure.svelte';
 import GraphSearchFigure from './GraphSearchFigure.svelte';
 import StructureCostsChart from './StructureCostsChart.svelte';
-import BigOGrowthChart from './BigOGrowthChart.svelte';
 import LatencyVsNChart from './LatencyVsNChart.svelte';
 import AmortizedArrayChart from './AmortizedArrayChart.svelte';
 import ModuleDependencyFigure from './ModuleDependencyFigure.svelte';
@@ -325,7 +326,6 @@ export const FIGURES: Record<string, Component> = {
 	'graph-search': GraphSearchFigure,
 	'structure-costs': StructureCostsChart,
 	// module 33
-	'big-o-growth': BigOGrowthChart,
 	'latency-vs-n': LatencyVsNChart,
 	'amortized-array': AmortizedArrayChart,
 	// module 34
@@ -365,6 +365,9 @@ export const FIGURES: Record<string, Component> = {
 	'golden-signals': GoldenSignalsFigure,
 	'slo-error-budget': SloErrorBudget,
 	'canary-rollout': CanaryRollout,
+	// foundations of the field
+	'big-o-growth': BigOGrowth,
+	'speed-of-light': SpeedOfLight,
 };
 
 export function figureFor(slug: string): Component | null {
