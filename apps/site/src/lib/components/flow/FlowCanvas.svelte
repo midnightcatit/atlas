@@ -13,13 +13,13 @@
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
 	import FlowNode from './FlowNode.svelte';
+	import { autoLayout } from './layout';
 	import type { FlowGraph } from './types';
 
 	/**
 	 * The Svelte Flow canvas. Client-only, because Flow measures nodes to lay them
-	 * out. Nodes are placed in columns by group, in the order given, so the reading
-	 * direction is the direction of the flow. A fullscreen control sits beside the
-	 * zoom controls, so a diagram can fill the screen and come back.
+	 * out. Nodes are placed in columns by group, and an Auto layout button tidies
+	 * the graph into even layers. A fullscreen control sits with the layout controls.
 	 */
 	let { graph, highlight = [] }: { graph: FlowGraph; highlight?: string[] } = $props();
 
@@ -28,6 +28,7 @@
 
 	let host = $state<HTMLDivElement | null>(null);
 	let full = $state(false);
+	let auto = $state<Record<string, { x: number; y: number }> | null>(null);
 
 	onMount(() => {
 		const onChange = () => (full = document.fullscreenElement === host);
@@ -36,14 +37,15 @@
 	});
 
 	function toggleFull() {
-		if (document.fullscreenElement) {
-			void document.exitFullscreen();
-		} else {
-			void host?.requestFullscreen?.();
-		}
+		if (document.fullscreenElement) void document.exitFullscreen();
+		else void host?.requestFullscreen?.();
 	}
 
-	function buildNodes(g: FlowGraph, lit: string[]): Node[] {
+	function buildNodes(
+		g: FlowGraph,
+		lit: string[],
+		pos: Record<string, { x: number; y: number }> | null,
+	): Node[] {
 		const byGroup = new Map<string, FlowGraph['nodes']>();
 		for (const n of g.nodes) {
 			const list = byGroup.get(n.group) ?? [];
@@ -56,7 +58,7 @@
 				out.push({
 					id: n.id,
 					type: 'flow',
-					position: { x: col * COL, y: row * ROW },
+					position: pos?.[n.id] ?? { x: col * COL, y: row * ROW },
 					data: { label: n.label, color: n.color ?? 'var(--steel)', active: lit.includes(n.id) },
 				});
 			});
@@ -64,7 +66,7 @@
 		return out;
 	}
 
-	const nodes = $derived.by(() => buildNodes(graph, highlight));
+	const nodes = $derived.by(() => buildNodes(graph, highlight, auto));
 	const edges = $derived.by(() =>
 		graph.edges.map(
 			(e, i): Edge => ({
@@ -96,17 +98,29 @@
 		maxZoom={1.8}
 	>
 		<Controls />
-		<MiniMap pannable zoomable />
+		<MiniMap
+			pannable
+			zoomable
+			width={128}
+			height={84}
+			position="bottom-right"
+			nodeBorderRadius={2}
+			style="margin: 10px"
+			class="mm"
+		/>
 		<Background variant={BackgroundVariant.Dots} />
 		<Panel position="top-right">
-			<button
-				type="button"
-				class="fs"
-				onclick={toggleFull}
-				aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
-			>
-				{full ? 'Exit full screen' : 'Full screen'}
-			</button>
+			<div class="tools">
+				<button type="button" onclick={() => (auto = autoLayout(graph))}>Auto layout</button>
+				<button type="button" onclick={() => (auto = null)}>Reset</button>
+				<button
+					type="button"
+					onclick={toggleFull}
+					aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}
+				>
+					{full ? 'Exit full screen' : 'Full screen'}
+				</button>
+			</div>
 		</Panel>
 	</SvelteFlow>
 </div>
@@ -116,9 +130,7 @@
 		width: 100%;
 		height: 100%;
 		background: var(--die);
-		/* Theme Svelte Flow's own variables to the site tokens, so edges, labels,
-		   handles, the minimap, and the controls read as part of the page and the
-		   default label box is not a dark square on hover. */
+		/* Theme Svelte Flow's own variables to the site tokens. */
 		--xy-edge-stroke: var(--steel);
 		--xy-edge-stroke-selected: var(--signal);
 		--xy-edge-label-background-color: transparent;
@@ -143,7 +155,16 @@
 		height: 100vh;
 		background: var(--substrate);
 	}
-	.fs {
+	.canvas :global(.svelte-flow__minimap) {
+		border: 1px solid var(--hairline);
+		border-radius: 8px;
+		overflow: hidden;
+	}
+	.tools {
+		display: flex;
+		gap: 0.3rem;
+	}
+	.tools button {
 		border: 1px solid var(--hairline-strong);
 		border-radius: 6px;
 		background: var(--die);
@@ -153,7 +174,7 @@
 		padding: 0.3rem 0.6rem;
 		cursor: pointer;
 	}
-	.fs:hover {
+	.tools button:hover {
 		color: var(--signal);
 		border-color: var(--signal);
 	}
