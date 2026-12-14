@@ -177,7 +177,13 @@ h4 {
 :focus-visible {
 	outline: 2px solid var(--signal);
 	outline-offset: 2px;
-	border-radius: 3px;
+}
+
+/* In-page jumps land clear of the rail instead of under it. */
+h2[id],
+h3[id],
+h4[id] {
+	scroll-margin-top: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
