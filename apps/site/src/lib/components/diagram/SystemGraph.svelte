@@ -86,17 +86,26 @@
 
 	let root = $state<HTMLElement | null>(null);
 	let aspect = $state(1.6);
+	let canvasW = $state(900);
 	let dirMode = $state<'auto' | 'TB' | 'LR'>('auto');
 
 	$effect(() => {
 		const el = root;
 		if (!el) return;
-		const update = () => (aspect = el.clientWidth / Math.max(1, el.clientHeight));
+		const update = () => {
+			aspect = el.clientWidth / Math.max(1, el.clientHeight);
+			canvasW = el.clientWidth;
+		};
 		update();
 		const ro = new ResizeObserver(update);
 		ro.observe(el);
 		return () => ro.disconnect();
 	});
+
+	// Zoom in until a node fills about 80% of the canvas width, rather than a
+	// number picked by hand, so a small map is readable at full size.
+	const NODE_W = 220;
+	const maxZoom = $derived(Math.max(1.5, (0.8 * canvasW) / NODE_W));
 
 	/** Longest-path depth: the number of layers the graph flows through. */
 	function longestDepth(v: GraphView): number {
@@ -335,8 +344,9 @@
 			zoomOnScroll={interactive}
 			zoomOnPinch={interactive}
 			zoomOnDoubleClick={false}
+			preventScrolling={interactive}
 			minZoom={0.2}
-			maxZoom={2}
+			maxZoom={maxZoom}
 			fitView={false}
 			defaultMarkerColor={null}
 		>

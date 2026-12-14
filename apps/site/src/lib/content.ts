@@ -112,6 +112,16 @@ function slugify(text: string): string {
 	return base || 'section';
 }
 
+/** Decode the handful of entities marked emits, for heading text and slugs. */
+function decodeEntities(text: string): string {
+	return text
+		.replace(/&#39;|&#x27;/g, "'")
+		.replace(/&quot;|&#34;/g, '"')
+		.replace(/&lt;/g, '<')
+		.replace(/&gt;/g, '>')
+		.replace(/&amp;/g, '&');
+}
+
 /** Give every h2 and h3 an id and collect them, so the page can show an outline. */
 function indexHeadings(html: string): { html: string; headings: Heading[] } {
 	const headings: Heading[] = [];
@@ -119,11 +129,12 @@ function indexHeadings(html: string): { html: string; headings: Heading[] } {
 	const out = html.replace(
 		/<h([23])>([\s\S]*?)<\/h\1>/g,
 		(_match, d: string, inner: string) => {
-			let id = slugify(inner);
+			const text = decodeEntities(inner.replace(/<[^>]+>/g, '')).trim();
+			let id = slugify(text);
 			const n = seen.get(id) ?? 0;
 			seen.set(id, n + 1);
 			if (n > 0) id = `${id}-${n}`;
-			headings.push({ id, text: inner.replace(/<[^>]+>/g, '').trim(), depth: Number(d) as 2 | 3 });
+			headings.push({ id, text, depth: Number(d) as 2 | 3 });
 			return `<h${d} id="${id}">${inner}</h${d}>`;
 		},
 	);

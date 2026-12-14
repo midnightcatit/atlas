@@ -26,10 +26,12 @@
 	} = $props();
 
 	const steps = $derived(Math.max(1, ...waves.map((w) => w.values.length)));
-	const plotWidth = $derived(steps * cell);
+	// Keep a wide aspect even with a short trace, so the diagram does not scale
+	// into a very tall column when it is stretched to the container width.
+	const plotWidth = $derived(Math.max(steps * cell, 520));
 	const width = $derived(labelWidth + plotWidth + 6);
 	const height = $derived(waves.length * rowHeight + 6);
-	const ticks = $derived(Array.from({ length: steps + 1 }, (_, i) => i));
+	const ticks = $derived(Array.from({ length: Math.ceil(plotWidth / cell) + 1 }, (_, i) => i));
 </script>
 
 <svg
