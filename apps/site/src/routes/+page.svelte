@@ -101,11 +101,12 @@
 		margin-bottom: 3.5rem;
 	}
 	.hero h1 {
-		font-size: clamp(1.9rem, 4.4vw, 3rem);
+		font-size: var(--t-6);
+		letter-spacing: -0.02em;
 		margin: 0.7rem 0 0.9rem;
 	}
 	.lede {
-		font-size: 1.08rem;
+		font-size: var(--t-3);
 		color: var(--steel);
 		max-width: 40rem;
 	}
@@ -160,7 +161,7 @@
 		gap: 1rem;
 	}
 	.track-head h2 {
-		font-size: 1.35rem;
+		font-size: var(--t-4);
 		margin-top: 0.15rem;
 	}
 	.meter {
@@ -181,6 +182,11 @@
 		padding: 0;
 		display: grid;
 		gap: 0.5rem;
+	}
+	@media (min-width: 1200px) {
+		.mods {
+			grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+		}
 	}
 	.mod {
 		display: grid;
@@ -236,7 +242,10 @@
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--steel);
-		padding-top: 0.3rem;
+		border: 1px solid var(--hairline);
+		border-radius: 999px;
+		padding: 0.1rem 0.5rem;
+		align-self: start;
 	}
 	@media (max-width: 640px) {
 		.mod {
