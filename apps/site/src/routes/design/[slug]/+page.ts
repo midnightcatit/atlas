@@ -16,5 +16,6 @@ export const load: PageLoad = ({ params }) => {
 		design,
 		meta: doc?.meta ?? null,
 		segments: doc?.segments ?? [],
+		headings: doc?.headings ?? [],
 	};
 };
