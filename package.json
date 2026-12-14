@@ -8,7 +8,8 @@
 		"preview": "pnpm --filter @m2m/site preview",
 		"typecheck": "pnpm -r --if-present run typecheck",
 		"test": "pnpm -r --if-present run test",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"labs": "node scripts/run-labs.mjs"
 	},
 	"devDependencies": {
 		"prettier": "^3.3.3",
