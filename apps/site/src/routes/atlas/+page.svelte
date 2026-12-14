@@ -88,6 +88,9 @@
 							<a href={e.href}>
 								<span class="etitle">{e.title}</span>
 								<span class="etext">{e.text}</span>
+								{#if e.extra}
+									<span class="extra">{e.extra}</span>
+								{/if}
 							</a>
 						</li>
 					{/each}
@@ -196,6 +199,13 @@
 		font-size: 0.86rem;
 		line-height: 1.5;
 	}
+	.extra {
+		grid-column: 2;
+		font-family: var(--font-data);
+		font-size: 0.72rem;
+		line-height: 1.4;
+		color: var(--steel);
+	}
 	.empty {
 		color: var(--steel);
 	}
@@ -232,6 +242,9 @@
 	@media (max-width: 1080px) {
 		section a {
 			grid-template-columns: 1fr;
+		}
+		.extra {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

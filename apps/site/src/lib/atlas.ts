@@ -1,5 +1,6 @@
 import { designs, journeys, projects, tracks } from '@m2m/curriculum';
 import { GLOSSARY } from './glossary';
+import { CLOUD_EQUIVALENTS, equivalentSearchTerms, equivalentSummary } from './cloud-equivalents';
 
 export interface AtlasEntry {
 	title: string;
@@ -8,6 +9,8 @@ export interface AtlasEntry {
 	/** Extra words the row does not show but the filter still matches, so a term
 	    the deep dive discusses can find its module. */
 	search?: string;
+	/** A compact data line shown under the row, e.g. the cloud equivalents. */
+	extra?: string;
 }
 
 export interface AtlasGroup {
@@ -34,12 +37,21 @@ export function atlasGroups(): AtlasGroup[] {
 		groups.push({
 			id: `track-${track.slug}`,
 			title: `Track ${track.index} · ${track.title}`,
-			entries: track.modules.map((m) => ({
-				title: `${m.id} ${m.title.split(':')[0]}`,
-				text: m.summary,
-				href: `/${track.slug}/${m.slug}`,
-				search: m.quantLens,
-			})),
+			entries: track.modules.map((m) => {
+				// Cloud modules carry a provider equivalents table, shown as a data
+				// line and matched in full by the atlas filter.
+				const rows = track.slug === 'cloud' ? CLOUD_EQUIVALENTS[m.id] : undefined;
+				const search = rows
+					? `${m.quantLens} ${equivalentSearchTerms(rows)}`
+					: m.quantLens;
+				return {
+					title: `${m.id} ${m.title.split(':')[0]}`,
+					text: m.summary,
+					href: `/${track.slug}/${m.slug}`,
+					search,
+					...(rows ? { extra: equivalentSummary(rows) } : {}),
+				};
+			}),
 		});
 	}
 
