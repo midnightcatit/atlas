@@ -59,6 +59,48 @@ export const designs: Design[] = [
 		lede: 'Turn documents into an index, keep it fresh as they change, and rank results in milliseconds.',
 		modules: ['32', '38'],
 	},
+	{
+		id: 'consistent-hashing',
+		slug: 'consistent-hashing',
+		title: 'Design consistent hashing',
+		lede: 'Map a key to one server so that adding or losing a machine moves a little data, not all of it.',
+		modules: ['32', '38', '46'],
+	},
+	{
+		id: 'unique-id-generator',
+		slug: 'unique-id-generator',
+		title: 'Design a unique id generator',
+		lede: 'Mint an id no other machine will mint, without a central round trip, and let it sort by time.',
+		modules: ['32', '37', '38'],
+	},
+	{
+		id: 'web-crawler',
+		slug: 'web-crawler',
+		title: 'Design a web crawler',
+		lede: 'Copy a moving web without overloading the sites or fetching the same page twice.',
+		modules: ['32', '38', '40', '44'],
+	},
+	{
+		id: 'notification-service',
+		slug: 'notification-service',
+		title: 'Design a notification service',
+		lede: 'Fan one event out to millions over channels you do not control, without losing or doubling a delivery.',
+		modules: ['38', '47', '50'],
+	},
+	{
+		id: 'autocomplete',
+		slug: 'autocomplete',
+		title: 'Design autocomplete',
+		lede: 'Answer a keystroke with the top completions before the user types the next key.',
+		modules: ['32', '38', '46'],
+	},
+	{
+		id: 'replication-and-partitioning',
+		slug: 'replication-and-partitioning',
+		title: 'Design replication and partitioning',
+		lede: 'Split data across machines and copy it, without losing it or letting the copies diverge.',
+		modules: ['38', '46', '50'],
+	},
 ];
 
 export function findDesign(slug: string): Design | undefined {
