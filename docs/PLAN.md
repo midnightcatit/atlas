@@ -205,14 +205,14 @@ module's figures upgraded so at least one is interactive or animated, drawn from
 Done when: every module has at least one interactive/animated figure, and the primitives cover
 the five shapes.
 
-### 7.7 The atlas plus search — TODO
+### 7.7 The atlas plus search — DONE
 
-- One page listing every concept across the whole site (modules, journeys, designs, foundations,
-  cloud), one line each, grouped, linked, with cloud equivalents inline.
-- Search over it (client-side, over the built index), with a header box and a `/` shortcut.
-
-Done when: the atlas is generated from the data, search works offline, and every concept resolves
-to its page.
+- One page listing every named thing on the site, one line each: the modules track by track,
+  all 813 glossary terms, the journeys, the system designs, and the projects, each linked.
+- Search over it client-side, with a header box in the rail and a `/` shortcut. Module entries
+  also match on their quant lens, so a term the deep dive discusses finds its module.
+- Remaining nicety: cloud equivalents inline on the atlas rows (the equivalents tables still live
+  in the cloud module pages).
 
 ### 7.8 System design expansion — TODO
 
@@ -251,8 +251,10 @@ Worker with static assets, same shape.
 
 ### 7.13 The earlier gaps
 
-- A **404 page** (`adapter-static` has no fallback).
-- A **glossary index** page (700+ terms exist only as popovers).
+- A **404 page** (`adapter-static` has no fallback). DONE for client-side navigation; the host
+  still has no fallback file for a direct hit on an unknown URL, because adapter-static only
+  emits a 404 page when prerendering encounters one.
+- A **glossary index** page (700+ terms exist only as popovers). DONE.
 - **Mobile polish**: the rail as a drawer; term popovers on touch.
 - **Accessibility audit**: keyboard traversal in Svelte Flow; contrast; focus order.
 
