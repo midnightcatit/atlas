@@ -709,8 +709,9 @@ export const tracks: Track[] = [
 				title: 'The trade-offs',
 				summary:
 					'Consistency versus availability, latency versus throughput, cost versus durability, area versus depth. You always pay for one with another.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				lab: '53-tradeoffs',
+				status: 'built',
 				quantLens:
 					'A design is a set of choices about which cost to pay, and the interview is watching you name them.',
 			},
@@ -720,8 +721,9 @@ export const tracks: Track[] = [
 				title: 'The abstraction stack',
 				summary:
 					'From electricity to a distributed system, what each layer hides and what it costs, in one figure linked to the modules.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				lab: '54-abstraction-stack',
+				status: 'built',
 				quantLens:
 					'Every abstraction is a promise about what you may ignore and a bill for when the promise breaks.',
 			},
@@ -731,8 +733,9 @@ export const tracks: Track[] = [
 				title: 'The reasoning method',
 				summary:
 					'A repeatable way to answer any design question, worked once in full: requirements, estimates, API, data model, scaling, failure, trade-offs.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				lab: '55-reasoning-method',
+				status: 'built',
 				quantLens:
 					'The method is the difference between recalling an answer and deriving one, which is what makes you unshakeable.',
 			},
@@ -742,8 +745,9 @@ export const tracks: Track[] = [
 				title: 'The master pipeline',
 				summary:
 					'The whole field as one linear view, from a bit to a distributed request, so nothing is unmapped.',
-				languages: [],
-				status: 'stub',
+				languages: ['rust', 'python'],
+				lab: '56-master-pipeline',
+				status: 'built',
 				quantLens:
 					'The map is the model: when you can place any new thing on it, you are never lost.',
 			},

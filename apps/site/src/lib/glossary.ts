@@ -1473,6 +1473,28 @@ export const GLOSSARY: Record<string, string> = {
 		'Attributing a bill to the teams, services, or features that caused it, usually through tags, so the cost has an owner and a fix.',
 	'unit-economics':
 		'Cost per request, per user, or per transaction. A total that grows is fine if the unit cost falls with scale, and a problem if it rises.',
+	// module 53
+	pacelc:
+		'A rule that extends CAP: if the network is partitioned, choose between availability and consistency; else, in normal operation, choose between latency and consistency.',
+	'read-your-writes':
+		'A consistency promise that a user sees their own writes after making them, without promising that everyone else does.',
+	'pipeline depth':
+		'How many stages a pipeline has, so several operations are in flight at once. More depth does more work per second with less area, at the cost of latency and hazard handling.',
+	// module 54
+	'leaky abstraction':
+		'A promise to hide some detail that stops holding when the detail underneath forces itself on you, such as a remote call that is slow or a cache that misses.',
+	virtualization:
+		'Hiding the physical machine behind a layer of software, so a host can run several isolated guests. It hides the hardware until a shared resource is contended.',
+	// module 55
+	'back-of-envelope':
+	'A rough estimate from a few known numbers, kept to one significant figure, to find the order of magnitude before any design is chosen.',
+	'non-functional requirements':
+		'The requirements that are not the features: scale, latency, availability, consistency, durability, and cost. They decide the architecture.',
+	// module 56
+	bit:
+		'The smallest unit of information, a single 0 or 1, held in hardware as a voltage above or below a threshold.',
+	byte:
+		'Eight bits, the unit a machine usually addresses and moves together.',
 };
 
 export function define(term: string): string | null {
