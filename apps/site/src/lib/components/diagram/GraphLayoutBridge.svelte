@@ -3,8 +3,8 @@
 	 * The measured-size pass. It lives inside Svelte Flow so it can read the
 	 * store: once every node has a real width and height, it hands those sizes
 	 * back to the canvas, which lays them out with ELK and positions the nodes.
-	 * It also owns `fitView`, re-fitting when the view or the focused node
-	 * changes.
+	 * It also owns the viewport fit, re-fitting when the view, the focused node,
+	 * or the canvas size changes.
 	 */
 	import { useNodesInitialized, useNodes, useSvelteFlow } from '@xyflow/svelte';
 	import type { GraphView } from './types';
@@ -16,6 +16,7 @@
 		reduced,
 		focusedId,
 		fitIds,
+		container,
 		onMeasured,
 	}: {
 		view: GraphView;
@@ -23,6 +24,7 @@
 		reduced: boolean;
 		focusedId: string | null;
 		fitIds: string[];
+		container: HTMLElement | null;
 		onMeasured: (view: GraphView, sizes: LayoutNode[]) => void;
 	} = $props();
 
@@ -41,21 +43,64 @@
 		onMeasured(view, sizes);
 	});
 
+	/**
+	 * Fit the viewport to the drawing. Svelte Flow's own fit measures only the
+	 * nodes, so an edge that loops above or beside the outermost node is cut off
+	 * on load. This measures the node boxes and the edge paths together, so the
+	 * whole picture is visible at once.
+	 */
 	$effect(() => {
 		if (!initialized.current || !laidOut) return;
 		const id = view.id;
 		const focus = focusedId;
 		const ids = fitIds;
 		const duration = reduced ? 0 : 320;
-		const options =
-			focus && ids.length
-				? { nodes: ids.map((nodeId) => ({ id: nodeId })), padding: 0.35, duration }
-				: { padding: 0.2, duration };
+		const el = container;
 		void id;
 		const frame = requestAnimationFrame(() => {
 			// A second frame: the new positions have to be committed to the store
-			// before the viewport can fit them, or the graph clips at the edges.
-			requestAnimationFrame(() => void flow.fitView(options));
+			// before the bounds can be measured, or the graph clips at the edges.
+			requestAnimationFrame(() => {
+				const target = focus && ids.length ? new Set(ids) : null;
+				let minX = Infinity;
+				let minY = Infinity;
+				let maxX = -Infinity;
+				let maxY = -Infinity;
+				const grow = (x: number, y: number, w: number, h: number) => {
+					if (!Number.isFinite(x) || !Number.isFinite(y) || w <= 0 || h <= 0) return;
+					minX = Math.min(minX, x);
+					minY = Math.min(minY, y);
+					maxX = Math.max(maxX, x + w);
+					maxY = Math.max(maxY, y + h);
+				};
+
+				for (const node of nodes.current) {
+					if (target && !target.has(node.id)) continue;
+					grow(node.position.x, node.position.y, node.measured?.width ?? 0, node.measured?.height ?? 0);
+				}
+				// Edge paths live in the viewport's coordinate space, so their boxes
+				// are directly comparable to the node boxes. Only needed for the
+				// whole-graph fit, not a focused one.
+				if (!target && el) {
+					for (const path of el.querySelectorAll<SVGGraphicsElement>('.svelte-flow__edge path')) {
+						try {
+							const b = path.getBBox();
+							grow(b.x, b.y, b.width, b.height);
+						} catch {
+							// A path with no geometry yet; skip it.
+						}
+					}
+				}
+
+				if (!Number.isFinite(minX) || maxX <= minX || maxY <= minY) {
+					void flow.fitView({ padding: 0.2, duration });
+					return;
+				}
+				void flow.fitBounds(
+					{ x: minX, y: minY, width: maxX - minX, height: maxY - minY },
+					{ padding: 0.12, duration },
+				);
+			});
 		});
 		return () => cancelAnimationFrame(frame);
 	});

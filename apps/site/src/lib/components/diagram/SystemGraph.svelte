@@ -298,6 +298,7 @@
 	class:sg-fullscreen={fullscreen}
 	style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
 	data-engine={engine ?? 'pending'}
+	onpointerdown={() => (interactive = true)}
 	onmouseleave={() => (interactive = false)}
 	role="presentation"
 >
@@ -336,6 +337,7 @@
 				{reduced}
 				{focusedId}
 				{fitIds}
+				container={root}
 				onMeasured={handleMeasured}
 			/>
 			<Panel position="top-right">
@@ -371,14 +373,7 @@
 		</SvelteFlow>
 	</div>
 	{#if !interactive && laidOut && view.nodes.length > 0}
-		<button
-			type="button"
-			class="sg-lock"
-			onclick={() => (interactive = true)}
-			aria-label="Click to interact with this map: scroll to zoom, drag to pan"
-		>
-			<span class="sg-lock-chip">Click to interact</span>
-		</button>
+		<span class="sg-lock-chip" aria-hidden="true">Click to interact</span>
 	{/if}
 	{#if view.nodes.length === 0}
 		<p class="sg-status">This view has no nodes yet.</p>
@@ -427,23 +422,17 @@
 	}
 
 	/*
-	 * The locked state: a transparent layer that keeps the wheel for the page and
-	 * shows a quiet "click to interact" hint, so scrolling past a map does not grab
-	 * it. Clicking hands control to the canvas; leaving it locks it again.
+	 * The locked state is a hint, not a layer: the canvas keeps the wheel for the
+	 * page until the reader interacts, and the chip only says so. It never covers
+	 * the canvas, so the map's own controls stay clickable while locked.
 	 */
-	.sg-lock {
-		position: absolute;
-		inset: 0;
-		z-index: 4;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		padding: 0 0 14px;
-		border: 0;
-		background: transparent;
-		cursor: pointer;
-	}
 	.sg-lock-chip {
+		position: absolute;
+		left: 50%;
+		bottom: 14px;
+		z-index: 5;
+		transform: translateX(-50%);
+		pointer-events: none;
 		padding: 5px 12px;
 		border: 1px solid var(--g-hairline);
 		border-radius: 999px;
@@ -451,15 +440,6 @@
 		color: var(--g-note);
 		font-size: 0.75rem;
 		backdrop-filter: blur(2px);
-	}
-	.sg-lock:hover .sg-lock-chip {
-		color: var(--g-ink);
-		border-color: var(--g-focus-ring);
-	}
-
-	/* The controls sit above the lock layer so they stay clickable while locked. */
-	.sg-graph :global(.svelte-flow__panel) {
-		z-index: 6;
 	}
 
 	.sg-panel {
