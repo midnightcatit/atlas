@@ -76,7 +76,7 @@
 				autocomplete="off"
 				spellcheck="false"
 			/>
-			<p class="count tabular">{filtering ? `${shownCount} of ${total}` : `${total} entries`}</p>
+			<p class="count tabular" role="status" aria-live="polite">{filtering ? `${shownCount} of ${total}` : `${total} entries`}</p>
 		</div>
 
 		{#each shown as g (g.id)}

@@ -8,16 +8,42 @@
 
 	let { node, onClose }: { node: GraphNode; onClose: () => void } = $props();
 
+	let panel = $state<HTMLDivElement | null>(null);
+	let restore: HTMLElement | null = null;
+
+	// The dialog claims to be modal, so act like one: focus lands in the panel,
+	// Tab is held inside it, and the trigger gets focus back on the way out.
+	$effect(() => {
+		restore = document.activeElement as HTMLElement | null;
+		panel?.querySelector<HTMLElement>('.close')?.focus();
+		return () => restore?.focus?.();
+	});
+
 	function keydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') onClose();
+		if (e.key === 'Escape') {
+			onClose();
+			return;
+		}
+		if (e.key !== 'Tab' || !panel) return;
+		const focusable = [...panel.querySelectorAll<HTMLElement>('a[href], button')];
+		const first = focusable[0];
+		const last = focusable[focusable.length - 1];
+		if (!first || !last) return;
+		if (e.shiftKey && document.activeElement === first) {
+			e.preventDefault();
+			last.focus();
+		} else if (!e.shiftKey && document.activeElement === last) {
+			e.preventDefault();
+			first.focus();
+		}
 	}
 </script>
 
 <svelte:window onkeydown={keydown} />
 
 <div class="backdrop" role="dialog" aria-modal="true" aria-label={node.label}>
-	<button type="button" class="scrim" aria-label="Close" onclick={onClose}></button>
-	<div class="panel card">
+	<button type="button" class="scrim" aria-label="Close" onclick={onClose} tabindex="-1"></button>
+	<div class="panel card" bind:this={panel}>
 		<div class="head">
 			<div>
 				<span class="chip">{node.kind}</span>
