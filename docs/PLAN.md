@@ -185,7 +185,7 @@ by default. The `:::plain` callout becomes the top of the plain read.
 Done when: every module has both registers and the toggle, and the plain read is a complete
 standalone read.
 
-### 7.5 Study mechanics — TODO
+### 7.5 Study mechanics — DONE
 
 - **Retrieval.** Self-check questions at the end of every module (and journey and design),
   answers hidden until revealed, with a small "did you get it" mark.
