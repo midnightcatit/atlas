@@ -50,13 +50,21 @@ function escapeHtml(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/** Counter for term popover ids, so each definition target is unique on the page. */
+let termIdCounter = 0;
+
 /** Replace [[term]] and [[term|label]] with a plain-English term popover. */
 function inlineTerms(text: string): string {
 	return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_match, key: string, label?: string) => {
 		const def = define(key);
 		const shown = (label ?? key).trim();
 		if (!def) return escapeHtml(shown);
-		return `<button type="button" class="term">${escapeHtml(shown)}<span class="term-def" role="tooltip">${escapeHtml(def)}</span></button>`;
+		const id = `term-def-${++termIdCounter}`;
+		// The button reveals the definition on hover and focus through CSS. Touch
+		// has neither, so the click toggles the `open` class the same rule reveals on.
+		const toggle =
+			"this.classList.toggle('open');this.setAttribute('aria-expanded',this.classList.contains('open')?'true':'false')";
+		return `<button type="button" class="term" aria-describedby="${id}" aria-expanded="false" onclick="${toggle}">${escapeHtml(shown)}<span class="term-def" id="${id}" role="tooltip">${escapeHtml(def)}</span></button>`;
 	});
 }
 

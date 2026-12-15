@@ -169,6 +169,28 @@
 		return sizes ? new Map(sizes.map((s) => [s.id, s])) : null;
 	});
 
+	/**
+	 * Tab order should follow the map as it reads on screen, not the order the
+	 * data happens to list. Sort nodes by the axis the layout flows along first
+	 * (x when horizontal, y when vertical) and the other axis second. The drawn
+	 * positions are untouched; only the button list is reordered.
+	 */
+	const orderedNodes = $derived.by(() => {
+		const pos = positions;
+		return [...view.nodes]
+			.map((node, index) => ({ node, index }))
+			.sort((a, b) => {
+				const pa = pos[a.node.id] ?? { x: 0, y: 0 };
+				const pb = pos[b.node.id] ?? { x: 0, y: 0 };
+				const lead = horizontal ? pa.x - pb.x : pa.y - pb.y;
+				if (lead !== 0) return lead;
+				const cross = horizontal ? pa.y - pb.y : pa.x - pb.x;
+				if (cross !== 0) return cross;
+				return a.index - b.index;
+			})
+			.map((entry) => entry.node);
+	});
+
 	/** Cycle the layout direction: auto, then horizontal, then vertical. */
 	function cycleDir() {
 		dirMode = dirMode === 'auto' ? 'LR' : dirMode === 'LR' ? 'TB' : 'auto';
@@ -239,7 +261,7 @@
 	const fitIds = $derived(focusId ? [focusId, ...neighborsOf(view, focusId)] : []);
 
 	const nodes = $derived<Node<GraphNodeData>[]>(
-		view.nodes.map((node) => {
+		orderedNodes.map((node) => {
 			const size = sizesById?.get(node.id);
 			return {
 				id: node.id,
@@ -324,6 +346,13 @@
 	role="group"
 	aria-label={view.lede || view.title || 'Diagram. Click to interact: scroll to zoom, drag to pan.'}
 >
+	<!-- A plain text list of what the map shows, so a screen reader gets the
+	     nodes and their notes without the canvas. -->
+	<ul class="sr-only">
+		{#each orderedNodes as node (node.id)}
+			<li>{node.label}{#if node.note} ({node.note}){/if}</li>
+		{/each}
+	</ul>
 	<div class="sg-stage" class:is-ready={laidOut}>
 		{#key dir}
 			<SvelteFlow
