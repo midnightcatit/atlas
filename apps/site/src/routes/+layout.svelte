@@ -21,6 +21,10 @@
 	}
 
 	function onKey(event: KeyboardEvent) {
+		if (event.key === 'Escape' && navOpen) {
+			closeNav();
+			return;
+		}
 		if (event.key !== '/') return;
 		const el = event.target as HTMLElement | null;
 		const tag = el?.tagName;
@@ -28,13 +32,53 @@
 		event.preventDefault();
 		searchEl?.focus();
 	}
+
+	// On a phone the rail is a drawer: it slides in over the page and closes on
+	// navigation, on the scrim, or on Escape.
+	let navOpen = $state(false);
+	let railEl = $state<HTMLElement | null>(null);
+	let navToggleEl = $state<HTMLButtonElement | null>(null);
+
+	function toggleNav() {
+		navOpen = !navOpen;
+		if (navOpen) {
+			queueMicrotask(() => railEl?.querySelector<HTMLElement>('a, button')?.focus());
+		} else {
+			navToggleEl?.focus();
+		}
+	}
+
+	function closeNav() {
+		if (!navOpen) return;
+		navOpen = false;
+		navToggleEl?.focus();
+	}
+
+	$effect(() => {
+		void path;
+		navOpen = false;
+	});
 </script>
 
 <svelte:window onkeydown={onKey} />
 
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="shell">
-	<aside class="rail">
+	<div class="topbar">
+		<button
+			bind:this={navToggleEl}
+			type="button"
+			class="nav-toggle"
+			aria-expanded={navOpen}
+			aria-controls="site-rail"
+			onclick={toggleNav}
+		>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+			Contents
+		</button>
+		<a href="/" class="topbar-brand tabular">m→m</a>
+	</div>
+	<aside class="rail" id="site-rail" class:open={navOpen} bind:this={railEl}>
 		<a href="/" class="brand" class:active={path === '/'}>
 			<span class="brand-id tabular">m→m</span>
 			<span class="brand-name">metal to market</span>
@@ -88,6 +132,10 @@
 			<ThemeToggle />
 		</div>
 	</aside>
+
+	{#if navOpen}
+		<button type="button" class="scrim" aria-label="Close the contents" onclick={closeNav}></button>
+	{/if}
 
 	<main id="main" class="content" tabindex="-1">
 		{#key path}
@@ -219,7 +267,8 @@
 		background: var(--wash);
 	}
 	.mod.stub .mod-title {
-		opacity: 0.72;
+		/* Solid steel, no opacity: a translucent drop fell under AA contrast. */
+		color: var(--steel);
 	}
 	.mod-id {
 		font-size: 0.72rem;
@@ -239,16 +288,71 @@
 		padding: 2rem clamp(1rem, 4vw, 3.5rem) 5rem;
 	}
 
+	/* The contents bar is a phone-and-narrow-tablet fixture only. */
+	.topbar {
+		display: none;
+	}
+
 	@media (max-width: 860px) {
 		.shell {
 			grid-template-columns: 1fr;
 		}
-		.rail {
-			position: static;
-			height: auto;
-			max-height: 42vh;
-			border-right: 0;
+		.topbar {
+			position: sticky;
+			top: 0;
+			z-index: 30;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.6rem;
+			padding: 0.5rem 0.8rem;
 			border-bottom: 1px solid var(--hairline);
+			background: var(--substrate);
+		}
+		.nav-toggle {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			padding: 0.4rem 0.75rem;
+			border: 1px solid var(--hairline-strong);
+			border-radius: 999px;
+			background: var(--die);
+			color: var(--ink);
+			font: inherit;
+			font-size: 0.85rem;
+			cursor: pointer;
+		}
+		.topbar-brand {
+			font-weight: 700;
+			font-size: 0.95rem;
+			color: var(--signal);
+			text-decoration: none;
+		}
+		/* The rail slides in as a drawer and owns the gesture while open. */
+		.rail {
+			position: fixed;
+			inset: 0 auto 0 0;
+			z-index: 50;
+			width: min(19rem, 86vw);
+			height: 100dvh;
+			max-height: none;
+			overflow-y: auto;
+			border-right: 1px solid var(--hairline);
+			background: var(--substrate);
+			transform: translateX(-102%);
+			transition: transform var(--dur-2) var(--ease-standard);
+		}
+		.rail.open {
+			transform: none;
+		}
+		.scrim {
+			position: fixed;
+			inset: 0;
+			z-index: 40;
+			border: 0;
+			padding: 0;
+			background: color-mix(in oklab, var(--ink) 45%, transparent);
+			cursor: default;
 		}
 		.content {
 			padding: 1.5rem 1.1rem 4rem;
