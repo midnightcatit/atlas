@@ -295,7 +295,7 @@ Done when: every page uses the tokens and the shared components, and a read of a
 page shows no clash, no wasted width, and a clear visual hierarchy.
 
 
-### 7.16 System design overhaul — IN PROGRESS
+### 7.16 System design overhaul — DONE
 
 The design section is verbose and the diagram is a figure rather than the design. Rework it
 after Hello Interview's delivery framework, in our own visual language (their diagrams are
@@ -353,6 +353,36 @@ Two consequences accepted with the split:
   an old deep link to a section lands at the top of the page instead.
 
 Done when: a reader can browse the catalogue without the page becoming a wall, open any design as a map, drill into every component that design hand-waves, and see which designs use a component.
+
+
+**Landed.**
+
+- The map is the hero of every design page, with node shapes by role, the interface on the edge, the
+  responsibilities inside the node, a data-model annotation, and one map per requirement plus a final one.
+- Two registers, long by default and In a hurry behind the toggle, spine panels under 120 words enforced
+  by check:design-lengths in CI.
+- Deep dives as a ladder (Know this, Go deeper, Production detail) each with a seniority chip, plus the table.
+- Three anchors on every design: Where this runs, Explain it in five sentences, The failure that happens
+  in production.
+- 116 designs on the template: 48 products, 32 components, 36 patterns, all cross-referenced (129 drill
+  references and 129 component and 104 pattern references all resolve).
+- Component nodes drill to their own design, breadcrumbs and a Used by panel carry the way back, and a play
+  control walks the map in flow order.
+- /design is the faceted browse workspace: three modes, five counted facets (kind, domain, difficulty, uses,
+  patterns), master-detail with the list scrolling in its own pane, the full keyboard map, URL state, and one
+  pane on mobile.
+- The atlas groups designs by kind and its search reaches a design through its components and patterns; the
+  design index rows carry kind, domain, difficulty and uses N.
+
+**Known, accepted.**
+
+- The old /design/replication-and-partitioning URL 404s: the taxonomy splits it into replication and
+  partitioning. Consistent hashing section anchors changed with the new template.
+- The design browse page lazy-loads the content module on first selection rather than per design, so the
+  shared content chunk still arrives on the first detail view. A per-design loader needs loadDesign and
+  loadDesignPanels to become async, which reaches the design and review loaders.
+- Designs carry no self-checks yet, so the review queue still holds 171 items. It already picks up design
+  checks with no code change if they are added.
 
 ## 8. References (free and legal)
 
