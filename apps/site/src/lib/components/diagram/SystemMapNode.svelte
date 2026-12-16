@@ -14,6 +14,7 @@
 	import { Handle, Position, type NodeProps, type Node } from '@xyflow/svelte';
 	import type { DesignGraphNode } from '@m2m/curriculum';
 	import { GRAPH_FOCUS, type GraphFocus } from './focus';
+	import { GRAPH_TRACE, NO_TRACE, type GraphTrace } from './traceContext';
 
 	type MapNodeData = { node: DesignGraphNode };
 
@@ -29,6 +30,7 @@
 		clearLocalFocus: () => {},
 	};
 	const focus = getContext<GraphFocus>(GRAPH_FOCUS) ?? fallback;
+	const trace = getContext<GraphTrace>(GRAPH_TRACE) ?? NO_TRACE;
 
 	const node = $derived<DesignGraphNode>(data.node);
 	const role = $derived(node.role ?? 'service');
@@ -36,6 +38,7 @@
 	const active = $derived(focus.activeId === id);
 	const neighbor = $derived(!active && focus.activeId !== null && focus.isNeighbor(id));
 	const dimmed = $derived(focus.focusedId !== null && focus.focusedId !== id);
+	const traced = $derived(!isAnnotation && trace.nodeId === id);
 	const drillHref = $derived(node.design ? `/design/${node.design}` : null);
 	const label = $derived(
 		`${node.label}, ${isAnnotation ? 'annotation' : role}${
@@ -61,6 +64,7 @@
 		class:is-active={active}
 		class:is-neighbor={neighbor}
 		class:is-dimmed={dimmed}
+		class:is-traced={traced}
 		role="group"
 		aria-label={label}
 		onmouseenter={() => focus.setLocalFocus(id)}
@@ -239,6 +243,13 @@
 		box-shadow:
 			0 0 0 2px var(--g-rail),
 			0 8px 20px -12px rgba(15, 18, 24, 0.5);
+	}
+	/* The play control's current stop: a signal ring, distinct from the hover
+	   ring, so the walk and a pointer hover never read as the same thing. */
+	.card.is-traced {
+		box-shadow:
+			0 0 0 3px var(--signal),
+			0 10px 24px -12px rgba(15, 18, 24, 0.55);
 	}
 	.card.is-neighbor {
 		border-color: var(--g-rail);

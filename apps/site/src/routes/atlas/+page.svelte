@@ -9,7 +9,10 @@
 		{ label: 'Modules', n: groups.reduce((n, g) => n + (g.id.startsWith('track-') ? g.entries.length : 0), 0) },
 		{ label: 'Glossary terms', n: groups.find((g) => g.id === 'glossary')?.entries.length ?? 0 },
 		{ label: 'Journeys', n: groups.find((g) => g.id === 'journeys')?.entries.length ?? 0 },
-		{ label: 'System designs', n: groups.find((g) => g.id === 'designs')?.entries.length ?? 0 },
+		{
+			label: 'System designs',
+			n: groups.reduce((n, g) => n + (g.id.startsWith('designs-') ? g.entries.length : 0), 0),
+		},
 		{ label: 'Projects', n: groups.find((g) => g.id === 'projects')?.entries.length ?? 0 },
 	]);
 

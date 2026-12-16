@@ -1,4 +1,4 @@
-import { designs, journeys, projects, tracks } from '@m2m/curriculum';
+import { designs, findDesign, journeys, projects, tracks, type DesignKind } from '@m2m/curriculum';
 import { GLOSSARY } from './glossary';
 import { CLOUD_EQUIVALENTS, equivalentSearchTerms, equivalentSummary } from './cloud-equivalents';
 
@@ -26,9 +26,30 @@ function displayTerm(key: string): string {
 }
 
 /**
+ * The three kinds of design, in the order they read: products, then components,
+ * then patterns. Each becomes its own atlas section.
+ */
+const DESIGN_KINDS: { kind: DesignKind; title: string }[] = [
+	{ kind: 'product', title: 'Product designs' },
+	{ kind: 'component', title: 'Component designs' },
+	{ kind: 'pattern', title: 'Design patterns' },
+];
+
+/**
+ * The words the atlas filter matches for a design beyond its own title and lede:
+ * its domain and difficulty, and the names of the components and patterns it
+ * uses. Resolving a slug to its title is what lets "redis" or "consensus" find
+ * every design that builds on that component or pattern, not just its own page.
+ */
+function designSearchText(d: (typeof designs)[number]): string {
+	const names = [...d.components, ...d.patterns].map((slug) => findDesign(slug)?.title ?? slug);
+	return [d.domain, d.difficulty, ...names].join(' ');
+}
+
+/**
  * Every named thing on the site, one line each, grouped the way the site is
  * organized: the spine track by track, then the glossary, the journeys, the
- * system designs, and the projects.
+ * designs by kind, and the projects.
  */
 export function atlasGroups(): AtlasGroup[] {
 	const groups: AtlasGroup[] = [];
@@ -72,11 +93,22 @@ export function atlasGroups(): AtlasGroup[] {
 		entries: journeys.map((j) => ({ title: j.title, text: j.app, href: `/journeys/${j.slug}` })),
 	});
 
-	groups.push({
-		id: 'designs',
-		title: 'System designs',
-		entries: designs.map((d) => ({ title: d.title, text: d.lede, href: `/design/${d.slug}` })),
-	});
+	for (const { kind, title } of DESIGN_KINDS) {
+		const list = designs.filter((d) => d.kind === kind);
+		if (!list.length) continue;
+		groups.push({
+			id: `designs-${kind}`,
+			title,
+			entries: list.map((d) => ({
+				title: d.title,
+				text: d.lede,
+				href: `/design/${d.slug}`,
+				search: designSearchText(d),
+				// The mono data line: where the design sits and how hard it is.
+				extra: `${d.domain} · ${d.difficulty}`,
+			})),
+		});
+	}
 
 	groups.push({
 		id: 'projects',
