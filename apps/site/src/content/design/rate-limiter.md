@@ -1,6 +1,8 @@
 ---
 title: Design a rate limiter
 last_reviewed: 2026-12-15
+status: built
+diagram: false
 references:
   - Stripe Engineering, "Scaling your API with rate limiters", 2017
   - IETF, RFC 6585, Additional HTTP Status Codes, 2012
