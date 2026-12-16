@@ -207,6 +207,8 @@ import AbstractionStack from './AbstractionStack.svelte';
 import LayerCostBudget from './LayerCostBudget.svelte';
 import RecurringPatterns from './RecurringPatterns.svelte';
 import MethodStepper from './MethodStepper.svelte';
+import SandboxFigure from './SandboxFigure.svelte';
+import TraceMapFigure from './TraceMapFigure.svelte';
 import EstimateStorage from './EstimateStorage.svelte';
 import RequirementsToDesign from './RequirementsToDesign.svelte';
 import MasterPipeline from './MasterPipeline.svelte';
@@ -253,6 +255,7 @@ export const FIGURES: Record<string, Component> = {
 	'memory-hierarchy': MemoryHierarchyFigure,
 	'cache-geometry': CacheGeometryFigure,
 	'cache-simulator': CacheSimulator,
+	'cache-sandbox': SandboxFigure,
 	locality: LocalityChart,
 	// module 07
 	'address-translation': AddressTranslationFigure,
@@ -299,6 +302,7 @@ export const FIGURES: Record<string, Component> = {
 	'clock-sources': ClockSourcesFigure,
 	'latency-histogram': LatencyHistogram,
 	'percentile-curve': PercentileCurve,
+	'percentile-trace': TraceMapFigure,
 	'measurement-loop': MeasurementLoop,
 	// module 17
 	'ring-buffer': RingBufferSchematic,
