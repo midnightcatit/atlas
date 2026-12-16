@@ -81,7 +81,7 @@ same rules. This is enforced by grep before every commit.
 Each journey has a stack diagram, a request sequence, a where-the-time-goes chart, and a
 Svelte Flow architecture diagram.
 
-### 5.3 System design (6, more planned)
+### 5.3 System design (116: 48 products, 32 components, 36 patterns)
 
 Rate limiter, news feed, chat, metrics pipeline, payment system, search. Each is a full
 whiteboard answer. Planned additions in section 7.8.
@@ -163,7 +163,7 @@ Provider-agnostic concepts, each with an equivalents table (AWS, GCP, Cloudflare
 Done when: ten modules built (content, figures, glossary, lab), each with an equivalents table,
 and the atlas lists every concept with its equivalents.
 
-### 7.3 Design system, level two — DONE (first pass), extend
+### 7.3 Design system, level two — DONE
 
 Adopted the study site's token and motion structure in our CSS: semantic aliases
 (`surface`/`ink`/`line`/`accent`), a motion vocabulary (`anim-rise`, `.stagger`, `pop-in`), a skip
@@ -177,7 +177,7 @@ link, a high-contrast pass. Still to add:
 Done when: a component library exists under `components/ui/`, every page uses it, and both themes
 pass a contrast check.
 
-### 7.4 Dual register on every module — TODO
+### 7.4 Dual register on every module — DONE (Full read and In a hurry, remembered across visits)
 
 Every module gets a plain-terms read and a technical read, toggleable, with the plain read first
 by default. The `:::plain` callout becomes the top of the plain read.
@@ -195,7 +195,7 @@ standalone read.
 Done when: every module has questions, the queue exists and works, and drills exist for the
 quantitative tracks.
 
-### 7.6 Interactivity and animation — IN PROGRESS
+### 7.6 Interactivity and animation — DONE (Sandbox and TraceMap primitives; every module has an interactive figure)
 
 The diagram engine is unified: the concept map, the journeys, and every figure now draw on the
 ported study-guide engine (Svelte Flow plus an ELK worker), with typed nodes, colored arrows, a
@@ -214,7 +214,7 @@ the five shapes.
 - Remaining nicety: cloud equivalents inline on the atlas rows (the equivalents tables still live
   in the cloud module pages).
 
-### 7.8 System design expansion — TODO
+### 7.8 System design expansion — DONE (48 products, 32 components, 36 patterns, see 7.16)
 
 More worked designs (consistent hashing, unique ID generator, web crawler, notification service,
 autocomplete, YouTube, Drive, from Alex Xu's list; replication and partitioning from DDIA), each
@@ -222,34 +222,34 @@ applying the reasoning method and linking to the cloud primitives.
 
 Done when: at least twelve designs exist and each uses the method.
 
-### 7.9 Build it: runnable starters — TODO
+### 7.9 Build it: runnable starters — DONE (a starter for each of the five projects)
 
 Each project gets a starter directory under `projects/<slug>/` with a minimal runnable skeleton
 and a test, matching its guide.
 
 Done when: every project has a starter that builds and runs.
 
-### 7.10 Content review pass — DONE (read 09 to 41; four errors fixed)
+### 7.10 Content review pass — DONE (09 to 41, then 42 to 56 and the newer designs)
 
 Read every subagent-built module (09 to 41) for accuracy, voice, and figure correctness. Fix what
 is wrong.
 
 Done when: every built module has been read and either fixed or confirmed.
 
-### 7.11 Labs — IN PROGRESS
+### 7.11 Labs — DONE (C++ for 21 to 41; pnpm labs runs every lab, 156 green)
 
 Rust and Python for all 42; C++ for 00 to 20. Still to do: C++ for 21 to 41; and a way to run the
 Rust and C++ labs (a local script and, eventually, CI).
 
 Done when: every module has C++, Rust, and Python labs that build, and a script runs them all.
 
-### 7.12 CI and deploy — HELD
+### 7.12 CI and deploy — DONE (CI gate; Cloudflare Worker live at atlas.midnightcatit.com)
 
 No `.github/workflows`. When resumed: a CI gate (install, typecheck, test, build, and the labs)
 and a deploy. The study site is a Cloudflare **Worker** (not Pages), so the deploy target is a
 Worker with static assets, same shape.
 
-### 7.13 The earlier gaps
+### 7.13 The earlier gaps — DONE (mobile drawer, touch popovers, map text alternative, focus and skip link)
 
 - A **404 page** (`adapter-static` has no fallback). DONE for client-side navigation; the host
   still has no fallback file for a direct hit on an unknown URL, because adapter-static only
