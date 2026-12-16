@@ -32,6 +32,8 @@ function hasValue(row: DesignRow, facet: FacetKey, value: string): boolean {
 			return row.difficulty === value;
 		case 'uses':
 			return row.components.includes(value);
+		case 'patterns':
+			return row.patterns.includes(value);
 	}
 }
 
@@ -61,6 +63,7 @@ function candidateValues(rows: DesignRow[], facet: FacetKey): string[] {
 	const seen = new Set<string>();
 	for (const row of rows) {
 		if (facet === 'domain') seen.add(row.domain);
+		else if (facet === 'patterns') for (const p of row.patterns) seen.add(p);
 		else for (const c of row.components) seen.add(c);
 	}
 	return [...seen].sort((a, b) => a.localeCompare(b, 'en'));
@@ -86,8 +89,8 @@ export function facetValues(rows: DesignRow[], state: BrowseState, facet: FacetK
 		const count = base.filter((row) => effective.some((v) => hasValue(row, facet, v))).length;
 		return { value, count };
 	});
-	if (facet === 'uses') {
-		// Long facet lists sort by count, then name, so the heavy components lead.
+	if (facet === 'uses' || facet === 'patterns') {
+		// Long facet lists sort by count, then name, so the heavy values lead.
 		values.sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'en'));
 	}
 	return values;
@@ -141,6 +144,7 @@ export function parseState(params: URLSearchParams): BrowseState {
 		domain: readList(params, 'domain'),
 		difficulty: readList(params, 'difficulty'),
 		uses: readList(params, 'uses'),
+		patterns: readList(params, 'patterns'),
 		q: params.get('q') ?? '',
 		item,
 		mode,

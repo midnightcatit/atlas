@@ -9,7 +9,7 @@
 	import { browser } from '$app/environment';
 	import { tick } from 'svelte';
 	import { designs, findDesign } from '@m2m/curriculum';
-	import { loadDesignPanels } from '$lib/content';
+	import type { DesignPanel } from '$lib/content';
 	import FacetRail from '$lib/components/browse/FacetRail.svelte';
 	import ListPane from '$lib/components/browse/ListPane.svelte';
 	import DetailPane from '$lib/components/browse/DetailPane.svelte';
@@ -52,8 +52,25 @@
 	const filterCount = $derived(activeFilterCount(browse));
 
 	const selectedDesign = $derived(browse.item ? (findDesign(browse.item) ?? null) : null);
-	// The spine panels are read only for the selected design, not for the list.
-	const panels = $derived(selectedDesign ? loadDesignPanels(selectedDesign.slug) : null);
+	// The spine panels are read only for the selected design. The content module,
+	// which bundles every markdown body, is imported on first selection, so this
+	// page does not carry the bodies in its initial bundle. `panels` stays
+	// undefined while the first load resolves, then the panels (or null when the
+	// design has none yet).
+	let panels = $state<DesignPanel[] | null | undefined>(undefined);
+	let content: Promise<typeof import('$lib/content')> | null = null;
+	$effect(() => {
+		const design = selectedDesign;
+		panels = undefined;
+		if (!design) return;
+		let live = true;
+		(content ??= import('$lib/content')).then((m) => {
+			if (live) panels = m.loadDesignPanels(design.slug) ?? null;
+		});
+		return () => {
+			live = false;
+		};
+	});
 	const usedBy = $derived(
 		selectedDesign ? designs.filter((d) => d.components.includes(selectedDesign.slug)) : [],
 	);
@@ -127,7 +144,7 @@
 		go({ ...browse, q }, false);
 	}
 	function clearAll() {
-		go({ ...browse, kind: [], domain: [], difficulty: [], uses: [], q: '' }, false);
+		go({ ...browse, kind: [], domain: [], difficulty: [], uses: [], patterns: [], q: '' }, false);
 	}
 	function selectItem(slug: string) {
 		go({ ...browse, item: slug, mode: 'detail' }, true);
@@ -255,7 +272,7 @@
 	<title>System design · metal to market</title>
 	<meta
 		name="description"
-		content="Browse the system designs by kind, domain, difficulty, and the components they use, and open any one as a map."
+		content="Browse the system designs by kind, domain, difficulty, the components they use, and the patterns they apply, and open any one as a map."
 	/>
 </svelte:head>
 
@@ -353,8 +370,8 @@
 				<h2>Browse the catalogue</h2>
 				<p>
 					{total} designs: products that are whole systems, components a product page hand-waves, and
-					the patterns they share. Filter by kind, domain, difficulty, or the components a design uses,
-					or start from a learning-order preset above the list.
+					the patterns they share. Filter by kind, domain, difficulty, the components a design uses, or
+					the patterns it applies, or start from a learning-order preset above the list.
 				</p>
 				<p>
 					Select a row to read its map and spine here, or switch to the graph to see the
