@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -34,7 +35,7 @@ jobs:
 
   # The labs compile and run every language. Slow, so only on main.
   labs:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: checks
     runs-on: ubuntu-latest
     steps:
@@ -55,7 +56,7 @@ jobs:
 
   # Deploy the static build to the atlas Worker, only after the gate passes.
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [checks, labs]
     runs-on: ubuntu-latest
     steps:
