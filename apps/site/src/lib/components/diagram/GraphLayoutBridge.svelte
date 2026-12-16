@@ -1,13 +1,16 @@
-<script lang="ts">
+<script lang="ts" generics="T">
 	/**
 	 * The measured-size pass. It lives inside Svelte Flow so it can read the
 	 * store: once every node has a real width and height, it hands those sizes
 	 * back to the canvas, which lays them out with ELK and positions the nodes.
 	 * It also owns the viewport fit, re-fitting when the view, the focused node,
 	 * or the canvas size changes.
+	 *
+	 * Generic over the view token, so both the concept map and the design map can
+	 * reuse it: the bridge only carries the view back to `onMeasured`, it never
+	 * reads a field off it.
 	 */
 	import { useNodesInitialized, useNodes, useSvelteFlow } from '@xyflow/svelte';
-	import type { GraphView } from './types';
 	import type { LayoutNode } from './layout';
 
 	let {
@@ -20,7 +23,7 @@
 		container,
 		onMeasured,
 	}: {
-		view: GraphView;
+		view: T;
 		laidOut: boolean;
 		reduced: boolean;
 		focusedId: string | null;
@@ -28,7 +31,7 @@
 		/** Changes whenever the layout changes, so the fit re-runs even on a cached one. */
 		layoutKey: string;
 		container: HTMLElement | null;
-		onMeasured: (view: GraphView, sizes: LayoutNode[]) => void;
+		onMeasured: (view: T, sizes: LayoutNode[]) => void;
 	} = $props();
 
 	const initialized = useNodesInitialized();
@@ -79,7 +82,12 @@
 
 				for (const node of nodes.current) {
 					if (target && !target.has(node.id)) continue;
-					grow(node.position.x, node.position.y, node.measured?.width ?? 0, node.measured?.height ?? 0);
+					grow(
+						node.position.x,
+						node.position.y,
+						node.measured?.width ?? 0,
+						node.measured?.height ?? 0,
+					);
 				}
 				// Edge paths live in the viewport's coordinate space, so their boxes
 				// are directly comparable to the node boxes. Only needed for the

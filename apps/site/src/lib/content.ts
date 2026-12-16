@@ -55,17 +55,20 @@ let termIdCounter = 0;
 
 /** Replace [[term]] and [[term|label]] with a plain-English term popover. */
 function inlineTerms(text: string): string {
-	return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_match, key: string, label?: string) => {
-		const def = define(key);
-		const shown = (label ?? key).trim();
-		if (!def) return escapeHtml(shown);
-		const id = `term-def-${++termIdCounter}`;
-		// The button reveals the definition on hover and focus through CSS. Touch
-		// has neither, so the click toggles the `open` class the same rule reveals on.
-		const toggle =
-			"this.classList.toggle('open');this.setAttribute('aria-expanded',this.classList.contains('open')?'true':'false')";
-		return `<button type="button" class="term" aria-describedby="${id}" aria-expanded="false" onclick="${toggle}">${escapeHtml(shown)}<span class="term-def" id="${id}" role="tooltip">${escapeHtml(def)}</span></button>`;
-	});
+	return text.replace(
+		/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
+		(_match, key: string, label?: string) => {
+			const def = define(key);
+			const shown = (label ?? key).trim();
+			if (!def) return escapeHtml(shown);
+			const id = `term-def-${++termIdCounter}`;
+			// The button reveals the definition on hover and focus through CSS. Touch
+			// has neither, so the click toggles the `open` class the same rule reveals on.
+			const toggle =
+				"this.classList.toggle('open');this.setAttribute('aria-expanded',this.classList.contains('open')?'true':'false')";
+			return `<button type="button" class="term" aria-describedby="${id}" aria-expanded="false" onclick="${toggle}">${escapeHtml(shown)}<span class="term-def" id="${id}" role="tooltip">${escapeHtml(def)}</span></button>`;
+		},
+	);
 }
 
 /** Replace :::plain[Title] ... ::: blocks with a plain-terms callout. */
@@ -134,18 +137,15 @@ function decodeEntities(text: string): string {
 function indexHeadings(html: string): { html: string; headings: Heading[] } {
 	const headings: Heading[] = [];
 	const seen = new Map<string, number>();
-	const out = html.replace(
-		/<h([23])>([\s\S]*?)<\/h\1>/g,
-		(_match, d: string, inner: string) => {
-			const text = decodeEntities(inner.replace(/<[^>]+>/g, '')).trim();
-			let id = slugify(text);
-			const n = seen.get(id) ?? 0;
-			seen.set(id, n + 1);
-			if (n > 0) id = `${id}-${n}`;
-			headings.push({ id, text, depth: Number(d) as 2 | 3 });
-			return `<h${d} id="${id}">${inner}</h${d}>`;
-		},
-	);
+	const out = html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_match, d: string, inner: string) => {
+		const text = decodeEntities(inner.replace(/<[^>]+>/g, '')).trim();
+		let id = slugify(text);
+		const n = seen.get(id) ?? 0;
+		seen.set(id, n + 1);
+		if (n > 0) id = `${id}-${n}`;
+		headings.push({ id, text, depth: Number(d) as 2 | 3 });
+		return `<h${d} id="${id}">${inner}</h${d}>`;
+	});
 	return { html: out, headings };
 }
 
@@ -187,7 +187,9 @@ export function renderMarkdown(body: string): {
 } {
 	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
 	const withBlocks = renderCheckBlocks(renderPlainRead(withMarkers));
-	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), { async: false }) as string;
+	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), {
+		async: false,
+	}) as string;
 	const { html, headings } = indexHeadings(rendered);
 	return { html, segments: splitFigures(html), headings };
 }
@@ -242,4 +244,67 @@ export function loadDesign(slug: string): Doc | null {
 	const { meta, body } = parseFrontmatter(entry[1]);
 	const { html, segments, headings } = renderMarkdown(body);
 	return { meta, html, segments, headings };
+}
+
+/** One spine panel: an `## ` section of a design, rendered on its own. */
+export interface DesignPanel {
+	id: string;
+	title: string;
+	html: string;
+	segments: Segment[];
+	headings: Heading[];
+}
+
+/**
+ * Split a design's markdown body into spine panels on its `## ` headings, and
+ * render each panel on its own. The template lays the panels out one idea at a
+ * time, so a panel boundary is a real section, not a styling choice. Text before
+ * the first heading becomes a titleless intro panel.
+ *
+ * The split skips `## ` lines inside a fenced code block, so an example that
+ * shows a heading is not mistaken for a section boundary. Each panel heading
+ * gets an id by the same rules as the outline (slugified, de-duplicated), so a
+ * deep link like `#requirements` still lands.
+ */
+export function renderPanels(body: string): DesignPanel[] {
+	const raw: { title: string; md: string }[] = [];
+	let title = '';
+	let buf: string[] = [];
+	let fenced = false;
+	const flush = () => {
+		raw.push({ title, md: buf.join('\n').trim() });
+		buf = [];
+	};
+	for (const line of body.split('\n')) {
+		if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+		const m = fenced ? null : /^##\s+(.+?)\s*$/.exec(line);
+		if (m) {
+			flush();
+			title = m[1]!.trim();
+		} else {
+			buf.push(line);
+		}
+	}
+	flush();
+
+	const seen = new Map<string, number>();
+	const panels: DesignPanel[] = [];
+	for (const entry of raw) {
+		if (!entry.md && !entry.title) continue;
+		const { html, segments, headings } = renderMarkdown(entry.md);
+		let id = slugify(entry.title);
+		const n = seen.get(id) ?? 0;
+		seen.set(id, n + 1);
+		if (n > 0) id = `${id}-${n}`;
+		panels.push({ id, title: entry.title, html, segments, headings });
+	}
+	return panels;
+}
+
+/** The rendered spine panels for a design, or null when it has none yet. */
+export function loadDesignPanels(slug: string): DesignPanel[] | null {
+	const entry = Object.entries(designFiles).find(([path]) => path.endsWith(`/${slug}.md`));
+	if (!entry) return null;
+	const { body } = parseFrontmatter(entry[1]);
+	return renderPanels(body);
 }

@@ -1,0 +1,254 @@
+<script lang="ts">
+	/**
+	 * One node on the design map. The node's role drives its shape: a service is a
+	 * rounded rectangle, a store and a cache are drawn as a data cylinder, a queue
+	 * as a notched block, a client as a small pill, and an external system dashed.
+	 * An annotation node is free text (a data model, a caveat) with no role chip.
+	 *
+	 * A node that names a component (`design`) carries a drill chip that opens
+	 * that component's own page, the same drill the concept map offers as a
+	 * child-graph link. Hover and focus highlight comes from context, not from the
+	 * node data, so hovering one node never rebuilds the node objects.
+	 */
+	import { getContext } from 'svelte';
+	import { Handle, Position, type NodeProps, type Node } from '@xyflow/svelte';
+	import type { DesignGraphNode } from '@m2m/curriculum';
+	import { GRAPH_FOCUS, type GraphFocus } from './focus';
+
+	type MapNodeData = { node: DesignGraphNode };
+
+	let { id, data, sourcePosition, targetPosition }: NodeProps<Node<MapNodeData>> = $props();
+
+	const fallback: GraphFocus = {
+		activeId: null,
+		focusedId: null,
+		isNeighbor: () => false,
+		isEdgeActive: () => false,
+		isEdgeDimmed: () => false,
+		setLocalFocus: () => {},
+		clearLocalFocus: () => {},
+	};
+	const focus = getContext<GraphFocus>(GRAPH_FOCUS) ?? fallback;
+
+	const node = $derived<DesignGraphNode>(data.node);
+	const role = $derived(node.role ?? 'service');
+	const isAnnotation = $derived(Boolean(node.annotation));
+	const active = $derived(focus.activeId === id);
+	const neighbor = $derived(!active && focus.activeId !== null && focus.isNeighbor(id));
+	const dimmed = $derived(focus.focusedId !== null && focus.focusedId !== id);
+	const drillHref = $derived(node.design ? `/design/${node.design}` : null);
+	const label = $derived(
+		`${node.label}, ${isAnnotation ? 'annotation' : role}${
+			node.note ? `. ${node.note}` : ''
+		}${drillHref ? `. Opens the ${node.design} design` : ''}`,
+	);
+</script>
+
+<div
+	class="sg-node"
+	class:is-annotation={isAnnotation}
+	data-role={isAnnotation ? 'annotation' : role}
+	style="--g-rail: var(--role-{isAnnotation ? 'annotation' : role})"
+>
+	<Handle
+		type="target"
+		position={targetPosition ?? Position.Top}
+		isConnectable={false}
+		style="opacity:0"
+	/>
+	<div
+		class="card"
+		class:is-active={active}
+		class:is-neighbor={neighbor}
+		class:is-dimmed={dimmed}
+		role="group"
+		aria-label={label}
+		onmouseenter={() => focus.setLocalFocus(id)}
+		onmouseleave={() => focus.clearLocalFocus(id)}
+	>
+		{#if isAnnotation}
+			<span class="anno">{node.label}</span>
+			{#if node.note}<span class="note mono">{node.note}</span>{/if}
+		{:else}
+			<span class="top">
+				<span class="chip">{role}</span>
+				{#if node.design}
+					<a class="drill" href={drillHref} title={`Open the ${node.design} design`}>
+						<span class="drill-dot" aria-hidden="true"></span>{node.design}
+					</a>
+				{/if}
+			</span>
+			<span class="label">{node.label}</span>
+			{#if node.note}<span class="note">{node.note}</span>{/if}
+			{#if node.responsibilities?.length}
+				<ul class="resp">
+					{#each node.responsibilities as r (r)}
+						<li>{r}</li>
+					{/each}
+				</ul>
+			{/if}
+		{/if}
+	</div>
+	<Handle
+		type="source"
+		position={sourcePosition ?? Position.Bottom}
+		isConnectable={false}
+		style="opacity:0"
+	/>
+</div>
+
+<style>
+	.sg-node {
+		--role-client: var(--chart-8);
+		--role-service: var(--chart-1);
+		--role-store: var(--chart-3);
+		--role-cache: var(--chart-2);
+		--role-queue: var(--chart-6);
+		--role-external: var(--steel);
+		--role-annotation: var(--copper);
+		position: relative;
+		display: flex;
+		width: fit-content;
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 9rem;
+		max-width: 15rem;
+		padding: 9px 11px;
+		border: 1px solid var(--g-hairline);
+		border-radius: 10px;
+		background: var(--g-surface);
+		color: var(--g-ink);
+		text-align: left;
+		box-shadow: 0 1px 2px rgba(15, 18, 24, 0.06);
+	}
+
+	/* The role drives the shape. A pill for a client, a data cylinder for a store
+	   and a cache, a notched block for a queue, a dashed box for an external. */
+	[data-role='client'] .card {
+		min-width: 7rem;
+		border-radius: 999px;
+		padding-inline: 14px;
+	}
+	[data-role='store'] .card,
+	[data-role='cache'] .card {
+		border-radius: 50% / 16%;
+		border-top-width: 2px;
+	}
+	[data-role='cache'] .card {
+		border-style: dashed;
+	}
+	[data-role='queue'] .card {
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 62%, 7% 50%, 0 38%);
+		padding-left: 15px;
+	}
+	[data-role='external'] .card {
+		border-style: dashed;
+	}
+	[data-role='annotation'] .card {
+		border-style: dashed;
+		background: color-mix(in oklab, var(--g-surface) 92%, var(--role-annotation));
+	}
+
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
+	}
+
+	.chip {
+		padding: 1px 7px;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--g-rail) 16%, var(--g-surface));
+		color: color-mix(in oklab, var(--g-rail) 70%, var(--g-ink));
+		font-family: var(--font-data);
+		font-size: 10px;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		line-height: 1.5;
+		text-transform: uppercase;
+	}
+
+	.drill {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		border: 1px solid color-mix(in oklab, var(--g-rail) 55%, var(--g-hairline));
+		border-radius: 999px;
+		padding: 1px 7px;
+		font-family: var(--font-data);
+		font-size: 10px;
+		line-height: 1.5;
+		color: color-mix(in oklab, var(--g-rail) 72%, var(--g-ink));
+	}
+	.drill:hover {
+		background: color-mix(in oklab, var(--g-rail) 12%, var(--g-surface));
+	}
+	.drill-dot {
+		width: 5px;
+		height: 5px;
+		border-radius: 999px;
+		background: var(--g-rail);
+	}
+
+	.label {
+		display: block;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.25;
+	}
+	.anno {
+		display: block;
+		font-family: var(--font-data);
+		font-size: 11px;
+		line-height: 1.4;
+	}
+
+	.note {
+		display: block;
+		color: var(--g-note);
+		font-size: 11px;
+		line-height: 1.35;
+	}
+	.note.mono {
+		font-family: var(--font-data);
+	}
+
+	.resp {
+		list-style: none;
+		margin: 2px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		font-size: 11px;
+		line-height: 1.35;
+		color: var(--g-note);
+	}
+	.resp li::before {
+		content: '·';
+		margin-right: 5px;
+		color: var(--g-rail);
+	}
+
+	.card.is-active {
+		box-shadow:
+			0 0 0 2px var(--g-rail),
+			0 8px 20px -12px rgba(15, 18, 24, 0.5);
+	}
+	.card.is-neighbor {
+		border-color: var(--g-rail);
+	}
+	.card.is-dimmed {
+		opacity: 0.28;
+		box-shadow: none;
+	}
+	.drill:focus-visible {
+		outline: 2px solid var(--g-rail);
+		outline-offset: 2px;
+	}
+</style>

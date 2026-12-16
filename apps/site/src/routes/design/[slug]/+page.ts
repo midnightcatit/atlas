@@ -1,6 +1,6 @@
 import { designs, findDesign } from '@m2m/curriculum';
 import { error } from '@sveltejs/kit';
-import { loadDesign } from '$lib/content';
+import { loadDesign, loadDesignPanels } from '$lib/content';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const prerender = true;
@@ -17,5 +17,6 @@ export const load: PageLoad = ({ params }) => {
 		meta: doc?.meta ?? null,
 		segments: doc?.segments ?? [],
 		headings: doc?.headings ?? [],
+		panels: loadDesignPanels(design.slug) ?? [],
 	};
 };
