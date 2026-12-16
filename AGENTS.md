@@ -94,8 +94,20 @@ Each lab is self-contained under `labs/<id>-<short>/<language>/`, with `README.m
 - **Work in an isolated worktree, not the shared checkout.** Use `git worktree add` or an Agent Manager session. `git worktree list` shows what is checked out where.
 - **Stage only the files you changed.** `git add <path>`, never a blanket `git add -A` or `git commit -a`.
 - Keep changes single-purpose and write commit messages that say what changed and why.
-- Branch to PR to a green CI gate is the intent, but **CI is not set up yet** (no `.github/workflows`). Until it is, run `pnpm typecheck && pnpm test && pnpm build` by hand before merging.
-- **Never commit secrets.** Local config stays gitignored.
+- **Branch to PR to a green CI gate, then merge.** CI is `.github/workflows/ci.yml`: checks (install, typecheck, test, build) run on every PR and on `main`; the labs run on `main` only; and a deploy job ships to the Worker after both pass. Never merge on a red gate.
+- **PR titles** are a plain description of the change in sentence case, with no conventional-commit prefix (`(feat)`, `fix:` and the like). "Move the settings link into the avatar menu", not "fix(ui): menu". The same goes for commit titles.
+- **Never commit secrets.** Local config stays gitignored. The deploy token lives only in the repository secret `CLOUDFLARE_API_TOKEN`, never in the tree.
+
+## Pull requests and CodeRabbit
+
+CodeRabbit reviews every pull request. Every comment is resolved before the PR merges, however it was raised, whether the work was yours or a subagent's. Never merge with an open, unresolved thread.
+
+- **Fix every finding.** Read each comment and make the change it asks for. Take a suggested diff verbatim when one is offered and it holds up. If a finding needs a design call, make the call and fix it. Nothing is backlogged and nothing is left open.
+- **Resolve the thread.** After the fix is pushed, reply on the thread that it is fixed so it is not left open.
+- **Re-review until clean.** CodeRabbit re-reviews on push. Keep fixing and pushing until a review pass leaves no unresolved comment, then merge on a green CI gate.
+- **Release blockers first.** A finding that would ship a security hole, data loss, or a broken build or auth path is fixed before anything else.
+- **Delegated work is held to the same bar.** A subagent resolves its own CodeRabbit comments before it finishes, and the coordinator does not merge until they are resolved.
+- **Auto-pause is off** in `.coderabbit.yaml`, so a branch with many commits still gets reviewed. If a review is paused anyway, resume it with `@coderabbitai review` and carry on.
 
 ## Delegation
 
@@ -103,7 +115,6 @@ Independent, parallelizable work can be split across subagents, one module or tr
 
 ## Known gaps / roadmap
 
-- CI and deploy (GitHub Pages or Cloudflare Pages).
-- C++ labs, alongside the existing Rust and Python.
-- A review pass over the tracks built by earlier subagents.
-- More chart motion, app tests for journeys and concepts, and a search.
+- 7.6: the Sandbox and TraceMap primitives, and a pass so every module has at least one interactive figure.
+- A content review of modules 42 to 56 and the six newer designs (the 09 to 41 pass is done).
+- More chart motion, and app tests for journeys and concepts.
