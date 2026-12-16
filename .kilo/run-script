@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Starts the site for the selected worktree. The port comes from the worktree
+# path, so parallel worktrees never clash.
+set -e
+PORT=$(( 4300 + $(printf '%s' "$WORKTREE_PATH" | cksum | cut -d' ' -f1) % 200 ))
+echo "atlas dev on http://localhost:$PORT"
+cd apps/site
+exec pnpm exec vite dev --port "$PORT" --strictPort
