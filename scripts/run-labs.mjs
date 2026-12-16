@@ -67,10 +67,12 @@ function runPython(dir) {
 	return res.ok ? { status: 'pass' } : { status: 'fail', detail: res.output };
 }
 
-// Run the Rust crate with cargo, or skip when cargo is missing.
+// Run the Rust crate's tests with cargo, or skip when cargo is missing. The
+// labs are library crates with a tests/ directory, so this is cargo test, not
+// cargo run (which needs a binary target).
 function runRust(dir, hasCargo) {
 	if (!hasCargo) return { status: 'skip', detail: 'cargo not found' };
-	const res = run('cargo', ['run', '--quiet'], { cwd: dir });
+	const res = run('cargo', ['test', '--quiet'], { cwd: dir });
 	return res.ok ? { status: 'pass' } : { status: 'fail', detail: res.output };
 }
 
