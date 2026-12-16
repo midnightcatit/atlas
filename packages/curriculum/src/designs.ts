@@ -76,6 +76,13 @@ export interface DesignGraphNode {
 	role?: NodeRole;
 	/** Free text beside a node (the data model, a caveat). Drawn as an annotation. */
 	annotation?: boolean;
+	/** For an annotation node: the node id it sits beside, the store it describes. */
+	beside?: string;
+	/**
+	 * The left-to-right band the node sits in, 0 leftmost. A layout hint so the
+	 * flow reads one way on the map; omitted nodes fall where the edges lead.
+	 */
+	partition?: number;
 	note?: string;
 	responsibilities?: string[];
 	/** The design slug this node drills into, e.g. `redis`. */
@@ -137,12 +144,14 @@ export const designs: Design[] = [
 					id: 'client',
 					label: 'API client',
 					role: 'client',
+					partition: 0,
 					note: 'Sends requests with an API key',
 				},
 				{
 					id: 'gateway',
 					label: 'API gateway',
 					role: 'service',
+					partition: 1,
 					responsibilities: [
 						'Authenticate the caller',
 						'Build the limit key',
@@ -153,12 +162,14 @@ export const designs: Design[] = [
 					id: 'limiter',
 					label: 'Rate limiter',
 					role: 'service',
+					partition: 2,
 					note: 'Token bucket check on every request',
 				},
 				{
 					id: 'store',
 					label: 'Counter store',
 					role: 'cache',
+					partition: 3,
 					note: 'One bucket per key',
 					design: 'redis',
 				},
@@ -166,6 +177,7 @@ export const designs: Design[] = [
 					id: 'orders',
 					label: 'Order service',
 					role: 'service',
+					partition: 3,
 					note: 'Runs only when the request is allowed',
 				},
 				{
@@ -173,6 +185,7 @@ export const designs: Design[] = [
 					label: 'rl:{scope}:{identity}:{route}',
 					role: 'store',
 					annotation: true,
+					beside: 'store',
 					note: 'value: { tokens, updated_at }',
 				},
 			],
@@ -697,30 +710,35 @@ export const designs: Design[] = [
 					id: 'client',
 					label: 'Redis client',
 					role: 'client',
+					partition: 0,
 					note: 'Speaks RESP over one connection',
 				},
 				{
 					id: 'server',
 					label: 'Redis server',
 					role: 'service',
+					partition: 1,
 					note: 'Single thread, serves one command at a time',
 				},
 				{
 					id: 'types',
 					label: 'Data structures',
 					role: 'store',
+					partition: 2,
 					responsibilities: ['strings and hashes', 'lists and sets', 'sorted sets', 'streams'],
 				},
 				{
 					id: 'disk',
 					label: 'Persistence',
 					role: 'store',
+					partition: 2,
 					note: 'RDB snapshot and AOF append log',
 				},
 				{
 					id: 'replica',
 					label: 'Replica',
 					role: 'store',
+					partition: 2,
 					note: 'Asynchronous copy of the dataset',
 				},
 				{
@@ -728,6 +746,7 @@ export const designs: Design[] = [
 					label: 'key -> value',
 					role: 'store',
 					annotation: true,
+					beside: 'types',
 					note: 'with an optional TTL',
 				},
 			],

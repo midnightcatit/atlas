@@ -22,6 +22,7 @@
 		type Node,
 		type Edge,
 		type NodeTypes,
+		type EdgeTypes,
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
 	import type { DesignGraph } from '@m2m/curriculum';
@@ -35,7 +36,9 @@
 		type LayoutNode,
 		type LayoutPositions,
 	} from './layout';
+	import { placeEdgeLabels, type Box, type LabelEdge, type Point } from './labelPlacement';
 	import SystemMapNode from './SystemMapNode.svelte';
+	import SystemEdge from './SystemEdge.svelte';
 	import GraphLayoutBridge from './GraphLayoutBridge.svelte';
 
 	type MapNodeData = { node: DesignGraph['nodes'][number] };
@@ -49,21 +52,35 @@
 	$effect(() => () => runner.dispose());
 
 	const nodeTypes: NodeTypes = { role: SystemMapNode };
+	const edgeTypes: EdgeTypes = { system: SystemEdge };
 
 	let positions = $state.raw<LayoutPositions>({});
+	let sizes = $state.raw<Record<string, { w: number; h: number }>>({});
 	let engine = $state<'elk' | 'fallback' | null>(null);
 	let hoveredId = $state<string | null>(null);
 	let localFocusId = $state<string | null>(null);
 
+	// The label bounds are measured against the real font, so re-measure once it
+	// is loaded and the derived anchors rebuild.
+	let fontTick = $state(0);
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		let alive = true;
+		void document.fonts?.ready.then(() => {
+			if (alive) fontTick++;
+		});
+		return () => {
+			alive = false;
+		};
+	});
+
 	let root = $state<HTMLElement | null>(null);
-	let aspect = $state(1.7);
 	let canvasW = $state(900);
 
 	$effect(() => {
 		const el = root;
 		if (!el) return;
 		const update = () => {
-			aspect = el.clientWidth / Math.max(1, el.clientHeight);
 			canvasW = el.clientWidth;
 		};
 		update();
@@ -142,19 +159,92 @@
 		})),
 	);
 
+	function edgeKey(from: string, to: string, i: number): string {
+		return `${from}->${to}:${i}`;
+	}
+
+	/**
+	 * The two faces an edge runs between: the sides that point at each other, so
+	 * a forward edge and its response share one midpoint in the gap between the
+	 * nodes, and the placer can split their labels either side of that line.
+	 */
+	function facePoints(from: string, to: string): { source: Point; target: Point } | null {
+		const sp = positions[from];
+		const ss = sizes[from];
+		const tp = positions[to];
+		const ts = sizes[to];
+		if (!sp || !ss || !tp || !ts) return null;
+		if (direction === 'LR') {
+			const forward = sp.x <= tp.x;
+			return {
+				source: { x: forward ? sp.x + ss.w : sp.x, y: sp.y + ss.h / 2 },
+				target: { x: forward ? tp.x : tp.x + ts.w, y: tp.y + ts.h / 2 },
+			};
+		}
+		const forward = sp.y <= tp.y;
+		return {
+			source: { x: sp.x + ss.w / 2, y: forward ? sp.y + ss.h : sp.y },
+			target: { x: tp.x + ts.w / 2, y: forward ? tp.y : tp.y + ts.h },
+		};
+	}
+
+	/** The real size of a label, measured against the font it is drawn in. */
+	function measureLabel(text: string): { w: number; h: number } {
+		if (typeof document === 'undefined') return { w: text.length * 7 + 20, h: 22 };
+		const el = document.createElement('span');
+		el.className = 'sm-label-measure';
+		el.textContent = text;
+		document.body.appendChild(el);
+		const rect = el.getBoundingClientRect();
+		el.remove();
+		// A small slack so a rounding error never lets a label touch a node.
+		return { w: Math.ceil(rect.width) + 4, h: Math.ceil(rect.height) + 2 };
+	}
+
+	// One anchor per edge, so no label lands on a node or on another label. The
+	// anchor sits in the gap between the two nodes, which the flow spacing keeps
+	// wider than the widest label, and steps off the line when it must. Kept in
+	// flow coordinates, the same space the nodes are laid out in.
+	const labelAnchors = $derived.by<Record<string, Point>>(() => {
+		void fontTick;
+		const pos = positions;
+		if (Object.keys(pos).length === 0) return {};
+		const boxes: Box[] = [];
+		for (const node of graph.nodes) {
+			const p = pos[node.id];
+			const s = sizes[node.id];
+			if (p && s) boxes.push({ x: p.x, y: p.y, w: s.w, h: s.h });
+		}
+		const labelEdges: LabelEdge[] = [];
+		graph.edges.forEach((edge, i) => {
+			const points = facePoints(edge.from, edge.to);
+			if (!points) return;
+			const size = measureLabel(edge.label);
+			labelEdges.push({
+				id: edgeKey(edge.from, edge.to, i),
+				source: points.source,
+				target: points.target,
+				width: size.w,
+				height: size.h,
+			});
+		});
+		return placeEdgeLabels(boxes, labelEdges);
+	});
+
 	const edges = $derived<Edge[]>(
 		graph.edges.map((edge, i) => {
 			const color = edgeColor[edge.kind] ?? 'var(--g-edge)';
 			const active = focus.isEdgeActive(edge.from, edge.to);
 			return {
-				id: `${edge.from}->${edge.to}:${i}`,
+				id: edgeKey(edge.from, edge.to, i),
 				source: edge.from,
 				target: edge.to,
-				type: 'smoothstep',
+				type: 'system',
 				animated: !reduced && edge.kind === 'async',
 				markerEnd: { type: MarkerType.ArrowClosed, color },
 				label: edge.label,
 				labelStyle: 'font-family: var(--font-data); font-size: 10px;',
+				data: { anchor: labelAnchors[edgeKey(edge.from, edge.to, i)] },
 				style: active ? `stroke:${color}; stroke-width:2.25` : `stroke:${color}`,
 			};
 		}),
@@ -162,17 +252,62 @@
 
 	const layoutKey = $derived(`${direction}:${graph.nodes.length}:${graph.edges.length}`);
 
+	const annotationIds = $derived(
+		new Set(graph.nodes.filter((node) => node.annotation).map((node) => node.id)),
+	);
+
 	async function handleMeasured(_graph: DesignGraph, measured: LayoutNode[]) {
+		const sizeMap: Record<string, { w: number; h: number }> = {};
+		for (const node of measured) sizeMap[node.id] = { w: node.width, h: node.height };
+		sizes = sizeMap;
+
+		// The annotation nodes are free text beside a store, not steps in the
+		// flow, so they are held out of the layout and placed next to their store.
+		const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+		const real = measured.filter((node) => !annotationIds.has(node.id));
 		const input: LayoutInput = {
 			direction,
 			edgeRouting: 'POLYLINE',
-			nodes: measured,
-			edges: graph.edges.map((edge) => ({ from: edge.from, to: edge.to })),
-			aspect,
-			wrap: true,
+			nodes: real.map((node) => ({
+				id: node.id,
+				width: node.width,
+				height: node.height,
+				partition: byId.get(node.id)?.partition,
+			})),
+			edges: graph.edges
+				.filter((edge) => !annotationIds.has(edge.from) && !annotationIds.has(edge.to))
+				.map((edge) => ({ from: edge.from, to: edge.to })),
+			// No wrapping: the flow reads straight left to right. The wider node
+			// and layer spacing leaves room for the edge labels between the boxes.
+			wrap: false,
+			options: {
+				'elk.layered.spacing.nodeNodeBetweenLayers': '176',
+				'elk.spacing.nodeNode': '96',
+				'elk.layered.spacing.edgeNodeBetweenLayers': '52',
+				'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+			},
 		};
 		const result = await runner.layout(input);
-		positions = result.positions;
+		const next: LayoutPositions = { ...result.positions };
+
+		for (const node of measured) {
+			if (!annotationIds.has(node.id)) continue;
+			const targetId = byId.get(node.id)?.beside;
+			const targetPos = targetId ? next[targetId] : undefined;
+			const targetSize = targetId ? sizeMap[targetId] : undefined;
+			const ownHeight = sizeMap[node.id]?.h ?? 0;
+			if (targetPos && targetSize) {
+				// Beside the store, its top and bottom centred on the store's.
+				next[node.id] = {
+					x: targetPos.x + targetSize.w + 44,
+					y: targetPos.y + (targetSize.h - ownHeight) / 2,
+				};
+			} else {
+				next[node.id] = { x: 0, y: 0 };
+			}
+		}
+
+		positions = next;
 		engine = result.engine;
 	}
 
@@ -217,6 +352,7 @@
 			{nodes}
 			{edges}
 			{nodeTypes}
+			{edgeTypes}
 			forceColorMode={theme.current}
 			onnodepointerenter={({ node }) => (hoveredId = node.id)}
 			onnodepointerleave={({ node }) => (hoveredId = hoveredId === node.id ? null : hoveredId)}
@@ -339,5 +475,37 @@
 	}
 	.sm-key[data-role='external']::before {
 		background: var(--role-external);
+	}
+
+	/* The edge label is portaled out of this component, so it is styled globally.
+	   A surface chip with a hairline, the same look as a node card, so it reads
+	   clearly over the line and over a neighbouring label. */
+	:global(.sm-graph .svelte-flow__edge-label) {
+		padding: 2px 7px;
+		border: 1px solid var(--g-hairline);
+		border-radius: var(--radius);
+		background: var(--g-surface);
+		color: var(--g-ink);
+		font-family: var(--font-data);
+		font-size: 10px;
+		line-height: 1.5;
+		white-space: nowrap;
+		box-shadow: 0 1px 2px rgba(15, 18, 24, 0.06);
+	}
+
+	/* An offscreen twin of the label, used to measure a label before it is drawn. */
+	:global(.sm-label-measure) {
+		position: absolute;
+		left: -9999px;
+		top: 0;
+		visibility: hidden;
+		pointer-events: none;
+		padding: 2px 7px;
+		border: 1px solid var(--g-hairline);
+		border-radius: var(--radius);
+		font-family: var(--font-data);
+		font-size: 10px;
+		line-height: 1.5;
+		white-space: nowrap;
 	}
 </style>
