@@ -1,0 +1,39 @@
+---
+title: LSM tree versus B-tree
+last_reviewed: 2026-12-16
+references:
+  - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 3
+  - Patrick O'Neil et al., "The Log-Structured Merge-Tree (LSM-Tree)", 1996
+  - RocksDB documentation, rocksdb.org
+---
+
+LSM trees and B-trees are the two main ways a database stores sorted keys on disk. A B-tree updates pages in place; an LSM tree appends and merges later. The write path is the difference, and it decides which workload each engine suits.
+
+## Requirements
+
+- Store sorted keys on disk so a lookup and a range scan are fast.
+- Keep writes durable without rewriting the whole file.
+- Balance read cost against write cost for the workload.
+
+## Core entities
+
+- **Page:** a fixed block a B-tree reads and writes in place.
+- **Memtable:** the in-memory buffer an LSM fills before flushing.
+- **SSTable:** an immutable sorted file an LSM flushes to disk.
+- **Compaction:** the background merge of SSTables.
+
+## High-level design
+
+A B-tree keeps a balanced tree of pages and updates the page a key belongs to, which is a seek. An LSM tree writes to a memtable, flushes it as an immutable file, and merges files in the background, so the write is a sequential append.
+
+The B-tree read finds the page in one path; the LSM read may check several files.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+Choosing by reputation is the trap; choose by the workload. An LSM suits write-heavy ingest, where sequential writes and background compaction shine. A B-tree suits read-heavy point lookups, where one path to a page is worth the slower write.
+
+The LSM risk is compaction that cannot keep up. When writes outrun it, unmerged files pile up, reads slow as they check more of them, and disk fills with duplicates.
