@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Runs once when an Agent Manager worktree is created, from the worktree root.
+# Worktrees share the git dir but not node_modules, so install here.
+set -e
+pnpm install --frozen-lockfile --prefer-offline
