@@ -1,0 +1,62 @@
+---
+title: How a vector database works
+last_reviewed: 2026-12-16
+references:
+  - Milvus documentation, milvus.io/docs
+  - Malkov and Yashunin, "Efficient and robust approximate nearest neighbor search using HNSW", 2018
+  - pgvector documentation, github.com/pgvector/pgvector
+---
+
+A vector database stores embeddings, a list of numbers that stands for a meaning, and answers which stored vectors are nearest to a query. That is the retrieval step behind semantic search, recommendation, and a retrieval-augmented model, where a keyword match would miss a paraphrase.
+
+:::plain[In plain terms]
+A vector database stores items as lists of numbers and finds the ones closest to a query. It is how a search finds "a top like this" even when the words are different.
+:::
+
+## Requirements
+
+### Above the line
+
+- Store a vector and its metadata.
+- Find the nearest vectors to a query.
+- Return a ranked list fast.
+
+### Below the line
+
+- Trade a little recall for speed.
+- Filter by metadata without starving the result.
+- Re-index when the embedding model changes.
+
+## Core entities
+
+- **Embedding:** a vector that stands for one item.
+- **Distance:** cosine or dot product between two vectors.
+- **Index:** the structure that finds near neighbours.
+- **Recall:** the fraction of true neighbours found.
+- **Payload:** the metadata stored with a vector.
+
+## API
+
+The interface takes a query vector, a count, and often a filter, and returns the nearest ids.
+
+```text
+search(vector, k=10, filter={ lang: "en" })
+-> [ { id: 42, score: 0.91 }, ... ]
+upsert(id, vector, payload)
+```
+
+## High-level design
+
+1. The client sends a query vector and a count k.
+2. The query service walks the index for candidates.
+3. The index returns the nearest ids by distance.
+4. The service fetches the payload for those ids.
+5. The result is a ranked list, filtered and returned.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+The approximate index is the design: an exact search compares the query to every vector, so the store walks a graph (HNSW) or probes clusters (IVF) and accepts a small chance of missing a true neighbour. That chance is the recall dial, and it must be measured against an exact search, or the model downstream quietly gets worse. The parts that bite are filtering and drift: a metadata filter applied after the search can filter away every candidate, so the index must handle the filter, and a new embedding model changes the vectors, so it means a re-embed and a re-index of the whole set.
