@@ -42,7 +42,10 @@ pub fn choose_store<'a>(stores: &'a [Store], shape: &str) -> Option<&'a Store> {
 }
 
 /// Pick a store name for each shape in a mixed workload.
-pub fn choose_workload(stores: &[Store], shapes: &[&str]) -> Vec<(&'static str, &'static str)> {
+///
+/// The shape slices are borrowed from the caller, so the pair carries the caller's
+/// lifetime for the shape and the store's own `'static` name.
+pub fn choose_workload<'a>(stores: &[Store], shapes: &[&'a str]) -> Vec<(&'a str, &'static str)> {
 	shapes
 		.iter()
 		.map(|shape| {

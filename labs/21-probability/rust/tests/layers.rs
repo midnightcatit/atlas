@@ -45,7 +45,7 @@ fn random_walk_spread_grows_like_square_root() {
     let mean = finals.iter().sum::<f64>() / walks as f64;
     let var = finals.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / walks as f64;
     assert!(mean.abs() < 3.0, "mean {mean}");
-    assert!((var - steps as f64).abs() / steps as f64 < 0.15, "var {var}");
+	assert!((var - steps as f64).abs() / (steps as f64) < 0.15, "var {var}");
 }
 
 #[test]

@@ -38,7 +38,7 @@ pub fn path_cost(steps: &[&str]) -> u64 {
 }
 
 /// The step in a path that costs the most: the leak the abstraction was meant to hide.
-pub fn dominant_leak(steps: &[&str]) -> &str {
+pub fn dominant_leak<'a>(steps: &[&'a str]) -> &'a str {
 	steps
 		.iter()
 		.copied()

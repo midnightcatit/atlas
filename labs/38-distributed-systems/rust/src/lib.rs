@@ -123,13 +123,15 @@ impl Cluster {
 
 	pub fn set_down(&mut self, ids: &[u32]) {
 		for &id in ids {
-			self.down[self.index(id)] = true;
+			let i = self.index(id);
+			self.down[i] = true;
 		}
 	}
 
 	pub fn bring_up(&mut self, ids: &[u32]) {
 		for &id in ids {
-			self.down[self.index(id)] = false;
+			let i = self.index(id);
+			self.down[i] = false;
 		}
 	}
 
