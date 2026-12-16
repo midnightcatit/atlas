@@ -109,6 +109,7 @@ CodeRabbit reviews every pull request. Every comment is resolved before the PR m
 - **Release blockers first.** A finding that would ship a security hole, data loss, or a broken build or auth path is fixed before anything else.
 - **Delegated work is held to the same bar.** A subagent resolves its own CodeRabbit comments before it finishes, and the coordinator does not merge until they are resolved.
 - **Auto-pause is off** in `.coderabbit.yaml`, so a branch with many commits still gets reviewed. If a review is paused anyway, resume it with `@coderabbitai review` and carry on.
+- **Never wait for CodeRabbit quota.** On the free plan it reviews only a few times an hour, and it skips a repo under 10 stars entirely. Trigger it once. If it is rate-limited, paused, or skipping, do not wait and do not retry: the coordinator reviews the diff directly and the work proceeds. An unavailable review is not a gate, and a subagent that hits this reports it and finishes rather than sitting on it.
 
 ## Delegation
 
