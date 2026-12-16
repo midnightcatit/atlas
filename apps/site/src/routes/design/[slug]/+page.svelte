@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { allModules, designs } from '@m2m/curriculum';
+	import { allModules, designs, isTemplated } from '@m2m/curriculum';
 	import { FIGURES } from '$lib/components/figures';
 	import SystemMap from '$lib/components/diagram/SystemMap.svelte';
 	import type { PageData } from './$types';
@@ -8,6 +8,10 @@
 	const design = $derived(data.design);
 	const meta = $derived(data.meta);
 	const graph = $derived(design.graph ?? null);
+	// A pattern has no map of its own, so it renders the spine, the ladder and the
+	// anchors with no hero. Everything with a graph, and every pattern, uses the
+	// new template; the rest keep the older prose page.
+	const newTemplate = $derived(isTemplated(design));
 	const links = $derived(
 		design.modules
 			.map((id) => allModules.find((m) => m.id === id))
@@ -51,7 +55,7 @@
 	<meta name="description" content={design.lede} />
 </svelte:head>
 
-{#if graph}
+{#if newTemplate}
 	<article class="design" class:in-a-hurry={register === 'hurry'}>
 		<a class="crumb" href="/design">← System design</a>
 
@@ -82,9 +86,11 @@
 			</div>
 		</header>
 
-		<div class="hero">
-			<SystemMap {graph} />
-		</div>
+		{#if graph}
+			<div class="hero">
+				<SystemMap {graph} />
+			</div>
+		{/if}
 
 		<div class="spine">
 			{#each data.panels as panel, i (i)}

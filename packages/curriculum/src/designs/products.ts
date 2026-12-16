@@ -495,3 +495,17 @@ export const autocomplete: Design = {
 			'Every keystroke fires a request with no debounce or cancellation, so a fast typist floods the service and the suggestions lag behind the typing.',
 	},
 };
+
+/** Every product, in published order. The barrel concatenates products, components, patterns. */
+export const products: Design[] = [
+	rateLimiter,
+	newsFeed,
+	chat,
+	metricsPipeline,
+	paymentSystem,
+	search,
+	uniqueIdGenerator,
+	webCrawler,
+	notificationService,
+	autocomplete,
+];

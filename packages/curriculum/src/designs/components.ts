@@ -99,3 +99,6 @@ export const redis: Design = {
 			'A single hot key saturates one Redis shard, because a single thread serves that key, and the whole cluster slows for everyone who hits it.',
 	},
 };
+
+/** Every component, in published order. The barrel concatenates products, components, patterns. */
+export const components: Design[] = [redis];
