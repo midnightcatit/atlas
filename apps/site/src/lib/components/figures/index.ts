@@ -214,6 +214,13 @@ import RequirementsToDesign from './RequirementsToDesign.svelte';
 import MasterPipeline from './MasterPipeline.svelte';
 import PipelineTimeline from './PipelineTimeline.svelte';
 import LatencyBudget from './LatencyBudget.svelte';
+import DiskSchedulingFigure from './DiskSchedulingFigure.svelte';
+import SyscallCostFigure from './SyscallCostFigure.svelte';
+import StoreBufferFigure from './StoreBufferFigure.svelte';
+import LifetimeFigure from './LifetimeFigure.svelte';
+import HeaderTaxFigure from './HeaderTaxFigure.svelte';
+import BatchPollFigure from './BatchPollFigure.svelte';
+import ConstantFoldFigure from './ConstantFoldFigure.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -267,32 +274,39 @@ export const FIGURES: Record<string, Component> = {
 	'io-path': IoPathFigure,
 	dma: DmaSchematic,
 	'interrupt-vs-polling': InterruptVsPollingFigure,
+	'disk-scheduling': DiskSchedulingFigure,
 	// module 09
 	'process-address-space': ProcessAddressSpaceFigure,
 	'syscall-path': SyscallPathFigure,
 	'scheduler-timeline': SchedulerTimelineFigure,
 	'syscall-cost': SyscallCostChart,
+	'syscall-slowdown': SyscallCostFigure,
 	// module 10
 	'happens-before': HappensBeforeFigure,
 	'memory-ordering': MemoryOrderingFigure,
 	'atomic-cost': AtomicCostChart,
+	'store-buffer': StoreBufferFigure,
 	// module 11
 	'memory-lifetime': MemoryLifetimeFigure,
 	'ownership-move': OwnershipMoveFigure,
 	'ub-taxonomy': UbTaxonomyFigure,
+	'lifetime-arena': LifetimeFigure,
 	// module 12
 	'packet-encapsulation': PacketEncapsulationFigure,
 	'tcp-handshake': TcpHandshakeFigure,
 	'socket-lifecycle': SocketLifecycleFigure,
 	'network-latency': NetworkLatencyChart,
+	'header-tax': HeaderTaxFigure,
 	// module 13
 	'kernel-receive-path': KernelReceivePathFigure,
 	'copy-count': CopyCountChart,
 	'bypass-spectrum': BypassSpectrumFigure,
+	'batch-poll': BatchPollFigure,
 	// module 14
 	'compiler-pipeline': CompilerPipelineFigure,
 	'pass-effects': PassEffectsFigure,
 	linking: LinkingFigure,
+	'constant-fold': ConstantFoldFigure,
 	// module 15
 	'perf-workflow': PerfWorkflowFigure,
 	'stride-effects': StrideEffectsChart,
