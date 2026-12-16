@@ -60,6 +60,7 @@ import PerfWorkflowFigure from './PerfWorkflowFigure.svelte';
 import StrideEffectsChart from './StrideEffectsChart.svelte';
 import FalseSharingFigure from './FalseSharingFigure.svelte';
 import SimdSpeedupChart from './SimdSpeedupChart.svelte';
+import AmdahlFigure from './AmdahlFigure.svelte';
 import ClockSourcesFigure from './ClockSourcesFigure.svelte';
 import LatencyHistogram from './LatencyHistogram.svelte';
 import PercentileCurve from './PercentileCurve.svelte';
@@ -68,18 +69,22 @@ import RingBufferSchematic from './RingBufferSchematic.svelte';
 import SpscSequenceFigure from './SpscSequenceFigure.svelte';
 import FalseSharingSchematic from './FalseSharingSchematic.svelte';
 import ThroughputCompare from './ThroughputCompare.svelte';
+import SpscRingExplorer from './SpscRingExplorer.svelte';
 import NumaTopologyFigure from './NumaTopologyFigure.svelte';
 import FirstTouchFigure from './FirstTouchFigure.svelte';
 import NumaLatencyChart from './NumaLatencyChart.svelte';
 import MemoryPoolFigure from './MemoryPoolFigure.svelte';
+import FirstTouchPlacementFigure from './FirstTouchPlacementFigure.svelte';
 import AcceleratorTaxonomyFigure from './AcceleratorTaxonomyFigure.svelte';
 import FpgaPipelineFigure from './FpgaPipelineFigure.svelte';
 import BatchLatencyChart from './BatchLatencyChart.svelte';
 import DeviceTimeline from './DeviceTimeline.svelte';
+import BatchTradeoffFigure from './BatchTradeoffFigure.svelte';
 import TradingPathFigure from './TradingPathFigure.svelte';
 import FeedPipelineFigure from './FeedPipelineFigure.svelte';
 import StageBudgetChart from './StageBudgetChart.svelte';
 import SequenceGap from './SequenceGap.svelte';
+import SequencerExplorer from './SequencerExplorer.svelte';
 import DistributionTails from './DistributionTails.svelte';
 import RandomWalkPaths from './RandomWalkPaths.svelte';
 import MarkovChainFigure from './MarkovChainFigure.svelte';
@@ -88,7 +93,9 @@ import Ieee754Layout from './Ieee754Layout.svelte';
 import FloatGaps from './FloatGaps.svelte';
 import CancellationError from './CancellationError.svelte';
 import KahanError from './KahanError.svelte';
+import RootFinderFigure from './RootFinderFigure.svelte';
 import OrderBookLadder from './OrderBookLadder.svelte';
+import BookBuilderFigure from './BookBuilderFigure.svelte';
 import SpreadChart from './SpreadChart.svelte';
 import OrderBookFlow from './OrderBookFlow.svelte';
 import PriceImpact from './PriceImpact.svelte';
@@ -96,6 +103,7 @@ import MatchingEngineFlow from './MatchingEngineFlow.svelte';
 import FifoVsProrata from './FifoVsProrata.svelte';
 import TradeLifecycle from './TradeLifecycle.svelte';
 import ProtocolLatency from './ProtocolLatency.svelte';
+import CrossingTheBookFigure from './CrossingTheBookFigure.svelte';
 import BacktestLoop from './BacktestLoop.svelte';
 import EquityCurve from './EquityCurve.svelte';
 import LossDistribution from './LossDistribution.svelte';
@@ -214,6 +222,21 @@ import RequirementsToDesign from './RequirementsToDesign.svelte';
 import MasterPipeline from './MasterPipeline.svelte';
 import PipelineTimeline from './PipelineTimeline.svelte';
 import LatencyBudget from './LatencyBudget.svelte';
+import DiskSchedulingFigure from './DiskSchedulingFigure.svelte';
+import SyscallCostFigure from './SyscallCostFigure.svelte';
+import StoreBufferFigure from './StoreBufferFigure.svelte';
+import LifetimeFigure from './LifetimeFigure.svelte';
+import HeaderTaxFigure from './HeaderTaxFigure.svelte';
+import BatchPollFigure from './BatchPollFigure.svelte';
+import ConstantFoldFigure from './ConstantFoldFigure.svelte';
+
+/**
+ * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
+ * These are the real charts: hand-drawn SVG or layerchart, in the site palette.
+ * Mermaid stays for the occasional quick sketch; a figure here is the deliberate
+ * one, and the default. Add a new figure by dropping a component here and using
+ * its slug in the content.
+ */
 import BacktestCostSandbox from './BacktestCostSandbox.svelte';
 import ConstellationSandbox from './ConstellationSandbox.svelte';
 import FrameLatencySandbox from './FrameLatencySandbox.svelte';
@@ -223,13 +246,6 @@ import CellularRoundTripCurve from './CellularRoundTripCurve.svelte';
 import GnssAccuracySandbox from './GnssAccuracySandbox.svelte';
 import StructureGrowthCurve from './StructureGrowthCurve.svelte';
 
-/**
- * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
- * These are the real charts: hand-drawn SVG or layerchart, in the site palette.
- * Mermaid stays for the occasional quick sketch; a figure here is the deliberate
- * one, and the default. Add a new figure by dropping a component here and using
- * its slug in the content.
- */
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -275,37 +291,45 @@ export const FIGURES: Record<string, Component> = {
 	'io-path': IoPathFigure,
 	dma: DmaSchematic,
 	'interrupt-vs-polling': InterruptVsPollingFigure,
+	'disk-scheduling': DiskSchedulingFigure,
 	// module 09
 	'process-address-space': ProcessAddressSpaceFigure,
 	'syscall-path': SyscallPathFigure,
 	'scheduler-timeline': SchedulerTimelineFigure,
 	'syscall-cost': SyscallCostChart,
+	'syscall-slowdown': SyscallCostFigure,
 	// module 10
 	'happens-before': HappensBeforeFigure,
 	'memory-ordering': MemoryOrderingFigure,
 	'atomic-cost': AtomicCostChart,
+	'store-buffer': StoreBufferFigure,
 	// module 11
 	'memory-lifetime': MemoryLifetimeFigure,
 	'ownership-move': OwnershipMoveFigure,
 	'ub-taxonomy': UbTaxonomyFigure,
+	'lifetime-arena': LifetimeFigure,
 	// module 12
 	'packet-encapsulation': PacketEncapsulationFigure,
 	'tcp-handshake': TcpHandshakeFigure,
 	'socket-lifecycle': SocketLifecycleFigure,
 	'network-latency': NetworkLatencyChart,
+	'header-tax': HeaderTaxFigure,
 	// module 13
 	'kernel-receive-path': KernelReceivePathFigure,
 	'copy-count': CopyCountChart,
 	'bypass-spectrum': BypassSpectrumFigure,
+	'batch-poll': BatchPollFigure,
 	// module 14
 	'compiler-pipeline': CompilerPipelineFigure,
 	'pass-effects': PassEffectsFigure,
 	linking: LinkingFigure,
+	'constant-fold': ConstantFoldFigure,
 	// module 15
 	'perf-workflow': PerfWorkflowFigure,
 	'stride-effects': StrideEffectsChart,
 	'false-sharing': FalseSharingFigure,
 	'simd-speedup': SimdSpeedupChart,
+	'amdahl-speedup': AmdahlFigure,
 	// module 16
 	'clock-sources': ClockSourcesFigure,
 	'latency-histogram': LatencyHistogram,
@@ -316,21 +340,25 @@ export const FIGURES: Record<string, Component> = {
 	'ring-buffer': RingBufferSchematic,
 	'spsc-sequence': SpscSequenceFigure,
 	'throughput-compare': ThroughputCompare,
+	'spsc-ring-explorer': SpscRingExplorer,
 	// module 18
 	'numa-topology': NumaTopologyFigure,
 	'first-touch': FirstTouchFigure,
 	'numa-latency': NumaLatencyChart,
 	'memory-pool': MemoryPoolFigure,
+	'first-touch-placement': FirstTouchPlacementFigure,
 	// module 19
 	'accelerator-taxonomy': AcceleratorTaxonomyFigure,
 	'fpga-pipeline': FpgaPipelineFigure,
 	'batch-latency': BatchLatencyChart,
 	'device-timeline': DeviceTimeline,
+	'batch-tradeoff': BatchTradeoffFigure,
 	// module 20
 	'trading-path': TradingPathFigure,
 	'feed-pipeline': FeedPipelineFigure,
 	'stage-budget': StageBudgetChart,
 	'sequence-gap': SequenceGap,
+	'sequencer-gaps': SequencerExplorer,
 	// module 21
 	'distribution-tails': DistributionTails,
 	'random-walk-paths': RandomWalkPaths,
@@ -341,8 +369,10 @@ export const FIGURES: Record<string, Component> = {
 	'float-gaps': FloatGaps,
 	'cancellation-error': CancellationError,
 	'kahan-error': KahanError,
+	'root-finder-race': RootFinderFigure,
 	// module 23
 	'order-book-ladder': OrderBookLadder,
+	'book-builder': BookBuilderFigure,
 	'spread-chart': SpreadChart,
 	'order-book-flow': OrderBookFlow,
 	'price-impact': PriceImpact,
@@ -351,54 +381,47 @@ export const FIGURES: Record<string, Component> = {
 	'fifo-vs-prorata': FifoVsProrata,
 	'trade-lifecycle': TradeLifecycle,
 	'protocol-latency': ProtocolLatency,
+	'crossing-the-book': CrossingTheBookFigure,
 	// module 25
 	'backtest-loop': BacktestLoop,
 	'equity-curve': EquityCurve,
 	'loss-distribution': LossDistribution,
 	'risk-check-path': RiskCheckPath,
-	'backtest-cost': BacktestCostSandbox,
 	// module 26
 	'modulation-chain': ModulationChainFigure,
 	'sine-phase': SinePhaseFigure,
 	'qam-constellation': QamConstellationFigure,
 	'shannon-capacity': ShannonCapacityChart,
-	'constellation-sandbox': ConstellationSandbox,
 	// module 27
 	'ethernet-frame': EthernetFrameFigure,
 	'line-coding': LineCodingFigure,
 	'ethernet-speeds': EthernetSpeedsChart,
 	'ethernet-latency': EthernetLatencyChart,
-	'frame-latency-sandbox': FrameLatencySandbox,
 	// module 28
 	'csma-ca': CsmaCaFigure,
 	'wifi-timeline': WifiTimelineFigure,
 	'wifi-channels': WifiChannelsChart,
 	'wifi-contention': WifiContentionChart,
-	'wifi-backoff': WifiBackoff,
 	// module 29
 	'bluetooth-topology': BluetoothTopologyFigure,
 	'ble-connection-interval': BleConnectionIntervalFigure,
 	'ble-events': BleEventsChart,
 	'ble-phy-rates': BlePhyRatesChart,
-	'ble-interval-sandbox': BleIntervalSandbox,
 	// module 30
 	'ran-architecture': RanArchitectureFigure,
 	'handover': HandoverFigure,
 	'resource-grid': ResourceGridFigure,
 	'cellular-latency': CellularLatencyChart,
-	'cellular-round-trip': CellularRoundTripCurve,
 	// module 31
 	'gnss-segments': GnssSegmentsFigure,
 	'pseudorange-timing': PseudorangeTimingFigure,
 	'gps-trilateration': GpsTrilaterationFigure,
 	'gnss-accuracy': GnssAccuracyChart,
-	'gnss-accuracy-sandbox': GnssAccuracySandbox,
 	// module 32
 	'hash-table': HashTableFigure,
 	'tree-balance': TreeBalanceFigure,
 	'graph-search': GraphSearchFigure,
 	'structure-costs': StructureCostsChart,
-	'structure-growth': StructureGrowthCurve,
 	// module 33
 	'latency-vs-n': LatencyVsNChart,
 	'amortized-array': AmortizedArrayChart,
@@ -510,6 +533,7 @@ export const FIGURES: Record<string, Component> = {
 	'master-pipeline': MasterPipeline,
 	'pipeline-timeline': PipelineTimeline,
 	'latency-budget': LatencyBudget,
+
 };
 
 export function figureFor(slug: string): Component | null {
