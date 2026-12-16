@@ -214,6 +214,14 @@ import RequirementsToDesign from './RequirementsToDesign.svelte';
 import MasterPipeline from './MasterPipeline.svelte';
 import PipelineTimeline from './PipelineTimeline.svelte';
 import LatencyBudget from './LatencyBudget.svelte';
+import BacktestCostSandbox from './BacktestCostSandbox.svelte';
+import ConstellationSandbox from './ConstellationSandbox.svelte';
+import FrameLatencySandbox from './FrameLatencySandbox.svelte';
+import WifiBackoff from './WifiBackoff.svelte';
+import BleIntervalSandbox from './BleIntervalSandbox.svelte';
+import CellularRoundTripCurve from './CellularRoundTripCurve.svelte';
+import GnssAccuracySandbox from './GnssAccuracySandbox.svelte';
+import StructureGrowthCurve from './StructureGrowthCurve.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -348,41 +356,49 @@ export const FIGURES: Record<string, Component> = {
 	'equity-curve': EquityCurve,
 	'loss-distribution': LossDistribution,
 	'risk-check-path': RiskCheckPath,
+	'backtest-cost': BacktestCostSandbox,
 	// module 26
 	'modulation-chain': ModulationChainFigure,
 	'sine-phase': SinePhaseFigure,
 	'qam-constellation': QamConstellationFigure,
 	'shannon-capacity': ShannonCapacityChart,
+	'constellation-sandbox': ConstellationSandbox,
 	// module 27
 	'ethernet-frame': EthernetFrameFigure,
 	'line-coding': LineCodingFigure,
 	'ethernet-speeds': EthernetSpeedsChart,
 	'ethernet-latency': EthernetLatencyChart,
+	'frame-latency-sandbox': FrameLatencySandbox,
 	// module 28
 	'csma-ca': CsmaCaFigure,
 	'wifi-timeline': WifiTimelineFigure,
 	'wifi-channels': WifiChannelsChart,
 	'wifi-contention': WifiContentionChart,
+	'wifi-backoff': WifiBackoff,
 	// module 29
 	'bluetooth-topology': BluetoothTopologyFigure,
 	'ble-connection-interval': BleConnectionIntervalFigure,
 	'ble-events': BleEventsChart,
 	'ble-phy-rates': BlePhyRatesChart,
+	'ble-interval-sandbox': BleIntervalSandbox,
 	// module 30
 	'ran-architecture': RanArchitectureFigure,
 	'handover': HandoverFigure,
 	'resource-grid': ResourceGridFigure,
 	'cellular-latency': CellularLatencyChart,
+	'cellular-round-trip': CellularRoundTripCurve,
 	// module 31
 	'gnss-segments': GnssSegmentsFigure,
 	'pseudorange-timing': PseudorangeTimingFigure,
 	'gps-trilateration': GpsTrilaterationFigure,
 	'gnss-accuracy': GnssAccuracyChart,
+	'gnss-accuracy-sandbox': GnssAccuracySandbox,
 	// module 32
 	'hash-table': HashTableFigure,
 	'tree-balance': TreeBalanceFigure,
 	'graph-search': GraphSearchFigure,
 	'structure-costs': StructureCostsChart,
+	'structure-growth': StructureGrowthCurve,
 	// module 33
 	'latency-vs-n': LatencyVsNChart,
 	'amortized-array': AmortizedArrayChart,
