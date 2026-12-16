@@ -28,11 +28,23 @@ const rows: DesignRow[] = [
 		kind: 'product',
 		difficulty: 'entry',
 		components: ['redis'],
+		patterns: ['throttling'],
 		lede: 'a limiter',
 	}),
-	row({ slug: 'news-feed', kind: 'product', difficulty: 'mid', components: ['redis', 'kafka'] }),
-	row({ slug: 'redis', kind: 'component', difficulty: 'mid' }),
-	row({ slug: 'replication', kind: 'pattern', difficulty: 'senior', patterns: ['replication'] }),
+	row({
+		slug: 'news-feed',
+		kind: 'product',
+		difficulty: 'mid',
+		components: ['redis', 'kafka'],
+		patterns: ['fan-out'],
+	}),
+	row({ slug: 'redis', kind: 'component', difficulty: 'mid', patterns: ['caching'] }),
+	row({
+		slug: 'replication',
+		kind: 'pattern',
+		difficulty: 'senior',
+		patterns: ['replication', 'fan-out'],
+	}),
 ];
 
 function state(over: Partial<BrowseState>): BrowseState {
@@ -55,6 +67,13 @@ describe('applyFilters', () => {
 			'rate-limiter',
 		]);
 		expect(applyFilters(rows, state({ q: 'kafka' })).map((r) => r.slug)).toEqual(['news-feed']);
+	});
+
+	it('filters by the patterns a design applies', () => {
+		expect(applyFilters(rows, state({ patterns: ['fan-out'] })).map((r) => r.slug)).toEqual([
+			'news-feed',
+			'replication',
+		]);
 	});
 });
 
@@ -81,6 +100,19 @@ describe('facetValues', () => {
 	it('sorts the uses facet by count then name', () => {
 		const uses = facetValues(rows, emptyState(), 'uses').map((v) => v.value);
 		expect(uses).toEqual(['redis', 'kafka']);
+	});
+
+	it('counts the patterns facet against the other facets, not its own', () => {
+		const s = state({ kind: ['product'] });
+		const patterns = facetValues(rows, s, 'patterns');
+		expect(patterns.find((v) => v.value === 'fan-out')?.count).toBe(1);
+		expect(patterns.find((v) => v.value === 'throttling')?.count).toBe(1);
+		expect(patterns.find((v) => v.value === 'caching')?.count).toBe(0);
+	});
+
+	it('sorts the patterns facet by count then name', () => {
+		const patterns = facetValues(rows, emptyState(), 'patterns').map((v) => v.value);
+		expect(patterns).toEqual(['fan-out', 'caching', 'replication', 'throttling']);
 	});
 });
 
@@ -116,6 +148,7 @@ describe('parseState and buildQuery', () => {
 			domain: ['Storage and files'],
 			difficulty: ['senior'],
 			uses: ['redis'],
+			patterns: ['fan-out'],
 			q: 'cache',
 			item: 'redis',
 			mode: 'detail',
@@ -128,6 +161,14 @@ describe('parseState and buildQuery', () => {
 		const s = parseState(new URLSearchParams('kind=component&kind=pattern&uses=redis,kafka'));
 		expect(s.kind).toEqual(['component', 'pattern']);
 		expect(s.uses).toEqual(['redis', 'kafka']);
+	});
+
+	it('reads the patterns param the same way as uses', () => {
+		expect(parseState(new URLSearchParams('patterns=fan-out,caching')).patterns).toEqual([
+			'fan-out',
+			'caching',
+		]);
+		expect(buildQuery(state({ patterns: ['fan-out'] }))).toBe('patterns=fan-out');
 	});
 
 	it('infers detail when an item is present and mode is absent', () => {
