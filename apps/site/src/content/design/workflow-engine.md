@@ -1,0 +1,62 @@
+---
+title: How a durable workflow engine works
+last_reviewed: 2026-12-16
+references:
+  - Temporal documentation, docs.temporal.io
+  - AWS Step Functions documentation, docs.aws.amazon.com
+  - Chris Richardson, Microservices Patterns, Manning, 2018
+---
+
+A durable workflow engine runs a long, multi-step process as ordinary code and records every step, so a crash resumes the process instead of restarting it. An order that ships in three days, a payment that settles, a signup that waits for a human, all read as a sequence.
+
+:::plain[In plain terms]
+A workflow engine runs a long process step by step and writes down each step. If the machine dies, it reads its notes and carries on from where it stopped, instead of starting the whole process again.
+:::
+
+## Requirements
+
+### Above the line
+
+- Run a multi-step process as code.
+- Survive a crash and resume.
+- Retry a failed step.
+
+### Below the line
+
+- Record every decision and event.
+- Keep the code deterministic for replay.
+- Wait for a timer or a signal.
+
+## Core entities
+
+- **Workflow:** the process, written as code.
+- **History:** the append-only record of decisions and events.
+- **Activity:** a side effect, run with retry.
+- **Signal:** an external event sent into a workflow.
+- **Timer:** a durable wait, not a sleep in memory.
+
+## API
+
+The workflow is normal code; the engine records what it does. Side effects are activities.
+
+```text
+charge = activity(chargeCard, { id })
+await sleep(3 * days)
+if (signal("cancelled")) refund(charge)
+```
+
+## High-level design
+
+1. The client starts a workflow with an input.
+2. The engine records the start event.
+3. The workflow function runs and calls an activity.
+4. The engine records the activity result.
+5. After a crash it replays the history and continues at the next step.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+The history is the design: it is the durable record that lets the engine replay the function to the exact point it reached, so the workflow is ordinary code and not a hand-written state machine. Determinism is the price: no random, no direct clock, no direct network call in the workflow body, or the replay takes a different branch, so all of that lives in an activity. Each activity must be idempotent, because it is retried. And the history is retained, so a looping workflow grows it without bound, which is why a long loop goes in a child workflow with a fresh history.
