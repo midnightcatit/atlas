@@ -52,8 +52,8 @@ The search returns available room types. The reservation holds the range; a chec
 
 1. Availability is stored as a count per room type per date, indexed for search.
 2. A search reads the counts for the requested range and returns what is free.
-3. A reservation takes a lock on the room type for the range.
-4. If every night is free, the counts are decremented and a hold is returned.
+3. A reservation locks the room type for the range and checks room-level availability, so one room must be free for every night of the stay, not each night counted on its own.
+4. If a room is free across the whole range, it is held and the nightly counts are decremented.
 5. Checkout confirms the booking; an expiry or cancellation restores the counts.
 
 ## Deep dives

@@ -54,7 +54,7 @@ Ingest is a stream of small writes; a histogram records a counter per latency bu
 
 1. Agents on each host push samples, or the collector scrapes an endpoint on a timer.
 2. Samples land in a distributed log partitioned by series, which absorbs the burst.
-3. A [[stream processing]] consumes the log, applies rollups, and writes chunks to a time-series database.
+3. A [[stream processing]] job consumes the log, applies rollups, and writes chunks to a time-series database.
 4. Recent chunks stay hot; older chunks are compacted into coarser rollups.
 5. A query service fans out to the shards holding the range, merges, and evaluates the expression.
 

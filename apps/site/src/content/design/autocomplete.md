@@ -44,7 +44,7 @@ GET /v1/suggest?q=distr&limit=5
 { "suggestions": [ { "text": "distributed systems", "score": 0.42 } ] }
 ```
 
-The client debounces keystrokes and cancels an in-flight request when a new key arrives, so the server only answers the latest prefix.
+The client debounces keystrokes, cancels an in-flight request when a new key arrives, and discards a response that arrives for a stale prefix, so the box shows the latest suggestion set.
 
 ## High-level design
 

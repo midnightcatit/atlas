@@ -49,9 +49,9 @@ The event write updates the sketch for the current window. The read returns the 
 ## High-level design
 
 1. Events are partitioned across the stream by item.
-2. Each shard keeps a local sketch, updated per event.
-3. A merge step combines the sketches into a global one.
-4. The top-K are extracted from the merged sketch.
+2. Each shard keeps a local sketch and a candidate list of likely heavy hitters, updated per event.
+3. A merge step combines the shard sketches and merges the candidate lists.
+4. The top-K are taken from the merged candidates, with counts read from the merged sketch.
 5. The list is published for the current window.
 
 ## Deep dives
@@ -60,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The sketch is the design. A count-min sketch gives an approximate count per item in fixed memory, and a heap or a candidate list keeps the likely heavy hitters, so the top-K are found without storing every item. Merging sketches is cheap and associative, so shards combine into a global view. The failure that bites is a hash collision that inflates a rare item into the top-K, so the structure is sized to keep the error small relative to the counts, and the reported count is treated as an upper bound. Where an exact answer is required for a small candidate set, the candidates are counted exactly in a second pass over the events, which is the standard two-pass refinement.
+The sketch is the design. A count-min sketch gives an approximate count per item in fixed memory, and a heap or a candidate list keeps the likely heavy hitters, so the top-K are found without storing every item. Merging sketches is cheap and associative, so shards combine into one view. The failure that bites is a hash collision that inflates a rare item into the top-K, so the structure is sized to keep the error small relative to the counts. Where an exact answer is required for a small candidate set, the candidates are counted exactly in a second pass over the events the window still retains, which is the standard two-pass refinement.

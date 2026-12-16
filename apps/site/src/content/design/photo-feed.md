@@ -13,7 +13,7 @@ references:
 A photo feed lets people upload photos and serves a fresh, ranked feed to a huge read-heavy audience. It is a news feed with one addition that changes the whole cost: each item is a large binary, so photos live in an object store and a CDN, never in the feed database. The feed holds references, and the bytes are delivered from the edge.
 
 :::plain[In plain terms]
-People post photos, and everyone they follow sees them in a scrolling feed. The photos themselves are big, so they sit in cheap storage and are served from servers near the reader. The feed is a small list of photo ids, ranked, that the app turns into pictures by fetching them from the edge.
+People post photos, and their followers see them in a scrolling feed. The photos themselves are big, so they sit in cheap storage and are served from servers near the reader. The feed is a small list of photo ids, ranked, that the app turns into pictures by fetching them from the edge.
 :::
 
 ## Requirements

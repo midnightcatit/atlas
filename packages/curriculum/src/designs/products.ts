@@ -121,7 +121,7 @@ export const keyValueStore: Design = {
 			'A key-value store is a distributed map from a key to an opaque value.',
 			'Keys are spread across nodes by consistent hashing, so adding a node moves only a slice.',
 			'Each key is replicated to a few nodes, and the caller picks how many must agree for a read or a write.',
-			'When R + W > N, a read sees the latest write; lowering W trades consistency for write availability.',
+			'When R + W > N, a read meets at least one replica that saw the latest acknowledged write, and a version rule picks it; lowering W trades freshness for write availability.',
 			'Conflicts from concurrent writes are resolved by a version rule, and replicas are repaired in the background.',
 		],
 		productionFailure:
@@ -162,7 +162,7 @@ export const uniqueIdGenerator: Design = {
 		],
 	},
 	levels: [
-		{ rung: 'know', seniority: 'mid', text: 'Generate ids that are unique across nodes without a central round trip, so an id is cheap and always available.' },
+		{ rung: 'know', seniority: 'mid', text: 'Generate ids that are unique across nodes with no central round trip, so an id is cheap; only a clock rollback pauses minting.' },
 		{
 			rung: 'deeper',
 			seniority: 'senior',
@@ -227,7 +227,7 @@ export const distributedCache: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'Stop a stampede when a hot key expires, split or replicate a hot key, and pick invalidation over update so a race does not leave a stale value.',
+			text: 'Stop a stampede when a hot key expires, split or replicate a hot key, and on a write delete the key rather than update it, giving a refill a version so a reader that loaded the old value cannot restore it.',
 		},
 	],
 	anchors: {
@@ -538,7 +538,7 @@ export const notificationService: Design = {
 		explainInFive: [
 			'A notification service turns one event into messages over push, email, SMS, and in-app.',
 			'It fans out to the channels for each recipient and hands each message to the provider that owns that channel.',
-			'Delivery is at-least-once, so every message carries an id and the receiver dedupes.',
+			'Delivery is at-least-once, so a message carries an id and a confirmed send is deduped; a send whose outcome is unknown is retried, so an email can still arrive twice.',
 			'Provider errors are retried with backoff, and a message that keeps failing goes to a dead-letter queue.',
 			'The hard part is delivery over channels you do not control, not the fan-out.',
 		],
@@ -573,6 +573,7 @@ export const chat: Design = {
 			{ from: 'gateway', to: 'msg', label: 'store(conv, body)', kind: 'write' },
 			{ from: 'msg', to: 'store', label: 'append seq', kind: 'write' },
 			{ from: 'msg', to: 'fanout', label: 'publish to members', kind: 'async' },
+			{ from: 'fanout', to: 'gateway', label: 'deliver to each member', kind: 'async' },
 			{ from: 'gateway', to: 'receiver', label: 'deliver + ack', kind: 'request' },
 			{ from: 'gateway', to: 'presence', label: 'presence update', kind: 'write' },
 		],
@@ -681,11 +682,14 @@ export const photoFeed: Design = {
 			{ id: 'media', label: 'Media store', role: 'store', partition: 2, note: 'Originals and derivatives', design: 'object-store-component' },
 			{ id: 'cdn', label: 'CDN', role: 'cache', partition: 3, note: 'Serves photos near the reader', design: 'cdn' },
 			{ id: 'feed', label: 'Feed service', role: 'service', partition: 2, note: 'Returns post ids' },
+			{ id: 'fanout', label: 'Fan-out worker', role: 'service', partition: 2, note: 'Writes a post ref to follower feeds' },
 			{ id: 'timeline', label: 'Timeline store', role: 'cache', partition: 4, note: 'Ranked post ids', design: 'redis' },
 		],
 		edges: [
 			{ from: 'client', to: 'upload', label: 'POST /v1/photos', kind: 'write' },
 			{ from: 'upload', to: 'media', label: 'store original', kind: 'write' },
+			{ from: 'upload', to: 'fanout', label: 'enqueue resize + fan-out', kind: 'async' },
+			{ from: 'fanout', to: 'timeline', label: 'insert post ref', kind: 'write' },
 			{ from: 'client', to: 'feed', label: 'GET /v1/feed', kind: 'request' },
 			{ from: 'feed', to: 'timeline', label: 'ranked ids', kind: 'read' },
 			{ from: 'feed', to: 'client', label: 'items + photo_url', kind: 'response' },
@@ -755,7 +759,7 @@ export const activityFeed: Design = {
 		{
 			rung: 'deeper',
 			seniority: 'senior',
-			text: 'Feed both the feed and the leaderboard from one event stream, so the feed and the totals cannot disagree about what happened.',
+			text: 'Feed both the feed and the leaderboard from one event stream, so both views derive from the same facts and only their freshness differs.',
 		},
 		{
 			rung: 'production',
@@ -799,8 +803,8 @@ export const distributedCounter: Design = {
 		],
 		edges: [
 			{ from: 'client', to: 'svc', label: 'POST /counters/{id}/incr', kind: 'write' },
-			{ from: 'svc', to: 'shards', label: 'INCR shard', kind: 'write' },
-			{ from: 'svc', to: 'log', label: 'append delta', kind: 'async' },
+			{ from: 'svc', to: 'log', label: 'append delta (durable first)', kind: 'write' },
+			{ from: 'log', to: 'shards', label: 'apply to shard', kind: 'async' },
 			{ from: 'client', to: 'svc', label: 'GET /counters/{id}', kind: 'read' },
 			{ from: 'shards', to: 'svc', label: 'sum shards', kind: 'read' },
 			{ from: 'svc', to: 'client', label: 'total', kind: 'response' },
@@ -865,6 +869,7 @@ export const autocomplete: Design = {
 			{ from: 'svc', to: 'client', label: 'suggestions', kind: 'response' },
 			{ from: 'client', to: 'log', label: 'accepted query', kind: 'async' },
 			{ from: 'log', to: 'index', label: 'rebuild scores', kind: 'async' },
+			{ from: 'index', to: 'trie', label: 'publish new snapshot', kind: 'async' },
 		],
 	},
 	levels: [
@@ -994,7 +999,7 @@ export const postSearch: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'Shard the index, keep a replica per shard, and treat the index as rebuildable so a replay of the log repairs any drift.',
+			text: 'Shard the index, keep a replica per shard, and rebuild from a post-store snapshot plus the log tail, so drift is repairable without a full replay.',
 		},
 	],
 	anchors: {
@@ -1003,7 +1008,7 @@ export const postSearch: Design = {
 		explainInFive: [
 			'Post search indexes a live stream of posts and searches them with filters and ranking.',
 			'The post store is the write model and the search index is the read model, kept in sync by events.',
-			'Each post change is published to a log, and an indexer writes the document.',
+			'Each post change is published to a log, and an indexer applies the write, update, or delete to the document.',
 			'The index is sharded and replicated, and it can be rebuilt by replaying the log.',
 			'The hard part is dual-writing, which the log-fed index avoids.',
 		],
@@ -1780,15 +1785,15 @@ export const flashSale: Design = {
 		nodes: [
 			{ id: 'buyer', label: 'Buyer', role: 'client', partition: 0, note: 'Clicks at the on-sale moment' },
 			{ id: 'gate', label: 'Sale gate', role: 'service', partition: 1, responsibilities: ['Admit the crowd', 'Return sold out fast', 'Shed the excess'] },
-			{ id: 'stock', label: 'Stock counter', role: 'cache', partition: 2, note: 'In-memory count', design: 'redis' },
+			{ id: 'stock', label: 'Stock counter', role: 'cache', partition: 2, note: 'Check-and-decrement and create the claim in one atomic step', design: 'redis' },
 			{ id: 'orders', label: 'Order store', role: 'store', partition: 3, note: 'Winners only', design: 'relational-database' },
-			{ id: 'model', label: 'sale -> remaining stock', role: 'store', annotation: true, beside: 'stock' },
+			{ id: 'model', label: 'sale -> remaining stock', role: 'store', annotation: true, beside: 'stock', note: 'the claim carries an expiry' },
 		],
 		edges: [
 			{ from: 'buyer', to: 'gate', label: 'POST /sales/{id}/reserve', kind: 'request' },
-			{ from: 'gate', to: 'stock', label: 'check-and-decrement', kind: 'write' },
+			{ from: 'gate', to: 'stock', label: 'claim unit (atomic)', kind: 'write' },
 			{ from: 'stock', to: 'gate', label: 'unit or sold out', kind: 'response' },
-			{ from: 'gate', to: 'orders', label: 'write reservation', kind: 'write' },
+			{ from: 'gate', to: 'orders', label: 'record claim', kind: 'write' },
 			{ from: 'gate', to: 'buyer', label: '200 reservation or 409', kind: 'response' },
 		],
 	},
@@ -1895,14 +1900,14 @@ export const hotelBooking: Design = {
 			{ id: 'search', label: 'Search service', role: 'service', partition: 1, responsibilities: ['Read availability', 'Rank results'] },
 			{ id: 'avail', label: 'Availability store', role: 'store', partition: 2, note: 'Counts per date', design: 'relational-database' },
 			{ id: 'reserve', label: 'Reservation service', role: 'service', partition: 3, note: 'Locks the range' },
-			{ id: 'lock', label: 'Range lock', role: 'service', partition: 4, note: 'One holder per range', design: 'distributed-lock' },
-			{ id: 'model', label: 'room_type -> count[date]', role: 'store', annotation: true, beside: 'avail' },
+			{ id: 'lock', label: 'Room-type lock', role: 'service', partition: 4, note: 'One holder per room type, so overlapping ranges serialize', design: 'distributed-lock' },
+			{ id: 'model', label: 'room_type -> room[date]', role: 'store', annotation: true, beside: 'avail', note: 'a room must be free for the whole stay' },
 		],
 		edges: [
 			{ from: 'guest', to: 'search', label: 'GET /v1/hotels?from=&to=', kind: 'request' },
 			{ from: 'search', to: 'avail', label: 'read counts', kind: 'read' },
 			{ from: 'guest', to: 'reserve', label: 'POST /v1/reservations', kind: 'request' },
-			{ from: 'reserve', to: 'lock', label: 'lock the range', kind: 'write' },
+			{ from: 'reserve', to: 'lock', label: 'lock the room type', kind: 'write' },
 			{ from: 'reserve', to: 'avail', label: 'decrement nights', kind: 'write' },
 			{ from: 'reserve', to: 'guest', label: '201 reservation', kind: 'response' },
 		],
@@ -2125,7 +2130,7 @@ export const adClickAggregator: Design = {
 		nodes: [
 			{ id: 'ad', label: 'Ad server', role: 'client', partition: 0, note: 'Emits a click' },
 			{ id: 'collector', label: 'Collector', role: 'service', partition: 1, responsibilities: ['Dedupe by the client event id', 'Append to the stream'] },
-			{ id: 'log', label: 'Click stream', role: 'queue', partition: 2, note: 'Keyed by ad id', design: 'distributed-log' },
+			{ id: 'log', label: 'Click stream', role: 'queue', partition: 2, note: 'Keyed by ad id and bucket', design: 'distributed-log' },
 			{ id: 'count', label: 'Window counter', role: 'service', partition: 3, note: 'Dedupe by event id', design: 'stream-processor' },
 			{ id: 'wh', label: 'Reporting store', role: 'store', partition: 4, note: 'Counts per window', design: 'olap-warehouse' },
 			{ id: 'raw', label: 'Raw event archive', role: 'store', partition: 4, note: 'Replayable truth', design: 'object-store-component' },
@@ -2308,7 +2313,8 @@ export const jobScheduler: Design = {
 		edges: [
 			{ from: 'defs', to: 'timer', label: 'register schedule', kind: 'write' },
 			{ from: 'timer', to: 'lock', label: 'claim the firing', kind: 'write' },
-			{ from: 'timer', to: 'dispatch', label: 'enqueue run', kind: 'write' },
+			{ from: 'timer', to: 'runs', label: 'create run record', kind: 'write' },
+			{ from: 'runs', to: 'dispatch', label: 'dispatch pending runs', kind: 'async' },
 			{ from: 'dispatch', to: 'workers', label: 'deliver run', kind: 'async' },
 			{ from: 'workers', to: 'runs', label: 'report result', kind: 'write' },
 			{ from: 'runs', to: 'timer', label: 'retry dead run', kind: 'async' },

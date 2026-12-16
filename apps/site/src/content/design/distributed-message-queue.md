@@ -39,7 +39,7 @@ Below the line: exactly-once delivery, transactions across partitions, and a sch
 ```text
 produce(topic, key, value) -> offset
 consume(topic, partition, offset) -> record
-commit(group, partition, offset)
+commit(group, topic, partition, offset)
 ```
 
 ```text
@@ -64,4 +64,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The log is the design: an append-only file per partition, segmented, with an index from offset to byte position, so a read is a seek and a scan. Order is cheap within a partition and impossible across them, so the partition key is chosen to match the ordering the consumer needs. Replication gives durability, and the acknowledgment setting trades latency against the chance of losing a write. The failure that bites is the consumer that processes a batch and then dies before committing its offset: on restart it reprocesses, so the consumer must be [[idempotent]]. A consumer that stops committing altogether makes the log grow without bound, so retention is set and monitored.
+The log is the design: an append-only, segmented file per partition, with an index from offset to byte position, so a read is a seek. Order is cheap within a partition and impossible across them, so the key is chosen to match the ordering the consumer needs. Replication gives durability, and the acknowledgment setting trades latency against the chance of a lost write. The failure that bites is the consumer that dies after processing a batch but before committing its offset: on restart it reprocesses, so the consumer must be [[idempotent]]. A consumer that stops committing falls behind, and retention removes old records, so its offset can slip past the oldest retained one and the group must reset to resume.

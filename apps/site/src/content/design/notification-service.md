@@ -47,7 +47,7 @@ POST https://fcm.googleapis.com/v1/projects/{id}/messages:send
 { "message": { "token": "...", "notification": { "title": "Ride arrived" }, "data": { "event_id": "e_7f2" } } }
 ```
 
-The inbound call is an event; the outbound calls are to APNs, FCM, Twilio, and an email provider. The gateway dedupes by `(event_id, channel, recipient)` before it sends, so a retry after a timeout is dropped; where the provider supports a collapse key, the same id collapses duplicates there too, and the app dedupes the event id it receives.
+The inbound call is an event; the outbound calls are to APNs, FCM, Twilio, and an email provider. The gateway dedupes by `(event_id, channel, recipient)` after a confirmed send, so a retry of a confirmed send is dropped; a timeout with no confirmation is retried, which can duplicate, so the receiver dedupes the event id it gets.
 
 ## High-level design
 

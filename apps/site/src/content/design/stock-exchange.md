@@ -51,7 +51,7 @@ Orders enter through a gateway, are sequenced, and are applied by the engine in 
 1. Orders arrive at gateways and are stamped with a sequence number.
 2. A sequencer puts them in one total order and writes them to a log.
 3. The matching engine applies the log in order, updating the order book.
-4. Trades are written back to the log and published to the market data feed, which tracks its own offset so each trade is published once.
+4. Trades are written back to the log; the market data feed publishes each trade and records its offset in the same step, so a crash resumes without republishing.
 5. On restart, the engine replays the log to rebuild the exact book, and the feed resumes from its last published offset rather than republishing.
 
 ## Deep dives

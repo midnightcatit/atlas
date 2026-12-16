@@ -20,7 +20,7 @@ A key-value store is a giant dictionary: give it a key, get back a value. One ma
 
 - `get(key)` and `put(key, value)` with single-digit-millisecond latency.
 - Scale horizontally, so adding a node adds capacity without a full reshuffle.
-- Survive a node loss without losing data or refusing writes.
+- Survive a node loss without losing data, and keep accepting writes while the number of available replicas stays at or above the write quorum `W`.
 - Tunable consistency: let the caller trade read speed against freshness.
 - Values are opaque; the store does not query inside them.
 
@@ -42,8 +42,8 @@ get(key) -> value
 ```
 
 ```text
-get(key, consistency=QUORUM)   # R replicas must agree
-put(key, value, consistency=QUORUM)  # W replicas must ack
+get(key, consistency=QUORUM)   # collect R responses, then pick the newest version
+put(key, value, consistency=QUORUM)  # wait for W acks
 ```
 
 The caller sets `R` and `W`. When `R + W > N`, a read touches at least one replica that saw the latest write, but it still needs a version to tell which value is newest, so every write carries a version and concurrent versions are reconciled by a rule.

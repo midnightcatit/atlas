@@ -53,7 +53,7 @@ The candidate read returns a stack. The swipe write records the decision and rep
 2. It filters out anyone the user already swiped, using the swipe store.
 3. It ranks the remainder and returns a stack.
 4. A swipe is written to the swipe store, keyed by the pair so a retry is idempotent.
-5. The write checks the reverse swipe; if it is a like, a match is created.
+5. A match is created only when this swipe is a like and the reverse swipe is also a like; a pass overwrites any earlier like from the same user.
 
 ## Deep dives
 

@@ -10,7 +10,7 @@ references:
   - Cloudflare, "What is a URL shortener", Learning Center, 2024
 ---
 
-A URL shortener maps a long address to a short code and redirects the reader fast. It looks trivial, and one number makes it hard: reads outnumber writes by thousands to one, so the redirect is on the hottest path in the system. The whole design is a key-value lookup that must answer in single-digit milliseconds, at the edge, for the entire internet's traffic.
+A URL shortener maps a long address to a short code and redirects the reader fast. It looks trivial, and one number makes it hard: reads outnumber writes by thousands to one, so the redirect is on the hottest path in the system. The whole design is a key-value lookup that answers in single-digit milliseconds at the edge, where the redirect traffic lands.
 
 :::plain[In plain terms]
 You paste a long link, get a short one, and anyone who opens the short one is sent to the long one. Almost all the traffic is the redirect, so the design is a fast lookup from code to url, cached everywhere, with a tiny write path that mints new codes without collisions.
@@ -53,7 +53,7 @@ HTTP/1.1 302 Found
 Location: https://example.com/a/very/long/path?with=params
 ```
 
-The write returns the code; the read is the redirect. A `302` is used, not a `301`, so the click still reaches the service and can be counted.
+The write returns the code; the read is the redirect. A `302` is used, not a `301`, and the response carries `Cache-Control: no-store`, so the click reaches the service and can be counted.
 
 ## High-level design
 
@@ -69,4 +69,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The code has two jobs: unique and unguessable. A counter minted by an id service gives uniqueness and short codes, but sequential codes are guessable, so the counter is scrambled or the codes are random with a collision check. The read is served from a cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. A long ttl keeps the hit fast, so disabling a link deletes its cached entry too, and expiry is enforced on read. The failure that bites is a hot link, one code taking a flood of traffic, which is why the cache sits in front and the mapping is replicated.
+The code has two jobs: unique and unguessable. A counter minted by an id service gives short codes, but sequential codes are guessable, so the counter is scrambled or the codes are random. The read is served from a cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. A long ttl keeps the hit fast, so disabling a link deletes its cached entry, and a refill carries the mapping's version, so one that read the enabled mapping is rejected. The failure that bites is a hot link, one code taking a flood of traffic, so the cache sits in front and the mapping is replicated.

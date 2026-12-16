@@ -52,7 +52,7 @@ The write carries the metrics; the feed and the leaderboards are reads over them
 1. The client posts an activity.
 2. The service writes it and publishes an `activity.created` event to a distributed log.
 3. A fan-out worker adds a reference to each follower's feed.
-4. A [[stream processing]] consumes the same log and updates the leaderboard aggregates.
+4. A [[stream processing]] job consumes the same log and updates the leaderboard aggregates.
 5. A feed read merges the materialized feed with a ranked slice; a leaderboard read reads the aggregate.
 
 ## Deep dives

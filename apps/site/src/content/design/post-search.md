@@ -48,8 +48,8 @@ The query carries text and filters. The index returns ids, scores, and the displ
 ## High-level design
 
 1. A post is written to the primary store, and an outbox event in the same transaction.
-2. A relay publishes the outbox event to a distributed log as a `post.created` event.
-3. An indexer consumes the log and writes a document to the [[search index]].
+2. A relay publishes the outbox event to a distributed log as a `post.created`, `post.updated`, or `post.deleted` event.
+3. An indexer consumes the log and writes, updates, or removes the document in the [[search index]].
 4. The index is sharded by post id, so writes spread and reads fan out.
 5. A query parses, routes to shards, merges, ranks, and returns ids.
 

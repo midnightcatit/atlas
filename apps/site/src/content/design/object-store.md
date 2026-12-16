@@ -49,7 +49,7 @@ ETag: "9b2cf0..."
 Content-Length: 10485760
 ```
 
-The `PUT` is idempotent by key: writing the same key twice leaves one object. The `GET` streams bytes and an ETag, which a client uses to cache and to check for a change.
+The `PUT` is idempotent by key: sending the same bytes again leaves the same one object under that key, while a different body replaces it. The `GET` streams bytes and an ETag, which a client uses to cache and to check for a change.
 
 ## High-level design
 
@@ -65,4 +65,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can be its own [[key-value store]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader either sees the old object or the new one. The failure that bites is a partial upload that leaves orphaned chunks and no metadata record, so uploads are made durable in a staging area and committed by the metadata write, and a garbage collector reclaims unreferenced chunks.
+The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can be its own [[key-value store]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader either sees the old object or the new one. The failure that bites is a partial upload that leaves orphaned chunks and no metadata record, so uploads stage durably and commit by the metadata write, and a collector reclaims unreferenced chunks only after a grace period longer than any in-flight read.

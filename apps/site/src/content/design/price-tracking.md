@@ -24,14 +24,14 @@ You ask a site to tell you when an item gets cheaper. The system checks the prod
 - Scale to millions of tracked products.
 - Keep price history so a chart can be drawn.
 
-Below the line: multiple retailers for one product, target prices, and alerts on any change. The crawl is the cost, so the design optimizes fetching and comparison. A price seen a few minutes late is fine; a missed drop is not.
+Below the line: multiple retailers for one product and alerts on any change. The crawl is the cost, so the design optimizes fetching and comparison. A price seen a few minutes late is fine; a dip that lasts between two fetches can be missed, and the fetch interval bounds that.
 
 ## Core entities
 
 - **Product:** a tracked page, identified by url and retailer.
 - **Price point:** a `(time, price)` sample, the history.
-- **Watcher:** a user subscribed to a product with a threshold.
-- **Alert:** a notification sent when the price crosses a threshold.
+- **Watcher:** a user subscribed to a product with a target price.
+- **Alert:** a notification sent when the price drops to or below a watcher's target.
 
 ## API
 
@@ -44,15 +44,15 @@ GET  /v1/products/{id}/history
 { "points": [ { "ts": "...", "price": 219.00 }, { "ts": "...", "price": 189.00 } ] }
 ```
 
-The track call registers a product and a threshold. The history read returns the price series for a chart.
+The track call registers a product and a target price. The history read returns the price series for a chart.
 
 ## High-level design
 
 1. Tracked urls enter a scheduling queue with a per-retailer rate limit.
 2. Fetchers pull each page politely and store the html in an [[object storage]].
 3. An extractor parses the price and appends a price point.
-4. A comparison checks the new price against the last and the watchers' thresholds.
-5. A drop fans out an alert to each watcher through a [[message queue]].
+4. A comparison checks the new price against the last and each watcher's target.
+5. A price at or below a watcher's target fans out an alert to that watcher through a [[message queue]].
 
 ## Deep dives
 

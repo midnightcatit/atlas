@@ -49,7 +49,7 @@ The read returns stories, not articles. A story carries the count of sources tha
 
 1. Ingest workers pull each source's feed and fetch new articles.
 2. Articles are stored and published to a distributed log.
-3. A [[stream processing]] extracts features and clusters articles into stories.
+3. A [[stream processing]] job extracts features and clusters articles into stories.
 4. Stories are indexed in a [[search index]] for topic and text queries.
 5. A read ranks stories for the reader by topic match and recency.
 

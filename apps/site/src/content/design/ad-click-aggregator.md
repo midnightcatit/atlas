@@ -49,9 +49,9 @@ The click write appends to the stream. The client supplies `event_id`, so a retr
 
 ## High-level design
 
-1. A click is written to a distributed log keyed by ad id, so an ad's clicks stay ordered.
-2. A [[stream processing]] consumes the log and counts clicks per window.
-3. Counts are written to an [[data warehouse]] for fast reporting.
+1. A click is written to a distributed log keyed by ad id and a bucket, so a hot ad spreads across partitions and its per-bucket counts merge later.
+2. A [[stream processing]] job consumes the log and counts clicks per window.
+3. Counts are written to a [[data warehouse]] for fast reporting.
 4. The raw events are stored too, so a count can be recomputed.
 5. Billing reads the settled aggregates after the window closes.
 
@@ -61,4 +61,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design keeps the raw stream as the truth and the counts as a derived view, so a logic change is a replay, not a correction. Clicks carry an id, and the counter dedupes by it, because a retry must not bill twice; this is [[exactly-once]], solved by an idempotent count over an event id. Late clicks are the hard part: an event can arrive after its window closed, so the window holds a grace period and a late event updates it, and the watermark that decides when a window is final is set generously. The failure that bites is a skewed ad, one ad taking a large share of clicks, so the stream is keyed to spread hot ads.
+The raw stream is the truth and the counts are a derived view, so a logic change is a replay, not a correction. Clicks carry an id, and the counter dedupes by it, because a retry must not bill twice; this is [[exactly-once]], an idempotent count over an event id. Late clicks are the hard part: an event can arrive after its window closed, so the window holds a grace period and a late event updates it, and a click later than the grace period is a billing adjustment against the settled window. The failure that bites is a skewed ad, one ad taking a large share of clicks, so the stream is keyed to spread hot ads.

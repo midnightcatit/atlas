@@ -24,7 +24,7 @@ You put a file in a folder and it appears on all your devices. If you edit it on
 - Deduplicate identical content, so storage is not wasted.
 - Never lose an edit, even when devices are offline for days.
 
-Below the line: sharing, permissions, and a web UI. Files are large and immutable once written; the metadata changes often. Correctness means no silent data loss, so a conflict is surfaced, never resolved by overwriting.
+Below the line: sharing, permissions, and a web UI. A block is [[immutable]] once written; the metadata changes often. Correctness means no silent data loss, so a conflict is surfaced, never resolved by overwriting.
 
 ## Core entities
 
