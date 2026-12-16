@@ -1,11 +1,11 @@
 /**
- * The browse workspace state: the four facets, the search, the selected item,
+ * The browse workspace state: the five facets, the search, the selected item,
  * and the mode, plus the trimmed row the list renders. All of it is one URL,
  * so the shapes here are the shape of that query string.
  */
 
-/** The four facets. Within a facet, values combine with OR; across, with AND. */
-export const FACETS = ['kind', 'domain', 'difficulty', 'uses'] as const;
+/** The five facets. Within a facet, values combine with OR; across, with AND. */
+export const FACETS = ['kind', 'domain', 'difficulty', 'uses', 'patterns'] as const;
 export type FacetKey = (typeof FACETS)[number];
 
 /** The three modes over one catalogue. */
@@ -31,11 +31,21 @@ export interface BrowseState {
 	domain: string[];
 	difficulty: string[];
 	uses: string[];
+	patterns: string[];
 	q: string;
 	item: string | null;
 	mode: Mode;
 }
 
 export function emptyState(): BrowseState {
-	return { kind: [], domain: [], difficulty: [], uses: [], q: '', item: null, mode: 'catalogue' };
+	return {
+		kind: [],
+		domain: [],
+		difficulty: [],
+		uses: [],
+		patterns: [],
+		q: '',
+		item: null,
+		mode: 'catalogue',
+	};
 }

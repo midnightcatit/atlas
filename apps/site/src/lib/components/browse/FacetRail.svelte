@@ -1,8 +1,9 @@
 <script lang="ts">
 	/**
-	 * The facet rail: four groups of checkboxes, each value showing the count
-	 * checking it would yield. The `uses` facet carries its own search box and
-	 * sorts by count, because it holds every component across the catalogue.
+	 * The facet rail: five groups of checkboxes, each value showing the count
+	 * checking it would yield. The `uses` and `patterns` facets each carry their
+	 * own search box and sort by count, because they hold every component and
+	 * every pattern across the catalogue.
 	 */
 	import { FACETS, type BrowseState, type DesignRow, type FacetKey } from './types';
 	import { facetValues } from './filter';
@@ -24,18 +25,24 @@
 		domain: 'Domain',
 		difficulty: 'Difficulty',
 		uses: 'Uses',
+		patterns: 'Patterns',
 	};
 
 	const valuesFor = (facet: FacetKey) => facetValues(rows, browse, facet);
 
 	let usesFilter = $state('');
+	let patternsFilter = $state('');
 	const usesNeedle = $derived(usesFilter.trim().toLowerCase());
+	const patternsNeedle = $derived(patternsFilter.trim().toLowerCase());
 
-	/** The values of a facet, with the uses search applied to the uses facet. */
+	/** The values of a facet, with the uses and patterns searches applied. */
 	function shownValues(facet: FacetKey) {
 		const all = valuesFor(facet);
-		if (facet !== 'uses' || !usesNeedle) return all;
-		return all.filter((v) => v.value.toLowerCase().includes(usesNeedle));
+		if (facet === 'uses' && usesNeedle)
+			return all.filter((v) => v.value.toLowerCase().includes(usesNeedle));
+		if (facet === 'patterns' && patternsNeedle)
+			return all.filter((v) => v.value.toLowerCase().includes(patternsNeedle));
+		return all;
 	}
 
 	let rootEl = $state<HTMLElement | null>(null);
@@ -70,6 +77,17 @@
 						bind:value={usesFilter}
 					/>
 				</label>
+			{:else if facet === 'patterns'}
+				<label class="uses-search">
+					<span class="sr-only">Search the pattern values</span>
+					<input
+						type="search"
+						placeholder="Find a pattern"
+						autocomplete="off"
+						spellcheck="false"
+						bind:value={patternsFilter}
+					/>
+				</label>
 			{/if}
 
 			<ul class="values">
@@ -93,6 +111,8 @@
 
 			{#if facet === 'uses' && shownValues(facet).length === 0}
 				<p class="uses-empty">No component matches "{usesFilter.trim()}".</p>
+			{:else if facet === 'patterns' && shownValues(facet).length === 0}
+				<p class="uses-empty">No pattern matches "{patternsFilter.trim()}".</p>
 			{/if}
 		</fieldset>
 	{/each}

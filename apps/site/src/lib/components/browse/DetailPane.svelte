@@ -19,7 +19,7 @@
 		onClose,
 	}: {
 		design: Design;
-		panels: DesignPanel[] | null;
+		panels: DesignPanel[] | null | undefined;
 		usedBy: Design[];
 		onOpen: (slug: string) => void;
 		onClose: () => void;
@@ -141,7 +141,7 @@
 			{/if}
 		{/each}
 
-		{#if !panels?.length}
+		{#if panels !== undefined && !panels?.length}
 			<div class="prose">
 				<p class="planned">
 					This design is on the list but not written yet. The map above is what exists so far.
