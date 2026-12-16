@@ -46,6 +46,9 @@ export interface DesignAnchors {
 	explainInFive: string[];
 	/** The failure that actually happens in production, not the happy path. */
 	productionFailure: string;
+	/** Why the design is shaped this way: the forces behind the choices, in the
+	    reader's world, so a decision never reads as arbitrary. */
+	why?: string[];
 }
 
 /** The role a node plays on the map. The role drives the shape it is drawn as. */
@@ -113,4 +116,8 @@ export interface Design {
 	anchors: DesignAnchors;
 	/** The map. A design with one renders the new template; one without keeps the old page. */
 	graph?: DesignGraph;
+	/** The full system as one map, drawn in the final design section: every
+	    component the design hand-waves, so the end state is a picture and not
+	    only prose. Falls back to `graph` when a design has nothing richer. */
+	finalGraph?: DesignGraph;
 }
