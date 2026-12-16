@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "atlas",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "atlas.midnightcatit.com/*",
+      "zone_name": "midnightcatit.com"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

@@ -64,6 +64,33 @@ cd labs/00-bits-and-gates/rust && cargo test
 cd labs/01-combinational-logic/python && python3 demo.py
 ```
 
+Run every lab at once (C++, Rust and Python; the Rust ones are skipped when cargo is not installed):
+
+```bash
+pnpm labs
+```
+
+## Deploy
+
+The site is a Cloudflare Worker with static assets, served at <https://atlas.midnightcatit.com>.
+`apps/site/wrangler.jsonc` names the Worker `atlas`, serves the built `build/` directory, and
+attaches the route for `atlas.midnightcatit.com/*` in the `midnightcatit.com` zone. An unknown
+path returns a real 404 through `not_found_handling: "404-page"`.
+
+```bash
+pnpm build
+cd apps/site && npx wrangler deploy
+```
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and on `main`: the gate is install,
+typecheck, test and build; the labs run on `main` only (they are slow); and a deploy job ships to
+the Worker after both pass. The deploy needs one repository secret, `CLOUDFLARE_API_TOKEN`, scoped
+to Workers Scripts edit for the account. Until it is set, the deploy step skips with a note.
+
 ## Status
 
-Phase 0: the skeleton, the curriculum spine, and the first module built end to end (**00, bits and gates**). The rest of the spine is stubbed and filled in one module at a time.
+The whole spine is written (57 modules, 00 to 56) with a deep dive, a plain read, a lens, a lab
+(C++, Rust, Python) and figures each. Beyond the spine: three journeys with drill-downs, twelve
+system designs, five guided projects with runnable starters, the concept map, the atlas with
+search, the glossary index, the review queue, and the two reading registers.
+
