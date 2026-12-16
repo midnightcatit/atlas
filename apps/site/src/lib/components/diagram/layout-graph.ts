@@ -9,6 +9,8 @@ export interface LayoutNode {
 	id: string;
 	width: number;
 	height: number;
+	/** An ordered band the node is pinned to, so the flow reads one way. */
+	partition?: number;
 }
 
 export interface LayoutEdge {
@@ -28,6 +30,11 @@ export interface LayoutInput {
 	 * direction, which lays the graph out one way however wide or tall it gets.
 	 */
 	wrap?: boolean;
+	/**
+	 * Extra ELK layout options, merged over the defaults. Lets one caller tune
+	 * spacing or ordering without changing every other graph.
+	 */
+	options?: Record<string, string>;
 }
 
 export type LayoutPositions = Record<string, { x: number; y: number }>;
@@ -56,6 +63,7 @@ export interface LayoutReply {
 export function buildElkGraph(input: LayoutInput) {
 	const known = new Set(input.nodes.map((node) => node.id));
 	const wrap = input.wrap ?? true;
+	const partitioned = input.nodes.some((node) => node.partition != null);
 	return {
 		id: 'root',
 		layoutOptions: {
@@ -76,14 +84,19 @@ export function buildElkGraph(input: LayoutInput) {
 						'elk.layered.wrapping.strategy': 'MULTI_EDGE',
 						'elk.layered.wrapping.cutting.strategy': 'MSD',
 						'elk.layered.wrapping.cutting.msd.freedom': '1',
-						...(input.aspect ? { 'elk.aspectRatio': input.aspect.toFixed(2) } : {})
+						...(input.aspect ? { 'elk.aspectRatio': input.aspect.toFixed(2) } : {}),
 					}
-				: {})
+				: {}),
+			...(partitioned ? { 'elk.partitioning.activate': 'true' } : {}),
+			...(input.options ?? {}),
 		} as Record<string, string>,
 		children: input.nodes.map((node) => ({
 			id: node.id,
 			width: Math.max(1, node.width),
 			height: Math.max(1, node.height),
+			...(node.partition != null
+				? { layoutOptions: { 'elk.partitioning.partition': String(node.partition) } }
+				: {}),
 		})),
 		edges: input.edges
 			.filter((edge) => known.has(edge.from) && known.has(edge.to))
@@ -122,6 +135,11 @@ export function fallbackLayout(input: LayoutInput): LayoutPositions {
 			remaining.set(to, (remaining.get(to) ?? 1) - 1);
 			if ((remaining.get(to) ?? 0) === 0) queue.push(to);
 		}
+	}
+	// A pinned partition wins over the derived depth, so the fallback keeps the
+	// same left-to-right order the ELK pass was asked for.
+	for (const node of input.nodes) {
+		if (node.partition != null) depth.set(node.id, node.partition);
 	}
 
 	const byDepth = new Map<number, string[]>();
