@@ -109,6 +109,40 @@
 	const NODE_W = 200;
 	const maxZoom = $derived(Math.max(1.4, (0.8 * canvasW) / NODE_W));
 
+	// The same chrome as every other map on the site: the canvas keeps the wheel
+	// for the page until the reader clicks it, and fullscreen sizes the map to the
+	// screen and re-fits it there.
+	let interactive = $state(false);
+	let fullscreen = $state(false);
+	let relayoutTick = $state(0);
+
+	function setFull(next: boolean) {
+		fullscreen = next;
+		relayoutTick += 1;
+	}
+	function syncFull() {
+		setFull(document.fullscreenElement === root);
+	}
+	function toggleFull() {
+		if (document.fullscreenElement) {
+			void document.exitFullscreen();
+			return;
+		}
+		if (fullscreen) {
+			setFull(false);
+			return;
+		}
+		const el = root;
+		if (el?.requestFullscreen) {
+			void el.requestFullscreen().catch(() => setFull(true));
+		} else {
+			setFull(true);
+		}
+	}
+	function onKey(e: KeyboardEvent) {
+		if (e.key === 'Escape' && fullscreen) setFull(false);
+	}
+
 	const laidOut = $derived(graph.nodes.length === 0 || Object.keys(positions).length > 0);
 
 	const activeId = $derived(hoveredId ?? localFocusId);
@@ -283,7 +317,9 @@
 		}),
 	);
 
-	const layoutKey = $derived(`${direction}:${graph.nodes.length}:${graph.edges.length}`);
+	const layoutKey = $derived(
+		`${direction}:${graph.nodes.length}:${graph.edges.length}:${relayoutTick}`,
+	);
 
 	const annotationIds = $derived(
 		new Set(graph.nodes.filter((node) => node.annotation).map((node) => node.id)),
@@ -366,14 +402,20 @@
 	});
 </script>
 
+<svelte:window onkeydown={onKey} onfullscreenchange={syncFull} />
+
 <div class="sm-shell">
 	<div
 		bind:this={root}
 		class="sm-graph"
+		class:sm-locked={!interactive}
+		class:sm-fullscreen={fullscreen}
 		style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
 		data-engine={engine ?? 'pending'}
 		role="group"
 		aria-label="System design map. Click to interact: scroll to zoom, drag to pan."
+		onpointerdown={() => (interactive = true)}
+		onmouseleave={() => (interactive = false)}
 	>
 		<ul class="sr-only">
 			{#each orderedNodes as node (node.id)}
@@ -397,7 +439,11 @@
 				elementsSelectable={false}
 				nodesFocusable={false}
 				edgesFocusable={false}
-				panOnScroll={true}
+				panOnScroll={false}
+				panOnDrag={interactive}
+				zoomOnScroll={interactive}
+				zoomOnPinch={interactive}
+				preventScrolling={interactive}
 				zoomOnDoubleClick={false}
 				minZoom={0.2}
 				{maxZoom}
@@ -417,14 +463,32 @@
 					onMeasured={handleMeasured}
 				/>
 				<Panel position="top-right">
-					<div class="sm-legend">
-						{#each legend as l (l.key)}
-							<span class="sm-key" data-role={l.key}>{l.label}</span>
-						{/each}
+					<div class="sm-panel">
+						<div class="sm-legend">
+							{#each legend as l (l.key)}
+								<span class="sm-key" data-role={l.key}>{l.label}</span>
+							{/each}
+						</div>
+						<button
+							type="button"
+							class="sm-btn"
+							title={fullscreen ? 'Exit full screen' : 'Full screen'}
+							aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+							onclick={toggleFull}
+						>
+							{#if fullscreen}
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" /></svg>
+							{:else}
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+							{/if}
+						</button>
 					</div>
 				</Panel>
 			</SvelteFlow>
 		</div>
+		{#if !interactive && laidOut && graph.nodes.length > 0}
+			<span class="sm-lock-chip">Click to interact</span>
+		{/if}
 		{#if graph.nodes.length === 0}
 			<p class="sm-status">This map has no nodes yet.</p>
 		{:else if !laidOut}
@@ -455,6 +519,64 @@
 		color: var(--g-ink);
 		overflow: hidden;
 		touch-action: none;
+	}
+	/* While locked, a vertical swipe scrolls the page, the same deal the wheel gets. */
+	.sm-graph.sm-locked {
+		touch-action: pan-y;
+	}
+	/* The real fullscreen element fills the screen; the fixed overlay is the fallback. */
+	.sm-graph:fullscreen,
+	.sm-graph.sm-fullscreen {
+		width: 100vw;
+		height: 100svh;
+		border: 0;
+		border-radius: 0;
+	}
+	.sm-graph.sm-fullscreen {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+	}
+	/* The hint never covers the canvas, and the controls stay above it. */
+	.sm-lock-chip {
+		position: absolute;
+		left: 50%;
+		bottom: 14px;
+		z-index: 5;
+		transform: translateX(-50%);
+		pointer-events: none;
+		padding: 5px 12px;
+		border: 1px solid var(--g-hairline);
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--g-surface) 88%, transparent);
+		color: var(--g-note);
+		font-size: 0.75rem;
+		backdrop-filter: blur(2px);
+	}
+	.sm-panel {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.sm-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		padding: 0;
+		border: 1px solid var(--g-hairline);
+		border-radius: var(--radius);
+		background: var(--g-surface);
+		color: var(--g-ink);
+		cursor: pointer;
+	}
+	.sm-btn:hover {
+		border-color: var(--signal);
+		color: var(--signal);
+	}
+	:global(.sm-graph .svelte-flow__panel) {
+		z-index: 6;
 	}
 	.sm-stage {
 		position: absolute;
