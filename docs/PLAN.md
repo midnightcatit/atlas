@@ -337,11 +337,20 @@ Sources: Kleppmann (DDIA) for the primitives and patterns, Alex Xu for the build
 **Data model.** `designs.ts` gains `kind`, `domain`, `difficulty`, `components[]`, `patterns[]`, `levels` (the three rungs with a seniority tag), `anchors` (the three), and `graph` (typed nodes and edges with drill targets). The atlas, the design index, the review queue and the dependency map all read that one source.
 
 **Sequencing.**
-1. Template, data model, and two pilots (one product, one component) with the drill working end to end.
-2. The browse workspace with those pilots, after the UX research.
-3. Content: migrate the twelve, add the component library, then the patterns, then the remaining product designs, all through PRs on the CI gate with CodeRabbit resolved, sized by the taxonomy research.
-4. Backlinks, breadcrumbs, the dependency map, TraceMap play.
-5. Teach the atlas, the design index and the review queue to read the new fields.
+1. Template, data model, and two pilots (one product, one component) with the drill working end to end. Done.
+2. The browse workspace with those pilots, after the UX research. Done.
+3. Content: migrate the twelve, add the component library, then the patterns, then the remaining product designs, all through PRs on the CI gate with CodeRabbit resolved, sized by the taxonomy research. Done: 48 products, 32 components, 36 patterns, 116 design pages, every one on the new template.
+4. Backlinks, breadcrumbs, the dependency map, TraceMap play. The link layer is done: a "Used by" backlink panel on every component and pattern page, and a "Part of" breadcrumb with a back link on every component page. The dependency map ships as the browse graph mode. TraceMap play on the design map is the one piece left in this step.
+5. Teach the atlas, the design index and the review queue to read the new fields. In progress.
+
+Two consequences accepted with the split:
+- The old `/design/replication-and-partitioning` URL now 404s. The taxonomy split it into
+  `replication` and `partitioning`, and no redirect is kept, so an old link to the combined page
+  lands on the 404 page.
+- The `consistent-hashing` section anchors changed when the page moved onto the new template.
+  The old `#the-api`, `#the-data-model`, and `#the-high-level-design` are gone, replaced by
+  `#requirements`, `#core-entities`, `#high-level-design`, `#deep-dives`, and `#final-design`, so
+  an old deep link to a section lands at the top of the page instead.
 
 Done when: a reader can browse the catalogue without the page becoming a wall, open any design as a map, drill into every component that design hand-waves, and see which designs use a component.
 
