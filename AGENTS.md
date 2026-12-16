@@ -96,6 +96,7 @@ Each lab is self-contained under `labs/<id>-<short>/<language>/`, with `README.m
 - Keep changes single-purpose and write commit messages that say what changed and why.
 - **Branch to PR to a green CI gate, then merge.** CI is `.github/workflows/ci.yml`: checks (install, typecheck, test, build) run on every PR and on `main`; the labs run on `main` only; and a deploy job ships to the Worker after both pass. Never merge on a red gate.
 - **PR titles** are a plain description of the change in sentence case, with no conventional-commit prefix (`(feat)`, `fix:` and the like). "Move the settings link into the avatar menu", not "fix(ui): menu". The same goes for commit titles.
+- **Docs and research merge immediately.** A PR that only changes documentation or research prose (the `docs/` folder) does not wait on the CI gate; merge it as soon as it reads right.
 - **Never commit secrets.** Local config stays gitignored. The deploy token lives only in the repository secret `CLOUDFLARE_API_TOKEN`, never in the tree.
 
 ## Pull requests and CodeRabbit

@@ -1,16 +1,49 @@
 <script lang="ts">
-	import { allModules } from '@m2m/curriculum';
+	import { allModules, designs } from '@m2m/curriculum';
 	import { FIGURES } from '$lib/components/figures';
+	import SystemMap from '$lib/components/diagram/SystemMap.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const design = $derived(data.design);
 	const meta = $derived(data.meta);
+	const graph = $derived(design.graph ?? null);
 	const links = $derived(
 		design.modules
 			.map((id) => allModules.find((m) => m.id === id))
 			.filter((m): m is NonNullable<typeof m> => Boolean(m)),
 	);
+
+	// A design that names this one as a component it hand-waves gets a backlink.
+	const usedBy = $derived(designs.filter((d) => d.components.includes(design.slug)));
+
+	const rungName: Record<string, string> = {
+		know: 'Know this',
+		deeper: 'Go deeper',
+		production: 'Production detail',
+	};
+
+	// The reading register: the long version by default, or "In a hurry", which
+	// keeps the map, the spine headings, the Know-this rung, the five-sentence
+	// explainer and the failure anchor. Same mechanism as a module deep dive.
+	let register = $state<'full' | 'hurry'>('full');
+
+	$effect(() => {
+		try {
+			const saved = localStorage.getItem('m2m-design-register');
+			if (saved === 'full' || saved === 'hurry') register = saved;
+		} catch {
+			// Storage can be unavailable; the default stands.
+		}
+	});
+
+	$effect(() => {
+		try {
+			localStorage.setItem('m2m-design-register', register);
+		} catch {
+			// Same deal on write.
+		}
+	});
 </script>
 
 <svelte:head>
@@ -18,50 +51,125 @@
 	<meta name="description" content={design.lede} />
 </svelte:head>
 
-<article class="design">
-	<a class="crumb" href="/design">← System design</a>
+{#if graph}
+	<article class="design" class:in-a-hurry={register === 'hurry'}>
+		<a class="crumb" href="/design">← System design</a>
 
-	<header class="head">
-		<p class="eyebrow">Design</p>
-		<h1>{design.title}</h1>
-		<p class="lede">{design.lede}</p>
-	</header>
+		<header class="head">
+			<p class="eyebrow">{design.kind}</p>
+			<h1>{design.title}</h1>
+			<p class="lede">{design.lede}</p>
 
-	<div class="module-grid">
-		{#if data.headings.length > 1}
-			<nav class="outline" aria-label="On this page">
-				<p class="eyebrow">On this page</p>
-				<ul>
-					{#each data.headings as h (h.id)}
-						<li class:sub={h.depth === 3}>
-							<a href={`#${h.id}`}>{h.text}</a>
-						</li>
-					{/each}
-				</ul>
-			</nav>
-		{/if}
+			<div class="badges">
+				<span class="chip">{design.kind}</span>
+				<span class="chip">{design.domain}</span>
+				<span class="chip">{design.difficulty}</span>
+			</div>
 
-		{#if data.segments.length}
-			{#each data.segments as seg, i (i)}
-				{#if seg.kind === 'html'}
-					<div class="prose">{@html seg.html}</div>
+			<div class="register" role="group" aria-label="Reading register">
+				<button
+					type="button"
+					class:active={register === 'full'}
+					aria-pressed={register === 'full'}
+					onclick={() => (register = 'full')}>Full read</button
+				>
+				<button
+					type="button"
+					class:active={register === 'hurry'}
+					aria-pressed={register === 'hurry'}
+					onclick={() => (register = 'hurry')}>In a hurry</button
+				>
+			</div>
+		</header>
+
+		<div class="hero">
+			<SystemMap {graph} />
+		</div>
+
+		<div class="spine">
+			{#each data.panels as panel, i (i)}
+				{#if panel.title}
+					<section class="panel">
+						<h2>{panel.title}</h2>
+						<div class="panel-body">
+							{#each panel.segments as seg, j (j)}
+								{#if seg.kind === 'html'}
+									<div class="prose">{@html seg.html}</div>
+								{:else}
+									{@const Fig = FIGURES[seg.slug]}
+									{#if Fig}
+										<div class="figure-bleed"><Fig /></div>
+									{:else}
+										<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+									{/if}
+								{/if}
+							{/each}
+						</div>
+
+						{#if /deep dive/i.test(panel.title)}
+							<ol class="ladder">
+								{#each design.levels as level (level.rung)}
+									<li class="rung" class:rung-long={level.rung !== 'know'}>
+										<div class="rung-head">
+											<span class="rung-name">{rungName[level.rung] ?? level.rung}</span>
+											<span class="chip seniority">{level.seniority}</span>
+										</div>
+										<p class="rung-text">{level.text}</p>
+									</li>
+								{/each}
+							</ol>
+							<table class="rung-table">
+								<thead>
+									<tr><th>Rung</th><th>Seniority</th><th>Detail</th></tr>
+								</thead>
+								<tbody>
+									{#each design.levels as level (level.rung)}
+										<tr>
+											<td>{rungName[level.rung] ?? level.rung}</td>
+											<td class="tabular">{level.seniority}</td>
+											<td>{level.text}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						{/if}
+					</section>
 				{:else}
-					{@const Fig = FIGURES[seg.slug]}
-					{#if Fig}
-						<div class="figure-bleed"><Fig /></div>
-					{/if}
+					<div class="intro prose">{@html panel.html}</div>
 				{/if}
 			{/each}
-		{:else}
-			<div class="prose">
-				<div class="empty card">
-					<p class="eyebrow">Planned</p>
-					<p>This design is on the list but not written yet.</p>
-				</div>
+		</div>
+
+		<section class="anchors" aria-label="Anchors">
+			<div class="anchor anchor-where">
+				<h2>Where this runs</h2>
+				<p>{design.anchors.whereItRuns}</p>
 			</div>
-		{/if}
+			<div class="anchor anchor-five">
+				<h2>Explain it in five sentences</h2>
+				<ol>
+					{#each design.anchors.explainInFive as line, i (i)}
+						<li>{line}</li>
+					{/each}
+				</ol>
+			</div>
+			<div class="anchor anchor-failure">
+				<h2>The failure that happens in production</h2>
+				<p>{design.anchors.productionFailure}</p>
+			</div>
+		</section>
 
 		<aside class="rail">
+			{#if usedBy.length}
+				<div class="rail-block">
+					<p class="eyebrow">Used by</p>
+					<ul class="links">
+						{#each usedBy as d (d.id)}
+							<li><a href={`/design/${d.slug}`}>{d.title}</a></li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 			{#if links.length}
 				<div class="rail-block">
 					<p class="eyebrow">Modules it draws on</p>
@@ -88,8 +196,81 @@
 				</div>
 			{/if}
 		</aside>
-	</div>
-</article>
+	</article>
+{:else}
+	<article class="design">
+		<a class="crumb" href="/design">← System design</a>
+
+		<header class="head">
+			<p class="eyebrow">Design</p>
+			<h1>{design.title}</h1>
+			<p class="lede">{design.lede}</p>
+		</header>
+
+		<div class="module-grid">
+			{#if data.headings.length > 1}
+				<nav class="outline" aria-label="On this page">
+					<p class="eyebrow">On this page</p>
+					<ul>
+						{#each data.headings as h (h.id)}
+							<li class:sub={h.depth === 3}>
+								<a href={`#${h.id}`}>{h.text}</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+			{/if}
+
+			{#if data.segments.length}
+				{#each data.segments as seg, i (i)}
+					{#if seg.kind === 'html'}
+						<div class="prose">{@html seg.html}</div>
+					{:else}
+						{@const Fig = FIGURES[seg.slug]}
+						{#if Fig}
+							<div class="figure-bleed"><Fig /></div>
+						{/if}
+					{/if}
+				{/each}
+			{:else}
+				<div class="prose">
+					<div class="empty card">
+						<p class="eyebrow">Planned</p>
+						<p>This design is on the list but not written yet.</p>
+					</div>
+				</div>
+			{/if}
+
+			<aside class="rail">
+				{#if links.length}
+					<div class="rail-block">
+						<p class="eyebrow">Modules it draws on</p>
+						<ul class="links">
+							{#each links as m (m.id)}
+								<li>
+									<a href={`/${m.track.slug}/${m.slug}`}>
+										<span class="mid tabular">{m.id}</span>
+										{m.title.split(':')[0]}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
+				{#if meta?.references?.length}
+					<div class="rail-block">
+						<p class="eyebrow">References</p>
+						<ol class="refs">
+							{#each meta.references as ref, i (i)}
+								<li>{ref}</li>
+							{/each}
+						</ol>
+					</div>
+				{/if}
+			</aside>
+		</div>
+	</article>
+{/if}
 
 <style>
 	.crumb {
@@ -115,6 +296,12 @@
 		line-height: 1.5;
 		max-width: 44rem;
 		margin: 0;
+	}
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 1rem;
 	}
 	.rail-block {
 		border: 1px solid var(--hairline);
@@ -159,5 +346,171 @@
 	.mid {
 		color: var(--copper);
 		font-size: 0.75rem;
+	}
+
+	/* The reading register toggle, the same control a module deep dive uses. */
+	.register {
+		display: inline-flex;
+		gap: 2px;
+		margin-top: 1rem;
+		padding: 2px;
+		border: 1px solid var(--hairline-strong);
+		border-radius: 999px;
+	}
+	.register button {
+		border: 0;
+		background: transparent;
+		border-radius: 999px;
+		padding: 0.25rem 0.85rem;
+		font-family: var(--font-data);
+		font-size: 0.78rem;
+		color: var(--steel);
+		cursor: pointer;
+	}
+	.register button:hover {
+		color: var(--ink);
+	}
+	.register button.active {
+		background: var(--ink);
+		color: var(--substrate);
+	}
+
+	/* The new template: the map is the hero, then one panel per spine section. */
+	.hero {
+		margin-bottom: 2rem;
+	}
+	.spine {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		max-width: var(--measure);
+	}
+	.panel {
+		border-top: 1px solid var(--hairline);
+		padding-top: 1.3rem;
+	}
+	.panel h2 {
+		font-size: 1.4rem;
+		margin: 0 0 0.8rem;
+	}
+	.panel .prose :global(.plain) {
+		margin: 1.1rem 0;
+	}
+	.intro {
+		max-width: var(--measure);
+		margin-bottom: 2rem;
+	}
+
+	.ladder {
+		list-style: none;
+		margin: 1.2rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+	.rung {
+		border: 1px solid var(--hairline);
+		border-left: 3px solid var(--clock);
+		border-radius: var(--radius);
+		background: var(--die);
+		padding: 0.7rem 0.9rem;
+	}
+	.rung-head {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.25rem;
+	}
+	.rung-name {
+		font-family: var(--font-data);
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+	.seniority {
+		border-color: color-mix(in oklab, var(--clock) 40%, var(--hairline-strong));
+		color: color-mix(in oklab, var(--clock) 62%, var(--ink));
+	}
+	.rung-text {
+		margin: 0;
+		font-size: 0.92rem;
+		line-height: 1.6;
+	}
+
+	.rung-table {
+		width: 100%;
+		border-collapse: collapse;
+		margin-top: 1.1rem;
+		font-size: 0.86rem;
+	}
+	.rung-table th,
+	.rung-table td {
+		text-align: left;
+		padding: 0.5rem 0.7rem;
+		border-bottom: 1px solid var(--hairline);
+		vertical-align: top;
+	}
+	.rung-table th {
+		font-family: var(--font-data);
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+	.rung-table td:first-child {
+		font-family: var(--font-data);
+		white-space: nowrap;
+	}
+
+	.anchors {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 1rem;
+		margin-top: 2.4rem;
+	}
+	.anchor {
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-lg);
+		background: var(--die);
+		padding: 1rem 1.1rem;
+	}
+	.anchor h2 {
+		font-size: 1rem;
+		margin: 0 0 0.5rem;
+	}
+	.anchor p,
+	.anchor ol {
+		margin: 0;
+		padding-left: 1.1rem;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+	.anchor p {
+		padding-left: 0;
+	}
+	.anchor-five {
+		border-left: 3px solid var(--clock);
+	}
+	.anchor-failure {
+		border-left: 3px solid var(--copper);
+	}
+
+	.rail {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-top: 2.4rem;
+		max-width: 40rem;
+	}
+
+	/* "In a hurry": keep the map, the spine headings, the Know-this rung, the
+	   five-sentence explainer and the failure anchor; drop the rest. */
+	.in-a-hurry .panel-body,
+	.in-a-hurry .rung-table,
+	.in-a-hurry .rung-long,
+	.in-a-hurry .anchor-where {
+		display: none;
 	}
 </style>
