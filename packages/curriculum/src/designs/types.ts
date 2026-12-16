@@ -65,6 +65,13 @@ export interface DesignGraphNode {
 	role?: NodeRole;
 	/** Free text beside a node (the data model, a caveat). Drawn as an annotation. */
 	annotation?: boolean;
+	/** For an annotation node: the node id it sits beside, the store it describes. */
+	beside?: string;
+	/**
+	 * The left-to-right band the node sits in, 0 leftmost. A layout hint so the
+	 * flow reads one way on the map; omitted nodes fall where the edges lead.
+	 */
+	partition?: number;
 	note?: string;
 	responsibilities?: string[];
 	/** The design slug this node drills into, e.g. `redis`. */
