@@ -5,7 +5,10 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 const config = {
 	preprocess: vitePreprocess(),
 	kit: {
-		adapter: adapter({ fallback: null }),
+		// The fallback becomes 404.html: every real route is prerendered, so the only
+		// thing that ever hits it is an unknown URL, and the host serves the error
+		// page for those (Cloudflare Pages and GitHub Pages both do).
+		adapter: adapter({ fallback: '404.html' }),
 		prerender: { entries: ['*'] },
 	},
 };
