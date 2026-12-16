@@ -1,6 +1,8 @@
 ---
 title: Design an analytics pipeline and warehouse
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Ralph Kimball and Margy Ross, The Data Warehouse Toolkit, Wiley, 2013
@@ -47,9 +49,9 @@ Events land as files; queries run over the modeled tables, scanning only the par
 
 ## High-level design
 
-1. Events are published to a [[distributed-log]] and landed as files in an [[object-store-component]].
-2. A [[batch-engine]] reads the landed files and builds modeled tables.
-3. The tables are stored in an [[olap-warehouse]], columnar and partitioned by date.
+1. Events are published to a distributed log and landed as files in an [[object storage]].
+2. A batch engine reads the landed files and builds modeled tables.
+3. The tables are stored in an [[data warehouse]], columnar and partitioned by date.
 4. A query engine scans only the partitions in range.
 5. A streaming layer updates a small set of tables for freshness.
 

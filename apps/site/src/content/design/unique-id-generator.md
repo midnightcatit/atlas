@@ -1,6 +1,8 @@
 ---
 title: Design a unique id generator
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - IETF, RFC 4122, A Universally Unique IDentifier (UUID) URN Namespace, 2005
   - Twitter Engineering, "Announcing Snowflake", 2010
@@ -18,11 +20,11 @@ Two servers both need to name new rows, and if they both just count up they will
 
 - Mint ids that are unique across all nodes, with no central round trip per id.
 - Ids sort roughly by creation time, so they work as keys and range scans.
-- The generator is always available; a node can mint an id even when the network is down.
+- A node mints ids with no network round trip, so the network being down does not stop it.
 - Ids fit in a 64-bit integer, or a compact string, for storage and indexing.
 - Handle clock problems without ever reissuing an id.
 
-Below the line: monotonicity within a node, configurable epoch, and a human-readable variant. The id is minted on the write path, so it must be fast and it must never block.
+Below the line: monotonicity within a node, configurable epoch, and a human-readable variant. The id is minted on the write path, so it is fast; the only waits are up to a millisecond on a sequence overflow, and a pause while the clock catches up after a step back.
 
 ## Core entities
 
@@ -47,7 +49,7 @@ The caller gets a 64-bit integer. The node id is leased once at boot from a smal
 
 ## High-level design
 
-1. At boot, a node leases a node id from a [[coordination-service]].
+1. At boot, a node leases a node id from a coordination service.
 2. On each request it reads the clock and takes the current millisecond.
 3. It packs timestamp, node id, and a per-millisecond sequence into one integer.
 4. If the sequence overflows within a millisecond, it waits for the next millisecond.
@@ -59,4 +61,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The shape is a [[id-service]] in miniature: a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from an NTP correction or a leap, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp. Where a central counter is acceptable, Redis `INCR` or a database sequence is the simpler alternative.
+The shape is a id service in miniature: a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from an NTP correction or a leap, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp. Where a central counter is acceptable, Redis `INCR` or a database sequence is the simpler alternative.

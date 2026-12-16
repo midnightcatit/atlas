@@ -1,6 +1,8 @@
 ---
 title: Design an object store
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Amazon, "Amazon S3", AWS Documentation, 2024
   - Doug Beaver et al., "Finding a Needle in Haystack: Facebook's Photo Storage", OSDI, 2010
@@ -63,4 +65,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can be its own [[key-value-store-component]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader either sees the old object or the new one. The failure that bites is a partial upload that leaves orphaned chunks and no metadata record, so uploads are made durable in a staging area and committed by the metadata write, and a garbage collector reclaims unreferenced chunks.
+The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can be its own [[key-value store]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader either sees the old object or the new one. The failure that bites is a partial upload that leaves orphaned chunks and no metadata record, so uploads are made durable in a staging area and committed by the metadata write, and a garbage collector reclaims unreferenced chunks.

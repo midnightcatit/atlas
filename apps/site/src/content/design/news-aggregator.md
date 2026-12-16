@@ -1,6 +1,8 @@
 ---
 title: Design a news aggregator
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Christopher D. Manning, Prabhakar Raghavan and Hinrich Schütze, Introduction to Information Retrieval, Cambridge University Press, 2008
   - Google News, "How Google News works", 2024
@@ -46,9 +48,9 @@ The read returns stories, not articles. A story carries the count of sources tha
 ## High-level design
 
 1. Ingest workers pull each source's feed and fetch new articles.
-2. Articles are stored and published to a [[distributed-log]].
-3. A [[stream-processor]] extracts features and clusters articles into stories.
-4. Stories are indexed in a [[search-index]] for topic and text queries.
+2. Articles are stored and published to a distributed log.
+3. A [[stream processing]] extracts features and clusters articles into stories.
+4. Stories are indexed in a [[search index]] for topic and text queries.
 5. A read ranks stories for the reader by topic match and recency.
 
 ## Deep dives

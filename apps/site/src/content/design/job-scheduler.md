@@ -1,6 +1,8 @@
 ---
 title: Design a job scheduler
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Google, "Borg, Omega, and Kubernetes", ACM Queue, 2016
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -11,7 +13,7 @@ references:
 A job scheduler runs millions of jobs on time with at-least-once execution. It is two systems in one: a timer that fires a job at its time, and a dispatcher that places it on a worker and tracks it. The hard parts are the timer at scale, one owner per job, and recovery when a worker dies.
 
 :::plain[In plain terms]
-A scheduler runs jobs at the times you set, like a nightly backup. With millions of jobs, no single clock holds them all, so the work is split. Each job must run even if a worker dies, and must not run twice, so the system tracks ownership and retries carefully.
+A scheduler runs jobs at the times you set, like a nightly backup. With millions of jobs, no single clock holds them all, so the work is split. A job must run even if a worker dies, so the system owns each firing with a lease and makes a retried run idempotent.
 :::
 
 ## Requirements
@@ -58,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The timer is sharded, so no single node holds every job, and each firing is owned by exactly one node through a [[distributed-lock]] with a lease, which is the [[leader-election]] pattern applied per job. A run is a durable record, so a worker that dies is detected by a missed heartbeat and the run is retried, which is why at-least-once is the honest guarantee and jobs are expected to be idempotent. The failure that bites is the common-time stampede: millions of jobs scheduled for midnight fire at once, so the scheduler spreads the firings with a small jitter and the dispatch queue absorbs the burst rather than the workers. A job that keeps failing goes to a [[dead letter queue]].
+The timer is sharded, so no single node holds every job, and each firing is owned by exactly one node through a distributed lock with a lease. A run is a durable record, so a worker that dies is detected by a missed heartbeat and the run is retried, which is why at-least-once is the honest guarantee and jobs are expected to be idempotent. The failure that bites is the common-time stampede: millions of jobs scheduled for midnight fire at once, so the scheduler spreads the firings with a small jitter and the dispatch queue absorbs the burst rather than the workers. A job that keeps failing goes to a [[dead letter queue]].

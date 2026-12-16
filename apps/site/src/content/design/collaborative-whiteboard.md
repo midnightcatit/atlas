@@ -1,6 +1,8 @@
 ---
 title: Design a collaborative whiteboard
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Shapiro et al., "Conflict-free Replicated Data Types", SSS, 2011
   - Figma Engineering, "How Figma's multiplayer technology works", 2019
@@ -55,4 +57,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The canvas is a map of objects, and each object's properties are a small [[crdt]] or a last-writer-wins register with a stable id, so a concurrent move resolves to one agreed value on every client. Presence is a separate, high-frequency channel with no durability, because a cursor is worthless a second later and persisting it would swamp the durable path. The failure that bites is a hot object, such as everyone dragging the same shape at once, so changes to one object are ordered per object and the durable write is batched, and a late joiner is sent a snapshot followed by the changes since.
+The canvas is a map of objects, and each object's properties are a small CRDT or a last-writer-wins register with a stable id, so a concurrent move resolves to one agreed value on every client. Presence is a separate, high-frequency channel with no durability, because a cursor is worthless a second later and persisting it would swamp the durable path. The failure that bites is a hot object, such as everyone dragging the same shape at once, so changes to one object are ordered per object and the durable write is batched, and a late joiner is sent a snapshot followed by the changes since.

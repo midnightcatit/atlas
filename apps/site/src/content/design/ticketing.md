@@ -1,6 +1,8 @@
 ---
 title: Design a ticketing system
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Ticketmaster, "Engineering the Ticketmaster Marketplace", 2019
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -48,10 +50,10 @@ The hold is a lease with an expiry. The order converts the hold to a sale; if th
 ## High-level design
 
 1. The event page reads seat availability from a cache, which can lag slightly.
-2. A hold request takes a short [[distributed-lock]] on the requested seats.
+2. A hold request takes a short distributed lock on the requested seats.
 3. If all seats are free, they are marked held with an expiry and the hold is returned.
-4. Checkout runs payment; on success the holds become sales in a durable store.
-5. An expiry sweeper releases holds whose checkout never completed.
+4. Checkout runs payment; on success, the hold becomes a sale only if it is still live, committed in one step with the payment.
+5. An expiry sweeper releases holds whose checkout never completed; if a payment lands after its hold expired and the seat was resold, the order fails and the charge is refunded.
 
 ## Deep dives
 

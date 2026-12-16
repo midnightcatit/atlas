@@ -1,6 +1,8 @@
 ---
 title: Design a top-K heavy hitters service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Cormode and Hadjieleftheriou, "Finding Frequent Items in Data Streams", VLDB, 2008
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -19,10 +21,10 @@ Out of billions of events, you want the top ten or hundred most common, such as 
 - Estimate the most frequent items in a stream.
 - Bound memory, independent of how many distinct items appear.
 - Merge counts from many shards into one list.
+- Report the top-K for a tumbling window.
 - Answer with a small error and a high probability.
-- Handle a stream that never ends.
 
-Below the line: exact counts for a small candidate set, and per-window top-K. The stream is unbounded, so the structure must be sublinear in the number of distinct items. The top few are what matters; the long tail can be approximate.
+Below the line: exact counts for a small candidate set. The stream is unbounded, so the structure must be sublinear in the number of distinct items. The top few are what matters; the long tail can be approximate.
 
 ## Core entities
 
@@ -35,14 +37,14 @@ Below the line: exact counts for a small candidate set, and per-window top-K. Th
 
 ```http
 POST /v1/events   { "item": "u_9" }
-GET  /v1/topk?k=10&window=5m
+GET  /v1/topk?k=10
 ```
 
 ```json
 { "items": [ { "item": "u_9", "count": 918273 } ] }
 ```
 
-The event write updates the sketch. The read returns the current top-K, merged from the shards.
+The event write updates the sketch for the current window. The read returns the top-K for that window, merged from the shards. A sketch cannot drop one old event, so the window is a tumbling one and the sketch is reset each period.
 
 ## High-level design
 

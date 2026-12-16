@@ -1,6 +1,8 @@
 ---
 title: Design a multiplayer game server
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Valve, "Source Multiplayer Networking", 2020
   - Gabriel Gambetta, "Fast-Paced Multiplayer", 2018

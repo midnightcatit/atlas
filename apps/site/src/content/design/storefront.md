@@ -1,6 +1,8 @@
 ---
 title: Design an e-commerce storefront
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Amazon, "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -48,9 +50,9 @@ The catalog read is cached; the cart write is small; the checkout is a transacti
 
 ## High-level design
 
-1. The catalog is indexed in a [[search-index]] and served from a [[cdn]] and cache.
-2. The cart is a small per-user record in a [[key-value-store-component]].
-3. Checkout reserves stock by decrementing the inventory count.
+1. The catalog is indexed in a [[search index]] and served from a [[cdn]] and cache.
+2. The cart is a small per-user record in a [[key-value store]].
+3. Checkout reserves stock with an idempotency key of its own, so a retry does not decrement the inventory twice.
 4. Payment is taken with an idempotency key, so a retry does not double-charge.
 5. The order is written, and the cart is cleared, in one step.
 
@@ -60,4 +62,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The catalog and the checkout are separate systems on purpose. Catalog reads go to a [[search-index]] behind a cache and a [[cdn]], so a product page is served without the database, and the index is fed from the catalog by events. The cart is a key-value record keyed by user, cheap and disposable. The contended resource is inventory: a checkout decrements it atomically, and the payment carries an idempotency key so a retry is safe. The failure that bites is the sale that sends a burst to one product: the inventory row becomes hot, so the count is held in memory and decremented there, and the checkout is decoupled from the browse path.
+The catalog and the checkout are separate systems on purpose. Catalog reads go to a [[search index]] behind a cache and a [[cdn]], so a product page is served without the database, and the index is fed from the catalog by events. The cart is a key-value record keyed by user, cheap and disposable. The contended resource is inventory: a checkout decrements it atomically, and the payment carries an idempotency key so a retry is safe. The failure that bites is the sale that sends a burst to one product: the inventory row becomes hot, so the count is held in memory and decremented there, and the checkout is decoupled from the browse path.

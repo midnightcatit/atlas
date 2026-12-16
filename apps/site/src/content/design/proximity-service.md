@@ -1,6 +1,8 @@
 ---
 title: Design a proximity service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Uber Engineering, "H3: Uber's Hexagonal Hierarchical Spatial Index", 2018
   - Yelp Engineering, "Searching the World", 2016
@@ -46,7 +48,7 @@ The query carries a point, a radius, and filters. The result is a ranked list wi
 ## High-level design
 
 1. Places are indexed by the cell that contains them, with attributes alongside.
-2. A query maps the point to a cell and reads that cell and its neighbours.
+2. A query maps the point to a cell and reads every cell the radius overlaps, including subdivided ones, so a place inside the radius is not missed.
 3. Candidates are filtered by category and attributes.
 4. Candidates are ranked by distance and a relevance score.
 5. The top results are returned; the client draws them on the map.
@@ -57,4 +59,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The index is a spatial one, and the choice is the cell scheme. A grid or a quadtree splits the map so a radius query reads a bounded number of cells, and the cells are sharded, so the query fans out to the shards that overlap the radius. Ranking blends distance with relevance, because the closest place is not always the best answer. The failure that bites is density: a cell that holds thousands of places makes one shard slow, so cells are subdivided as they fill. A [[search-index]] holds the attributes for filtering, with the cell as a filter, so a query is a location range plus a relevance filter.
+The index is a spatial one, and the choice is the cell scheme. A grid or a quadtree splits the map so a radius query reads a bounded number of cells, and the cells are sharded, so the query fans out to the shards that overlap the radius. Ranking blends distance with relevance, because the closest place is not always the best answer. The failure that bites is density: a cell that holds thousands of places makes one shard slow, so cells are subdivided as they fill. A [[search index]] holds the attributes for filtering, with the cell as a filter, so a query is a location range plus a relevance filter.

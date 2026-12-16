@@ -1,6 +1,8 @@
 ---
 title: Design search autocomplete
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Edward Fredkin, "Trie Memory", Communications of the ACM, 1960
   - Ziv Bar-Yossef and Naama Kraus, "Context-Sensitive Query Auto-Completion", WWW, 2011
@@ -46,7 +48,7 @@ The client debounces keystrokes and cancels an in-flight request when a new key 
 
 ## High-level design
 
-1. Accepted queries flow into a [[distributed-log]] as they happen.
+1. Accepted queries flow into a distributed log as they happen.
 2. A batch job aggregates counts and rebuilds the prefix index with fresh scores.
 3. The index is published and loaded into memory on the serving nodes.
 4. A keystroke hits the nearest node, which looks up the prefix and returns the top completions.

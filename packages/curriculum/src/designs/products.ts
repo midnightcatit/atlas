@@ -17,7 +17,7 @@ export const urlShortener: Design = {
 	kind: 'product',
 	domain: 'Infrastructure and platform',
 	difficulty: 'entry',
-	components: ['redis', 'key-value-store-component', 'id-service'],
+	components: ['redis', 'key-value-store-component', 'id-service', 'cdn'],
 	patterns: ['caching-strategies', 'idempotency'],
 	graph: {
 		nodes: [
@@ -198,7 +198,7 @@ export const distributedCache: Design = {
 	kind: 'product',
 	domain: 'Infrastructure and platform',
 	difficulty: 'senior',
-	components: ['distributed-cache-component', 'redis'],
+	components: ['distributed-cache-component', 'redis', 'relational-database'],
 	patterns: ['consistent-hashing', 'cache-invalidation', 'cache-stampede', 'hot-keys'],
 	graph: {
 		nodes: [
@@ -323,7 +323,7 @@ export const webCrawler: Design = {
 	kind: 'product',
 	domain: 'Infrastructure and platform',
 	difficulty: 'mid',
-	components: ['distributed-log', 'object-store-component'],
+	components: ['distributed-log', 'object-store-component', 'key-value-store-component'],
 	patterns: ['backpressure', 'idempotency'],
 	graph: {
 		nodes: [
@@ -962,13 +962,14 @@ export const postSearch: Design = {
 	kind: 'product',
 	domain: 'Search and discovery',
 	difficulty: 'mid',
-	components: ['search-index', 'distributed-log'],
+	components: ['search-index', 'distributed-log', 'relational-database'],
 	patterns: ['cqrs', 'partitioning'],
 	graph: {
 		nodes: [
 			{ id: 'app', label: 'App', role: 'client', partition: 0, note: 'Writes and searches posts' },
-			{ id: 'postsvc', label: 'Post service', role: 'service', partition: 1, responsibilities: ['Write the post', 'Publish a change event'] },
+			{ id: 'postsvc', label: 'Post service', role: 'service', partition: 1, responsibilities: ['Write the post and an outbox event in one transaction'] },
 			{ id: 'store', label: 'Post store', role: 'store', partition: 2, note: 'Source of truth', design: 'relational-database' },
+			{ id: 'outbox', label: 'Outbox', role: 'store', partition: 2, note: 'Event in the same commit', design: 'relational-database' },
 			{ id: 'log', label: 'Post stream', role: 'queue', partition: 3, note: 'post.created', design: 'distributed-log' },
 			{ id: 'indexer', label: 'Indexer', role: 'service', partition: 4, note: 'Writes documents' },
 			{ id: 'index', label: 'Search index', role: 'store', partition: 5, note: 'Inverted index', design: 'search-index' },
@@ -976,7 +977,8 @@ export const postSearch: Design = {
 		edges: [
 			{ from: 'app', to: 'postsvc', label: 'POST /v1/posts', kind: 'write' },
 			{ from: 'postsvc', to: 'store', label: 'INSERT post', kind: 'write' },
-			{ from: 'postsvc', to: 'log', label: 'publish event', kind: 'async' },
+			{ from: 'postsvc', to: 'outbox', label: 'INSERT event (same txn)', kind: 'write' },
+			{ from: 'outbox', to: 'log', label: 'relay publish', kind: 'async' },
 			{ from: 'log', to: 'indexer', label: 'consume', kind: 'async' },
 			{ from: 'indexer', to: 'index', label: 'index document', kind: 'write' },
 			{ from: 'app', to: 'index', label: 'GET /v1/search/posts', kind: 'read' },
@@ -1425,7 +1427,7 @@ export const localDelivery: Design = {
 	kind: 'product',
 	domain: 'Geo and location',
 	difficulty: 'mid',
-	components: ['redis', 'message-queue', 'distributed-lock'],
+	components: ['redis', 'message-queue', 'distributed-lock', 'relational-database'],
 	patterns: ['partitioning', 'retry-and-backoff'],
 	graph: {
 		nodes: [
@@ -1784,7 +1786,7 @@ export const flashSale: Design = {
 		],
 		edges: [
 			{ from: 'buyer', to: 'gate', label: 'POST /sales/{id}/reserve', kind: 'request' },
-			{ from: 'gate', to: 'stock', label: 'DECR remaining', kind: 'write' },
+			{ from: 'gate', to: 'stock', label: 'check-and-decrement', kind: 'write' },
 			{ from: 'stock', to: 'gate', label: 'unit or sold out', kind: 'response' },
 			{ from: 'gate', to: 'orders', label: 'write reservation', kind: 'write' },
 			{ from: 'gate', to: 'buyer', label: '200 reservation or 409', kind: 'response' },
@@ -1942,12 +1944,12 @@ export const digitalWallet: Design = {
 	kind: 'product',
 	domain: 'Commerce and payments',
 	difficulty: 'mid',
-	components: ['relational-database', 'distributed-log'],
+	components: ['relational-database', 'distributed-log', 'redis'],
 	patterns: ['idempotency', 'exactly-once', 'sagas'],
 	graph: {
 		nodes: [
 			{ id: 'user', label: 'User', role: 'client', partition: 0, note: 'Tops up and sends' },
-			{ id: 'api', label: 'Wallet API', role: 'service', partition: 1, responsibilities: ['Check the idempotency key', 'Append ledger entries'] },
+			{ id: 'api', label: 'Wallet API', role: 'service', partition: 1, responsibilities: ['Store the key and outcome in the ledger transaction', 'Append ledger entries'] },
 			{ id: 'ledger', label: 'Ledger', role: 'store', partition: 2, note: 'Append-only entries', design: 'relational-database' },
 			{ id: 'balance', label: 'Balance cache', role: 'cache', partition: 3, note: 'Derived sum, refreshed', design: 'redis' },
 			{ id: 'events', label: 'Movement stream', role: 'queue', partition: 4, note: 'For downstream', design: 'distributed-log' },
@@ -2117,12 +2119,12 @@ export const adClickAggregator: Design = {
 	kind: 'product',
 	domain: 'Analytics and metrics',
 	difficulty: 'mid',
-	components: ['distributed-log', 'stream-processor', 'olap-warehouse'],
+	components: ['distributed-log', 'stream-processor', 'olap-warehouse', 'object-store-component'],
 	patterns: ['exactly-once', 'idempotency'],
 	graph: {
 		nodes: [
 			{ id: 'ad', label: 'Ad server', role: 'client', partition: 0, note: 'Emits a click' },
-			{ id: 'collector', label: 'Collector', role: 'service', partition: 1, responsibilities: ['Stamp an event id', 'Append to the stream'] },
+			{ id: 'collector', label: 'Collector', role: 'service', partition: 1, responsibilities: ['Dedupe by the client event id', 'Append to the stream'] },
 			{ id: 'log', label: 'Click stream', role: 'queue', partition: 2, note: 'Keyed by ad id', design: 'distributed-log' },
 			{ id: 'count', label: 'Window counter', role: 'service', partition: 3, note: 'Dedupe by event id', design: 'stream-processor' },
 			{ id: 'wh', label: 'Reporting store', role: 'store', partition: 4, note: 'Counts per window', design: 'olap-warehouse' },
@@ -2292,7 +2294,7 @@ export const jobScheduler: Design = {
 	kind: 'product',
 	domain: 'Scheduling and jobs',
 	difficulty: 'senior',
-	components: ['scheduler', 'distributed-lock', 'message-queue'],
+	components: ['scheduler', 'distributed-lock', 'message-queue', 'relational-database'],
 	patterns: ['leader-election', 'idempotency', 'dead-letter-queue'],
 	graph: {
 		nodes: [
@@ -2317,7 +2319,7 @@ export const jobScheduler: Design = {
 		{
 			rung: 'deeper',
 			seniority: 'senior',
-			text: 'Shard the timer so no one node holds every job, and own each firing through a lock with a lease so a job does not run twice.',
+			text: 'Shard the timer so no one node holds every job, and own each firing through a lock with a lease, so the schedule fires once and a retried run is made idempotent.',
 		},
 		{
 			rung: 'production',
@@ -2331,7 +2333,7 @@ export const jobScheduler: Design = {
 		explainInFive: [
 			'A job scheduler runs millions of jobs on time with at-least-once execution.',
 			'The timer is sharded, so no single node holds every job.',
-			'Each firing is owned by one node through a lease, so a job does not run twice.',
+			'Each firing is owned by one node through a lease, so the schedule fires once; the run is at-least-once, so a job is written to be idempotent.',
 			'A run is a durable record, so a dead worker is detected and the run is retried.',
 			'The hard part is the common-time stampede, which jitter and a queue absorb.',
 		],
@@ -2404,7 +2406,7 @@ export const collaborativeWhiteboard: Design = {
 	kind: 'product',
 	domain: 'Productivity and collaboration',
 	difficulty: 'senior',
-	components: ['distributed-log', 'redis'],
+	components: ['distributed-log', 'redis', 'relational-database'],
 	patterns: ['consensus', 'fan-out'],
 	graph: {
 		nodes: [
@@ -2516,7 +2518,7 @@ export const aiChatbot: Design = {
 	kind: 'product',
 	domain: 'AI and machine learning',
 	difficulty: 'senior',
-	components: ['vector-database', 'rate-limiter-component', 'observability-stack'],
+	components: ['vector-database', 'rate-limiter-component', 'observability-stack', 'relational-database'],
 	patterns: ['rate-limiting', 'circuit-breaker'],
 	graph: {
 		nodes: [

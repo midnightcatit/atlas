@@ -1,6 +1,8 @@
 ---
 title: Design a hotel booking system
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Booking.com Engineering, "Availability and Booking", 2020

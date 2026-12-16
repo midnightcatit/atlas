@@ -1,6 +1,8 @@
 ---
 title: Design a digital wallet
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Stripe Documentation, "Idempotent requests", 2024
@@ -50,9 +52,9 @@ The transfer carries an idempotency key. The balance read returns the derived nu
 ## High-level design
 
 1. A transfer arrives with an idempotency key.
-2. The key is checked; if seen, the stored result is returned.
+2. The key is written with the outcome in the ledger transaction, under a unique constraint, so a repeat returns the stored result and two concurrent requests cannot both apply.
 3. A balanced transaction is appended to the ledger, debiting one wallet and crediting the other.
-4. The balance cache for each wallet is updated from the same transaction.
+4. The balance cache is updated from the same transaction; if that update is missed, the balance is rebuilt from the ledger on the next read.
 5. A bank top-up or withdrawal runs as a [[saga]] with the bank, since it cannot be one transaction.
 
 ## Deep dives

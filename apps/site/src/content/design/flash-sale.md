@@ -1,6 +1,8 @@
 ---
 title: Design a flash sale
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Alex Xu, System Design Interview, Volume 2, 2022
@@ -52,10 +54,9 @@ The reserve decrements the stock atomically and returns a reservation or a sold-
 ## High-level design
 
 1. At the start time, the stock count is loaded into memory.
-2. Reserve requests hit the in-memory counter and decrement it atomically.
-3. A success returns a reservation; a miss returns sold out, fast.
-4. The reservation is written durably with an expiry.
-5. Checkout converts reservations to orders; an expiry returns stock to the pool.
+2. A reserve runs an atomic check-and-decrement that succeeds only while stock remains, so a rejected request never drives the count below zero.
+3. On success, the reservation is written durably with an expiry before success is returned; otherwise sold out is returned fast.
+4. Checkout converts a live reservation to an order, and an expiry returns the unit to the pool.
 
 ## Deep dives
 
@@ -63,4 +64,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The decisive step is an atomic decrement of an in-memory counter, done in [[redis]] with a Lua script or a single `DECR`, so one unit goes to one buyer and the crowd never touches the database for the decision. Most requests get a fast no. The reservation is a lease: it expires, so a buyer who abandons checkout does not hold stock forever. The failure that bites is the stampede: if every request reaches the inventory, the store melts, so the design sheds load at the front, returns sold out as soon as the counter is zero, and never lets the losing crowd into the checkout path. The database sees only the winners, a small fraction of the traffic.
+The decisive step is a check-and-decrement of an in-memory counter in one atomic step, done in [[redis]] with a Lua script, so the count never goes below zero and one unit goes to one buyer. Most requests get a fast no. The reservation is a lease: it expires, so a buyer who abandons checkout does not hold stock forever. The failure that bites is the stampede: if every request reaches the inventory, the store melts, so the design sheds load at the front, returns sold out as soon as the counter is zero, and never lets the losing crowd into the checkout path. The database sees only the winners, a small fraction of the traffic.

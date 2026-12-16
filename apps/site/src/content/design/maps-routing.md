@@ -1,6 +1,8 @@
 ---
 title: Design maps routing
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Google Research, "Contraction Hierarchies", 2008
   - Bing Maps, "Custom Route Algorithms", 2015
@@ -57,4 +59,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Preprocessing is the whole trick. A contraction hierarchy or a similar overlay adds shortcuts so a query only touches the top of the hierarchy, turning a search over millions of nodes into one over thousands. The graph is partitioned by region, so a query reads the partitions it crosses and each is served locally. Traffic updates the edge weights, and the overlay is rebuilt on a slow cycle, because a shortcut depends on the weights it was built from. The failure that bites is a traffic update that invalidates the overlay: if weights shift too far, the shortcuts are wrong and routes degrade, so traffic is a bounded adjustment and the overlay is rebuilt periodically.
+Preprocessing is the whole trick. A contraction hierarchy or a similar overlay adds shortcuts so a query only touches the top of the hierarchy, turning a search over millions of nodes into one over thousands. The graph is partitioned by region, so a query reads only the regions it crosses. Traffic updates the edge weights, and the overlay is rebuilt on a fixed interval, because a shortcut depends on the weights it was built from. The failure that bites is a traffic update that invalidates the overlay: a shortcut built before a jam keeps the old cost until the next rebuild, so a route can be stale by up to that interval.

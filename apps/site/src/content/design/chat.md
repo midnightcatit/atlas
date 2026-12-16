@@ -1,6 +1,8 @@
 ---
 title: Design a chat service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - IETF, RFC 6455, The WebSocket Protocol, 2011
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017

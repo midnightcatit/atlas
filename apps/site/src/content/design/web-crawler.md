@@ -1,6 +1,8 @@
 ---
 title: Design a web crawler
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Allan Heydon and Marc Najork, "Mercator: A Scalable, Extensible Web Crawler", World Wide Web, 1999
   - Olston and Najork, "Web Crawling", Foundations and Trends in Information Retrieval, 2010
@@ -52,7 +54,7 @@ The frontier is the queue that everything reads and writes. A fetch is a single 
 
 1. Seed urls enter the frontier, prioritized by estimated value.
 2. Fetchers pop urls, checking the per-host budget and `robots.txt` first.
-3. Each fetched page is stored in an [[object-store]] and hashed for dedupe.
+3. Each fetched page is stored in an [[object storage]] and hashed for dedupe.
 4. The parser extracts links, normalizes them, and pushes unseen ones back to the frontier.
 5. A scheduler re-enqueues known urls based on their observed change rate.
 
@@ -62,4 +64,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The frontier is the design, and it is a set with an order that does not fit in memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget, which is what keeps the crawl polite. Seen urls live in a compact set, a hash of a [[bloom filter]] or a partitioned store, so a url is checked cheaply before it is enqueued. Pages go to an [[object-store]], and re-crawl priority comes from the last change time. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop tightens into a storm. Politeness is enforced before the fetch, never after.
+The frontier is the design: a set with an order too large for memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget, which keeps the crawl polite. Seen urls live in a compact set, a partitioned hash set or a Bloom filter, so a url is checked cheaply before it is enqueued; a false positive only skips a page. Pages go to an [[object storage]], and re-crawl priority comes from the last change time. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop tightens into a storm. Politeness is enforced before the fetch.

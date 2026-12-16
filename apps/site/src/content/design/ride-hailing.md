@@ -1,6 +1,8 @@
 ---
 title: Design a ride-hailing service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Uber Engineering, "H3: Uber's Hexagonal Hierarchical Spatial Index", 2018
   - Uber Engineering, "How Uber Scales", 2017
@@ -48,7 +50,7 @@ The location update overwrites the driver's cell entry. The ride request returns
 ## High-level design
 
 1. Drivers push location updates to the location service.
-2. Each update is written to the cell index, keyed by the hexagon the driver is in.
+2. Each update writes the driver's new cell entry and removes the entry in the cell it just left, so a driver is never in two cells at once.
 3. A rider's request looks up the cells around the pickup for available drivers.
 4. The matcher ranks candidates by distance and eta and offers the ride.
 5. Trip state is written durably, so a crash does not lose an in-progress ride.

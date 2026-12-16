@@ -1,6 +1,8 @@
 ---
 title: Design a stock exchange
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Nasdaq, "The Nasdaq Matching Engine", 2019
@@ -49,8 +51,8 @@ Orders enter through a gateway, are sequenced, and are applied by the engine in 
 1. Orders arrive at gateways and are stamped with a sequence number.
 2. A sequencer puts them in one total order and writes them to a log.
 3. The matching engine applies the log in order, updating the order book.
-4. Trades are written back to the log and published to the market data feed.
-5. On restart, the engine replays the log to rebuild the exact book.
+4. Trades are written back to the log and published to the market data feed, which tracks its own offset so each trade is published once.
+5. On restart, the engine replays the log to rebuild the exact book, and the feed resumes from its last published offset rather than republishing.
 
 ## Deep dives
 
@@ -58,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The engine is single-threaded and deterministic: the same log in gives the same book out, which makes recovery exact and makes every participant see one order. The [[distributed-log]] is the source of truth, and the engine is a fold over it, so a restart is a replay, not a reconciliation. Around the engine, the work is to keep it fed: gateways validate and sequence, a hot replica stands by, and the market data feed fans out. The failure that bites is a non-deterministic step inside the engine, such as a wall-clock read or a hash iteration order, which makes two replays diverge and the book wrong.
+The engine is single-threaded and deterministic: the same log in gives the same book out, which makes recovery exact and makes every participant see one order. The distributed log is the source of truth, and the engine is a fold over it, so a restart is a replay, not a reconciliation. Around the engine, the work is to keep it fed: gateways validate and sequence, a hot replica stands by, and the market data feed fans out. The failure that bites is a non-deterministic step inside the engine, such as a wall-clock read or a hash iteration order, which makes two replays diverge and the book wrong.

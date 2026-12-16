@@ -1,6 +1,8 @@
 ---
 title: Design an online judge
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - LeetCode, "How the judge works", 2024
   - Betsy Beyer et al., Site Reliability Engineering, O'Reilly, 2016
@@ -46,11 +48,11 @@ The submission returns an id; the status is polled until the runs finish and the
 
 ## High-level design
 
-1. A submission is written and enqueued to a [[message-queue]].
-2. A runner picks it up and starts a fresh [[sandbox]] for the language.
-3. The code runs against each test case under a time and memory limit.
+1. A submission is written and enqueued to a [[message queue]].
+2. A runner picks it up and runs each test case in a fresh sandbox, one case per run.
+3. Each run executes under a time and memory limit.
 4. Results are collected and the submission is scored.
-5. The sandbox is destroyed, so nothing carries over to the next run.
+5. Each sandbox is destroyed, so nothing carries over from one run to the next.
 
 ## Deep dives
 
@@ -58,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The sandbox is the design, and it is a [[bulkhead]]: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout, so a runaway program is contained and killed. Runs are queued, because submissions burst during a contest, and the queue absorbs the spike while a bounded pool of runners drains it. The failure that bites is the escape: a sandbox weakness lets code reach the host or another run, so the runners are themselves isolated, one per container or VM, and the host is treated as untrusted. Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.
+The sandbox is the design, and it is a bulkhead: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout, so a runaway program is contained and killed. Runs are queued, because submissions burst during a contest, and the queue absorbs the spike while a bounded pool of runners drains it. The failure that bites is the escape: a sandbox weakness lets code reach the host or another run, so the runners are themselves isolated, one per container or VM, and the host is treated as untrusted. Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.

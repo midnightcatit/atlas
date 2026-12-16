@@ -1,6 +1,8 @@
 ---
 title: Design collaborative editing
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Shapiro et al., "Conflict-free Replicated Data Types", SSS, 2011
   - Ellis and Gibbs, "Concurrency Control in Groupware Systems", SIGMOD, 1989

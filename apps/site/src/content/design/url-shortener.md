@@ -1,6 +1,8 @@
 ---
 title: Design a URL shortener
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - IETF, RFC 3986, Uniform Resource Identifier, 2005
@@ -56,7 +58,7 @@ The write returns the code; the read is the redirect. A `302` is used, not a `30
 ## High-level design
 
 1. The client posts a long url to the write service.
-2. The service mints a code from a [[id-service]] counter or a random token and stores the mapping.
+2. The service mints a code from a id service counter or a random token and stores the mapping.
 3. It returns the short url.
 4. On a redirect, the edge looks the code up in a [[redis]] cache first.
 5. A cache miss falls through to the key-value store, and the result is cached with a long time to live.
@@ -67,4 +69,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The code has two jobs: unique and unguessable. A counter minted by a [[id-service]] gives uniqueness and short codes, but sequential codes are guessable, so the counter value is scrambled or the codes are random with a collision check. The store is a key-value map, and the read is served from cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. The failure that bites is a hot link, one code taking a flood of traffic, which is why the cache sits in front and the mapping is replicated. Expiry is enforced on read, so a dead link costs one lookup, not a background sweep.
+The code has two jobs: unique and unguessable. A counter minted by an id service gives uniqueness and short codes, but sequential codes are guessable, so the counter is scrambled or the codes are random with a collision check. The read is served from a cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. A long ttl keeps the hit fast, so disabling a link deletes its cached entry too, and expiry is enforced on read. The failure that bites is a hot link, one code taking a flood of traffic, which is why the cache sits in front and the mapping is replicated.

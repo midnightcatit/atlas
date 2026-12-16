@@ -1,6 +1,8 @@
 ---
 title: Design online chess
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Chess.com, "How Chess.com scales", 2020
   - FIDE, "Laws of Chess", 2023

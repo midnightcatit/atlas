@@ -1,6 +1,8 @@
 ---
 title: Design a recommendation system
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Xavier Amatriain, "Building Industrial-Scale Recommender Systems", 2016
   - Covington, Adams and Sargin, "Deep Neural Networks for YouTube Recommendations", RecSys, 2016
@@ -48,7 +50,7 @@ The read returns a ranked list. The candidate stage runs first, then the ranker,
 
 1. The request gathers the user's recent actions and context.
 2. A candidate stage retrieves a few hundred items by similarity or rules.
-3. Features for the candidates are fetched from a [[feature-store]].
+3. Features for the candidates are fetched from a [[feature store]].
 4. A ranker scores the candidates and returns the top list.
 5. The served list and the user's reaction are logged as training data.
 
@@ -58,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design is a funnel: a cheap candidate stage reduces millions to hundreds, and an expensive ranker orders those. Candidates come from several sources, such as an embedding nearest-neighbour lookup in a [[vector-database]], recent popularity, and the user's history, merged before ranking. The ranker reads features from a [[feature-store]], which exists to serve the same feature value at training and at serving, because a feature computed one way offline and another way online quietly destroys a model. The failure that bites is the freshness gap: a model trained on last week's data cannot react to what the user just clicked, so recent actions are added as features at serving time.
+The design is a funnel: a cheap candidate stage reduces millions to hundreds, and an expensive ranker orders those. Candidates come from several sources, such as an embedding nearest-neighbour lookup in a [[vector store]], recent popularity, and the user's history, merged before ranking. The ranker reads features from a [[feature store]], which keeps one definition per feature and serves point-in-time values for training, so a feature is computed the same way offline and online; a feature computed two ways quietly destroys a model. The failure that bites is the freshness gap: a model trained on last week's data cannot react to what the user just clicked, so recent actions are added as features at serving time.

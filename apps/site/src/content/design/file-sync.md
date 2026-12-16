@@ -1,6 +1,8 @@
 ---
 title: Design a file sync service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Dropbox, "Rewriting the heart of our sync engine", 2020
   - Amazon, "Amazon S3", AWS Documentation, 2024

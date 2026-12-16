@@ -1,6 +1,8 @@
 ---
 title: Design an AI chatbot
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - OpenAI, "Streaming API responses", 2024
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017

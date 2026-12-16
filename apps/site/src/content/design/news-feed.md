@@ -1,6 +1,8 @@
 ---
 title: Design a news feed
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Nathan Bronson et al., "TAO: Facebook's Distributed Data Store for the Social Graph", USENIX ATC, 2013
@@ -28,7 +30,7 @@ Below the line: a ranked option, a cap on feed length, and a stale read of a few
 
 - **Follow:** an edge, `follower_id` to `followee_id`. Read constantly to decide fan-out, written on follow and unfollow.
 - **Post:** the item itself, immutable after creation, keyed by post id with an index by author and time.
-- **Feed:** a per-user list of post ids, newest first, capped at a few thousand entries. It stores ids, never the post body, so a delete or edit is one change in one place.
+- **Feed:** a per-user list of post ids, newest first, capped at a few thousand entries. It stores ids, never the post body, so a delete or edit is one change in one place, and the read skips an id whose post is gone.
 - **Timeline entry:** a `(score = created_at, post_id)` pair in the feed, scored so it sorts by time.
 
 ## API
@@ -54,7 +56,7 @@ Fan-out on write, with a pull fallback for the largest accounts.
 2. It publishes a `post.created` event to a [[message queue]], keyed by author id.
 3. Fan-out workers read the event, look up the author's followers, and write the post id into each follower's feed in batches.
 4. For an author above a follower threshold, the worker skips the fan-out and marks the author a pull source.
-5. The feed read merges the precomputed feed with the recent posts of any pull sources the reader follows.
+5. The feed read merges the precomputed feed with the recent posts of any pull sources the reader follows, and skips ids whose post was deleted or whose author is no longer followed.
 
 ## Deep dives
 

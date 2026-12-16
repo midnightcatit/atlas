@@ -1,6 +1,8 @@
 ---
 title: Design a local delivery service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Gopuff Engineering, "Scaling Delivery", 2021
   - Uber Engineering, "H3: Uber's Hexagonal Hierarchical Spatial Index", 2018
@@ -59,4 +61,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design has two layers with different durability needs. Courier positions are a live index in memory, keyed by a spatial cell, because they change every few seconds and losing one is harmless. The order is a durable record with a state machine, because losing an order mid-delivery is the failure that matters. Assignment is an offer, not an assignment: the courier accepts, and a timeout returns the order to the pool, so a courier who drops out does not strand it. The failure that bites is the assignment race, two dispatchers offering the same courier, so the offer takes a short [[distributed-lock]] on the courier.
+The design has two layers with different durability needs. Courier positions are a live index in memory, keyed by a spatial cell, because they change every few seconds and losing one is harmless. The order is a durable record, because losing one mid-delivery is the failure that matters. Assignment is an offer: the courier accepts, a timeout returns the order to the pool, and the accept marks the courier busy in the same step, so a second order cannot be offered once the first is taken. The failure that bites is the assignment race, two dispatchers offering the same courier, so the offer takes a short distributed lock on the courier.

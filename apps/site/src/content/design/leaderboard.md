@@ -1,6 +1,8 @@
 ---
 title: Design a leaderboard
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Redis Documentation, "Sorted sets", 2024
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -47,4 +49,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The board is a score-ordered structure, and a [[redis]] sorted set is the natural fit: it keeps members ordered by score, so the top N is a range at one end and a rank is an index lookup, both fast. Ties are broken by a stable key, such as the player id, so the order does not jump between reads. A global board for millions of players is sharded, with a merged top list kept at the head, so the top N does not require reading every shard. The failure that bites is a hot board, one leaderboard taking all the writes, so score updates are batched and the board is replicated for reads.
+The board is a score-ordered structure, and a [[redis]] sorted set is the natural fit: it keeps members ordered by score, so the top N is a range at one end and a rank is an index lookup, both fast. A global board for millions of players is sharded, with a merged top list at the head, so the top N does not read every shard. A shard rank is local, so a player's global rank adds the count of higher scores in the other shards, from a small per-shard summary. The failure that bites is a hot board, one leaderboard taking the writes, so score updates are batched and the board is replicated for reads.

@@ -1,6 +1,8 @@
 ---
 title: Design an activity feed
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Strava Engineering, "How Strava Scales", 2019
@@ -48,9 +50,9 @@ The write carries the metrics; the feed and the leaderboards are reads over them
 ## High-level design
 
 1. The client posts an activity.
-2. The service writes it and publishes an `activity.created` event to a [[distributed-log]].
+2. The service writes it and publishes an `activity.created` event to a distributed log.
 3. A fan-out worker adds a reference to each follower's feed.
-4. A [[stream-processor]] consumes the same log and updates the leaderboard aggregates.
+4. A [[stream processing]] consumes the same log and updates the leaderboard aggregates.
 5. A feed read merges the materialized feed with a ranked slice; a leaderboard read reads the aggregate.
 
 ## Deep dives
@@ -59,4 +61,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-One stream feeds two views, which is the design. The feed is a fan-out on write, with the celebrity fallback for the largest accounts. The leaderboards are [[materialized-views]]: the stream processor keeps running totals per user per period in a store that answers a rank query, so a leaderboard read never scans activities. The failure that bites is a race: thousands finish at once, the stream backs up, and both the feed and the leaderboard lag. The log absorbs the burst and the processors drain it, and the leaderboard is allowed to lag the feed, because a rank a few seconds stale is invisible. Rank ties are broken by a stable key, so the order does not jump between reads.
+One stream feeds two views, which is the design. The feed is a fan-out on write, with the celebrity fallback for the largest accounts. The leaderboards are materialized views: the stream processor keeps running totals per user per period in a store that answers a rank query, so a leaderboard read never scans activities. The failure that bites is a race: thousands finish at once, the stream backs up, and both the feed and the leaderboard lag. The log absorbs the burst, and the leaderboard is allowed to lag the feed, because a rank a few seconds stale is invisible. Rank ties are broken by a stable key, so the order does not jump between reads.

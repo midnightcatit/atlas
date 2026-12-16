@@ -1,6 +1,8 @@
 ---
 title: Design a key-value store
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -44,11 +46,11 @@ get(key, consistency=QUORUM)   # R replicas must agree
 put(key, value, consistency=QUORUM)  # W replicas must ack
 ```
 
-The caller sets `R` and `W`. When `R + W > N`, a read sees the latest write. The knob is the whole point: the same store serves a session cache that wants speed and a ledger that wants safety.
+The caller sets `R` and `W`. When `R + W > N`, a read touches at least one replica that saw the latest write, but it still needs a version to tell which value is newest, so every write carries a version and concurrent versions are reconciled by a rule.
 
 ## High-level design
 
-1. Hash the key onto a ring with [[consistent-hashing]], so each node owns a range.
+1. Hash the key onto a ring with [[consistent hashing]], so each node owns a range.
 2. Replicate each key to the next `N` nodes on the ring for durability.
 3. A write goes to all replicas; it succeeds when `W` of them acknowledge.
 4. A read gathers `R` replicas and returns the newest version it sees.
@@ -60,4 +62,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design turns on the quorum: `R + W > N` gives strong-enough reads, and lowering `W` buys write availability at the cost of conflicts to resolve. [[consistent-hashing]] spreads keys so a node join moves only a slice, and a virtual node per machine smooths the load. Conflicts are resolved by a version rule: last-writer-wins on a timestamp is simple and can drop a concurrent write, so a [[vector clock]] keeps both and lets the application merge. The failure that bites is a hot key: one key hashed to one node takes the traffic of the whole fleet, so hot keys are detected and split or cached. Repair runs continuously, because a node that was down will have missed writes.
+The design turns on the quorum: `R + W > N` gives strong-enough reads, and lowering `W` buys write availability at the cost of conflicts to resolve. [[consistent hashing]] spreads keys so a node join moves only a slice, and a virtual node per machine smooths the load. Conflicts are resolved by a version rule: last-writer-wins on a timestamp is simple and can drop a concurrent write, so a [[vector clock]] keeps both and lets the application merge. The failure that bites is a hot key: one key hashed to one node takes the traffic of the whole fleet, so hot keys are detected and split or cached. Repair runs continuously, because a node that was down will have missed writes.

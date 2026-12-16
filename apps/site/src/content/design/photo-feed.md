@@ -1,6 +1,8 @@
 ---
 title: Design a photo feed
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Nathan Bronson et al., "TAO: Facebook's Distributed Data Store for the Social Graph", USENIX ATC, 2013
@@ -26,7 +28,7 @@ Below the line: filters, captions, likes, and comments. Writes are far rarer tha
 
 ## Core entities
 
-- **Photo:** the original bytes, plus a set of resized derivatives, in an [[object-store]].
+- **Photo:** the original bytes, plus a set of resized derivatives, in an [[object storage]].
 - **Post:** the feed item, a caption plus a photo reference and an author.
 - **Feed:** a per-user ranked list of post ids, materialized on fan-out.
 - **Follow:** the graph edge that decides who sees a post.
@@ -49,7 +51,7 @@ The upload returns a post with a CDN url per size. The feed returns references, 
 ## High-level design
 
 1. The client uploads a photo to the upload service.
-2. The service stores the original in an [[object-store]] and enqueues a resize job.
+2. The service stores the original in an [[object storage]] and enqueues a resize job.
 3. A worker produces resized derivatives and writes them back to the object store.
 4. The post is written and fanned out to follower feeds, holding only the photo id.
 5. A feed read returns references, and the CDN serves the bytes near the reader.
@@ -60,4 +62,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The bytes and the feed are separate systems with separate scaling. Photos go to an [[object-store]] behind a [[cdn]], so a popular photo is served from the edge and the origin is hit once, and the derivatives are produced asynchronously so upload stays fast. The feed is a fan-out problem like any other: push to active followers, pull for the largest accounts. The failure that bites is a viral photo: without the CDN, every view hits the origin and the object store, so the edge cache and a long ttl are what keep one photo from taking down the site. Deletes are handled by reference: the feed holds ids, and a deleted post is skipped on read.
+The bytes and the feed are separate systems with separate scaling. Photos go to an [[object storage]] behind a [[cdn]], so a popular photo is served from the edge and the origin is hit once, and the derivatives are produced asynchronously so upload stays fast. The feed is a fan-out problem like any other: push to active followers, pull for the largest accounts. The failure that bites is a viral photo: without the CDN, every view hits the origin and the object store, so the edge cache and a long ttl are what keep one photo from taking down the site. Deletes are handled by reference: the feed holds ids, and a deleted post is skipped on read.

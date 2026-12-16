@@ -1,6 +1,8 @@
 ---
 title: Design a live streaming service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - IETF, RFC 8216, HTTP Live Streaming (HLS), 2017
   - IETF, RFC 3550, RTP: A Transport Protocol for Real-Time Applications, 2003
@@ -47,8 +49,8 @@ The broadcaster pushes to an ingest endpoint; viewers pull segments and a manife
 ## High-level design
 
 1. The broadcaster pushes the stream to an ingest point.
-2. The ingest repackages it into segments and a rolling manifest.
-3. Segments are published to a [[message-queue]] and pushed to the edge.
+2. The ingest repackages the stream and produces a small ladder of renditions, each split into short segments.
+3. Segments are published to a [[message queue]] and pushed to the edge.
 4. A [[cdn]] serves segments to viewers close to them.
 5. Viewers pull the manifest and the latest segments, buffering a few seconds.
 
@@ -58,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design is a live pipeline with a short buffer at every hop. The ingest repackages without a full transcode where it can, because a transcode adds latency, and the manifest is rewritten every few seconds so players see new segments immediately. Fan-out goes through the edge, so one stream reaches many viewers without the origin serving each. The failure that bites is backpressure: a viewer or an edge node that falls behind must drop to a lower rendition or drop segments, never buffer without bound, or the delay grows until the stream is useless. The edge holds only the recent segments, so a slow viewer skips ahead rather than falling further behind.
+The design is a live pipeline with a short buffer at every hop. The ingest transcodes a small ladder of renditions, kept to two or three so the transcode adds little latency, and the manifest is rewritten every few seconds so players see new segments immediately. Fan-out goes through the edge, so one stream reaches many viewers without the origin serving each. The failure that bites is backpressure: a viewer or an edge node that falls behind must drop to a lower rendition or drop segments, never buffer without bound, or the delay grows until the stream is useless. The edge holds only the recent segments, so a slow viewer skips ahead rather than falling further behind.

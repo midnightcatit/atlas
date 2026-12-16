@@ -1,6 +1,8 @@
 ---
 title: Design a price tracker
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - camelcamelcamel, "How it works", 2024
   - Olston and Najork, "Web Crawling", Foundations and Trends in Information Retrieval, 2010
@@ -47,10 +49,10 @@ The track call registers a product and a threshold. The history read returns the
 ## High-level design
 
 1. Tracked urls enter a scheduling queue with a per-retailer rate limit.
-2. Fetchers pull each page politely and store the html in an [[object-store]].
+2. Fetchers pull each page politely and store the html in an [[object storage]].
 3. An extractor parses the price and appends a price point.
 4. A comparison checks the new price against the last and the watchers' thresholds.
-5. A drop fans out an alert to each watcher through a [[message-queue]].
+5. A drop fans out an alert to each watcher through a [[message queue]].
 
 ## Deep dives
 
@@ -58,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The crawl is the design, and politeness is the constraint. Tracked urls are partitioned by retailer, so one store's pages are fetched by one set of workers under its rate limit, and the schedule spreads the fetches so no host sees a burst. The price history is append-only, one row per sample, cheap to store and easy to chart. The failure that bites is a retailer that changes its page layout or blocks the fetcher: the extractor silently returns no price, the tracker misses drops, and users stop trusting it. So extraction failures are alarmed, not swallowed, and a blocked fetcher backs off rather than retrying harder. Alerts are deduped by `(product, watcher, price)`, so a flapping price does not spam.
+The crawl is the design, and politeness is the constraint. Tracked urls are partitioned by retailer, so one store's pages are fetched by one set of workers under its rate limit, and the schedule spreads the fetches. The price history is append-only, one row per sample, cheap and easy to chart. The failure that bites is a retailer that changes its page layout or blocks the fetcher: the extractor silently returns no price, the tracker misses drops, and users stop trusting it. So extraction failures are alarmed, not swallowed, and a blocked fetcher backs off. Alerts are deduped by the price-point id, so a retry does not spam but a later drop to the same price still alerts.

@@ -1,6 +1,8 @@
 ---
 title: Design an online auction
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - eBay, "eBay Architecture", 2015
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -50,4 +52,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The auction is a single-writer problem: one log per auction, every bid appended in order, so the price is a fold over the log and the winner is the last valid bid at the close. The log is partitioned by auction, so different auctions run in parallel. The close is decided by one authority that reads the log's end, so the winner is chosen once; this is the [[consensus]] question in miniature, one agreed order and one agreed close. The failure that bites is the sniping window: a bid at the deadline may be in flight when the close reads the log, so the deadline is a fixed server instant and the close waits a moment for in-flight bids.
+The auction is a single-writer problem: one log per auction, every bid appended in order, so the price is a fold over the log and the winner is the last valid bid at the close. The log is partitioned by auction, so different auctions run in parallel. The close is decided by one authority that appends a close marker to the same log, so the winner is the last bid before the marker and bids and the close share one sequence. The failure that bites is the sniping bid: the deadline is a fixed server instant, and a bid accepted before it is written before the close marker, so it counts; a bid after the marker is late.

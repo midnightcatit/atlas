@@ -1,6 +1,8 @@
 ---
 title: Design a distributed message queue
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Jay Kreps, "The Log", LinkedIn Engineering, 2013
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -19,7 +21,7 @@ A queue lets one service hand work to another without waiting. The producer appe
 - Append a record durably and return an offset.
 - Let many consumers read independently, each at its own position.
 - Preserve order within a partition.
-- Replay from any offset, so a consumer can reprocess.
+- Replay from any offset still inside the retention window, so a consumer can reprocess.
 - Retain records for a configured time or size.
 
 Below the line: exactly-once delivery, transactions across partitions, and a schema registry. Delivery is at-least-once by default, so the consumer is responsible for deduplication. Order is per partition, not global.
@@ -50,10 +52,11 @@ The key decides the partition, so records with the same key keep their order. Th
 ## High-level design
 
 1. A producer appends to a partition chosen by hash of the key.
-2. The broker writes the record to a segment file and fsyncs, then returns the offset.
-3. The record is replicated to follower brokers before the write is acknowledged.
-4. Consumers in a group each own a subset of partitions and track their offsets.
-5. A new consumer triggers a rebalance that moves partitions to balance the load.
+2. The broker writes the record to a segment file and fsyncs.
+3. It replicates the record to the follower brokers.
+4. Once the required replicas acknowledge, the broker returns the offset to the producer.
+5. Consumers in a group each own a subset of partitions and track their offsets.
+6. A new consumer triggers a rebalance that moves partitions to balance the load.
 
 ## Deep dives
 

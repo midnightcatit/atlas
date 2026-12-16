@@ -1,6 +1,8 @@
 ---
 title: Design a payment system
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Stripe Documentation, "Idempotent requests", 2024
   - Hector Garcia-Molina and Kenneth Salem, "Sagas", ACM SIGMOD, 1987

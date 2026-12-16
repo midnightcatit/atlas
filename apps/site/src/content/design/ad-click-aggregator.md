@@ -1,6 +1,8 @@
 ---
 title: Design an ad click aggregator
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Jay Kreps, "The Log", LinkedIn Engineering, 2013
@@ -26,7 +28,7 @@ Below the line: attribution windows, fraud filtering, and per-user frequency cap
 
 ## Core entities
 
-- **Click:** a raw event with an ad id, a user, and a time.
+- **Click:** a raw event with an ad id, a user, a client event id, and a time.
 - **Impression:** an ad view, the denominator for a click-through rate.
 - **Window:** a time bucket, such as a minute or an hour.
 - **Aggregate:** a count per ad per window, the derived number billed.
@@ -35,7 +37,7 @@ Below the line: attribution windows, fraud filtering, and per-user frequency cap
 
 ```http
 POST /v1/clicks
-{ "ad_id": "a_9", "user": "u_2", "ts": 1797387000 }
+{ "event_id": "e_7f2", "ad_id": "a_9", "user": "u_2", "ts": 1797387000 }
 ```
 
 ```http
@@ -43,13 +45,13 @@ GET /v1/report?ad_id=a_9&window=hour
 { "clicks": 918273 }
 ```
 
-The click write appends to the stream. The report reads the aggregate, which is derived from the stream, not counted on demand.
+The click write appends to the stream. The client supplies `event_id`, so a retry after a lost response is deduped rather than counted twice. The report reads the aggregate, which is derived from the stream, not counted on demand.
 
 ## High-level design
 
-1. A click is written to a [[distributed-log]] keyed by ad id, so an ad's clicks stay ordered.
-2. A [[stream-processor]] consumes the log and counts clicks per window.
-3. Counts are written to an [[olap-warehouse]] for fast reporting.
+1. A click is written to a distributed log keyed by ad id, so an ad's clicks stay ordered.
+2. A [[stream processing]] consumes the log and counts clicks per window.
+3. Counts are written to an [[data warehouse]] for fast reporting.
 4. The raw events are stored too, so a count can be recomputed.
 5. Billing reads the settled aggregates after the window closes.
 

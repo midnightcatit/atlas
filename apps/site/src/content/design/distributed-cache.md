@@ -1,6 +1,8 @@
 ---
 title: Design a distributed cache
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
   - Alex Xu, System Design Interview, Volume 1, 2020
@@ -49,7 +51,7 @@ The get is the hot path and must not block. The set carries a ttl, so a forgotte
 ## High-level design
 
 1. The application checks the cache before the database, the cache-aside pattern.
-2. The key is hashed to a shard with [[consistent-hashing]], so a node join moves little data.
+2. The key is hashed to a shard with [[consistent hashing]], so a node join moves little data.
 3. A hit returns immediately; a miss reads the database and writes the value back with a ttl.
 4. Each shard has a replica, so a node loss fails over without emptying the cache.
 5. A write to the database invalidates the matching key, so the next read refills it.
@@ -60,4 +62,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Three problems decide the design. Routing: [[consistent-hashing]] maps a key to a shard and moves only a slice when the fleet changes. Stampede: when a hot key expires, many callers rebuild it at once, so a rebuild takes a lock and others wait for the fresh value. Hot key: one key taking the fleet's traffic lands on one shard, so it is replicated or given a local in-process cache in front. Invalidation is the hard half: a ttl bounds staleness, and an explicit `del` on write removes the entry, but the two can race, so the write path deletes rather than updates and lets the next read refill.
+Three problems decide the design. Routing: [[consistent hashing]] maps a key to a shard and moves only a slice when the fleet changes. Stampede: when a hot key expires, many callers rebuild it at once, so a rebuild takes a lock and others wait for the fresh value. Hot key: one key taking the fleet's traffic lands on one shard, so it is replicated or fronted by a local cache. Invalidation is the hard half: a read can load the old value from the database and fill the cache just after a writer deleted the key, so the stale value stays until its ttl. A versioned write, where the cache refuses an older version, closes that gap.

@@ -1,6 +1,8 @@
 ---
 title: Design a notification service
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - IETF, RFC 8030, Generic Event Delivery Using HTTP Push, 2016
   - Google, Firebase Cloud Messaging documentation, 2024
@@ -42,14 +44,14 @@ notify(event)  # internal: type, recipients, payload, event_id
 
 ```http
 POST https://fcm.googleapis.com/v1/projects/{id}/messages:send
-{ "message": { "token": "...", "notification": { "title": "Ride arrived" } } }
+{ "message": { "token": "...", "notification": { "title": "Ride arrived" }, "data": { "event_id": "e_7f2" } } }
 ```
 
-The inbound call is an event; the outbound calls are to APNs, FCM, Twilio, and an email provider. Each carries the event id so a retry is deduped downstream.
+The inbound call is an event; the outbound calls are to APNs, FCM, Twilio, and an email provider. The gateway dedupes by `(event_id, channel, recipient)` before it sends, so a retry after a timeout is dropped; where the provider supports a collapse key, the same id collapses duplicates there too, and the app dedupes the event id it receives.
 
 ## High-level design
 
-1. An event arrives on a [[distributed-log]] keyed by recipient, so one user's notifications stay ordered.
+1. An event arrives on a distributed log keyed by recipient, so one user's notifications stay ordered.
 2. A worker resolves the user's subscriptions and builds one message per channel.
 3. Each message is queued per channel, so a slow provider cannot block the others.
 4. A per-channel sender calls the provider and records a delivery receipt.
@@ -61,4 +63,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The fan-out runs through a [[notification-gateway]] that hides each provider behind one interface, so adding a channel does not touch the core. Per-channel queues isolate providers, and each has its own retry policy and rate limit, because APNs, FCM, and Twilio fail differently. Delivery is at-least-once, so every message carries the event id and the receiver dedupes; a retry after a timeout must not send the email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too. Backoff and a circuit breaker per provider keep one channel's trouble from spreading.
+The fan-out runs through a notification gateway that hides each provider behind one interface, so adding a channel does not touch the core. Per-channel queues isolate providers, and each has its own retry policy and rate limit, because APNs, FCM, and Twilio fail differently. Delivery is at-least-once, so every message carries the event id and the receiver dedupes; a retry after a timeout must not send the email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too. Backoff and a circuit breaker per provider keep one channel's trouble from spreading.

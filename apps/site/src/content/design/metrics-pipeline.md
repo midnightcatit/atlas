@@ -1,6 +1,8 @@
 ---
 title: Design a metrics monitoring system
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Prometheus Documentation, "Data model" and "Storage", 2024
   - Ted Dunning and Otmar Ertl, "Computing Extremely Accurate Quantiles Using t-Digests", arXiv:1902.04023, 2019
@@ -39,20 +41,20 @@ Two paths: push or scrape for ingest, and a query language for reads.
 
 ```http
 POST /api/v1/write
-{ "series": "http_latency{route=/pay,p99}", "value": 212.0, "ts": 1797387000 }
+{ "series": "http_latency_bucket{route=/pay,le=0.25}", "value": 812, "ts": 1797387000 }
 ```
 
 ```promql
 histogram_quantile(0.99, rate(http_latency_bucket[5m]))
 ```
 
-Ingest is a stream of small writes; the query is a range scan with a rate over a window. The alert path evaluates the same query on a timer and fires when the condition holds for the configured duration.
+Ingest is a stream of small writes; a histogram records a counter per latency bucket, and the query turns those buckets into a percentile over a window. The alert path evaluates the same query on a timer and fires when the condition holds for the configured duration.
 
 ## High-level design
 
 1. Agents on each host push samples, or the collector scrapes an endpoint on a timer.
-2. Samples land in a [[distributed-log]] partitioned by series, which absorbs the burst.
-3. A [[stream-processor]] consumes the log, applies rollups, and writes chunks to a [[time-series-database]].
+2. Samples land in a distributed log partitioned by series, which absorbs the burst.
+3. A [[stream processing]] consumes the log, applies rollups, and writes chunks to a time-series database.
 4. Recent chunks stay hot; older chunks are compacted into coarser rollups.
 5. A query service fans out to the shards holding the range, merges, and evaluates the expression.
 
@@ -62,4 +64,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The store is a [[time-series-database]], a shape built for this exact load. It is append-only, because samples are never updated, and it compresses well because consecutive values of a series sit close together, so delta and run-length encoding shrink the stream by an order of magnitude. Each series is a chunk of compressed samples, and an index maps series identity to its chunks. The failure that bites is cardinality: a label whose values are unbounded, like a user id or a raw URL, explodes the series count and the index, ingest falls behind, and the dashboard goes stale. Cardinality is bounded at ingest, and each tenant has a series cap.
+The store is a time-series database, a shape built for this exact load. It is append-only, because samples are never updated, and it compresses well because consecutive values of a series sit close together, so delta and run-length encoding shrink the stream by an order of magnitude. Each series is a chunk of compressed samples, and an index maps series identity to its chunks. The failure that bites is cardinality: a label whose values are unbounded, like a user id or a raw URL, explodes the series count and the index, ingest falls behind, and the dashboard goes stale. Cardinality is bounded at ingest, and each tenant has a series cap.
