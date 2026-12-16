@@ -108,6 +108,7 @@
 					</span>
 					<span class="row-lede">{row.lede}</span>
 					<span class="row-meta">
+						<span class="chip">{row.domain}</span>
 						<span class="chip">{row.difficulty}</span>
 						<span class="uses tabular">{usesLabel(row.components.length)}</span>
 					</span>
