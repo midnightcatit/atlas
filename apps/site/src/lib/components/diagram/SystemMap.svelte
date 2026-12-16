@@ -25,8 +25,11 @@
 		type EdgeTypes,
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
-	import type { DesignGraph } from '@m2m/curriculum';
+	import type { DesignGraph, NodeRole } from '@m2m/curriculum';
+	import TraceMap from '$lib/components/interactive/TraceMap.svelte';
 	import { GRAPH_FOCUS, type GraphFocus } from './focus';
+	import { GRAPH_TRACE, type GraphTrace } from './traceContext';
+	import { edgeKey, traceStops } from './trace';
 	import { graphTheme } from './graphTheme.svelte';
 	import { graphVars, xyflowVars } from './palette';
 	import {
@@ -59,6 +62,20 @@
 	let engine = $state<'elk' | 'fallback' | null>(null);
 	let hoveredId = $state<string | null>(null);
 	let localFocusId = $state<string | null>(null);
+
+	// The play control's walk through the graph in flow order, and the stop it is
+	// on. The map lights that stop's node and arrival edges; -1 means no walk.
+	const stops = $derived(traceStops(graph));
+	let traceIndex = $state(0);
+	$effect(() => {
+		// A new map starts the walk over.
+		void graph;
+		traceIndex = 0;
+	});
+	const currentStop = $derived(traceIndex >= 0 ? stops[traceIndex] : undefined);
+	const traceEdgeIds = $derived(new Set(currentStop?.edgeIds ?? []));
+	// The play control walks the stops; each step names its node and what happens.
+	const traceSteps = $derived(stops.map((stop) => ({ title: stop.title, detail: stop.detail })));
 
 	// The label bounds are measured against the real font, so re-measure once it
 	// is loaded and the derived anchors rebuild.
@@ -116,6 +133,16 @@
 	};
 	setContext(GRAPH_FOCUS, focus);
 
+	const trace: GraphTrace = {
+		get nodeId() {
+			return currentStop?.nodeId ?? null;
+		},
+		get active() {
+			return currentStop !== undefined;
+		},
+	};
+	setContext(GRAPH_TRACE, trace);
+
 	const edgeColor = $derived.by(() => {
 		const map: Record<string, string> = {
 			request: 'var(--chart-2)',
@@ -158,10 +185,6 @@
 			ariaRole: 'presentation',
 		})),
 	);
-
-	function edgeKey(from: string, to: string, i: number): string {
-		return `${from}->${to}:${i}`;
-	}
 
 	/**
 	 * The two faces an edge runs between: the sides that point at each other, so
@@ -234,9 +257,19 @@
 	const edges = $derived<Edge[]>(
 		graph.edges.map((edge, i) => {
 			const color = edgeColor[edge.kind] ?? 'var(--g-edge)';
+			const key = edgeKey(edge.from, edge.to, i);
+			const traced = traceEdgeIds.has(key);
 			const active = focus.isEdgeActive(edge.from, edge.to);
+			const dimmed = trace.active && !traced && !active;
+			// A traced edge is the flow arriving, so it is the heaviest line and
+			// keeps full opacity; while the walk runs the rest fade back.
+			const stroke = traced
+				? `stroke:${color}; stroke-width:3; opacity:1`
+				: active
+					? `stroke:${color}; stroke-width:2.25`
+					: `stroke:${color}${dimmed ? '; opacity:0.28' : ''}`;
 			return {
-				id: edgeKey(edge.from, edge.to, i),
+				id: key,
 				source: edge.from,
 				target: edge.to,
 				type: 'system',
@@ -244,8 +277,8 @@
 				markerEnd: { type: MarkerType.ArrowClosed, color },
 				label: edge.label,
 				labelStyle: 'font-family: var(--font-data); font-size: 10px;',
-				data: { anchor: labelAnchors[edgeKey(edge.from, edge.to, i)] },
-				style: active ? `stroke:${color}; stroke-width:2.25` : `stroke:${color}`,
+				data: { anchor: labelAnchors[key] },
+				style: stroke,
 			};
 		}),
 	);
@@ -321,82 +354,97 @@
 		return set;
 	}
 
-	const legend = [
-		{ key: 'client', label: 'client' },
-		{ key: 'service', label: 'service' },
-		{ key: 'store', label: 'store' },
-		{ key: 'cache', label: 'cache' },
-		{ key: 'queue', label: 'queue' },
-		{ key: 'external', label: 'external' },
-	];
+	// The legend key, derived from the roles this map actually uses, in the order
+	// the shapes read. A role no node carries is left out, so the key matches the
+	// map instead of listing all six every time.
+	const legend = $derived.by(() => {
+		const order: NodeRole[] = ['client', 'service', 'store', 'cache', 'queue', 'external'];
+		const present = new Set<NodeRole>(
+			graph.nodes.filter((node) => !node.annotation).map((node) => node.role ?? 'service'),
+		);
+		return order.filter((role) => present.has(role)).map((role) => ({ key: role, label: role }));
+	});
 </script>
 
-<div
-	bind:this={root}
-	class="sm-graph"
-	style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
-	data-engine={engine ?? 'pending'}
-	role="group"
-	aria-label="System design map. Click to interact: scroll to zoom, drag to pan."
->
-	<ul class="sr-only">
-		{#each orderedNodes as node (node.id)}
-			<li>
-				{node.label}{#if node.note}
-					({node.note}){/if}
-			</li>
-		{/each}
-	</ul>
-	<div class="sm-stage" class:is-ready={laidOut}>
-		<SvelteFlow
-			{nodes}
-			{edges}
-			{nodeTypes}
-			{edgeTypes}
-			forceColorMode={theme.current}
-			onnodepointerenter={({ node }) => (hoveredId = node.id)}
-			onnodepointerleave={({ node }) => (hoveredId = hoveredId === node.id ? null : hoveredId)}
-			nodesDraggable={false}
-			nodesConnectable={false}
-			elementsSelectable={false}
-			nodesFocusable={false}
-			edgesFocusable={false}
-			panOnScroll={true}
-			zoomOnDoubleClick={false}
-			minZoom={0.2}
-			{maxZoom}
-			fitView={false}
-			defaultMarkerColor={null}
-		>
-			<Background variant={BackgroundVariant.Dots} gap={22} size={1.4} />
-			<Controls position="bottom-left" />
-			<GraphLayoutBridge
-				view={graph}
-				{laidOut}
-				{reduced}
-				focusedId={null}
-				fitIds={[]}
-				{layoutKey}
-				container={root}
-				onMeasured={handleMeasured}
-			/>
-			<Panel position="top-right">
-				<div class="sm-legend">
-					{#each legend as l (l.key)}
-						<span class="sm-key" data-role={l.key}>{l.label}</span>
-					{/each}
-				</div>
-			</Panel>
-		</SvelteFlow>
+<div class="sm-shell">
+	<div
+		bind:this={root}
+		class="sm-graph"
+		style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
+		data-engine={engine ?? 'pending'}
+		role="group"
+		aria-label="System design map. Click to interact: scroll to zoom, drag to pan."
+	>
+		<ul class="sr-only">
+			{#each orderedNodes as node (node.id)}
+				<li>
+					{node.label}{#if node.note}
+						({node.note}){/if}
+				</li>
+			{/each}
+		</ul>
+		<div class="sm-stage" class:is-ready={laidOut}>
+			<SvelteFlow
+				{nodes}
+				{edges}
+				{nodeTypes}
+				{edgeTypes}
+				forceColorMode={theme.current}
+				onnodepointerenter={({ node }) => (hoveredId = node.id)}
+				onnodepointerleave={({ node }) => (hoveredId = hoveredId === node.id ? null : hoveredId)}
+				nodesDraggable={false}
+				nodesConnectable={false}
+				elementsSelectable={false}
+				nodesFocusable={false}
+				edgesFocusable={false}
+				panOnScroll={true}
+				zoomOnDoubleClick={false}
+				minZoom={0.2}
+				{maxZoom}
+				fitView={false}
+				defaultMarkerColor={null}
+			>
+				<Background variant={BackgroundVariant.Dots} gap={22} size={1.4} />
+				<Controls position="bottom-left" />
+				<GraphLayoutBridge
+					view={graph}
+					{laidOut}
+					{reduced}
+					focusedId={null}
+					fitIds={[]}
+					{layoutKey}
+					container={root}
+					onMeasured={handleMeasured}
+				/>
+				<Panel position="top-right">
+					<div class="sm-legend">
+						{#each legend as l (l.key)}
+							<span class="sm-key" data-role={l.key}>{l.label}</span>
+						{/each}
+					</div>
+				</Panel>
+			</SvelteFlow>
+		</div>
+		{#if graph.nodes.length === 0}
+			<p class="sm-status">This map has no nodes yet.</p>
+		{:else if !laidOut}
+			<p class="sm-status" role="status">Laying out the map</p>
+		{/if}
 	</div>
-	{#if graph.nodes.length === 0}
-		<p class="sm-status">This map has no nodes yet.</p>
-	{:else if !laidOut}
-		<p class="sm-status" role="status">Laying out the map</p>
+
+	{#if stops.length > 1}
+		<div class="sm-trace">
+			<TraceMap steps={traceSteps} bind:index={traceIndex} label="Trace the request path" />
+		</div>
 	{/if}
 </div>
 
 <style>
+	.sm-shell {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
 	.sm-graph {
 		position: relative;
 		width: 100%;
@@ -424,6 +472,12 @@
 		margin: 0;
 		color: var(--g-note);
 		font-size: 0.8125rem;
+	}
+	.sm-trace {
+		padding: 0.9rem 1rem 1rem;
+		border: 1px solid var(--g-hairline);
+		border-radius: var(--radius-lg);
+		background: var(--g-surface);
 	}
 	.sm-legend {
 		display: flex;
