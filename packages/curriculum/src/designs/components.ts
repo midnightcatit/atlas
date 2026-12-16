@@ -85,6 +85,37 @@ export const redis: Design = {
 			text: 'Run Redis Cluster to shard by hash slot, decide between RDB and AOF by your recovery point, and watch for a single hot key on one shard, because one thread serves it.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client libraries', role: 'client', note: 'One connection per application process', partition: 0 },
+			{ id: 'proxy', label: 'Connection proxy', role: 'service', note: 'Twemproxy, Envoy, or the cluster client that follows MOVED replies', partition: 1 },
+			{ id: 'primary', label: 'Redis primary', role: 'service', responsibilities: ['One command at a time', 'Serve reads and writes', 'Append to the AOF'], partition: 2 },
+			{ id: 'types', label: 'Data structures', role: 'cache', note: 'Strings, hashes, lists, sets, sorted sets in RAM', partition: 2 },
+			{ id: 'rdb', label: 'RDB snapshot', role: 'store', note: 'Point-in-time file, fast restore, can lose the tail', partition: 3 },
+			{ id: 'aof', label: 'Append-only log', role: 'store', note: 'everysec by default: at most one second lost', partition: 3 },
+			{ id: 'replica', label: 'Replica and failover', role: 'service', note: 'Replicates the primary; failover loses un-replicated writes', partition: 3 },
+			{ id: 'streams', label: 'Streams and pub/sub', role: 'queue', note: 'The same data as a log, for consumers', partition: 3 },
+			{ id: 'metrics', label: 'Metrics', role: 'store', note: 'Keyspace hits, evictions, latency percentiles, replication offset', partition: 4 },
+			{
+				id: 'schema',
+				label: 'SET session:42 "..." EX 3600\nkey -> value, with an optional expiry',
+				role: 'store',
+				annotation: true,
+				beside: 'types',
+				partition: 2,
+			},
+		],
+		edges: [
+			{ from: 'client', to: 'proxy', label: 'RESP over TCP', kind: 'request' },
+			{ from: 'proxy', to: 'primary', label: 'command routed to the shard', kind: 'request' },
+			{ from: 'primary', to: 'types', label: 'read / write the value', kind: 'write' },
+			{ from: 'primary', to: 'rdb', label: 'BGSAVE', kind: 'async' },
+			{ from: 'primary', to: 'aof', label: 'append, fsync everysec', kind: 'write' },
+			{ from: 'primary', to: 'replica', label: 'replication stream', kind: 'async' },
+			{ from: 'primary', to: 'streams', label: 'XADD', kind: 'write' },
+			{ from: 'primary', to: 'metrics', label: 'per-command latency', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Redis, Valkey, and Amazon ElastiCache or Memorystore. Behind caches, rate limiters, sessions, leaderboards, and queues (with Redis Streams).',
@@ -97,6 +128,13 @@ export const redis: Design = {
 		],
 		productionFailure:
 			'A single hot key saturates one Redis shard, because a single thread serves that key, and the whole cluster slows for everyone who hits it.',
+		why: [
+			'One thread per instance is the whole performance argument. No locks, no context switches, and each command is fast enough that a single core serves tens of thousands a second, which is why the real deployments are small clusters of big-memory machines rather than fleets of small ones.',
+			'The data structures are the product. A sorted set gives you a leaderboard, a hash gives you an object, and a list or stream gives you a queue, so a design reaches for Redis and gets four building blocks in one dependency.',
+			'Durability is a dial, not a fact. RDB is fast to restore but can lose the tail, AOF everysec loses at most a second, and the default trades a little durability for predictable latency. That dial is why the same store is safe for a cache and risky for a ledger, and why the choice is the design decision.',
+			'Replication is asynchronous by default, so a failover can lose the last writes and two clients can briefly see different values. That is exactly why the products that need strong consistency put Redis on the read path and a database, or a consensus system, on the write path.',
+			'One key lives on one shard. That bounds every multi-key command, which is why real designs keep related keys in one hash tag and why a single hot key is the failure everyone hits in production.',
+		],
 	},
 };
 

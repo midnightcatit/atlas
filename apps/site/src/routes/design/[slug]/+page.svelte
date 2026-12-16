@@ -202,6 +202,15 @@
 			{/if}
 		</div>
 
+		{#if design.finalGraph}
+			<section class="panel" aria-label="The full system">
+				<h2 id="the-full-system">The full system, as one map</h2>
+				<div class="hero">
+					<SystemMap graph={design.finalGraph} />
+				</div>
+			</section>
+		{/if}
+
 		<section class="anchors" aria-label="Anchors">
 			<div class="anchor anchor-where">
 				<h2>Where this runs</h2>
@@ -219,6 +228,16 @@
 				<h2>The failure that happens in production</h2>
 				<p>{design.anchors.productionFailure}</p>
 			</div>
+			{#if design.anchors.why?.length}
+				<div class="anchor anchor-why">
+					<h2>Why it is built this way</h2>
+					<ul>
+						{#each design.anchors.why as line, i (i)}
+							<li>{line}</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 		</section>
 
 		<aside class="rail">
