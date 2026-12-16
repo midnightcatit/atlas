@@ -60,6 +60,7 @@ import PerfWorkflowFigure from './PerfWorkflowFigure.svelte';
 import StrideEffectsChart from './StrideEffectsChart.svelte';
 import FalseSharingFigure from './FalseSharingFigure.svelte';
 import SimdSpeedupChart from './SimdSpeedupChart.svelte';
+import AmdahlFigure from './AmdahlFigure.svelte';
 import ClockSourcesFigure from './ClockSourcesFigure.svelte';
 import LatencyHistogram from './LatencyHistogram.svelte';
 import PercentileCurve from './PercentileCurve.svelte';
@@ -68,18 +69,22 @@ import RingBufferSchematic from './RingBufferSchematic.svelte';
 import SpscSequenceFigure from './SpscSequenceFigure.svelte';
 import FalseSharingSchematic from './FalseSharingSchematic.svelte';
 import ThroughputCompare from './ThroughputCompare.svelte';
+import SpscRingExplorer from './SpscRingExplorer.svelte';
 import NumaTopologyFigure from './NumaTopologyFigure.svelte';
 import FirstTouchFigure from './FirstTouchFigure.svelte';
 import NumaLatencyChart from './NumaLatencyChart.svelte';
 import MemoryPoolFigure from './MemoryPoolFigure.svelte';
+import FirstTouchPlacementFigure from './FirstTouchPlacementFigure.svelte';
 import AcceleratorTaxonomyFigure from './AcceleratorTaxonomyFigure.svelte';
 import FpgaPipelineFigure from './FpgaPipelineFigure.svelte';
 import BatchLatencyChart from './BatchLatencyChart.svelte';
 import DeviceTimeline from './DeviceTimeline.svelte';
+import BatchTradeoffFigure from './BatchTradeoffFigure.svelte';
 import TradingPathFigure from './TradingPathFigure.svelte';
 import FeedPipelineFigure from './FeedPipelineFigure.svelte';
 import StageBudgetChart from './StageBudgetChart.svelte';
 import SequenceGap from './SequenceGap.svelte';
+import SequencerExplorer from './SequencerExplorer.svelte';
 import DistributionTails from './DistributionTails.svelte';
 import RandomWalkPaths from './RandomWalkPaths.svelte';
 import MarkovChainFigure from './MarkovChainFigure.svelte';
@@ -88,7 +93,9 @@ import Ieee754Layout from './Ieee754Layout.svelte';
 import FloatGaps from './FloatGaps.svelte';
 import CancellationError from './CancellationError.svelte';
 import KahanError from './KahanError.svelte';
+import RootFinderFigure from './RootFinderFigure.svelte';
 import OrderBookLadder from './OrderBookLadder.svelte';
+import BookBuilderFigure from './BookBuilderFigure.svelte';
 import SpreadChart from './SpreadChart.svelte';
 import OrderBookFlow from './OrderBookFlow.svelte';
 import PriceImpact from './PriceImpact.svelte';
@@ -96,6 +103,7 @@ import MatchingEngineFlow from './MatchingEngineFlow.svelte';
 import FifoVsProrata from './FifoVsProrata.svelte';
 import TradeLifecycle from './TradeLifecycle.svelte';
 import ProtocolLatency from './ProtocolLatency.svelte';
+import CrossingTheBookFigure from './CrossingTheBookFigure.svelte';
 import BacktestLoop from './BacktestLoop.svelte';
 import EquityCurve from './EquityCurve.svelte';
 import LossDistribution from './LossDistribution.svelte';
@@ -312,6 +320,7 @@ export const FIGURES: Record<string, Component> = {
 	'stride-effects': StrideEffectsChart,
 	'false-sharing': FalseSharingFigure,
 	'simd-speedup': SimdSpeedupChart,
+	'amdahl-speedup': AmdahlFigure,
 	// module 16
 	'clock-sources': ClockSourcesFigure,
 	'latency-histogram': LatencyHistogram,
@@ -322,21 +331,25 @@ export const FIGURES: Record<string, Component> = {
 	'ring-buffer': RingBufferSchematic,
 	'spsc-sequence': SpscSequenceFigure,
 	'throughput-compare': ThroughputCompare,
+	'spsc-ring-explorer': SpscRingExplorer,
 	// module 18
 	'numa-topology': NumaTopologyFigure,
 	'first-touch': FirstTouchFigure,
 	'numa-latency': NumaLatencyChart,
 	'memory-pool': MemoryPoolFigure,
+	'first-touch-placement': FirstTouchPlacementFigure,
 	// module 19
 	'accelerator-taxonomy': AcceleratorTaxonomyFigure,
 	'fpga-pipeline': FpgaPipelineFigure,
 	'batch-latency': BatchLatencyChart,
 	'device-timeline': DeviceTimeline,
+	'batch-tradeoff': BatchTradeoffFigure,
 	// module 20
 	'trading-path': TradingPathFigure,
 	'feed-pipeline': FeedPipelineFigure,
 	'stage-budget': StageBudgetChart,
 	'sequence-gap': SequenceGap,
+	'sequencer-gaps': SequencerExplorer,
 	// module 21
 	'distribution-tails': DistributionTails,
 	'random-walk-paths': RandomWalkPaths,
@@ -347,8 +360,10 @@ export const FIGURES: Record<string, Component> = {
 	'float-gaps': FloatGaps,
 	'cancellation-error': CancellationError,
 	'kahan-error': KahanError,
+	'root-finder-race': RootFinderFigure,
 	// module 23
 	'order-book-ladder': OrderBookLadder,
+	'book-builder': BookBuilderFigure,
 	'spread-chart': SpreadChart,
 	'order-book-flow': OrderBookFlow,
 	'price-impact': PriceImpact,
@@ -357,6 +372,7 @@ export const FIGURES: Record<string, Component> = {
 	'fifo-vs-prorata': FifoVsProrata,
 	'trade-lifecycle': TradeLifecycle,
 	'protocol-latency': ProtocolLatency,
+	'crossing-the-book': CrossingTheBookFigure,
 	// module 25
 	'backtest-loop': BacktestLoop,
 	'equity-curve': EquityCurve,
