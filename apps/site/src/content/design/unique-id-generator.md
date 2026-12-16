@@ -28,7 +28,7 @@ Below the line: monotonicity within a node, configurable epoch, and a human-read
 
 ## Core entities
 
-- **Node id:** the machine's number, leased at boot and reused only after the lease expires and the old machine is fenced.
+- **Node id:** the machine's number, leased at boot and reused only after the lease expires and the old machine is fenced; fencing stops new ids, not ids already minted.
 - **Timestamp:** milliseconds since an epoch, the leading part of the id.
 - **Sequence:** a per-node counter within one millisecond, the trailing part.
 - **Epoch:** the start time the timestamp counts from, a design choice.

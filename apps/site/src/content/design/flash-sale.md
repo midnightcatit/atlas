@@ -56,7 +56,7 @@ The reserve decrements the stock atomically and returns a reservation or a sold-
 1. At the start time, the stock count is loaded into memory.
 2. A reserve runs an atomic check-and-decrement that succeeds only while stock remains, so a rejected request never drives the count below zero.
 3. On success, the reservation is written durably with an expiry before success is returned; otherwise sold out is returned fast.
-4. Checkout transitions the reservation to sold in one atomic step, so the expiry sweeper cannot release a unit that is being paid for; an expiry on a still-live reservation returns the unit to the pool.
+4. Checkout moves the reservation to a paying state the sweeper cannot release, and to sold on success; a failed payment returns it to live so an expiry can release it.
 
 ## Deep dives
 
