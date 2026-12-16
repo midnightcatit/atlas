@@ -294,6 +294,57 @@ Still to do:
 Done when: every page uses the tokens and the shared components, and a read of any
 page shows no clash, no wasted width, and a clear visual hierarchy.
 
+
+### 7.16 System design overhaul — IN PROGRESS
+
+The design section is verbose and the diagram is a figure rather than the design. Rework it
+after Hello Interview's delivery framework, in our own visual language (their diagrams are
+Excalidraw; we use the datasheet look). The same page pattern then applies to the journeys,
+the concept map and the atlas: one graph-page shape across the site.
+
+**Three kinds of design page, one template.**
+- Product design: a whole system (bitly, news feed, chat, YouTube, Uber, payment, ticketmaster, top-k, job scheduler, proximity, maps, drive, object store, crawler, metrics, ad click, price tracker, docs, flash sale, and the rest of the Xu and Hello Interview lists). About 40.
+- Component design: what a product page hand-waves. Redis-like cache, Kafka-like log and queue, relational store, key-value store, wide-column store, document store, search index, object store, CDN, load balancer and API gateway, coordination service, distributed counter and id service, stream processor, batch engine, OLAP warehouse, time-series store, change data capture, workflow engine, vector database, feature store, secret manager and identity, service mesh, scheduler and orchestrator. About 26. Drawn from DDIA's primitives and Xu's building blocks.
+- Pattern: cross-cutting ideas, not nodes. Replication, partitioning, transactions and isolation, consensus, consistency models, idempotency, exactly-once, backpressure, sagas and two-phase commit, caching strategies, rate limiting, consistent hashing, LSM against B-tree, CAP and PACELC. About 15 now, and expected to grow well past that once the field is swept (event sourcing, CQRS, outbox, circuit breaker, bulkhead, retry and backoff, cache stampede and hot keys, read replicas, multi-region, failover and disaster recovery, canary and blue-green, load shedding). Patterns are the cheapest pages and the most reused.
+
+Sources: Kleppmann (DDIA) for the primitives and patterns, Alex Xu for the building blocks and product designs, Hello Interview and the wider field for anything they miss. The bar is exhaustiveness: if the field teaches it and a serious engineer needs it, it is in the list. Cracking the Coding Interview is a DSA source, not a system design one.
+
+**Two research passes, both on the critical path.**
+- `docs/research/system-design-taxonomy.md`: the definitive, cross-checked list, one line of what-it-is and why-it-matters each, ending in final counts. Gates the content batches.
+- `docs/research/catalogue-ux.md`: faceted browsing, master-detail, virtualization, keyboard, progressive disclosure, learning paths, with sources, ending in a spec for `/design`. Gates the browse workspace.
+
+**The design page.**
+- The map is the hero, on the ported engine: shape by role (service, store, cache, queue, client), the interface on the edge (`POST /urls`), the node's responsibilities inside it, the data model as an annotation beside the store, one simple map per requirement and one dense final design. Rendered in the house look, not hand-drawn.
+- Two registers: the long version by default, "In a hurry" behind a toggle (reuse the module register).
+- The spine: requirements (core, plus below the line), core entities, API, high-level per requirement, deep dives, final design.
+- Deep dives are both a ladder and a table. Rungs are Know this, Go deeper, Production detail, each carrying a seniority chip (mid, senior, staff).
+- A component node drills to that component's own design, same URL shape with a component badge, with a breadcrumb back, "used by" backlinks derived from the product pages, and a TraceMap play that walks the request path and lights nodes in order.
+
+**Three anchors on every design.** Where this runs (the real systems and the provider names), Explain it in five sentences (a self-test that feeds the review queue), and The failure that happens in production (the real-world bite, not the happy path).
+
+**The learning goal, and what it forces.** The reader this is for is the one who was never handed the mental model: the fog, the "common sense" gap, the feeling that everyone else just gets it. That makes four things non-negotiable.
+- Fog is a working-memory problem, so one idea per panel, the map first, never a wall. Digestibility is **checked in CI**: a script fails when a spine panel crosses its word budget.
+- Real-world distance closes by naming the thing the reader has heard of: components name Redis, Kafka, S3; products name the product; Where this runs carries the provider names. The drill-down is the bridge from a system you understand to the component you did not.
+- The common-sense gap is a decision gap, so the Bad and Good and Great ladders are the teaching device, with the honest table underneath.
+- Attention is active: retrieval already exists (the review queue) and the pages feed it, and TraceMap play makes the map active too.
+
+**The index is a browse workspace, not a list.** Content must not own the page scroll. `/design` gets three modes over one catalogue:
+- Catalogue: a facet rail (kind, domain, difficulty, uses X), compact one-line rows, search, and the list scrolling in its own pane.
+- Master-detail: selecting a row shows that design's map and spine in the main pane on the same page, keyboard first (j/k, enter, escape).
+- Graph: the dependency map (designs as nodes, uses edges); clicking selects in master-detail, drilling a component opens its graph.
+- A learning-order rail (entry, mid, senior) sits above the catalogue.
+
+**Data model.** `designs.ts` gains `kind`, `domain`, `difficulty`, `components[]`, `patterns[]`, `levels` (the three rungs with a seniority tag), `anchors` (the three), and `graph` (typed nodes and edges with drill targets). The atlas, the design index, the review queue and the dependency map all read that one source.
+
+**Sequencing.**
+1. Template, data model, and two pilots (one product, one component) with the drill working end to end.
+2. The browse workspace with those pilots, after the UX research.
+3. Content: migrate the twelve, add the component library, then the patterns, then the remaining product designs, all through PRs on the CI gate with CodeRabbit resolved, sized by the taxonomy research.
+4. Backlinks, breadcrumbs, the dependency map, TraceMap play.
+5. Teach the atlas, the design index and the review queue to read the new fields.
+
+Done when: a reader can browse the catalogue without the page becoming a wall, open any design as a map, drill into every component that design hand-waves, and see which designs use a component.
+
 ## 8. References (free and legal)
 
 The books are used as reference and cited, never copied: **Designing Data-Intensive
