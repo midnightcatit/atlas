@@ -1,0 +1,62 @@
+---
+title: Design a ticketing system
+last_reviewed: 2026-12-16
+references:
+  - Ticketmaster, "Engineering the Ticketmaster Marketplace", 2019
+  - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
+  - Alex Xu, System Design Interview, Volume 2, 2022
+  - Betsy Beyer et al., Site Reliability Engineering, O'Reilly, 2016
+---
+
+A ticketing system sells a seat to exactly one buyer under a flash crowd. When tickets go on sale, millions of people hit the same event and want the same few seats. The design prevents double-selling without serializing all traffic, so it holds a seat for a short time while the buyer pays.
+
+:::plain[In plain terms]
+When concert tickets go on sale, a huge crowd arrives at once, and no two people may buy the same seat. The system reserves a seat for you for a few minutes while you pay, and if you do not finish, it goes back to the pool. Most traffic never touches the seat inventory.
+:::
+
+## Requirements
+
+- Show an event's seats and their availability.
+- Hold a chosen seat for a buyer during checkout.
+- Guarantee a seat is sold to at most one buyer.
+- Survive a flash crowd at the on-sale moment.
+- Release a hold when checkout fails or times out.
+
+Below the line: queueing, pricing tiers, and resale. The read is heavy but can be cached and approximate; the write is the seat allocation, and it must be exact. Availability shown can lag by a moment; the sale cannot be wrong.
+
+## Core entities
+
+- **Event:** a show with a set of seats and a sale start time.
+- **Seat:** a specific place, with a status of available, held, or sold.
+- **Hold:** a short lease on a seat for one buyer, with an expiry.
+- **Order:** a purchase that turns holds into sales.
+
+## API
+
+```http
+POST /v1/events/{id}/holds   { "seats": ["A12","A13"] }
+POST /v1/orders              { "hold_id": "h_7", "payment": ... }
+```
+
+```http
+HTTP/1.1 201 Created
+{ "hold_id": "h_7", "expires_at": "..." }
+```
+
+The hold is a lease with an expiry. The order converts the hold to a sale; if the lease expired, the order fails and the seat is free again.
+
+## High-level design
+
+1. The event page reads seat availability from a cache, which can lag slightly.
+2. A hold request takes a short [[distributed-lock]] on the requested seats.
+3. If all seats are free, they are marked held with an expiry and the hold is returned.
+4. Checkout runs payment; on success the holds become sales in a durable store.
+5. An expiry sweeper releases holds whose checkout never completed.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+The design separates the approximate read from the exact write. Availability is served from a cache and may be a second stale, which is fine because the hold is what reserves the seat. The hold is a lease, not a lock held forever: it expires, so a buyer who abandons checkout does not strand a seat. The seat state lives in a store that takes the hold atomically, so two buyers cannot hold the same seat, and the sale commits only when payment succeeds. The failure that bites is the flash crowd: if every viewer hits the inventory, the store melts, so a virtual queue fronts the on-sale and lets a bounded number of buyers through.

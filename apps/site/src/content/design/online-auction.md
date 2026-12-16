@@ -1,0 +1,53 @@
+---
+title: Design an online auction
+last_reviewed: 2026-12-16
+references:
+  - eBay, "eBay Architecture", 2015
+  - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
+  - Alex Xu, System Design Interview, Volume 2, 2022
+  - Leslie Lamport, "Time, Clocks, and the Ordering of Events", CACM, 1978
+---
+
+An online auction runs time-boxed bidding with strict ordering and fairness. Every bid must be applied in the order it was accepted, the highest bid at the close wins, and no bid may be lost or reordered.
+
+:::plain[In plain terms]
+People bid on an item until a deadline, and the highest bid when the clock runs out wins. The order of bids matters, because a bid only counts if it beats the current price. The system accepts bids in one agreed order, rejects the ones that are too low, and closes the auction once.
+:::
+
+## Requirements
+
+- Accept a bid and apply it in a total order.
+- Reject a bid that does not beat the current price.
+- Show the current price and the time left.
+- Close the auction at the deadline and pick the winner.
+- Notify the winner and the seller.
+
+Below the line: proxy bidding, reserve prices, and anti-sniping extensions. Ordering is the core guarantee; the price is a derived value from the ordered bid log. A late bid is a bid after the deadline, and the deadline is a single agreed time.
+
+## Core entities
+
+- **Auction:** an item with a start, an end, and a state.
+- **Bid:** `(auction, bidder, amount, seq)`, applied in `seq` order.
+- **Price:** the current highest bid, derived from the ordered log.
+- **Winner:** the bid at the close, decided once.
+
+## API
+
+```http
+POST /v1/auctions/{id}/bids   { "amount": 5000, "idempotency_key": "..." }
+GET  /v1/auctions/{id}
+```
+
+```json
+{ "price": 5000, "ends_at": "...", "highest_bidder": "u_2" }
+```
+
+The bid carries an idempotency key, so a retry after a timeout does not double-place. The read returns the derived price and the deadline.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+The auction is a single-writer problem: one log per auction, every bid appended in order, so the price is a fold over the log and the winner is the last valid bid at the close. The log is partitioned by auction, so different auctions run in parallel. The close is decided by one authority that reads the log's end, so the winner is chosen once; this is the [[consensus]] question in miniature, one agreed order and one agreed close. The failure that bites is the sniping window: a bid at the deadline may be in flight when the close reads the log, so the deadline is a fixed server instant and the close waits a moment for in-flight bids.

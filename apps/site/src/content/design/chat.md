@@ -1,6 +1,6 @@
 ---
 title: Design a chat service
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-16
 references:
   - IETF, RFC 6455, The WebSocket Protocol, 2011
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
@@ -8,141 +8,59 @@ references:
   - Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy, Site Reliability Engineering, O'Reilly, 2016
 ---
 
-Chat is a delivery problem wearing a messaging UI. The messages are small and the storage is modest. What makes it hard is that a message must arrive once and in order, to a client that may be offline, on a connection that may drop mid-send, and that expects the history to be exactly the same when it comes back. Every hard part of distributed delivery shows up here at a small enough scale to reason about clearly.
+Chat is a delivery problem wearing a messaging UI. The messages are small and the storage is modest. What makes it hard is that each message must arrive once and in order, to a client that may be offline, over a connection that may drop mid-send, and that expects the same history when it reconnects.
 
 :::plain[In plain terms]
-When you send a message, three things can go wrong. It can fail to arrive. It can arrive twice, if your phone retries and the first copy also got through. And it can arrive out of order, so a reply shows before the message it answers. A chat service has to make the first rare, the second invisible, and the third impossible within one conversation. The trick is to give every message a place in a per-conversation order that every device agrees on, and to let a device ask for everything after the last message it is sure it has.
+Two phones must agree on the exact order of a conversation, even when one is offline for hours and the network drops mid-send. The design keeps one live connection per client, numbers every message so the receiver can sort and spot duplicates, and stores the backlog durably so a reconnect replays it once.
 :::
 
 ## Requirements
 
-Functional:
+- A user sends a message to one person or a group; recipients see it in order.
+- Delivery is exactly once from the reader's point of view: no gaps, no repeats.
+- A client that was offline gets the messages it missed, in order, on reconnect.
+- Sent, delivered, and read receipts, and typing and presence indicators.
+- A group message reaches every member once without the sender waiting on all of them.
 
-- One-to-one and group conversations, with a group of up to a few hundred members.
-- Messages are text and attachments, and a message can be edited or deleted.
-- A recipient who is online receives the message in real time.
-- A recipient who is offline receives it when they reconnect, and can fetch history.
-- Messages in one conversation appear in the same order on every device.
-- Delivery and read receipts, and presence, so you can see if a contact is online.
-- Multiple devices per user, each caught up to the same history.
+Below the line: media messages, end-to-end encryption, and multi-device sync. The messages are tiny and the volume is enormous, so the read and write paths are cheap; the ordering and the reconnects are not.
 
-Non-functional:
+## Core entities
 
-- Delivery latency is low, on the order of the network round trip, because chat is interactive.
-- No message is lost. This is the promise users notice most.
-- No message is shown twice. A duplicate is confusing and, for an attachment, wasteful.
-- The service holds a very large number of mostly idle connections.
-- It stays available during a rolling deploy, which means connections are re-established without losing messages.
+- **User and device:** the account and each connection it holds, with a session that can drop and resume.
+- **Conversation:** a one-to-one or group thread, the unit ordering is defined against.
+- **Message:** `(conv_id, seq, sender_id, body, sent_at)`, where `seq` is a per-conversation sequence number.
+- **Delivery state:** per-recipient ack for delivered and read, kept so receipts survive a reconnect.
+- **Presence:** who is online and typing, ephemeral, held in memory with a short time to live.
 
-Scale, as a worked example (all illustrative): 1 billion users, 100 million concurrent connections at peak, 50 thousand messages per second at peak, an average conversation of a few hundred messages and the largest groups of a few hundred members, and message history kept for years. The connection count is the number that shapes the architecture, not the message rate.
+## API
 
-## The API
-
-Two surfaces, because the two jobs are different. Real time is a persistent connection, and history is a request.
-
-The real-time channel is a [[websocket]], a connection the client keeps open and both sides push frames over. The handshake is an ordinary HTTP upgrade defined in RFC 6455, and after it the protocol is your own set of small messages.
-
-```
-client -> server:  { "type": "send", "conv": "c_88", "client_id": "c-1a9f", "text": "hello" }
-server -> client:  { "type": "ack",  "client_id": "c-1a9f", "msg_id": "m_4471", "seq": 1042 }
-server -> member:  { "type": "msg",  "conv": "c_88", "msg_id": "m_4471", "seq": 1042,
-                     "from": "u_42", "text": "hello", "at": "2026-12-01T09:14:02Z" }
-```
-
-The `client_id` is generated by the sending device and is the key to the whole exactly-once story: it is the same on every retry, so the server can tell a retry from a new message. The `seq` is the position of the message in the conversation, assigned by the server, and it is what every device orders by.
-
-History and reconnect are ordinary requests:
+Send and receive over a [[websocket]], with a small REST surface for history and media.
 
 ```http
-GET /v1/conversations/c_88/messages?after_seq=1041&limit=50
+POST /v1/conversations/{id}/messages
+{ "client_id": "c_88", "body": "on my way" }
 ```
 
-```json
-{
-  "messages": [
-    { "msg_id": "m_4471", "seq": 1042, "from": "u_42", "text": "hello", "at": "2026-12-01T09:14:02Z" }
-  ],
-  "has_more": false
-}
+```http
+WS  /v1/stream
+<- { "type": "message", "conv": "c_12", "seq": 4210, "body": "on my way" }
+-> { "type": "ack", "conv": "c_12", "seq": 4210 }
 ```
 
-The cursor is the sequence number, not a timestamp, because the sequence is the order and the timestamp is not. A client that has seen up to `seq` 1041 asks for everything after it and is guaranteed to receive exactly the messages it is missing.
+The client sends a `client_id` so a retry after a dropped send is recognised and not stored twice. Every server frame carries the `seq`, so the client can order frames and drop a duplicate.
 
-## The data model
+## High-level design
 
-The conversation is the unit of ordering, so the sequence lives on the conversation.
+1. Each client holds one [[websocket]] to a connection gateway, which maps user to connection.
+2. A message is assigned the next `seq` for its conversation and written to a durable store.
+3. The gateway routes it to the recipient's live connection and waits for an `ack`.
+4. If the recipient is offline, the message waits in the per-conversation backlog.
+5. A group message is published to a [[message queue]] keyed by conversation, and a fan-out worker delivers it to each member's gateway.
 
-```
-conversations:  conv_id  kind  created_at  member_count
-messages:       conv_id  seq  msg_id  sender_id  text  media_id  created_at  edited  deleted
-                (conv_id, seq) primary key
-```
+## Deep dives
 
-The primary key is `(conv_id, seq)`. That single choice gives the two properties that matter: messages of one conversation are stored together and sorted, so reading the last N is a range read, and the sequence is dense per conversation, so a gap is detectable. `msg_id` is a globally unique id, generated so it sorts roughly by time, and `client_id` is stored alongside for the sending user for a short while so a retry can be matched.
+Three rungs, from what to know to what actually bites in production.
 
-```
-client_keys:  (sender_id, client_id) -> (conv_id, seq)   short ttl
-presence:     user_id -> { connection_id, gateway, last_seen }   in memory, ttl
-```
+## Final design
 
-The messages go in a wide-column store such as Cassandra, partitioned by `conv_id` and clustered by `seq`, because the access is always "the messages of this conversation, in order, around a point", which is exactly what that shape serves. A relational store can do it too at smaller scale, with the same primary key. Presence is not durable data at all: it is a fact about a live connection, so it lives in memory with a short time to live and is rebuilt from the connections themselves.
-
-The [[vector clock]] is deliberately not part of this model. Within one conversation the server assigns a total order, so there is no need for clients to merge concurrent orders. The cost is that a message's order is decided by the server, which means the server is the single writer per conversation, which is the trade in the next section.
-
-## The high-level design
-
-The pieces are a connection gateway, a routing layer, a message store, and a fan-out to members.
-
-:::figure[socket-lifecycle]
-
-The send path:
-
-1. The sender's device has an open WebSocket to a gateway, one of many.
-2. The device sends a `send` frame with a `client_id`.
-3. The gateway routes the message to the conversation's owner, a single node chosen by `conv_id`.
-4. The owner checks the `client_id`. If it has seen it, it returns the earlier `ack` and does nothing. If not, it assigns the next `seq`, writes the message to the store, and records the `client_id`.
-5. The owner acknowledges to the sender and fans the message out to the gateways that hold the other members' connections.
-6. Each gateway pushes a `msg` frame to its connected members. A member who is offline is not pushed to; their device will fetch on reconnect.
-
-The reconnect path:
-
-1. The device reconnects to some gateway and authenticates.
-2. It asks for messages after the last `seq` it has per conversation.
-3. It receives the gap and applies it. If the gap is larger than a page, it pages through it.
-
-:::figure[sequence-gap]
-
-The "conversation owner" is the sequencer. It is the single node that decides the order, and it is chosen by hashing `conv_id` onto the cluster with [[consistent hashing]], so all messages of one conversation go to one node. This is what makes ordering cheap: one writer, one counter, no agreement needed per message.
-
-## Scaling and the hard part
-
-The hard part is ordering plus exactly-once delivery, and both rest on the same design choice.
-
-**Ordering** is solved by making one node own each conversation. The owner holds the next sequence number and stamps every message. There is no distributed agreement on the order, because one node decides it. The cost is that the owner is a single writer per conversation, so its throughput caps the conversation, which is fine because a conversation is a small group and a human types slowly. The owner is replicated for failover, and the replica takes over with the next sequence number, which is a small recovery rather than a redesign.
-
-**Exactly-once** is solved by the `client_id` and a short-lived key. A device retries a send when it does not receive an `ack`, which is normal on a dropped connection, and the retry carries the same `client_id`. The owner looks up `(sender_id, client_id)`; if it is present, the message was already written and the owner returns the existing `seq` instead of writing again. This is at-least-once delivery at the network layer plus a deduplicating handler, which is the standard way to build an effectively exactly-once effect. The key is kept only for a short window, long enough to cover every retry of a message, because the only retries are from a device that has not yet seen the `ack`.
-
-**The fan-out** to group members is a write to the members' gateways, and it is bounded by the group size. For a group of a few hundred, fanning out to the members who are online is a few hundred pushes, and the members who are offline are skipped because their next fetch covers them. This is the deliberate choice to make offline delivery a pull, so the write path does not have to write a copy per member.
-
-**The connection count** is the scaling axis people underestimate. A hundred million open connections are a hundred million file descriptors and a hundred million idle sockets. The design keeps the gateways thin: they hold the connection and route frames, and they do no message logic. When a gateway dies, its clients reconnect to another and fetch their gaps, so a gateway failure is a reconnect storm, not a data loss. The reconnect storm is the real risk, and it is handled with jittered backoff on the clients and enough gateways to absorb the reconnections.
-
-## Failure modes
-
-- **A dropped connection mid-send.** The device retries with the same `client_id`, and the deduplicating owner returns the existing `seq`. No duplicate, no loss.
-- **The conversation owner fails.** A replica takes over from the last `seq` it has. A message that was written but not acknowledged is recovered by the replica if the write reached it, and a message the sender never got an `ack` for is retried by the sender. The overlap between those two is exactly the case the `client_id` handles.
-- **A message arrives out of order at a client.** A client that receives `seq` 1043 before 1042 holds it and waits for the gap, or fetches the gap, rather than showing the reply before the message. The sequence is the guard, and a client that ignores it is the bug.
-- **A large group message to many offline members.** The message is stored once and the offline members fetch it. The cost is on reconnect, not on the send.
-- **A reconnect storm.** A gateway failure or a network blip makes many clients reconnect at once. Jittered backoff spreads them, and the gateways accept connections in a trickle rather than a wall.
-- **Presence that lies.** A user's connection drops without a clean close, and the presence entry lingers until its time to live expires. Presence is best effort, so the UI shows a stale "online" for a short while rather than showing nothing.
-
-## Trade-offs
-
-The central trade is to give up a fully peer-to-peer or client-ordered model in exchange for a server-assigned total order per conversation. The alternative is to let clients order their own messages with [[vector clock|vector clocks]] and merge on each device, which removes the single owner and its throughput cap and pushes conflict resolution into every client. For a small group that writes slowly, the server order is simpler and the cap is irrelevant, so the server order wins.
-
-The second trade is delivery semantics. The system gives at-least-once delivery with a deduplicating handler, not true exactly-once transport, because exactly-once transport over an unreliable network is not achievable. What you build is the effect: the user sees each message once, which is what "exactly once" means in practice.
-
-The third trade is history versus the hot path. Keeping years of history is a storage cost, and serving it is a read that is separate from the live path, so a slow history read never affects live delivery. The alternative, keeping only recent history and archiving the rest to cold storage, saves the store and makes old messages slower to open. The live path is the one to protect, so history is allowed to be slower.
-
-## Where this leads
-
-The chat service is module 38, Distributed systems, for the per-conversation ordering, the idempotent send, and the at-least-once delivery that becomes exactly once; and module 40, Web, APIs, and protocols, for the WebSocket handshake, the cursor pagination of history, and the HTTP semantics of the reconnect fetch.
+The hard part is exactly-once across reconnects and regions, not the single send. Ack on delivery, never on send: the sender's copy is only marked delivered when the recipient's device confirms, so a drop mid-flight is retried rather than lost. The per-conversation `seq` is the ordering authority, and the client tracks the highest `seq` it has applied, so a replay after reconnect is idempotent. The messages themselves go in a [[wide-column store]] partitioned by conversation and clustered by `seq`, because the access is always "this conversation, in order, around a point". Presence is never durable: it lives in memory and is rebuilt from the live connections.

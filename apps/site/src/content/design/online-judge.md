@@ -1,0 +1,61 @@
+---
+title: Design an online judge
+last_reviewed: 2026-12-16
+references:
+  - LeetCode, "How the judge works", 2024
+  - Betsy Beyer et al., Site Reliability Engineering, O'Reilly, 2016
+  - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
+  - NIST, "Container security", 2024
+---
+
+An online judge runs untrusted code safely and scores it under load. A submission is a program written by a stranger, and it must run in a sandbox that cannot harm the host or reach the network, with a time and memory limit, against a set of test cases. The design is a queue of submissions, a pool of sandboxed runners, and a scoring step.
+
+:::plain[In plain terms]
+People submit code, and the site runs it against test cases to see if it passes. The code is from strangers, so it runs in a locked-down box that cannot touch the rest of the system or the internet, and it is stopped if it runs too long or uses too much memory.
+:::
+
+## Requirements
+
+- Accept a submission: code, language, and problem.
+- Run it against hidden test cases in a sandbox.
+- Enforce a time limit and a memory limit.
+- Isolate runs so one cannot affect another or the host.
+- Score the result and report pass or fail per case.
+
+Below the line: leaderboards, contest mode, and a code editor. The workload is untrusted and bursty, so the design is a queue plus a disposable sandbox per run. Isolation and limits are the whole point; a fast wrong answer is worse than a slow right one.
+
+## Core entities
+
+- **Submission:** the code, the language, and the problem.
+- **Test case:** an input and an expected output.
+- **Run:** one execution of a submission against one case, with a result.
+- **Sandbox:** the isolated environment a run executes in.
+
+## API
+
+```http
+POST /v1/submissions   { "problem": "p_1", "lang": "py", "code": "..." }
+GET  /v1/submissions/{id}
+```
+
+```json
+{ "status": "accepted", "cases": [ { "id": 1, "result": "pass" } ] }
+```
+
+The submission returns an id; the status is polled until the runs finish and the score is computed.
+
+## High-level design
+
+1. A submission is written and enqueued to a [[message-queue]].
+2. A runner picks it up and starts a fresh [[sandbox]] for the language.
+3. The code runs against each test case under a time and memory limit.
+4. Results are collected and the submission is scored.
+5. The sandbox is destroyed, so nothing carries over to the next run.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+The sandbox is the design, and it is a [[bulkhead]]: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout, so a runaway program is contained and killed. Runs are queued, because submissions burst during a contest, and the queue absorbs the spike while a bounded pool of runners drains it. The failure that bites is the escape: a sandbox weakness lets code reach the host or another run, so the runners are themselves isolated, one per container or VM, and the host is treated as untrusted. Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.
