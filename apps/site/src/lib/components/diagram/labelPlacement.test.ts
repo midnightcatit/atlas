@@ -29,11 +29,11 @@ describe('placeEdgeLabels', () => {
 
 	it('lifts a label clear when it is wider than the gap it sits in', () => {
 		const nodes: Box[] = [
-			{ x: 0, y: 0, w: 140, h: 120 },
-			{ x: 180, y: 0, w: 140, h: 120 },
+			{ x: 0, y: 0, w: 140, h: 400 },
+			{ x: 180, y: 0, w: 140, h: 400 },
 		];
 		const edges: LabelEdge[] = [
-			{ id: 'x', source: { x: 140, y: 60 }, target: { x: 180, y: 60 }, width: 200, height: 22 },
+			{ id: 'x', source: { x: 140, y: 200 }, target: { x: 180, y: 200 }, width: 200, height: 22 },
 		];
 
 		const anchors = placeEdgeLabels(nodes, edges);

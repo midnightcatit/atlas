@@ -55,25 +55,11 @@ function fits(candidate: Box, nodes: Box[], placed: Box[]): boolean {
 }
 
 /**
- * Candidates in the order they are tried: the two sides of the edge, each tried
- * a step further out. The step is half the label plus the line gap, so the first
- * step already clears the line, and a pair of opposite edges splits one either
- * side of it. The smallest move that clears the boxes wins, which keeps the
- * label on the line it belongs to and centred on the gap between its two nodes.
- */
-function candidates(base: Point, nx: number, ny: number, height: number): Point[] {
-	const out: Point[] = [];
-	const step = height / 2 + LINE_GAP;
-	for (const k of [1, 2, 3, 4]) {
-		out.push({ x: base.x + nx * step * k, y: base.y + ny * step * k });
-		out.push({ x: base.x - nx * step * k, y: base.y - ny * step * k });
-	}
-	return out;
-}
-
-/**
  * Pick an anchor for every edge label so it clears the node boxes and the other
- * labels. Edges are placed in the order given, so the result is stable.
+ * labels. The label steps off the line a little at a time, first one side then
+ * the other, and keeps going until it is clear of the boxes, so it never settles
+ * on an overlapping midpoint. Edges are placed in the order given, so the result
+ * is stable.
  */
 export function placeEdgeLabels(nodes: Box[], edges: LabelEdge[]): Record<string, Point> {
 	const placed: Box[] = [];
@@ -87,17 +73,33 @@ export function placeEdgeLabels(nodes: Box[], edges: LabelEdge[]): Record<string
 		const dx = edge.target.x - edge.source.x;
 		const dy = edge.target.y - edge.source.y;
 		const len = Math.hypot(dx, dy) || 1;
-		const ux = dx / len;
-		const uy = dy / len;
 		// The normal, so a label steps off the line rather than along it.
-		const nx = -uy;
-		const ny = ux;
+		const nx = -dy / len;
+		const ny = dx / len;
+		const step = edge.height / 2 + LINE_GAP;
+
+		// How far out a label has to reach to clear the tallest or widest box and
+		// any label already stacked there. Stepping out to this bound always runs
+		// past the obstacles, so the search ends clear instead of on the line.
+		const reach = Math.max(
+			0,
+			...nodes.map((b) => b.h / 2),
+			...nodes.map((b) => b.w / 2),
+			...placed.map((b) => b.h / 2),
+			...placed.map((b) => b.w / 2),
+		);
+		const steps = Math.ceil(reach / step) + placed.length + 2;
 
 		let chosen = base;
-		const wanted = [...candidates(base, nx, ny, edge.height), base];
-		for (const point of wanted) {
-			if (fits(boxAt(point, edge.width, edge.height), nodes, placed)) {
-				chosen = point;
+		for (let k = 1; k <= steps; k++) {
+			const up = { x: base.x + nx * step * k, y: base.y + ny * step * k };
+			const down = { x: base.x - nx * step * k, y: base.y - ny * step * k };
+			if (fits(boxAt(up, edge.width, edge.height), nodes, placed)) {
+				chosen = up;
+				break;
+			}
+			if (fits(boxAt(down, edge.width, edge.height), nodes, placed)) {
+				chosen = down;
 				break;
 			}
 		}
