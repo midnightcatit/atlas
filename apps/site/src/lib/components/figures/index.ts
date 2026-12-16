@@ -237,6 +237,15 @@ import ConstantFoldFigure from './ConstantFoldFigure.svelte';
  * one, and the default. Add a new figure by dropping a component here and using
  * its slug in the content.
  */
+import BacktestCostSandbox from './BacktestCostSandbox.svelte';
+import ConstellationSandbox from './ConstellationSandbox.svelte';
+import FrameLatencySandbox from './FrameLatencySandbox.svelte';
+import WifiBackoff from './WifiBackoff.svelte';
+import BleIntervalSandbox from './BleIntervalSandbox.svelte';
+import CellularRoundTripCurve from './CellularRoundTripCurve.svelte';
+import GnssAccuracySandbox from './GnssAccuracySandbox.svelte';
+import StructureGrowthCurve from './StructureGrowthCurve.svelte';
+
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -524,6 +533,7 @@ export const FIGURES: Record<string, Component> = {
 	'master-pipeline': MasterPipeline,
 	'pipeline-timeline': PipelineTimeline,
 	'latency-budget': LatencyBudget,
+
 };
 
 export function figureFor(slug: string): Component | null {
