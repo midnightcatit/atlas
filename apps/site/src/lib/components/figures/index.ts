@@ -534,6 +534,15 @@ export const FIGURES: Record<string, Component> = {
 	'pipeline-timeline': PipelineTimeline,
 	'latency-budget': LatencyBudget,
 
+	// figures/c
+	'backtest-cost': BacktestCostSandbox,
+	'constellation-sandbox': ConstellationSandbox,
+	'frame-latency-sandbox': FrameLatencySandbox,
+	'wifi-backoff': WifiBackoff,
+	'ble-interval-sandbox': BleIntervalSandbox,
+	'cellular-round-trip': CellularRoundTripCurve,
+	'gnss-accuracy-sandbox': GnssAccuracySandbox,
+	'structure-growth': StructureGrowthCurve,
 };
 
 export function figureFor(slug: string): Component | null {
