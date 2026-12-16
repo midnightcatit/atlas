@@ -214,6 +214,14 @@ import RequirementsToDesign from './RequirementsToDesign.svelte';
 import MasterPipeline from './MasterPipeline.svelte';
 import PipelineTimeline from './PipelineTimeline.svelte';
 import LatencyBudget from './LatencyBudget.svelte';
+import OrderLifecycle from './OrderLifecycle.svelte';
+import ParserExplorer from './ParserExplorer.svelte';
+import GitObjectHasher from './GitObjectHasher.svelte';
+import IndexPlannerFigure from './IndexPlannerFigure.svelte';
+import QuorumSandbox from './QuorumSandbox.svelte';
+import AvalancheFigure from './AvalancheFigure.svelte';
+import HttpIdempotencyFigure from './HttpIdempotencyFigure.svelte';
+import SloBudgetFigure from './SloBudgetFigure.svelte';
 
 /**
  * The custom figures, keyed by the slug a deep dive writes as `:::figure[slug]`.
@@ -390,39 +398,47 @@ export const FIGURES: Record<string, Component> = {
 	'module-dependency': ModuleDependencyFigure,
 	'coupling-cohesion': CouplingCohesionFigure,
 	'design-state-machine': DesignStateMachineFigure,
+	'order-lifecycle': OrderLifecycle,
 	// module 35
 	'test-pyramid': TestPyramidFigure,
 	'coverage-curve': CoverageCurveChart,
 	'property-flow': PropertyFlowFigure,
+	'parser-fuzz': ParserExplorer,
 	// module 36
 	'git-dag': GitDagFigure,
 	'build-pipeline': BuildPipelineFigure,
 	'semver-rules': SemverRulesFigure,
+	'git-object-hash': GitObjectHasher,
 	// module 37
 	'query-plan': QueryPlanFigure,
 	'btree-page': BtreePage,
 	'index-cost': IndexCostChart,
 	'storage-families': StorageFamiliesFigure,
+	'index-planner': IndexPlannerFigure,
 	// module 38
 	'replication-topology': ReplicationTopologyFigure,
 	'raft-election': RaftElectionFigure,
 	'quorum-bars': QuorumBars,
 	'hashing-ring': HashingRingFigure,
+	'raft-quorum': QuorumSandbox,
 	// module 39
 	'tls-handshake': TlsHandshakeFigure,
 	'block-cipher-round': BlockCipherRound,
 	'hash-attack-cost': HashAttackCost,
 	'key-exchange': KeyExchangeFigure,
+	avalanche: AvalancheFigure,
 	// module 40
 	'http-request-path': HttpRequestPathFigure,
 	'http-versions': HttpVersionsChart,
 	'rest-vs-rpc': RestVsRpcFigure,
 	'status-codes': StatusCodesFigure,
+	'http-idempotency': HttpIdempotencyFigure,
 	// module 41
 	'deploy-pipeline': DeployPipelineFigure,
 	'golden-signals': GoldenSignalsFigure,
 	'slo-error-budget': SloErrorBudget,
 	'canary-rollout': CanaryRollout,
+	'slo-budget': SloBudgetFigure,
 	// module 42
 	'region-topology': RegionTopologyFigure,
 	'zone-failure-curve': ZoneFailureCurve,
