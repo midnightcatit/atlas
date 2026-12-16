@@ -27,7 +27,8 @@ pub fn sign_extend(value: u32, bits: u32) -> i64 {
 
 /// Two's complement negation within `bits`.
 pub fn negate(value: u32, bits: u32) -> u32 {
-	(!value + 1) & mask(bits)
+	// Invert and add one, wrapping so the zero case does not overflow before the mask.
+	(!value).wrapping_add(1) & mask(bits)
 }
 
 /// Signed overflow for an add: both operands the same sign, result the other.

@@ -44,7 +44,7 @@ pub fn path_budget(stages: &[&str]) -> u64 {
 }
 
 /// The stage in a path that costs the most: the bottleneck to remove first.
-pub fn bottleneck(stages: &[&str]) -> &str {
+pub fn bottleneck<'a>(stages: &[&'a str]) -> &'a str {
 	stages
 		.iter()
 		.copied()

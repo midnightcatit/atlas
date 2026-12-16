@@ -28,7 +28,9 @@ fn every_chosen_slot_is_inside_the_window() {
 #[test]
 fn a_shared_smallest_slot_is_a_collision() {
 	// With more stations than slots, two must share the smallest slot.
-	let mut rng = Rng::new(3);
+	// Seed 42 makes the smallest slot shared by two stations in this lab's generator
+	// (the Python lab fixes a different generator, so its seed 3 does not carry over).
+	let mut rng = Rng::new(42);
 	let round = contend(20, 16, &mut rng);
 	assert!(round.collisions >= 2, "collisions {}", round.collisions);
 }

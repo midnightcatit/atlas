@@ -11,8 +11,11 @@ pub fn sma(prices: &[f64], window: usize) -> Vec<Option<f64>> {
     if window == 0 {
         return out;
     }
-    for i in window - 1..prices.len() {
-        let sum: f64 = prices[i - window + 1..=i].iter().sum();
+	for i in window - 1..prices.len() {
+		// Written as i + 1 - window so the first index never underflows: with i at
+		// window - 1 the lower bound is 0. `i - window + 1` in usize is `(i - window) + 1`
+		// and (i - window) wraps before the +1 puts it back in range.
+		let sum: f64 = prices[i + 1 - window..=i].iter().sum();
         out[i] = Some(sum / window as f64);
     }
     out

@@ -136,8 +136,10 @@ impl Synchronizer {
 }
 
 /// The states of a detector for the input sequence `101`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DetState {
+	// The reset state: a fresh detector waits in S0 for the first bit.
+	#[default]
 	S0,
 	S1,
 	S2,
