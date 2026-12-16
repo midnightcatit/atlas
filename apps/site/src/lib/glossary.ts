@@ -1030,6 +1030,8 @@ export const GLOSSARY: Record<string, string> = {
 		'The declared shape of a database: the tables, the columns and their types, and the rules a valid row must meet.',
 	'primary key':
 		'The column or columns whose value names one row uniquely, so nothing else can stand in for it.',
+	uuid:
+		'A universally unique identifier: a 128-bit value, usually mostly random, that needs no coordination to be unique, though it does not sort by time.',
 	'foreign key':
 		'A column whose value must be the key of a row in another table, which the database enforces.',
 	sql:
@@ -1079,6 +1081,8 @@ export const GLOSSARY: Record<string, string> = {
 		'Splitting data across nodes by a key so no single node holds everything. Also the network fault where nodes cannot reach each other.',
 	'consistent hashing':
 		'Hashing keys and nodes onto a ring so adding or removing a node moves only a share of the keys, not almost all of them.',
+	'virtual node':
+		'One physical node placed at many points on a hash ring, so its keys spread evenly instead of clustering on one node.',
 	idempotent:
 		'An operation that has the same effect whether it runs once or several times, so a retry is safe.',
 	'at-least-once':
