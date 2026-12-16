@@ -1,6 +1,8 @@
 ---
 title: Exactly-once delivery
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 11
   - Apache Kafka documentation, "Transactions"
@@ -8,6 +10,10 @@ references:
 ---
 
 Exactly-once means each message takes effect one time, no matter how often it is delivered or processed. Delivery is at-least-once, so the guarantee does not come from the broker. It comes from the consumer, which must make its work safe to repeat.
+
+:::plain[In plain terms]
+In plain terms, [[exactly-once]] means each message takes effect one time. Most brokers give [[at-least-once]], so the consumer has to make the repeat safe.
+:::
 
 ## Requirements
 
@@ -36,4 +42,4 @@ Three rungs, from what to know to what actually bites in production.
 
 It is tempting to believe the broker alone gives exactly-once, but the moment the effect leaves the broker (an email, a payment) that guarantee is gone. Make the external effect idempotent and keyed, or it will fire twice.
 
-Within one system, a transaction that writes the state and the offset together gives exactly-once. Across a boundary, idempotency is the only tool that survives.
+Within one system, store the message id in the same transaction as the state change and the offset, and check it before applying the effect. A relay that publishes the same event twice at two offsets then finds the id already stored and skips the second copy.

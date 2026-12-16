@@ -1,6 +1,8 @@
 ---
 title: Two-phase commit
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 9
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
@@ -9,11 +11,15 @@ references:
 
 Two-phase commit commits across several nodes atomically, with a prepare phase and a commit phase. It is the classic way to make several participants agree on one outcome, and it is also the classic way to block a cluster when the coordinator dies.
 
+:::plain[In plain terms]
+In plain terms, [[two-phase commit]] makes several nodes commit or abort together, with a prepare phase and a commit phase, at the cost of blocking on failure.
+:::
+
 ## Requirements
 
 - Commit several participants together, all or none.
 - Not let a minority decide the outcome.
-- Bound how long a participant is blocked waiting for the decision.
+- Bound how long a participant is blocked waiting for the decision. Ordinary two phase commit cannot guarantee this bound: a prepared participant waits until the decision is available.
 
 ## Core entities
 
@@ -34,6 +40,6 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design assumes the coordinator never dies, which is exactly the case it must survive. If it dies after some participants commit, the rest stay prepared and blocked, waiting for a decision that never comes. This is why 2PC is common inside one database and rare across services.
+The design assumes the coordinator never dies, which is exactly the case it must survive. A coordinator that crashes can recover and use its durable decision to notify the prepared participants, so blocking lasts only until the decision is available again.
 
-Across services, prefer a saga, which trades atomicity for availability, or a consensus group, which recovers the decision.
+Permanent coordinator loss is the real hazard: with no record of the decision, the prepared participants block indefinitely. This is why 2PC is common inside one database, where the coordinator is recovered, and rare across services, where a saga or a consensus group is preferred.

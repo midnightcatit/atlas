@@ -1,6 +1,8 @@
 ---
 title: Transactional outbox
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Chris Richardson, "Transactional outbox", microservices.io
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 11
@@ -8,6 +10,10 @@ references:
 ---
 
 The outbox pattern writes a state change and the event to publish in one local transaction, then publishes the event from the outbox. It closes the gap where a service writes its database and then crashes before telling anyone.
+
+:::plain[In plain terms]
+In plain terms, the [[outbox]] pattern writes the state change and the event to send in one local transaction, then publishes the event, so neither is lost.
+:::
 
 ## Requirements
 

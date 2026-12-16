@@ -1,6 +1,8 @@
 ---
 title: Read replicas
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - PostgreSQL documentation, "High Availability, Load Balancing, and Replication"
   - Hello Interview, "Scaling Reads", hellointerview.com/learn/system-design
@@ -8,6 +10,10 @@ references:
 ---
 
 Read replicas are followers that copy the primary and serve reads. They lift read throughput and cut latency, at the price of replication lag. The whole design is the routing rule for which reads may go to a replica.
+
+:::plain[In plain terms]
+In plain terms, read replicas are [[follower|followers]] that copy the primary and serve reads, so read load does not sit on one node.
+:::
 
 ## Requirements
 
@@ -34,6 +40,6 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Sending every read to a replica is the bug: a user who just wrote reads their own stale data and thinks the save failed. Send that user to the primary for a short window after a write, or pin them to a replica that has caught up.
+Sending every read to a replica is the bug: a user who just wrote reads their own stale data and thinks the save failed. A fixed window on the primary is only a best effort, because a replica can lag longer than the window. Route the user to the primary until a replica has applied their write, or read the write back from the primary, and call a time window a mitigation rather than a guarantee.
 
 The lag also matters at failover. A replica that is behind becomes the new primary and the writes it never received are gone, so size the replica count and the sync mode against the data you can afford to lose.

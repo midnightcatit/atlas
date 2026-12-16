@@ -1,6 +1,8 @@
 ---
 title: Transactions and isolation
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 7
   - PostgreSQL documentation, "Transaction Isolation"
@@ -8,6 +10,10 @@ references:
 ---
 
 A transaction groups reads and writes so they all happen or none do. Isolation decides what one transaction sees of another running at the same time. Pick the level by the anomaly your data cannot survive, not by the default.
+
+:::plain[In plain terms]
+In plain terms, a [[transaction]] groups reads and writes so they all happen or none do, and the [[isolation level]] decides what concurrent transactions see of each other.
+:::
 
 ## Requirements
 

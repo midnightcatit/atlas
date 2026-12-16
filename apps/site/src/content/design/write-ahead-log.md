@@ -1,6 +1,8 @@
 ---
 title: Write-ahead log
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 3
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
@@ -8,6 +10,10 @@ references:
 ---
 
 A write-ahead log records each change to an append-only log before applying it. Because the log is ordered and sequential, writing it is fast, and after a crash it is the thing that rebuilds what was not yet applied.
+
+:::plain[In plain terms]
+In plain terms, a [[write-ahead log]] records each change before it is applied, so a crash can be replayed from the log.
+:::
 
 ## Requirements
 

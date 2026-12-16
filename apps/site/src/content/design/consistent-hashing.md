@@ -1,6 +1,8 @@
 ---
 title: Consistent hashing
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 6
   - Amazon, "Dynamo: Amazon's Highly Available Key-value Store", 2007
@@ -8,6 +10,10 @@ references:
 ---
 
 Consistent hashing maps a key to one node so that adding or losing a machine moves a little data, not all of it. Plain modulo hashing fails this: change the number of nodes by one and almost every key remaps, which is a cache miss storm or a full data shuffle.
+
+:::plain[In plain terms]
+In plain terms, [[consistent hashing]] maps keys and nodes onto a ring, so adding or losing a node moves a little data instead of almost all of it.
+:::
 
 ## Requirements
 

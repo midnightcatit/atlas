@@ -1,6 +1,8 @@
 ---
 title: Replication
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 5
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
@@ -8,6 +10,10 @@ references:
 ---
 
 Replication keeps a copy of the data on more than one node. It is the first thing you add when one machine cannot serve the reads, or when losing that machine would lose the data. Almost every hard question about it is really one question: what is a stale copy allowed to show.
+
+:::plain[In plain terms]
+In plain terms, [[replication]] keeps more than one copy of the data. A [[leader]] takes the writes and its [[follower|followers]] copy them, so a lost machine does not lose the data and reads can spread.
+:::
 
 ## Requirements
 
@@ -34,6 +40,8 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Synchronous replication to every follower stalls the write on the slowest one. Wait for a majority instead: one slow follower then cannot stop the write, and a read quorum still overlaps the last write. The cost is that a follower lags, so route reads that must be current back to the leader, and treat failover as the moment the lagged writes can be lost.
+Synchronous replication to every follower stalls the write on the slowest one. Wait for a majority instead: with three replicas, one slow follower cannot stop the write, and a read quorum still overlaps the last write. With only two replicas a majority is both, so tolerating a slow follower needs at least three.
 
-Watch the failure case where the leader is paused, not dead. A heartbeat timeout promotes a follower while the old leader still thinks it leads, and now two nodes accept writes.
+The cost is that a follower lags, so route reads that must be current to the leader, and have the leader confirm it still holds authority before serving them. Failover must preserve every committed write.
+
+Watch the paused leader: a heartbeat timeout promotes a follower while the old leader still thinks it leads, and now two nodes accept writes.

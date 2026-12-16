@@ -1,6 +1,8 @@
 ---
 title: Materialized views
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - PostgreSQL documentation, "Materialized Views"
   - Martin Fowler, "Materialized View", martinfowler.com/eaaDev
@@ -8,6 +10,10 @@ references:
 ---
 
 A materialized view stores the result of an expensive query, so a read returns a precomputed answer instead of running the query. It trades write cost and a little staleness for cheap reads, which is a good trade when the same heavy query runs often.
+
+:::plain[In plain terms]
+In plain terms, a materialized view stores the result of an expensive query ahead of time, so a read returns a precomputed answer.
+:::
 
 ## Requirements
 
@@ -33,6 +39,6 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Rebuilding the whole view on every change is the naive start, and it is slower than the query it replaced. Refresh incrementally, so the maintenance cost tracks the change rate, not the view size.
+Rebuilding the whole view on every change is the naive start, and it is slower than the query it replaced. Refresh incrementally, but do not assume the cost tracks only the change rate: one changed source row can touch many rows of a joined view, so the number of affected view rows matters too.
 
 Name the staleness in the product. A view refreshed nightly serves yesterday's numbers, and a dashboard that shows them as live is worse than one that says "as of last night".

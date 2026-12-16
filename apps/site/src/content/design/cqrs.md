@@ -1,6 +1,8 @@
 ---
 title: CQRS
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Fowler, "CQRS", martinfowler.com/bliki/CQRS.html
   - Chris Richardson, "CQRS", microservices.io
@@ -8,6 +10,10 @@ references:
 ---
 
 CQRS separates the write model from one or more read models, each shaped for its own query. The write side enforces the rules on a normalised model; the read side serves denormalised views that a query can answer without joins.
+
+:::plain[In plain terms]
+In plain terms, CQRS splits the path that changes data from the paths that read it, so each can be shaped for its own job.
+:::
 
 ## Requirements
 

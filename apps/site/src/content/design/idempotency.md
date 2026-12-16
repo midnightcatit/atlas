@@ -1,13 +1,19 @@
 ---
 title: Idempotency
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Stripe, "Idempotent requests", stripe.com/docs/api/idempotent_requests
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 11
   - IETF, RFC 9110, HTTP Semantics, 2022
 ---
 
-An idempotent operation gives the same result however many times it runs. Retries are normal, because a network timeout leaves the outcome unknown, and without idempotency every retry risks doing the work twice.
+An idempotent operation leaves the same state however many times it runs, even when the response differs: a second delete can report that the resource is already gone and still leave the store unchanged. Retries are normal, because a network timeout leaves the outcome unknown, and without idempotency every retry risks doing the work twice.
+
+:::plain[In plain terms]
+In plain terms, an [[idempotent]] operation leaves the same state however many times it runs, so a retry after an unknown outcome is safe.
+:::
 
 ## Requirements
 

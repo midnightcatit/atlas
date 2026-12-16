@@ -1,6 +1,8 @@
 ---
 title: Load shedding
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Google, "Site Reliability Engineering", O'Reilly, 2016, "Handling Overload"
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
@@ -8,6 +10,10 @@ references:
 ---
 
 Load shedding drops some work on purpose when demand exceeds capacity, so the requests that are served still succeed. Serving half the requests well beats serving all of them too slowly to finish.
+
+:::plain[In plain terms]
+In plain terms, [[load shedding]] drops the least important work under overload, so the requests that are served still succeed.
+:::
 
 ## Requirements
 
@@ -23,9 +29,9 @@ Load shedding drops some work on purpose when demand exceeds capacity, so the re
 
 ## High-level design
 
-Rank the work, then shed from the bottom: background jobs first, then optional reads, and only then user requests. Reject with a status that tells the caller to slow down, such as 429 or 503, so the retry is not immediate.
+Rank the work, then shed from the bottom: background jobs first, then optional reads, and only then user requests. Reject with a status such as 429 or 503 and a Retry-After hint.
 
-Shed at the front door, before the work takes a thread, so the cost of a rejected request stays near zero.
+A status alone does not delay a retry, because a caller can resend at once, so the client must apply backoff on top of the hint. Shed at the front door, before the work takes a thread, so the cost of a rejected request stays near zero.
 
 ## Deep dives
 

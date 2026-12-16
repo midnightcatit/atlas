@@ -1,6 +1,8 @@
 ---
 title: Canary and blue-green deployment
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Google, "Site Reliability Engineering", O'Reilly, 2016
   - Martin Fowler, "BlueGreenDeployment", martinfowler.com/bliki
@@ -8,6 +10,10 @@ references:
 ---
 
 A canary sends a small slice of traffic to a new version first; blue-green runs two full stacks and flips between them. Both limit the blast radius of a bad build and make rollback a traffic shift rather than a redeploy.
+
+:::plain[In plain terms]
+In plain terms, a [[canary]] sends a small slice of traffic to a new version first, and [[blue-green]] runs two full stacks and flips between them.
+:::
 
 ## Requirements
 
@@ -24,9 +30,9 @@ A canary sends a small slice of traffic to a new version first; blue-green runs 
 
 ## High-level design
 
-A canary sends a few percent of traffic to the new version, compares error rates and latency against the old, and widens the slice when it is healthy. Blue-green keeps two full stacks and flips the router, so rollback is instant and the idle stack is the escape hatch.
+A canary sends a few percent of traffic to the new version, compares error rates and latency against the old, and widens the slice when it is healthy. Blue-green keeps two full stacks and flips the router, which can send all traffic to the new stack at once, so its rollback is instant but it does not prove the version on a small slice first.
 
-Both make the new version prove itself on real traffic before it takes everything.
+A canary is the one that validates on a slice; blue-green is the one that makes the switch and the rollback fast.
 
 ## Deep dives
 

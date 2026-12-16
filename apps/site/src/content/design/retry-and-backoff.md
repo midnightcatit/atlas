@@ -1,6 +1,8 @@
 ---
 title: Retry and backoff
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Amazon Web Services, "Timeouts, retries and backoff with jitter", aws.amazon.com/builders-library
   - Michael Nygard, Release It!, Pragmatic Bookshelf, 2018
@@ -8,6 +10,10 @@ references:
 ---
 
 Retry re-sends a call that failed for a temporary reason. Backoff waits longer after each failure, and jitter randomises the wait. Together they turn retries from a second outage into a way to ride out a blip.
+
+:::plain[In plain terms]
+In plain terms, retry re-sends a call that failed for a temporary reason, and [[backoff]] waits longer each time so the dependency can recover.
+:::
 
 ## Requirements
 

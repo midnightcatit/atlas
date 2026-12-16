@@ -1,6 +1,8 @@
 ---
 title: Cache stampede and thundering herd
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
   - Marc Brooker, "Caching at scale with Redis", 2023
@@ -8,6 +10,10 @@ references:
 ---
 
 When a hot key expires, every caller misses at once and they all rebuild the same value from the store. The store sees a burst it was never sized for. This is the cache stampede, and it turns a cache into the thing that takes the database down.
+
+:::plain[In plain terms]
+In plain terms, a cache stampede is many callers rebuilding the same expired key at once, which sends the store a burst it was never sized for.
+:::
 
 ## Requirements
 
@@ -34,4 +40,4 @@ Three rungs, from what to know to what actually bites in production.
 
 A lock with no timeout is the trap: the first caller that dies while holding it blocks every rebuild after, so the key never refreshes and the lock is a new outage. Give the lock a short TTL.
 
-Stagger the expiries of hot keys, with a little jitter, so they do not all lapse in the same second and send one herd at the store.
+If a rebuild runs longer than the lease, another caller can start a second one, so the first must renew its lease, and the store must reject a write whose lease token has expired. Otherwise the older rebuild can overwrite the newer result. Stagger the expiries of hot keys, with a little jitter, so they do not all lapse together.

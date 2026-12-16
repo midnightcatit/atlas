@@ -1,6 +1,8 @@
 ---
 title: Consistency models
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 5
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
@@ -8,6 +10,10 @@ references:
 ---
 
 A consistency model names the promise a system makes about what a reader sees. Without a name, callers guess, and a guess that is wrong shows as a bug the store never warned about. The model is a contract, and it belongs in the design.
+
+:::plain[In plain terms]
+In plain terms, a consistency model is the promise about what a reader sees: [[linearizability]], [[causal consistency]], [[read-your-writes]], or [[eventual consistency]].
+:::
 
 ## Requirements
 

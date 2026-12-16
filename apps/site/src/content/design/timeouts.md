@@ -1,6 +1,8 @@
 ---
 title: Timeouts and deadlines
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Amazon Web Services, "Timeouts, retries and backoff with jitter", aws.amazon.com/builders-library
   - Google, "Site Reliability Engineering", O'Reilly, 2016
@@ -8,6 +10,10 @@ references:
 ---
 
 A timeout bounds how long a call may take. Without one, a slow dependency holds your thread or connection until something else breaks. A deadline is a timeout that travels with the request, so the whole chain finishes inside one budget.
+
+:::plain[In plain terms]
+In plain terms, a timeout bounds how long a call may take, so a slow dependency cannot hold your thread forever.
+:::
 
 ## Requirements
 

@@ -1,6 +1,8 @@
 ---
 title: Quorums
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapters 5 and 9
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
@@ -8,6 +10,10 @@ references:
 ---
 
 A quorum is a majority of the copies. Require a majority to accept a write, and ask a majority on a read, and the two sets must overlap on at least one current copy. That overlap is what turns unreliable nodes into a store you can trust.
+
+:::plain[In plain terms]
+In plain terms, a [[quorum]] is a majority of the copies. A write waits for a majority and a read asks a majority, so the two sets overlap on the latest value.
+:::
 
 ## Requirements
 
@@ -34,6 +40,6 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Setting W to one for speed drops the overlap, so a read can miss the newest write and return an older value with no error. Keep the arithmetic true: R plus W above N.
+Dropping the arithmetic is the trap: overlap is lost when R plus W is at most N, not from a small W alone. With three replicas, a read of all three and a write of one still overlap, but drop the read to one and a read can miss the newest write. Keep R plus W above N.
 
 Quorums also need a rule for two equal versions. Without a tie-breaker such as a version number and a node id, two replicas can disagree and neither is clearly newer.

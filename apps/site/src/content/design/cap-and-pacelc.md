@@ -1,6 +1,8 @@
 ---
 title: CAP and PACELC
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Eric Brewer, "CAP Twelve Years Later", 2012
   - Daniel Abadi, "Consistency Tradeoffs in Modern Distributed Database System Design", 2012
@@ -8,6 +10,10 @@ references:
 ---
 
 CAP says that when the network splits, a system keeps consistency or availability, not both. PACELC adds the quieter half: even with no split, a system still trades latency against consistency. Together they are the frame for every distributed store choice.
+
+:::plain[In plain terms]
+In plain terms, the [[cap theorem]] says a split network forces a choice between consistency and availability, and [[pacelc]] adds that with no split you still trade latency against consistency.
+:::
 
 ## Requirements
 

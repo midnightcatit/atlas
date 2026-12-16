@@ -1,6 +1,8 @@
 ---
 title: Caching strategies
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
   - Redis documentation, redis.io/docs
@@ -8,6 +10,10 @@ references:
 ---
 
 A cache holds a copy of hot data closer to the reader, so a repeated read skips the slow store. The strategy is the answer to two questions: who fills the cache, and when the store is written. Those two choices cover cache-aside, read-through, write-through, and write-behind.
+
+:::plain[In plain terms]
+In plain terms, a cache holds a copy of hot data closer to the reader. The strategy is who fills it and when the store is written.
+:::
 
 ## Requirements
 
@@ -36,4 +42,4 @@ Three rungs, from what to know to what actually bites in production.
 
 Caching everything with no TTL and no eviction fills memory with cold data and never frees it, so writes start failing and the app falls back to the store the cache was there to protect. Set an eviction policy such as least-recently-used, and a TTL that matches how stale the data may be.
 
-A cache is not a source of truth. Design the system so a cold or empty cache is slower, never wrong.
+Write-behind adds a real risk: the cache can hold an update the store has not seen, so losing the cache loses that update and a cold read returns the old value. Back it with a durable write log or queue, or say plainly that the cache is not a source of truth.

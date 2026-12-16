@@ -1,6 +1,8 @@
 ---
 title: Sagas
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Chris Richardson, "Saga", microservices.io
   - Hector Garcia-Molina and Kenneth Salem, "Sagas", 1987
@@ -8,6 +10,10 @@ references:
 ---
 
 A saga runs a long business process as a sequence of local steps, one per service, with a compensating action for each. It replaces one global lock with a series of small commits that can be undone, which is how a multi-service transaction works without a distributed lock.
+
+:::plain[In plain terms]
+In plain terms, a [[saga]] runs a long multi-service process as a series of local steps, each with a compensating action that undoes it.
+:::
 
 ## Requirements
 
@@ -36,4 +42,4 @@ Three rungs, from what to know to what actually bites in production.
 
 The naive plan forgets that a step or a compensation can fail or run twice. Every step and every compensation must be idempotent, and the saga state must be durable, so a crash resumes at the right step.
 
-A compensation is not a rollback. It is a new action that counteracts the first, and it can itself fail, so it needs a retry and a plan for when it never succeeds.
+A compensation is not a rollback. It is a new action that counteracts the first, and it can itself fail, so it needs a retry and a plan for when it never succeeds. Because each step commits before the next runs, another service can observe a step that the saga later compensates, so recovery is an attempt to converge, not a guarantee that no one saw the partial state.

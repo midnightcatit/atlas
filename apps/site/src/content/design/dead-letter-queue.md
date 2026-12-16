@@ -1,6 +1,8 @@
 ---
 title: Dead letter queue
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Amazon SQS documentation, "Using dead-letter queues"
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
@@ -8,6 +10,10 @@ references:
 ---
 
 A dead letter queue parks messages that fail processing repeatedly, so they do not block the healthy ones and can be inspected. Without it, one poison message holds up its partition forever.
+
+:::plain[In plain terms]
+In plain terms, a [[dead letter queue]] holds messages that keep failing, so a poison message does not block the healthy ones.
+:::
 
 ## Requirements
 
@@ -23,9 +29,9 @@ A dead letter queue parks messages that fail processing repeatedly, so they do n
 
 ## High-level design
 
-A consumer reads a message and tries to process it. On failure it does not acknowledge, so the message is redelivered. After the redrive limit, the broker moves it to the dead letter queue, and the consumer moves on to the next message.
+A consumer reads a message and tries to process it. On failure it records the error, in a correlated log line or a failure record, and does not acknowledge, so the message is redelivered. After the redrive limit, the broker moves it to the dead letter queue, and the consumer moves on to the next message.
 
-An operator or a job reads the dead letter queue, fixes the cause, and replays the messages.
+An operator or a job reads the dead letter queue and its recorded errors, fixes the cause, and replays the messages.
 
 ## Deep dives
 

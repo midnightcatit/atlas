@@ -1,6 +1,8 @@
 ---
 title: Hot keys and hot partitions
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 6
   - Amazon DynamoDB documentation, "Partition key design"
@@ -8,6 +10,10 @@ references:
 ---
 
 A hot key is one key that takes far more traffic than the rest, so whichever shard holds it does all the work. Adding shards does not help, because the key still maps to one of them. The fix is to change the key or copy it, and the first job is to notice it.
+
+:::plain[In plain terms]
+In plain terms, a hot key is one key that takes most of the traffic, so the shard that holds it does all the work.
+:::
 
 ## Requirements
 

@@ -1,6 +1,8 @@
 ---
 title: Rate limiting
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Stripe Engineering, "Scaling your API with rate limiters", 2017
   - IETF, RFC 6585, Additional HTTP Status Codes, 2012
@@ -8,6 +10,10 @@ references:
 ---
 
 A rate limit caps how many requests a caller may make in a window, so one caller cannot take more than their share and the system is protected. It is a small pattern with every hard part of a distributed system inside it.
+
+:::plain[In plain terms]
+In plain terms, a [[rate limit]] caps how many requests a caller may make in a window, so one caller cannot take more than their share.
+:::
 
 ## Requirements
 
@@ -33,6 +39,6 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Calling the store on every request and failing closed is the trap: a store blip refuses all traffic, and the limiter becomes the outage. Fail open when the store is down, because losing the limit briefly is safer than refusing every request.
+Calling the store on every request and failing closed is the trap: a store blip refuses all traffic, and the limiter becomes the outage. Failing open is not always right either, because during a spike it removes the cap and the protected service can fall over. Choose per endpoint: fail open for a cheap read, keep a local per-server limit for an endpoint that guards a fragile dependency.
 
-Keep the check atomic, so two requests cannot both spend the last token. A read, a refill, and a take split into three calls is a race; run them as one script on the store.
+Keep the check atomic, so two requests cannot both spend the last token. Run the read, the refill, and the take as one script on the store.

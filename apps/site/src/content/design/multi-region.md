@@ -1,6 +1,8 @@
 ---
 title: Multi-region and geo-distribution
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 5
   - Google, "Site Reliability Engineering", O'Reilly, 2016
@@ -8,6 +10,10 @@ references:
 ---
 
 Multi-region runs data and compute in several regions, so a reader is served from nearby and a whole region can fail without taking the product down. The price is the distance between the regions, which shows up as write latency and as consistency choices.
+
+:::plain[In plain terms]
+In plain terms, multi-region runs data and compute in several regions, so readers are close and a region loss is survivable.
+:::
 
 ## Requirements
 
@@ -24,7 +30,7 @@ Multi-region runs data and compute in several regions, so a reader is served fro
 
 ## High-level design
 
-Data is either replicated across regions, which makes writes pay the cross-region round trip, or split by region, which keeps writes local and makes a global read hard. Most systems mix the two: local data stays local, and shared data lives in one home region or a consensus group.
+Data is either replicated across regions or split by region. Synchronous replication makes a write wait for the cross-region round trip; asynchronous replication acknowledges the write in its home region and lets a remote read be stale. Splitting by region keeps writes local and makes a global read hard. Most systems mix the two: local data stays local, and shared data lives in one home region or a consensus group.
 
 A reader is routed to the nearest region, and a write is routed to the region that owns the data.
 

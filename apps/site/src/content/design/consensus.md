@@ -1,6 +1,8 @@
 ---
 title: Consensus
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 9
   - Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm (Raft)", 2014
@@ -8,6 +10,10 @@ references:
 ---
 
 Consensus gets a set of unreliable nodes to agree on one value or one order. It is the machinery under leader election and the replicated log, and it is what lets a group of machines behave like one that does not lose data.
+
+:::plain[In plain terms]
+In plain terms, [[consensus]] gets a set of unreliable nodes to agree on one value or one order, which is what leader election and the [[replicated log]] are built on.
+:::
 
 ## Requirements
 

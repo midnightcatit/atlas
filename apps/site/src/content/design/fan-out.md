@@ -1,6 +1,8 @@
 ---
 title: Fan-out on write versus read
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Alex Xu, System Design Interview, 2020, chapter 11
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 1
@@ -8,6 +10,10 @@ references:
 ---
 
 Fan-out is how a post reaches the timelines of everyone who follows the author. You can push it into each timeline at write time, or assemble the timeline at read time. Neither wins always, so the usual answer is a hybrid.
+
+:::plain[In plain terms]
+In plain terms, [[fan-out]] is how a post reaches each follower timeline: push it at write time, or assemble it at read time.
+:::
 
 ## Requirements
 

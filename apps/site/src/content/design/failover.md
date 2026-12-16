@@ -1,6 +1,8 @@
 ---
 title: Failover and disaster recovery
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Google, "Site Reliability Engineering", O'Reilly, 2016
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
@@ -8,6 +10,10 @@ references:
 ---
 
 Failover moves the work to a standby when the primary fails; disaster recovery is the plan for losing a whole site. Both come down to two numbers: how much data you may lose (RPO) and how long you may be down (RTO).
+
+:::plain[In plain terms]
+In plain terms, [[failover]] hands the work to a standby when the primary fails, and [[rpo]] and [[rto]] say how much data and time that costs.
+:::
 
 ## Requirements
 
@@ -36,4 +42,4 @@ Three rungs, from what to know to what actually bites in production.
 
 A plan written down and never rehearsed is the trap: the first real failover fails on a step nobody tested, usually a forgotten credential or DNS record. Rehearse it, on a schedule, and time it.
 
-Watch for split brain when the old primary returns. Fencing, a lease, or a generation number must stop it from serving again, or two nodes accept writes and the data diverges.
+Fence the primary before you promote the standby. A network partition can fail the health check while the primary still accepts writes, so promoting on the check alone can create two writers. Fencing, a lease, or a generation number must stop the old primary from serving, or the data diverges.

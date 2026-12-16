@@ -1,6 +1,8 @@
 ---
 title: Partitioning (sharding)
 last_reviewed: 2026-12-16
+status: built
+diagram: false
 references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 6
   - Amazon DynamoDB documentation, "Partition key design"
@@ -8,6 +10,10 @@ references:
 ---
 
 Partitioning splits the data across many nodes so the working set is not bounded by one machine. The whole design turns on the key: the key decides where every row lands, which writes stay together, and which queries can avoid a fan-out.
+
+:::plain[In plain terms]
+In plain terms, [[partition|partitioning]] splits the data across machines by a key, so no single machine holds it all. The key decides where every row lands and which reads stay local.
+:::
 
 ## Requirements
 
@@ -34,6 +40,6 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-A timestamp or a low-cardinality column makes a poor key, because every new write piles onto the same shard while the rest sit idle. Choose a high-cardinality key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
+A timestamp makes a poor key under range partitioning, because a monotonically increasing value lands every new write at the end of one range while the rest sit idle; a hash of it can still spread those values. Choose a high-cardinality key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
 
 Where queries do not fit the key, keep a secondary index or a denormalised copy shaped for that query, and accept that it lags.

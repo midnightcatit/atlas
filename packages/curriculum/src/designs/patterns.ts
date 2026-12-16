@@ -76,7 +76,7 @@ export const partitioning: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'The naive key is a timestamp or a low-cardinality column, which piles every new write onto one shard. The fix is a high-cardinality key with a spread, and a plan to rebalance when a shard grows.',
+			text: 'The naive key is a timestamp under range partitioning, which lands every new write at the end of one range, or a low-cardinality column, which piles writes onto one shard. The fix is a high-cardinality key with a spread, and a plan to rebalance when a shard grows.',
 		},
 	],
 	anchors: {
@@ -90,7 +90,7 @@ export const partitioning: Design = {
 			'The hard part is a key that stays balanced as the data grows, and rebalancing without downtime.',
 		],
 		productionFailure:
-			'A key with poor spread, such as a timestamp, sends every new write to one shard, which melts while the rest sit idle.',
+			'A timestamp key under range partitioning sends every new write to the last shard, which melts while the rest sit idle.',
 	},
 };
 
@@ -162,12 +162,12 @@ export const quorums: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'The naive setting is a write quorum of one for speed, which drops the overlap and lets a read miss the newest write. Quorums also need a tie-breaker for equal versions, or two replicas can disagree forever.',
+			text: 'Overlap is lost when R plus W is at most N, not from a small W on its own: with three replicas, a read of all three and a write of one still overlap, but drop the read to one and a read can miss the newest write. Quorums also need a tie-breaker for equal versions.',
 		},
 	],
 	anchors: {
 		whereItRuns:
-			'DynamoDB and Cassandra offer tunable read and write quorums, and every Raft or Paxos group commits on a majority, the same arithmetic ZooKeeper and etcd use.',
+			'Cassandra offers tunable read and write quorums; DynamoDB does not, and instead lets a GetItem ask for a strongly consistent read (ConsistentRead). Every Raft or Paxos group commits on a majority, the same arithmetic ZooKeeper and etcd use.',
 		explainInFive: [
 			'A quorum is a majority of the replicas that must agree before a change counts.',
 			'A write is accepted once a write quorum stores it, and a read asks a read quorum.',
@@ -257,6 +257,7 @@ export const consensus: Design = {
 			{ from: 'leader', to: 'f3', label: 'AppendEntries(i)', kind: 'async' },
 			{ from: 'f1', to: 'leader', label: 'ack', kind: 'response' },
 			{ from: 'f2', to: 'leader', label: 'ack', kind: 'response' },
+			{ from: 'f3', to: 'leader', label: 'ack', kind: 'response' },
 			{ from: 'leader', to: 'client', label: 'committed', kind: 'response' },
 		],
 	},
@@ -365,7 +366,7 @@ export const capAndPacelc: Design = {
 	],
 	anchors: {
 		whereItRuns:
-			'DynamoDB and Cassandra lean AP and tunable, Spanner and CockroachDB lean CP with a quorum, and Redis and single-node PostgreSQL are CP by having one copy.',
+			'DynamoDB and Cassandra lean AP and tunable, and Spanner and CockroachDB lean CP with a quorum. A single-node store is CP by having one copy, but Redis Cluster replicates asynchronously, so an acknowledged write can be lost when a replica replaces an unreachable primary.',
 		explainInFive: [
 			'CAP says a split network forces a choice between consistency and availability.',
 			'Consistency here means every node agrees on the latest value; availability means every node still answers.',
@@ -403,7 +404,7 @@ export const leaderElection: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'The naive design elects on a plain timeout, so a slow network makes two nodes both time out and both claim leadership. A quorum and a generation number make the second claim lose.',
+			text: 'The naive design elects on a plain timeout, so a slow network makes two nodes both time out and both claim leadership. A quorum and a generation number make the second claim lose, and the resource must reject a write from a stale generation, or a paused leader that wakes still writes.',
 		},
 	],
 	anchors: {
@@ -413,7 +414,7 @@ export const leaderElection: Design = {
 			'Leader election picks one node to coordinate the others.',
 			'Failure detection notices when that node stops, usually by missing heartbeats.',
 			'A lease gives the leader a bounded term so it stops acting even if it cannot hear anyone.',
-			'A generation or term number makes an old leader lose to a new one.',
+			'A generation or term number makes an old leader lose to a new one, and the resource must reject a write from a stale generation.',
 			'The hard part is a paused leader that comes back and still thinks it leads.',
 		],
 		productionFailure:
@@ -451,7 +452,7 @@ export const idempotency: Design = {
 	],
 	anchors: {
 		whereItRuns:
-			'Stripe and Square take an Idempotency-Key header, AWS APIs take a client token, Kafka producers use a producer id and sequence, and Postgres enforces it with a unique index.',
+			'Stripe takes an Idempotency-Key header and Square takes an idempotency_key field in the JSON body; AWS APIs take a client token, Kafka producers use a producer id and sequence, and Postgres enforces the key with a unique index.',
 		explainInFive: [
 			'An idempotent operation has the same effect whether it runs once or many times.',
 			'A retry is normal, because a network timeout leaves the outcome unknown.',
@@ -724,8 +725,10 @@ export const twoPhaseCommit: Design = {
 			{ from: 'coord', to: 'p3', label: 'prepare', kind: 'request' },
 			{ from: 'p1', to: 'coord', label: 'vote', kind: 'response' },
 			{ from: 'p2', to: 'coord', label: 'vote', kind: 'response' },
+			{ from: 'p3', to: 'coord', label: 'vote', kind: 'response' },
 			{ from: 'coord', to: 'p1', label: 'commit', kind: 'async' },
 			{ from: 'coord', to: 'p2', label: 'commit', kind: 'async' },
+			{ from: 'coord', to: 'p3', label: 'commit', kind: 'async' },
 		],
 	},
 	levels: [
@@ -1332,7 +1335,7 @@ export const backpressure: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'The naive design buffers everything and never signals, so memory grows until the process is killed. Bound the queue, and when it is full decide explicitly: block, drop, or shed.',
+			text: 'The naive design buffers everything and never signals, so memory grows until the process is killed. Bound the queue, and when it is full decide explicitly: block the producer, which is backpressure, or shed the work, which is load shedding and does not slow the producer.',
 		},
 	],
 	anchors: {
@@ -1418,7 +1421,7 @@ export const rateLimiting: Design = {
 		{
 			rung: 'production',
 			seniority: 'staff',
-			text: 'The naive limiter calls the store on every request and fails closed, so a store blip refuses all traffic. Fail open when the store is down, and keep the check atomic so two requests cannot both spend the last token.',
+			text: 'The naive limiter calls the store on every request and fails closed, so a store blip refuses all traffic. Decide the outage policy per endpoint: fail open for a cheap read, but keep a local per-server limit for an endpoint that guards a fragile dependency. Keep the check atomic so two requests cannot both spend the last token.',
 		},
 	],
 	anchors: {
