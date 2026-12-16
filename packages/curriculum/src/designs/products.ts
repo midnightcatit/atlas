@@ -299,6 +299,54 @@ export const rateLimiter: Design = {
 			text: 'Fail open when the store is down, split a hot key across buckets, and run a local per-server bucket in front of the shared one for the endpoints that cannot pay a network hop.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'API client', role: 'client', note: 'Sends each request with its API key', partition: 0 },
+			{ id: 'edge', label: 'CDN and edge', role: 'external', note: 'Absorbs obvious abuse before it reaches an origin', partition: 1 },
+			{ id: 'lb', label: 'Load balancer', role: 'service', note: 'Spreads the fleet, one limiter process per host', partition: 1 },
+			{
+				id: 'gateway',
+				label: 'API gateway',
+				role: 'service',
+				responsibilities: ['Authenticate the caller', 'Build the limit key', 'Return 429 with Retry-After'],
+				partition: 2,
+			},
+			{
+				id: 'limiter',
+				label: 'Rate limiter',
+				role: 'service',
+				responsibilities: ['Evaluate the token bucket', 'Share one counter across the fleet'],
+				partition: 3,
+			},
+			{ id: 'rules', label: 'Rules store', role: 'store', note: 'The limit per plan and route, read per check', partition: 3 },
+			{ id: 'redis', label: 'Counter store', role: 'cache', note: 'Redis Cluster, the shared bucket', design: 'redis', partition: 4 },
+			{ id: 'replica', label: 'Replica', role: 'cache', note: 'Serves reads and takes over a lost shard', partition: 4 },
+			{ id: 'orders', label: 'Orders service', role: 'service', note: 'Runs only when the request is allowed', partition: 3 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Allowed, rejected, buckets near empty', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires when rejections or store latency spike', partition: 5 },
+			{
+				id: 'schema',
+				label: 'rl:{scope}:{identity}:{route}\nvalue: { tokens, updated_at }',
+				role: 'store',
+				annotation: true,
+				beside: 'redis',
+				partition: 4,
+			},
+		],
+		edges: [
+			{ from: 'client', to: 'edge', label: 'HTTPS', kind: 'request' },
+			{ from: 'edge', to: 'lb', label: 'forwarded request', kind: 'request' },
+			{ from: 'lb', to: 'gateway', label: 'HTTP', kind: 'request' },
+			{ from: 'gateway', to: 'limiter', label: 'check the key', kind: 'request' },
+			{ from: 'limiter', to: 'rules', label: 'load the rule', kind: 'read' },
+			{ from: 'limiter', to: 'redis', label: 'EVAL token_bucket', kind: 'write' },
+			{ from: 'redis', to: 'replica', label: 'replicate stream', kind: 'async' },
+			{ from: 'limiter', to: 'gateway', label: 'allow or 429', kind: 'response' },
+			{ from: 'gateway', to: 'orders', label: 'forward when allowed, 200 OK', kind: 'request' },
+			{ from: 'limiter', to: 'metrics', label: 'export counters', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Cloudflare Rate Limiting, Envoy and NGINX limit filters, Kong and AWS API Gateway usage plans, and Redis (or Memcached) behind a Lua or C token bucket.',
@@ -311,6 +359,13 @@ export const rateLimiter: Design = {
 		],
 		productionFailure:
 			'The limiter itself becomes the outage: a synchronous store call on every request, or a strict failure mode, turns a small dependency into a site-wide refusal.',
+		why: [
+			'The count is shared and the clock is not. A per-server limit lets a client multiply its allowance by the number of servers, which is exactly what the shared store exists to stop, and why services like Cloudflare and Envoy ship the limit at the edge and in the proxy rather than in the application.',
+			'The check sits on the hot path of every request, so it is one round trip with the whole check in a single atomic script, not a read, a compute, and a write. That shape is why Redis and a Lua script show up in the real products.',
+			'The bucket refills over time instead of resetting on a wall-clock window, because a fixed window lets a client spend the full allowance at the end of one window and again at the start of the next, so the effective rate is double the stated one at the boundary.',
+			'A 429 with Retry-After is the only failure a client can act on. A silent drop looks like an outage to the caller and to the on-call engineer, so the design returns the reason, not just the refusal.',
+			'It fails open when the store is unreachable. A minute of unlimited traffic beats refusing every request while the store is down, and that trade is the one every managed limiter takes by default.',
+		],
 	},
 };
 
