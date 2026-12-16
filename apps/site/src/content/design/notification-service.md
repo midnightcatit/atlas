@@ -66,7 +66,7 @@ The `Idempotency-Key` is the same idea the payment design uses: the send is not 
 
 ## The data model
 
-Five kinds of data, each with its own shape.
+Six kinds of data, each with its own shape.
 
 ```
 templates:     template_id -> { title, body, channel_variants }
