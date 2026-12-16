@@ -1,0 +1,63 @@
+---
+title: Design a stock exchange
+last_reviewed: 2026-12-16
+status: built
+diagram: false
+references:
+  - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
+  - Nasdaq, "The Nasdaq Matching Engine", 2019
+  - LMAX Exchange, "The LMAX Architecture", 2011
+  - Robert Kissell, The Science of Algorithmic Trading, 2013
+---
+
+A stock exchange matches buy and sell orders and settles trades with strict ordering. The core is a matching engine: a single, deterministic process that keeps an order book per symbol and pairs orders by price and time. Correctness means one agreed order of events, so the engine is deliberately single-threaded, and everything around it is built to feed it and to survive it.
+
+:::plain[In plain terms]
+An exchange is a place where buy and sell orders meet. For each stock, it keeps a list of open orders and matches a buy with a sell when the prices agree, first come first served. The order of events has to be identical for everyone, so the matching runs as one process, not many.
+:::
+
+## Requirements
+
+- Accept limit and market orders per symbol.
+- Match orders by price, then by time.
+- Publish trades and a market data feed.
+- Keep a total order of events, identical for all participants.
+- Recover exactly after a crash, with no lost or duplicated trade.
+
+Below the line: market data fan-out, risk checks, and settlement. The engine is the correctness core; latency is measured in microseconds, and determinism is worth more than throughput in the engine itself.
+
+## Core entities
+
+- **Order:** a buy or sell, with a price, a quantity, and a sequence number.
+- **Order book:** the open orders per symbol, kept in price and time order.
+- **Trade:** a match of a buy and a sell, with a price and a quantity.
+- **Event log:** the ordered sequence of orders and trades, the source of truth.
+
+## API
+
+```text
+new_order(symbol, side, price, qty) -> ack
+cancel(order_id)
+```
+
+```text
+marketdata: trade(symbol, price, qty)
+```
+
+Orders enter through a gateway, are sequenced, and are applied by the engine in order. The market data feed publishes trades to subscribers.
+
+## High-level design
+
+1. Orders arrive at gateways and are stamped with a sequence number.
+2. A sequencer puts them in one total order and writes them to a log.
+3. The matching engine applies the log in order, updating the order book.
+4. Trades are written back to the log; the market data feed publishes each trade and records its offset in the same step, so a crash resumes without republishing.
+5. On restart, the engine replays the log to rebuild the exact book, and the feed resumes from its last published offset rather than republishing.
+
+## Deep dives
+
+Three rungs, from what to know to what actually bites in production.
+
+## Final design
+
+The engine is single-threaded and deterministic: the same log in gives the same book out, which makes recovery exact and makes every participant see one order. The distributed log is the source of truth, and the engine is a fold over it, so a restart is a replay, not a reconciliation. Around the engine, the work is to keep it fed: gateways validate and sequence, a hot replica stands by, and the market data feed fans out. The failure that bites is a non-deterministic step inside the engine, such as a wall-clock read or a hash iteration order, which makes two replays diverge and the book wrong.
