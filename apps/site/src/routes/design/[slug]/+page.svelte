@@ -90,7 +90,7 @@
 			{#each data.panels as panel, i (i)}
 				{#if panel.title}
 					<section class="panel">
-						<h2>{panel.title}</h2>
+						<h2 id={panel.id}>{panel.title}</h2>
 						<div class="panel-body">
 							{#each panel.segments as seg, j (j)}
 								{#if seg.kind === 'html'}
@@ -135,7 +135,20 @@
 						{/if}
 					</section>
 				{:else}
-					<div class="intro prose">{@html panel.html}</div>
+					<div class="intro">
+						{#each panel.segments as seg, j (j)}
+							{#if seg.kind === 'html'}
+								<div class="prose">{@html seg.html}</div>
+							{:else}
+								{@const Fig = FIGURES[seg.slug]}
+								{#if Fig}
+									<div class="figure-bleed"><Fig /></div>
+								{:else}
+									<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+								{/if}
+							{/if}
+						{/each}
+					</div>
 				{/if}
 			{/each}
 		</div>

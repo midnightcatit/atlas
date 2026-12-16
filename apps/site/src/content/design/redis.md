@@ -9,6 +9,10 @@ references:
 
 Redis is an in-memory data structure server. It answers one command at a time from RAM, which is why a read is microseconds, and it adds durability and replication on top of that single fast path. It is the counter store behind a rate limiter, the timeline behind a feed, and the cache in front of a database.
 
+:::plain[In plain terms]
+Redis keeps data in memory and answers commands from there, so a read is fast. It is more than a cache: it has lists, sets, and sorted sets, and it can save to disk and copy itself to another machine.
+:::
+
 ## Requirements
 
 ### Above the line
@@ -30,7 +34,7 @@ Redis is an in-memory data structure server. It answers one command at a time fr
 
 ## API
 
-Redis speaks RESP, a simple text protocol, over one connection. Every command is a line.
+Redis speaks RESP, its serialization protocol, over one connection. A normal client sends each command as an array of length-prefixed bulk strings; the server also accepts a plain inline form. The examples below show command syntax, not the wire framing.
 
 ```text
 SET   session:42 "abc"       # a string
@@ -56,4 +60,4 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The single thread is the whole design. Because one command runs at a time, each command is atomic and needs no locks, which is why a rate limiter can trust a refill-and-take script. Durability is a choice: a periodic snapshot (RDB) is compact and fast to load, an append-only log (AOF) loses at most a second, and most production setups run both. Replication is asynchronous, so a replica can lag and a failover can lose the last writes unless you wait for an acknowledgement. Clustering shards by hash slot, but one key still lives on one shard, so a single hot key is still one thread's problem.
+The single thread is the whole design. One command runs at a time, so each command is atomic and needs no locks, which is why a rate limiter can trust a refill-and-take script. Durability is a choice: a snapshot (RDB) is compact, and an append-only log (AOF) with the default `appendfsync everysec` loses at most about a second, while `appendfsync no` can lose more. [[replication|Replication]] is asynchronous, so a replica can lag; `WAIT` reduces the risk of losing the last writes on failover but does not remove it, since promoting a replica is best effort. Clustering shards by hash slot, but one key still lives on one shard, so a single hot key is still one thread's problem.

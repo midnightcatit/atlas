@@ -248,6 +248,7 @@ export function loadDesign(slug: string): Doc | null {
 
 /** One spine panel: an `## ` section of a design, rendered on its own. */
 export interface DesignPanel {
+	id: string;
 	title: string;
 	html: string;
 	segments: Segment[];
@@ -259,20 +260,24 @@ export interface DesignPanel {
  * render each panel on its own. The template lays the panels out one idea at a
  * time, so a panel boundary is a real section, not a styling choice. Text before
  * the first heading becomes a titleless intro panel.
+ *
+ * The split skips `## ` lines inside a fenced code block, so an example that
+ * shows a heading is not mistaken for a section boundary. Each panel heading
+ * gets an id by the same rules as the outline (slugified, de-duplicated), so a
+ * deep link like `#requirements` still lands.
  */
 export function renderPanels(body: string): DesignPanel[] {
-	const panels: DesignPanel[] = [];
+	const raw: { title: string; md: string }[] = [];
 	let title = '';
 	let buf: string[] = [];
+	let fenced = false;
 	const flush = () => {
-		const md = buf.join('\n').trim();
+		raw.push({ title, md: buf.join('\n').trim() });
 		buf = [];
-		if (!md && !title) return;
-		const { html, segments, headings } = renderMarkdown(md);
-		panels.push({ title, html, segments, headings });
 	};
 	for (const line of body.split('\n')) {
-		const m = /^##\s+(.+?)\s*$/.exec(line);
+		if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+		const m = fenced ? null : /^##\s+(.+?)\s*$/.exec(line);
 		if (m) {
 			flush();
 			title = m[1]!.trim();
@@ -281,6 +286,18 @@ export function renderPanels(body: string): DesignPanel[] {
 		}
 	}
 	flush();
+
+	const seen = new Map<string, number>();
+	const panels: DesignPanel[] = [];
+	for (const entry of raw) {
+		if (!entry.md && !entry.title) continue;
+		const { html, segments, headings } = renderMarkdown(entry.md);
+		let id = slugify(entry.title);
+		const n = seen.get(id) ?? 0;
+		seen.set(id, n + 1);
+		if (n > 0) id = `${id}-${n}`;
+		panels.push({ id, title: entry.title, html, segments, headings });
+	}
 	return panels;
 }
 

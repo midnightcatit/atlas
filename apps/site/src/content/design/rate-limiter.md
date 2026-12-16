@@ -10,6 +10,10 @@ references:
 
 A rate limiter is the smallest distributed system that still has every hard part in it. Hold a caller to a budget over a window, and three problems arrive at once: the counter has to be shared across every server, the servers do not agree on the time, and the check sits on the request path where a network hop is the one cost you cannot hide.
 
+:::plain[In plain terms]
+A rate limiter answers one question for each request: has this caller used up their allowance for now? The count has to be one shared number across every server, and that shared count is the thing to design around.
+:::
+
 ## Requirements
 
 ### Above the line
@@ -60,7 +64,7 @@ The limiter sits in the request path, in front of the handler.
 
 1. The request reaches the gateway and is authenticated, so the identity is known.
 2. The gateway builds the limit key from scope, identity, and route.
-3. It runs the token bucket check against the counter store, atomically.
+3. It runs the [[token bucket]] check against the counter store, in one step.
 4. If a token was available, the request proceeds and the response carries the remaining count.
 5. If not, the gateway returns `429` and never calls the service.
 
@@ -70,7 +74,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The refill and the take have to be one atomic step. If the code reads the bucket, computes the refill, and writes it back in three calls, two concurrent requests both see the same last token and both take it. The fix is a small script the store runs on its own thread, so nothing happens between the read and the write.
+The refill and the take have to be one [[atomic]] step. If the code reads the bucket, computes the refill, and writes it back in three calls, two concurrent requests both see the same last token and both take it. The fix is a small script the store runs on its own thread, so nothing happens between the read and the write.
 
 ```lua
 -- KEYS[1] = bucket key, ARGV = capacity, rate, now

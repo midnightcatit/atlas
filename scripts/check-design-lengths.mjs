@@ -47,17 +47,20 @@ function bodyOf(md) {
 	return m ? md.slice(m[0].length) : md;
 }
 
-/** The `## ` sections of a body, each with its title and raw text. */
+/** The `## ` sections of a body, each with its title and raw text. A `## ` line
+ *  inside a fenced code block is not a section boundary, matching the renderer. */
 function sections(body) {
 	const out = [];
 	let title = '(intro)';
 	let buf = [];
+	let fenced = false;
 	const flush = () => {
 		if (buf.join('').trim()) out.push({ title, text: buf.join('\n') });
 		buf = [];
 	};
 	for (const line of body.split('\n')) {
-		const h = /^##\s+(.+?)\s*$/.exec(line);
+		if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+		const h = fenced ? null : /^##\s+(.+?)\s*$/.exec(line);
 		if (h) {
 			flush();
 			title = h[1];
