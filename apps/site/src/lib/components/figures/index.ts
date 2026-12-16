@@ -246,6 +246,14 @@ import CellularRoundTripCurve from './CellularRoundTripCurve.svelte';
 import GnssAccuracySandbox from './GnssAccuracySandbox.svelte';
 import StructureGrowthCurve from './StructureGrowthCurve.svelte';
 
+import OrderLifecycle from './OrderLifecycle.svelte';
+import ParserExplorer from './ParserExplorer.svelte';
+import GitObjectHasher from './GitObjectHasher.svelte';
+import IndexPlannerFigure from './IndexPlannerFigure.svelte';
+import QuorumSandbox from './QuorumSandbox.svelte';
+import AvalancheFigure from './AvalancheFigure.svelte';
+import HttpIdempotencyFigure from './HttpIdempotencyFigure.svelte';
+import SloBudgetFigure from './SloBudgetFigure.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -543,6 +551,15 @@ export const FIGURES: Record<string, Component> = {
 	'cellular-round-trip': CellularRoundTripCurve,
 	'gnss-accuracy-sandbox': GnssAccuracySandbox,
 	'structure-growth': StructureGrowthCurve,
+	// figures/d
+	'order-lifecycle': OrderLifecycle,
+	'parser-fuzz': ParserExplorer,
+	'git-object-hash': GitObjectHasher,
+	'index-planner': IndexPlannerFigure,
+	'raft-quorum': QuorumSandbox,
+	avalanche: AvalancheFigure,
+	'http-idempotency': HttpIdempotencyFigure,
+	'slo-budget': SloBudgetFigure,
 };
 
 export function figureFor(slug: string): Component | null {
