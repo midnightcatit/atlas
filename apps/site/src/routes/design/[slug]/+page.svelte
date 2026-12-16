@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { allModules, designs, isTemplated } from '@m2m/curriculum';
+	import { allModules, isTemplated } from '@m2m/curriculum';
 	import { FIGURES } from '$lib/components/figures';
 	import SystemMap from '$lib/components/diagram/SystemMap.svelte';
 	import type { PageData } from './$types';
@@ -18,8 +18,15 @@
 			.filter((m): m is NonNullable<typeof m> => Boolean(m)),
 	);
 
-	// A design that names this one as a component it hand-waves gets a backlink.
-	const usedBy = $derived(designs.filter((d) => d.components.includes(design.slug)));
+	// A design that names this one as a component it hand-waves gets a backlink,
+	// and so does one that leans on it as a pattern. Both lists come from the load.
+	const usedBy = $derived(data.usedBy);
+	// The designs that hand-wave this component: the breadcrumb back to the design
+	// a reader drilled from. A pattern has none, since a pattern is not a node.
+	const parents = $derived(data.parents);
+	// The design the pager returns to. A component can sit inside several designs,
+	// so the first in catalogue order stands in for the one you drilled from.
+	const backTo = $derived(parents[0] ?? null);
 
 	const rungName: Record<string, string> = {
 		know: 'Know this',
@@ -58,6 +65,20 @@
 {#if newTemplate}
 	<article class="design" class:in-a-hurry={register === 'hurry'}>
 		<a class="crumb" href="/design">← System design</a>
+
+		{#if parents.length}
+			<nav class="part-of" aria-label="Part of">
+				<span class="po-label">Part of</span>
+				{#each parents as p, i (p.id)}
+					<a href={`/design/${p.slug}`}>{p.title}</a>
+					{#if i < parents.length - 1}
+						<span class="po-sep" aria-hidden="true">/</span>
+					{/if}
+				{/each}
+				<span class="po-sep" aria-hidden="true">/</span>
+				<span class="po-here" aria-current="page">{design.title}</span>
+			</nav>
+		{/if}
 
 		<header class="head">
 			<p class="eyebrow">{design.kind}</p>
@@ -157,6 +178,28 @@
 					</div>
 				{/if}
 			{/each}
+
+			{#if usedBy.length}
+				<section class="panel used-by">
+					<h2>Used by</h2>
+					<div class="panel-body">
+						<p class="used-by-lede">
+							Every design that names this {design.kind === 'pattern' ? 'pattern' : 'component'} in its
+							components or patterns.
+						</p>
+						<ul class="used-by-list">
+							{#each usedBy as d (d.id)}
+								<li>
+									<a href={`/design/${d.slug}`}>
+										<span class="ub-title">{d.title}</span>
+										<span class="ub-kind">{d.kind}</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</section>
+			{/if}
 		</div>
 
 		<section class="anchors" aria-label="Anchors">
@@ -179,16 +222,6 @@
 		</section>
 
 		<aside class="rail">
-			{#if usedBy.length}
-				<div class="rail-block">
-					<p class="eyebrow">Used by</p>
-					<ul class="links">
-						{#each usedBy as d (d.id)}
-							<li><a href={`/design/${d.slug}`}>{d.title}</a></li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
 			{#if links.length}
 				<div class="rail-block">
 					<p class="eyebrow">Modules it draws on</p>
@@ -215,6 +248,12 @@
 				</div>
 			{/if}
 		</aside>
+
+		{#if backTo}
+			<nav class="pager" aria-label="Back">
+				<a href={`/design/${backTo.slug}`}>← Back to {backTo.title}</a>
+			</nav>
+		{/if}
 	</article>
 {:else}
 	<article class="design">
@@ -299,6 +338,92 @@
 	.crumb:hover {
 		color: var(--signal);
 	}
+
+	/* The path back to a design you drilled from. A component can sit inside more
+	   than one design, so each parent is a step and the current page closes the
+	   trail. Every step is a link except the page you are on. */
+	.part-of {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.35rem;
+		margin-top: 0.55rem;
+		font-size: 0.82rem;
+		color: var(--steel);
+	}
+	.po-label {
+		font-family: var(--font-data);
+		font-size: 0.7rem;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+	.part-of a {
+		color: var(--steel);
+	}
+	.part-of a:hover {
+		color: var(--signal);
+	}
+	.po-sep {
+		color: var(--hairline-strong);
+	}
+	.po-here {
+		color: var(--ink);
+	}
+
+	/* The backlinks panel: one row per design that names this component or
+	   pattern, kept in the spine rather than buried in the rail. */
+	.used-by-lede {
+		margin: 0 0 0.9rem;
+		color: var(--steel);
+		font-size: 0.88rem;
+		max-width: 40rem;
+	}
+	.used-by-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		gap: 0.5rem;
+	}
+	.used-by-list a {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.6rem;
+		border: 1px solid var(--hairline);
+		border-left: 3px solid var(--clock);
+		border-radius: var(--radius);
+		background: var(--die);
+		padding: 0.5rem 0.75rem;
+	}
+	.used-by-list a:hover {
+		border-color: var(--signal);
+		border-left-color: var(--signal);
+	}
+	.ub-title {
+		font-size: 0.88rem;
+		color: var(--ink);
+	}
+	.ub-kind {
+		font-family: var(--font-data);
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+
+	.pager {
+		margin-top: 2.4rem;
+		padding-top: 1.3rem;
+		border-top: 1px solid var(--hairline);
+		font-size: 0.88rem;
+	}
+	.pager a:hover {
+		color: var(--signal);
+	}
+
 	.head {
 		margin: 1.4rem 0 1.6rem;
 		border-bottom: 2px solid var(--clock);

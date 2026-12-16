@@ -11,6 +11,20 @@ export const load: PageLoad = ({ params }) => {
 	const design = findDesign(params.slug);
 	if (!design) error(404, 'No such design');
 
+	// The backlink layer, derived from the catalogue rather than stored twice. A
+	// component or pattern page lists every design that names it: a design names a
+	// component it hand-waves in `components`, and a pattern it leans on in
+	// `patterns`. The parents are the narrower set that hand-wave this component,
+	// which is what a breadcrumb back to the design you drilled from shows.
+	const usedBy = designs.filter(
+		(d) =>
+			d.slug !== design.slug &&
+			(d.components.includes(design.slug) || d.patterns.includes(design.slug)),
+	);
+	const parents = designs.filter(
+		(d) => d.slug !== design.slug && d.components.includes(design.slug),
+	);
+
 	const doc = loadDesign(design.slug);
 	return {
 		design,
@@ -18,5 +32,7 @@ export const load: PageLoad = ({ params }) => {
 		segments: doc?.segments ?? [],
 		headings: doc?.headings ?? [],
 		panels: loadDesignPanels(design.slug) ?? [],
+		usedBy,
+		parents,
 	};
 };
