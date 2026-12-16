@@ -58,7 +58,7 @@ The one interface that is not internal is the site's own: `robots.txt`, fetched 
 
 ## The data model
 
-Four kinds of state, and they want different stores.
+Five kinds of state, and they want different stores.
 
 ```
 frontier:      priority queue of URLs to fetch, split into per-host queues
