@@ -6,17 +6,22 @@ import type { Env } from './env';
  * The baseline lives here in code, not in KV, so the site is never locked out
  * by an empty namespace:
  *
- * - ADMIN_EMAILS are the admins. An admin may open /admin and add or remove
- *   granted emails. This is the only list that grants admin.
+ * - ADMIN_EMAILS are the admins: two fixed addresses. An admin may open /admin
+ *   and add or remove granted emails, or flag a grant as admin.
+ * - ADMIN_DOMAINS grant admin to any address at the domain, any local part.
  * - ALLOWED_DOMAINS grant access (not admin) to any address at the domain, any
- *   local part.
+ *   local part. midnightcatit.com is on both lists, so its addresses are admins
+ *   and reach the private pages.
  * - env.ALLOWED_EMAILS is an optional comma list of extra addresses, merged
  *   into the admin list, so an admin can be added without a code change.
  *
  * Everything is compared case-insensitively. A KV grant (see the helpers below)
- * adds access to one address, never admin.
+ * adds access to one address; it makes that address an admin only when its
+ * grant carries the admin flag.
  */
-export const ADMIN_EMAILS = ['samuelagyen@gmail.com'] as const;
+export const ADMIN_EMAILS = ['samuelagyen@gmail.com', 'midnightcatit@gmail.com'] as const;
+/** Any address at one of these domains is an admin. */
+export const ADMIN_DOMAINS = ['midnightcatit.com'] as const;
 export const ALLOWED_DOMAINS = ['midnightcatit.com'] as const;
 
 /** Trim and lowercase an address, the one normal form used everywhere. */
@@ -49,18 +54,29 @@ export function allowedDomains(): string[] {
 	return ALLOWED_DOMAINS.map(normalizeEmail);
 }
 
-/** Whether an address is an admin: an exact match in the baseline admin list. */
-export function isAdminEmail(
-	email: string | null | undefined,
-	env: Pick<Env, 'ALLOWED_EMAILS'>,
-): boolean {
-	const value = normalizeEmail(email);
-	return value !== '' && baselineAdminEmails(env).includes(value);
+/** The admin domains, normalized. Any address here is an admin. */
+export function adminDomains(): string[] {
+	return ADMIN_DOMAINS.map(normalizeEmail);
 }
 
 function emailDomain(email: string): string {
 	const at = email.lastIndexOf('@');
 	return at === -1 ? '' : email.slice(at + 1);
+}
+
+/**
+ * Whether an address is an admin by the baseline alone: an exact match in the
+ * baseline admin list, or any address at an admin domain. A KV-granted admin is
+ * checked separately, in isAdmin.
+ */
+export function isBaselineAdmin(
+	email: string | null | undefined,
+	env: Pick<Env, 'ALLOWED_EMAILS'>,
+): boolean {
+	const value = normalizeEmail(email);
+	if (!value) return false;
+	if (baselineAdminEmails(env).includes(value)) return true;
+	return adminDomains().includes(emailDomain(value));
 }
 
 /**
@@ -73,7 +89,7 @@ export function isBaselineAllowed(
 ): boolean {
 	const value = normalizeEmail(email);
 	if (!value) return false;
-	if (isAdminEmail(value, env)) return true;
+	if (isBaselineAdmin(value, env)) return true;
 	return allowedDomains().includes(emailDomain(value));
 }
 
@@ -83,13 +99,15 @@ export interface Grant {
 	/** The admin who added it. */
 	by: string;
 	note?: string;
+	/** True when an admin flagged this address as an admin too. */
+	admin?: boolean;
 }
 
 /** One entry in the audit ring: who changed the list, and when. */
 export interface AuditEntry {
 	at: string;
 	by: string;
-	action: 'grant' | 'revoke';
+	action: 'grant' | 'revoke' | 'admin' | 'unadmin';
 	email: string;
 	note?: string;
 }
@@ -136,6 +154,19 @@ export async function hasAccess(env: Env, email: string | null | undefined): Pro
 	return grant !== null;
 }
 
+/**
+ * Whether an address is an admin: the baseline, or a KV grant whose grant
+ * carries the admin flag. This is the boundary the gate, the admin API and
+ * /auth/me all call, so flagging or unflagging a grant takes effect at once.
+ */
+export async function isAdmin(env: Env, email: string | null | undefined): Promise<boolean> {
+	const value = normalizeEmail(email);
+	if (!value) return false;
+	if (isBaselineAdmin(value, env)) return true;
+	const grant = await env.ACCESS.get<Grant>(grantKey(value), 'json');
+	return grant?.admin === true;
+}
+
 /** Add a granted email and record who did it. */
 export async function grantAccess(
 	env: Env,
@@ -146,7 +177,11 @@ export async function grantAccess(
 	const value = normalizeEmail(email);
 	const actor = normalizeEmail(by);
 	const trimmed = note?.trim();
+	const existing = await env.ACCESS.get<Grant>(grantKey(value), 'json');
 	const grant: Grant = { grantedAt: new Date().toISOString(), by: actor };
+	// Re-adding an existing grant keeps its admin flag, so an old admin is not
+	// quietly demoted by a second add.
+	if (existing?.admin) grant.admin = true;
 	if (trimmed) grant.note = trimmed;
 	await env.ACCESS.put(grantKey(value), JSON.stringify(grant));
 	await appendAudit(env, {
@@ -157,6 +192,34 @@ export async function grantAccess(
 		...(trimmed ? { note: trimmed } : {}),
 	});
 	return grant;
+}
+
+/**
+ * Set or clear the admin flag on an existing KV grant, and record who did it.
+ * A baseline address is admin (or access) by rule, so it has no grant to flag;
+ * returns null in that case and when there is no grant for the address.
+ */
+export async function setGrantAdmin(
+	env: Env,
+	email: string,
+	admin: boolean,
+	by: string,
+): Promise<Grant | null> {
+	const value = normalizeEmail(email);
+	if (isBaselineAllowed(value, env)) return null;
+	const existing = await env.ACCESS.get<Grant>(grantKey(value), 'json');
+	if (existing === null) return null;
+	const next: Grant = { ...existing };
+	if (admin) next.admin = true;
+	else delete next.admin;
+	await env.ACCESS.put(grantKey(value), JSON.stringify(next));
+	await appendAudit(env, {
+		at: new Date().toISOString(),
+		by: normalizeEmail(by),
+		action: admin ? 'admin' : 'unadmin',
+		email: value,
+	});
+	return next;
 }
 
 /**
