@@ -57,6 +57,37 @@ export const urlShortener: Design = {
 			text: 'Scramble sequential codes so links cannot be enumerated, replicate the mapping so a region loss survives, and enforce expiry on read so a dead link is one lookup.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Browser', role: 'client', note: 'Posts a url or follows a short link', partition: 0 },
+			{ id: 'edge', label: 'Edge cache', role: 'cache', note: 'Serves the hot redirect from a PoP', design: 'cdn', partition: 1 },
+			{ id: 'lb', label: 'Load balancer', role: 'service', note: 'Spreads the redirect fleet', design: 'load-balancer', partition: 1 },
+			{ id: 'write', label: 'Write service', role: 'service', responsibilities: ['Mint a code', 'Store the mapping'], partition: 2 },
+			{ id: 'redirect', label: 'Redirect service', role: 'service', note: 'Looks the code up and returns 302', partition: 2 },
+			{ id: 'mint', label: 'Code minter', role: 'service', note: 'Sequence or random code, scrambled', design: 'id-service', partition: 3 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Hits, misses, hot links', partition: 4 },
+			{ id: 'store', label: 'Link store', role: 'store', note: 'code to long_url, replicated', design: 'key-value-store-component', partition: 4 },
+			{ id: 'replica', label: 'Replica', role: 'store', note: 'Serves reads, survives a region loss', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a hot link or a store slowdown', partition: 5 },
+			{ id: 'schema', label: 'code -> { long_url, owner, expires_at, version }', role: 'store', annotation: true, beside: 'store', partition: 4 },
+		],
+		edges: [
+			{ from: 'client', to: 'edge', label: 'GET /{code}', kind: 'request' },
+			{ from: 'edge', to: 'lb', label: 'cache miss', kind: 'request' },
+			{ from: 'lb', to: 'redirect', label: 'GET /{code}', kind: 'request' },
+			{ from: 'redirect', to: 'store', label: 'lookup code', kind: 'read' },
+			{ from: 'store', to: 'redirect', label: 'long_url or miss', kind: 'response' },
+			{ from: 'redirect', to: 'edge', label: '302 + Cache-Control', kind: 'response' },
+			{ from: 'edge', to: 'client', label: '302 Location', kind: 'response' },
+			{ from: 'client', to: 'write', label: 'POST /urls', kind: 'request' },
+			{ from: 'write', to: 'mint', label: 'mint code', kind: 'request' },
+			{ from: 'write', to: 'store', label: 'PUT {code}', kind: 'write' },
+			{ from: 'store', to: 'replica', label: 'replicate stream', kind: 'async' },
+			{ from: 'write', to: 'client', label: '201 { short_url }', kind: 'response' },
+			{ from: 'redirect', to: 'metrics', label: 'emit click', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Bitly and TinyURL, Cloudflare or a CDN at the edge, Redis or a key-value store for the mapping, and a sequence or random token for the code.',
@@ -69,6 +100,13 @@ export const urlShortener: Design = {
 		],
 		productionFailure:
 			'A redirect that reaches a central store on every click cannot hold the traffic, so one popular link becomes a bottleneck for the whole service.',
+		why: [
+			'Reads outnumber writes by thousands to one, so the redirect is served from a cache at the edge, the same reason Bitly and Cloudflare keep the lookup in front of the store.',
+			'Codes must be unique and hard to guess, so a counter is scrambled or a random token is checked for collisions, which is why sequential ids are never handed out raw.',
+			'Disabling a link deletes its cached entry and the next fill carries the mapping version, so a reader that loaded the enabled copy cannot restore a dead link.',
+			'The redirect is a 302 with Cache-Control: no-store, not a 301, so every click reaches the service and can be counted and the browser does not pin the old target.',
+			'The mapping is replicated and cached with a long ttl, because a hot link is served from memory and a region loss must not break redirects.',
+		],
 	},
 };
 
@@ -114,6 +152,37 @@ export const keyValueStore: Design = {
 			text: 'Reconcile divergent replicas with a version rule, repair with anti-entropy, and detect a hot key so one node does not take the fleet load.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', note: 'get and put by key', partition: 0 },
+			{ id: 'router', label: 'Request router', role: 'service', responsibilities: ['Hash the key', 'Choose the replica set', 'Collect R or W acks'], partition: 1 },
+			{ id: 'cache', label: 'Hot-key cache', role: 'cache', note: 'Fronts a hot key', design: 'redis', partition: 1 },
+			{ id: 'ring', label: 'Membership ring', role: 'store', note: 'who owns which range', design: 'coordination-service', partition: 2 },
+			{ id: 'nodeA', label: 'Node A', role: 'store', note: 'Owns a key range, primary', design: 'key-value-store-component', partition: 2 },
+			{ id: 'nodeB', label: 'Node B', role: 'store', note: 'Replica', design: 'key-value-store-component', partition: 2 },
+			{ id: 'nodeC', label: 'Node C', role: 'store', note: 'Replica', design: 'key-value-store-component', partition: 2 },
+			{ id: 'hint', label: 'Hinted handoff', role: 'store', note: 'Holds writes for a down node', partition: 3 },
+			{ id: 'repair', label: 'Anti-entropy repair', role: 'service', note: 'Merkle-tree comparison between replicas', partition: 3 },
+			{ id: 'log', label: 'Commit log', role: 'queue', note: 'Durable append per node', design: 'distributed-log', partition: 3 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Latency, conflicts, repairs', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a hot key or a repair backlog', partition: 5 },
+			{ id: 'schema', label: 'key -> { value, vector_clock }', role: 'store', annotation: true, beside: 'nodeA', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'router', label: 'get(k) / put(k, v)', kind: 'request' },
+			{ from: 'router', to: 'ring', label: 'which nodes own k', kind: 'read' },
+			{ from: 'router', to: 'cache', label: 'hot key', kind: 'read' },
+			{ from: 'router', to: 'nodeA', label: 'write k, v', kind: 'write' },
+			{ from: 'router', to: 'nodeB', label: 'write k, v', kind: 'write' },
+			{ from: 'router', to: 'nodeC', label: 'write k, v', kind: 'write' },
+			{ from: 'nodeB', to: 'router', label: 'ack', kind: 'response' },
+			{ from: 'router', to: 'client', label: 'ok when W acks', kind: 'response' },
+			{ from: 'nodeA', to: 'log', label: 'append', kind: 'write' },
+			{ from: 'nodeA', to: 'hint', label: 'hand off for a down replica', kind: 'async' },
+			{ from: 'repair', to: 'nodeA', label: 'compare and reconcile', kind: 'async' },
+			{ from: 'nodeA', to: 'metrics', label: 'export stats', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Amazon DynamoDB and Dynamo, Apache Cassandra, Riak, etcd, and Cloudflare KV. The ring and the quorum are the shape Dynamo described.',
@@ -126,6 +195,13 @@ export const keyValueStore: Design = {
 		],
 		productionFailure:
 			'A hot key hashes to one node and takes the traffic of the whole fleet, so one shard saturates and the cluster slows for everyone who touches that key.',
+		why: [
+			'Keys are spread on a ring with consistent hashing, so adding a node moves only a slice instead of reshuffling every key, the shape Dynamo and Cassandra use.',
+			'R + W > N is the whole consistency dial, so the caller, not the store, decides whether a read waits for a fresh copy or takes the first answer.',
+			'A version on every write is what lets a stale replica be told from a fresh one, and a vector clock keeps both sides of a concurrent write instead of dropping one.',
+			'Repair runs continuously, because a node that was down has missed writes, and hinted handoff plus anti-entropy catch it up without blocking the live path.',
+			'A hot key hashes to one node and takes the traffic of the whole fleet, so it is detected and split or cached, which is the failure every sharded store eventually meets.',
+		],
 	},
 };
 
@@ -174,6 +250,34 @@ export const uniqueIdGenerator: Design = {
 			text: 'Handle clock rollback, cap the sequence per millisecond, and assign machine ids from a small coordination service so two nodes never share one.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', note: 'Requests an id on the write path', partition: 0 },
+			{ id: 'node', label: 'Generator node', role: 'service', responsibilities: ['Read the clock', 'Pack timestamp, node, sequence'], partition: 1 },
+			{ id: 'nodeB', label: 'Generator node B', role: 'service', note: 'A second node, mints its own ids', partition: 1 },
+			{ id: 'guard', label: 'Rollback guard', role: 'service', note: 'Pauses minting on a clock step back', partition: 2 },
+			{ id: 'clock', label: 'Node clock', role: 'external', note: 'NTP-synced', partition: 2 },
+			{ id: 'coord', label: 'Coordination service', role: 'service', note: 'Leases a node id at boot', design: 'coordination-service', partition: 2 },
+			{ id: 'lease', label: 'Lease store', role: 'store', note: 'Node id leases with an expiry', partition: 3 },
+			{ id: 'epoch', label: 'Epoch config', role: 'store', note: 'The start time the timestamp counts from', partition: 3 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Id rate, wait time, rollbacks', partition: 3 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a clock step or a lease conflict', partition: 4 },
+			{ id: 'schema', label: 'id = (ts << 22) | (node << 12) | seq', role: 'store', annotation: true, beside: 'node', partition: 3 },
+		],
+		edges: [
+			{ from: 'app', to: 'node', label: 'next_id()', kind: 'request' },
+			{ from: 'node', to: 'clock', label: 'read time', kind: 'read' },
+			{ from: 'node', to: 'guard', label: 'check rollback', kind: 'read' },
+			{ from: 'guard', to: 'node', label: 'ok or pause', kind: 'response' },
+			{ from: 'node', to: 'coord', label: 'lease node id', kind: 'request' },
+			{ from: 'coord', to: 'lease', label: 'record lease', kind: 'write' },
+			{ from: 'nodeB', to: 'coord', label: 'lease node id', kind: 'request' },
+			{ from: 'node', to: 'epoch', label: 'read epoch', kind: 'read' },
+			{ from: 'node', to: 'app', label: '64-bit id', kind: 'response' },
+			{ from: 'node', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Twitter Snowflake, Sonyflake, ULID, and UUIDv7. Redis INCR and a database sequence are the central alternatives. etcd or ZooKeeper hands out machine ids.',
@@ -186,6 +290,13 @@ export const uniqueIdGenerator: Design = {
 		],
 		productionFailure:
 			'A clock steps backward and a node reissues ids it already used, so a key collides and a write silently overwrites another.',
+		why: [
+			'Nothing central is on the id path, because a round trip per id would make the busiest write in the system the slowest, so the node id is leased once at boot, not per id.',
+			'The timestamp leads the number so ids sort by time, which keeps them useful as primary keys and range scans, the reason Snowflake and ULID both put time first.',
+			'The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet.',
+			'A clock that steps backward is the failure that bites, so a node refuses to mint while its clock is behind the last timestamp rather than reissuing an id it already used.',
+			'Where a central counter is acceptable, Redis INCR or a database sequence is the simpler answer, and avoiding that round trip is the entire point of the generator.',
+		],
 	},
 };
 
@@ -230,6 +341,34 @@ export const distributedCache: Design = {
 			text: 'Stop a stampede when a hot key expires, split or replicate a hot key, and on a write delete the key rather than update it, giving a refill a version so a reader that loaded the old value cannot restore it.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', note: 'Reads before the database', partition: 0 },
+			{ id: 'local', label: 'Local cache', role: 'cache', note: 'In-process, for the hottest keys', partition: 1 },
+			{ id: 'router', label: 'Cache router', role: 'service', responsibilities: ['Hash the key to a shard', 'Retry the replica on failure'], partition: 1 },
+			{ id: 'shard1', label: 'Shard 1', role: 'cache', note: 'Primary for a key range', design: 'distributed-cache-component', partition: 2 },
+			{ id: 'shard1r', label: 'Shard 1 replica', role: 'cache', note: 'Fails over on a shard loss', partition: 2 },
+			{ id: 'shard2', label: 'Shard 2', role: 'cache', note: 'Primary for another range', design: 'distributed-cache-component', partition: 2 },
+			{ id: 'lock', label: 'Rebuild lock', role: 'service', note: 'One rebuild per expired key', design: 'distributed-lock', partition: 3 },
+			{ id: 'version', label: 'version tag on each refill', role: 'store', annotation: true, beside: 'shard1', partition: 3 },
+			{ id: 'db', label: 'Database', role: 'store', note: 'Source of truth', design: 'relational-database', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Hit rate, evictions, misses', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a stampede or a cold shard', partition: 5 },
+		],
+		edges: [
+			{ from: 'app', to: 'local', label: 'check in-process', kind: 'read' },
+			{ from: 'app', to: 'router', label: 'GET key', kind: 'read' },
+			{ from: 'router', to: 'shard1', label: 'lookup key', kind: 'read' },
+			{ from: 'shard1', to: 'router', label: 'value or miss', kind: 'response' },
+			{ from: 'router', to: 'app', label: 'value', kind: 'response' },
+			{ from: 'router', to: 'db', label: 'read on miss', kind: 'read' },
+			{ from: 'router', to: 'lock', label: 'take rebuild lock', kind: 'write' },
+			{ from: 'app', to: 'router', label: 'SET key ttl', kind: 'write' },
+			{ from: 'shard1', to: 'shard1r', label: 'replicate', kind: 'async' },
+			{ from: 'router', to: 'metrics', label: 'export hit rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Redis Cluster and Memcached fleets, Amazon ElastiCache and GCP Memorystore, and an in-process cache in front of them for the hottest keys.',
@@ -242,6 +381,13 @@ export const distributedCache: Design = {
 		],
 		productionFailure:
 			'A hot key expires and thousands of callers rebuild it at once, so the stampede reaches the database and takes it down through the cache.',
+		why: [
+			'One machine has finite RAM, so keys are hashed to shards and capacity grows by adding nodes, and consistent hashing is what stops a node join from moving every key.',
+			'The stampede is why a rebuild takes a lock: when a hot key expires, thousands of callers would rebuild it at once and the miss wave reaches the database.',
+			'A write deletes the key rather than updating it, and a refill carries the version it read, so a reader that loaded the old value cannot restore it after a writer invalidated it.',
+			'A cache is not the source of truth, so a lost entry is a slowdown, never data loss, and the database must stay correct with the cache empty.',
+			'A single hot key lands on one shard, so it is replicated or fronted by a local cache, which is the failure a sharded cache meets at scale.',
+		],
 	},
 };
 
@@ -411,6 +557,34 @@ export const webCrawler: Design = {
 			text: 'Prioritise and refresh by change rate, cap per-host concurrency, and recover a frontier that is larger than memory without re-fetching the web.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'seeds', label: 'Seed set', role: 'client', note: 'Starting urls', partition: 0 },
+			{ id: 'frontier', label: 'Frontier', role: 'service', responsibilities: ['Prioritize urls', 'Enforce per-host budget', 'Dedupe'], partition: 1 },
+			{ id: 'scheduler', label: 'Re-crawl scheduler', role: 'service', note: 'Re-enqueues by observed change rate', partition: 1 },
+			{ id: 'hostq', label: 'Per-host queues', role: 'queue', note: 'One host drained by one worker', partition: 2 },
+			{ id: 'fetcher', label: 'Fetcher fleet', role: 'service', note: 'Polite HTTP under a per-host budget', partition: 2 },
+			{ id: 'robots', label: 'robots.txt cache', role: 'cache', note: 'Per-host rules and crawl delay', partition: 3 },
+			{ id: 'pages', label: 'Page store', role: 'store', note: 'Fetched content', design: 'object-store-component', partition: 3 },
+			{ id: 'links', label: 'Discovered links', role: 'queue', note: 'New urls', design: 'distributed-log', partition: 4 },
+			{ id: 'seen', label: 'Seen set', role: 'store', note: 'url hash set, Bloom filter', design: 'key-value-store-component', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Fetch rate, dedupe, blocks', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a host block or a stall', partition: 5 },
+		],
+		edges: [
+			{ from: 'seeds', to: 'frontier', label: 'enqueue seeds', kind: 'write' },
+			{ from: 'frontier', to: 'hostq', label: 'partition by host', kind: 'write' },
+			{ from: 'hostq', to: 'fetcher', label: 'next url', kind: 'request' },
+			{ from: 'fetcher', to: 'robots', label: 'check rules', kind: 'read' },
+			{ from: 'fetcher', to: 'pages', label: 'PUT page', kind: 'write' },
+			{ from: 'fetcher', to: 'links', label: 'extract links', kind: 'async' },
+			{ from: 'links', to: 'frontier', label: 'enqueue unseen', kind: 'async' },
+			{ from: 'frontier', to: 'seen', label: 'check url', kind: 'read' },
+			{ from: 'scheduler', to: 'frontier', label: 'enqueue revisit', kind: 'async' },
+			{ from: 'fetcher', to: 'metrics', label: 'export stats', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Googlebot and Bingbot run at web scale. Common Crawl publishes one. Locally it is a polite client over an object store like S3 or R2.',
@@ -423,6 +597,13 @@ export const webCrawler: Design = {
 		],
 		productionFailure:
 			'A crawler that ignores per-host limits floods one site, gets blocked or banned, and the crawl loop tightens into a retry storm.',
+		why: [
+			'The frontier is larger than memory, so it is partitioned by host and drained under each host own budget, which is what keeps one site from being flooded.',
+			'Dedupe lives in a compact set checked before a url is enqueued, because re-fetching the web is the cost a crawler cannot pay, and a false positive only skips one page.',
+			'A scheduled re-crawl enters through a separate revisit path that bypasses the seen check, so a page that changed is fetched again on purpose.',
+			'Pages go to an object store, not the frontier, because the bytes are large and the frontier must stay cheap and fast.',
+			'Ignoring per-host limits is the failure that bites: the crawler floods one site, gets blocked, and the retry loop becomes a storm, so politeness is a first-class constraint.',
+		],
 	},
 };
 
@@ -468,6 +649,35 @@ export const distributedMessageQueue: Design = {
 			text: 'Choose the partition key to match the ordering a consumer needs, make consumers idempotent because delivery is at-least-once, and set retention so a stalled consumer does not grow the log without bound.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'producer', label: 'Producer', role: 'client', note: 'Appends records', partition: 0 },
+			{ id: 'broker', label: 'Broker', role: 'service', responsibilities: ['Append to a partition', 'Replicate before ack'], design: 'message-queue', partition: 1 },
+			{ id: 'leader', label: 'Partition leader', role: 'service', note: 'One owner per partition', partition: 2 },
+			{ id: 'log', label: 'Partition log', role: 'queue', note: 'Append-only segments', design: 'distributed-log', partition: 2 },
+			{ id: 'index', label: 'offset -> byte position', role: 'store', annotation: true, beside: 'log', partition: 2 },
+			{ id: 'follower', label: 'Follower', role: 'store', note: 'Replicated copy', partition: 3 },
+			{ id: 'consumer', label: 'Consumer group', role: 'service', note: 'Reads at its own offset', partition: 4 },
+			{ id: 'offsets', label: 'Offset store', role: 'store', note: 'Committed group offsets', partition: 4 },
+			{ id: 'dlq', label: 'Dead letter queue', role: 'queue', note: 'Poison records', design: 'message-queue', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Lag, throughput, rebalances', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on consumer lag', partition: 5 },
+		],
+		edges: [
+			{ from: 'producer', to: 'broker', label: 'produce(key, value)', kind: 'write' },
+			{ from: 'broker', to: 'leader', label: 'route by key', kind: 'request' },
+			{ from: 'leader', to: 'log', label: 'append record', kind: 'write' },
+			{ from: 'leader', to: 'follower', label: 'replicate', kind: 'async' },
+			{ from: 'follower', to: 'leader', label: 'ack', kind: 'response' },
+			{ from: 'leader', to: 'broker', label: 'offset', kind: 'response' },
+			{ from: 'broker', to: 'producer', label: 'offset', kind: 'response' },
+			{ from: 'consumer', to: 'log', label: 'fetch(offset)', kind: 'read' },
+			{ from: 'consumer', to: 'offsets', label: 'commit offset', kind: 'write' },
+			{ from: 'consumer', to: 'dlq', label: 'after N retries', kind: 'async' },
+			{ from: 'leader', to: 'metrics', label: 'export lag', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Apache Kafka and Redpanda, Amazon Kinesis and SQS, Apache Pulsar, and Cloudflare Queues. The log is the shape Kafka described.',
@@ -480,6 +690,13 @@ export const distributedMessageQueue: Design = {
 		],
 		productionFailure:
 			'A consumer processes a batch and dies before committing, so on restart it reprocesses and applies the same work twice unless the consumer is idempotent.',
+		why: [
+			'The log is the design: records live in append-only segments with an offset index, so a read is a seek and replay is free, the shape Kafka is built on.',
+			'Order is cheap within a partition and impossible across them, so the key is chosen to match the ordering the consumer needs.',
+			'Replication is what makes a write durable, and the acknowledgment setting is the dial that trades latency against the chance of losing a record.',
+			'Delivery is at-least-once, so a consumer that dies after a batch is reprocessed, which is why every consumer is expected to be idempotent.',
+			'A consumer that stops committing falls behind, and retention removes old records, so its offset can slip past the retained window and the group must reset to resume.',
+		],
 	},
 };
 
@@ -524,6 +741,33 @@ export const objectStore: Design = {
 			text: 'Make uploads durable in a staging area and commit with the metadata write so a partial upload leaves no orphan record, and reclaim unreferenced chunks with a garbage collector.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', note: 'PUT and GET by key', partition: 0 },
+			{ id: 'gateway', label: 'Storage gateway', role: 'service', responsibilities: ['Chunk the object', 'Checksum each chunk', 'Write placement'], partition: 1 },
+			{ id: 'stage', label: 'Staging area', role: 'store', note: 'Durable before commit', partition: 2 },
+			{ id: 'meta', label: 'Metadata service', role: 'service', note: 'key to chunk list, strongly consistent', design: 'key-value-store-component', partition: 2 },
+			{ id: 'chunk', label: 'Chunk store', role: 'store', note: 'Chunks on many disks', design: 'object-store-component', partition: 3 },
+			{ id: 'replicas', label: 'Cross-region replication', role: 'service', note: 'Copies objects to another region', partition: 3 },
+			{ id: 'gc', label: 'Garbage collector', role: 'service', note: 'Reclaims unreferenced chunks after a grace period', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Throughput, latency, orphans', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a durability or capacity risk', partition: 5 },
+			{ id: 'schema', label: 'key -> [ chunk_id, checksum ]', role: 'store', annotation: true, beside: 'meta', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'gateway', label: 'PUT /bucket/key', kind: 'write' },
+			{ from: 'gateway', to: 'stage', label: 'write chunks to staging', kind: 'write' },
+			{ from: 'gateway', to: 'chunk', label: 'place chunks', kind: 'write' },
+			{ from: 'gateway', to: 'meta', label: 'commit object', kind: 'write' },
+			{ from: 'client', to: 'gateway', label: 'GET /bucket/key', kind: 'read' },
+			{ from: 'gateway', to: 'meta', label: 'lookup placement', kind: 'read' },
+			{ from: 'gateway', to: 'chunk', label: 'stream chunks', kind: 'read' },
+			{ from: 'chunk', to: 'replicas', label: 'replicate', kind: 'async' },
+			{ from: 'gc', to: 'chunk', label: 'delete orphans', kind: 'async' },
+			{ from: 'gateway', to: 'metrics', label: 'export throughput', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Amazon S3, Cloudflare R2, Google Cloud Storage, Azure Blob Storage, and MinIO. The chunk-and-metadata split is the shape S3 and Haystack describe.',
@@ -536,6 +780,13 @@ export const objectStore: Design = {
 		],
 		productionFailure:
 			'A partial upload leaves chunks on disk with no metadata record, so the storage fills with orphans unless uploads stage and commit atomically and a collector reclaims the rest.',
+		why: [
+			'The bytes and the metadata are separate systems: chunks spread across many disks for durability, and a small strongly consistent map from key to chunks, which is the S3 and Haystack shape.',
+			'Objects are immutable, so a write is a new set of chunks and one metadata swap, and a reader sees either the old object or the new one, never a half-written file.',
+			'A partial upload is the failure that bites, so uploads stage durably and commit with the metadata write, leaving no orphan record if the process dies mid-upload.',
+			'A collector reclaims unreferenced chunks only after a grace period longer than any in-flight read, so it never deletes bytes a reader is still streaming.',
+			'A flat namespace with no per-object server is what makes storage cheap, and it is why an object store never runs a database in the hot read path.',
+		],
 	},
 };
 
@@ -587,6 +838,32 @@ export const notificationService: Design = {
 			text: 'Respect per-channel and per-user limits, back off on provider errors, and park poisoned messages in a dead-letter queue instead of blocking the stream.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'event', label: 'Event source', role: 'client', note: 'Publishes one event', partition: 0 },
+			{ id: 'svc', label: 'Notification service', role: 'service', responsibilities: ['Resolve preferences', 'Build one message per channel', 'Dedupe by event id'], partition: 1 },
+			{ id: 'prefs', label: 'Preference store', role: 'store', note: 'Channels, quiet hours, opt-outs', partition: 1 },
+			{ id: 'log', label: 'Event stream', role: 'queue', note: 'Keyed by recipient', design: 'distributed-log', partition: 2 },
+			{ id: 'queue', label: 'Per-channel queue', role: 'queue', note: 'Isolates each provider', design: 'message-queue', partition: 3 },
+			{ id: 'gateway', label: 'Notification gateway', role: 'service', note: 'APNs, FCM, Twilio, email', design: 'notification-gateway', partition: 4 },
+			{ id: 'receipt', label: 'Receipt store', role: 'store', note: 'Confirmed sends, for dedupe', partition: 4 },
+			{ id: 'dlq', label: 'Dead letter queue', role: 'queue', note: 'Poison messages', design: 'message-queue', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Delivery rate per channel', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on provider degradation', partition: 5 },
+		],
+		edges: [
+			{ from: 'event', to: 'log', label: 'publish event', kind: 'async' },
+			{ from: 'log', to: 'svc', label: 'consume', kind: 'async' },
+			{ from: 'svc', to: 'prefs', label: 'resolve subscriptions', kind: 'read' },
+			{ from: 'svc', to: 'queue', label: 'enqueue per channel', kind: 'write' },
+			{ from: 'queue', to: 'gateway', label: 'send', kind: 'request' },
+			{ from: 'gateway', to: 'receipt', label: 'record receipt', kind: 'write' },
+			{ from: 'gateway', to: 'queue', label: 'receipt or error', kind: 'response' },
+			{ from: 'queue', to: 'dlq', label: 'after N retries', kind: 'async' },
+			{ from: 'gateway', to: 'metrics', label: 'export delivery rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'provider degradation', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'APNs, Firebase Cloud Messaging, Twilio, and Amazon SES or SNS are the real channels, behind a queue like SQS or Kafka and a fan-out worker.',
@@ -599,6 +876,13 @@ export const notificationService: Design = {
 		],
 		productionFailure:
 			'A provider starts failing slowly, retries pile up with no backoff, and the queue saturates, so unrelated notifications stop flowing too.',
+		why: [
+			'The channels are other companies systems, so each provider is hidden behind one gateway and adding a channel does not touch the core.',
+			'Per-channel queues isolate providers, because APNs, FCM, and Twilio fail differently and each needs its own retry policy and rate limit.',
+			'Delivery is at-least-once, so every message carries the event id and the receiver dedupes, because a retry after an unconfirmed timeout must not send the email twice.',
+			'A provider that fails slowly is the failure that bites, because without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too.',
+			'A message that keeps failing goes to a dead letter queue rather than blocking the stream, so one poison message never stalls the fleet.',
+		],
 	},
 };
 
@@ -646,6 +930,34 @@ export const chat: Design = {
 			text: 'Fan a group message out through a log, ack on delivery not on send, and reconcile across regions so a reconnect never loses or doubles a message.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'sender', label: 'Sender', role: 'client', note: 'Holds a live connection', partition: 0 },
+			{ id: 'gateway', label: 'Connection gateway', role: 'service', responsibilities: ['Map user to connection', 'Ack on delivery'], partition: 1 },
+			{ id: 'msg', label: 'Message service', role: 'service', note: 'Assigns a per-conversation seq', partition: 2 },
+			{ id: 'store', label: 'Message store', role: 'store', note: 'conv_id, seq', design: 'wide-column-store', partition: 3 },
+			{ id: 'fanout', label: 'Group fan-out', role: 'queue', note: 'One event per member', design: 'distributed-log', partition: 3 },
+			{ id: 'receipt', label: 'Delivery receipt', role: 'store', note: 'Delivered and read acks', partition: 3 },
+			{ id: 'presence', label: 'Presence', role: 'cache', note: 'Online and typing', design: 'redis', partition: 4 },
+			{ id: 'notif', label: 'Push notifier', role: 'service', note: 'Wakes an offline device', partition: 4 },
+			{ id: 'receiver', label: 'Recipient', role: 'client', note: 'May be offline', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Delivery rate, reconnects', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a delivery backlog', partition: 5 },
+		],
+		edges: [
+			{ from: 'sender', to: 'gateway', label: 'WS message', kind: 'request' },
+			{ from: 'gateway', to: 'msg', label: 'store(conv, body)', kind: 'write' },
+			{ from: 'msg', to: 'store', label: 'append seq', kind: 'write' },
+			{ from: 'msg', to: 'fanout', label: 'publish to members', kind: 'async' },
+			{ from: 'fanout', to: 'gateway', label: 'deliver to each member', kind: 'async' },
+			{ from: 'gateway', to: 'receiver', label: 'deliver', kind: 'request' },
+			{ from: 'receiver', to: 'receipt', label: 'ack on delivery', kind: 'write' },
+			{ from: 'gateway', to: 'notif', label: 'wake offline device', kind: 'async' },
+			{ from: 'gateway', to: 'presence', label: 'presence update', kind: 'write' },
+			{ from: 'gateway', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'WhatsApp and Signal use a connection gateway with per-conversation ids, and Kafka or a similar log fans group messages; Redis holds presence.',
@@ -658,6 +970,13 @@ export const chat: Design = {
 		],
 		productionFailure:
 			'A reconnecting client replays a backlog and double-delivers, or a region failover drops the in-flight messages, because ack was on send rather than on delivery.',
+		why: [
+			'The per-conversation sequence number is the ordering authority, so a client can sort frames and spot a duplicate without a global clock.',
+			'Ack is on delivery, never on send, so a message lost mid-flight is retried rather than marked delivered, which is the difference between at-least-once and a gap.',
+			'A client tracks the highest contiguous seq it has applied, buffers a later frame, and fetches the gap, so a reconnect is a replay and never skips a message.',
+			'A group message fans out through a log, so the sender does not wait on every member and one slow recipient does not hold the send.',
+			'Presence is never durable: it lives in memory and is rebuilt from the live connections, because a cursor or a typing flag is worthless a moment later.',
+		],
 	},
 };
 
@@ -704,6 +1023,34 @@ export const newsFeed: Design = {
 			text: 'Keep a hot timeline in memory, page by cursor, and blend a ranked slice with the raw feed so a fresh post is never missed.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Reader', role: 'client', note: 'Opens the feed', partition: 0 },
+			{ id: 'feedsvc', label: 'Feed service', role: 'service', responsibilities: ['Merge precomputed and pulled posts', 'Hydrate ids'], partition: 1 },
+			{ id: 'stream', label: 'post.created', role: 'queue', note: 'Fan-out stream', design: 'distributed-log', partition: 2 },
+			{ id: 'graph', label: 'Follow graph', role: 'store', note: 'Who follows whom', partition: 2 },
+			{ id: 'fanout', label: 'Fan-out workers', role: 'service', note: 'Push a post to followers', partition: 2 },
+			{ id: 'timeline', label: 'Timeline store', role: 'cache', note: 'Post ids per user', design: 'redis', partition: 3 },
+			{ id: 'cache', label: 'Hydration cache', role: 'cache', note: 'Post bodies for the page', partition: 3 },
+			{ id: 'posts', label: 'Post store', role: 'store', note: 'The post body', design: 'wide-column-store', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Fan-out rate, backlog', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a fan-out backlog', partition: 5 },
+			{ id: 'schema', label: 'feed:{user} -> [ (ts, post_id) ]', role: 'store', annotation: true, beside: 'timeline', partition: 3 },
+		],
+		edges: [
+			{ from: 'client', to: 'feedsvc', label: 'GET /v1/feed', kind: 'request' },
+			{ from: 'feedsvc', to: 'timeline', label: 'top N ids', kind: 'read' },
+			{ from: 'feedsvc', to: 'cache', label: 'read cached bodies', kind: 'read' },
+			{ from: 'feedsvc', to: 'posts', label: 'hydrate ids', kind: 'read' },
+			{ from: 'feedsvc', to: 'graph', label: 'pull sources', kind: 'read' },
+			{ from: 'feedsvc', to: 'client', label: 'items + cursor', kind: 'response' },
+			{ from: 'stream', to: 'fanout', label: 'consume event', kind: 'async' },
+			{ from: 'fanout', to: 'graph', label: 'look up followers', kind: 'read' },
+			{ from: 'fanout', to: 'timeline', label: 'insert post_id', kind: 'write' },
+			{ from: 'feedsvc', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'fan-out backlog', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Redis sorted sets for timelines, Kafka or Kinesis for the fan-out stream, and a columnar store for the archive, the shape Facebook and Twitter describe.',
@@ -716,6 +1063,13 @@ export const newsFeed: Design = {
 		],
 		productionFailure:
 			'A celebrity post or a retry storm fans out to millions of timelines at once and saturates the write path, so the feed stalls for everyone.',
+		why: [
+			'Fan-out on write is proportional to follower count, so a normal account is a few hundred writes and a celebrity is fifty million, which is why large accounts are pulled at read time instead.',
+			'The hybrid is the answer: push to active followers and pull for the accounts with millions, turning a write burst into a small read cost.',
+			'The feed stores post ids, never the body, so a delete or an edit is one change in one place and the read skips an id whose post is gone.',
+			'Paging is by cursor, not offset, because new posts land at the front and an offset shifts under the reader between two pages.',
+			'The celebrity write is the failure that bites, because one retry storm can fan out to millions of timelines at once and stall the feed for everyone.',
+		],
 	},
 };
 
@@ -765,6 +1119,34 @@ export const photoFeed: Design = {
 			text: 'Keep a viral photo off the origin with a long CDN ttl, and handle a delete by reference so the feed holds ids and a removed post is skipped on read.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'App', role: 'client', note: 'Uploads and scrolls', partition: 0 },
+			{ id: 'upload', label: 'Upload service', role: 'service', responsibilities: ['Store the original', 'Enqueue a resize job'], partition: 1 },
+			{ id: 'media', label: 'Media store', role: 'store', note: 'Originals and derivatives', design: 'object-store-component', partition: 2 },
+			{ id: 'resize', label: 'Resize workers', role: 'service', note: 'Produce derivatives asynchronously', partition: 2 },
+			{ id: 'fanout', label: 'Fan-out worker', role: 'service', note: 'Writes a post ref to follower feeds', partition: 2 },
+			{ id: 'cdn', label: 'CDN', role: 'cache', note: 'Serves photos near the reader', design: 'cdn', partition: 3 },
+			{ id: 'feed', label: 'Feed service', role: 'service', note: 'Returns ranked post ids', partition: 3 },
+			{ id: 'timeline', label: 'Timeline store', role: 'cache', note: 'Ranked post ids', design: 'redis', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Upload rate, cache hit ratio', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on an origin hotspot', partition: 5 },
+		],
+		edges: [
+			{ from: 'client', to: 'upload', label: 'POST /v1/photos', kind: 'write' },
+			{ from: 'upload', to: 'media', label: 'store original', kind: 'write' },
+			{ from: 'upload', to: 'resize', label: 'enqueue resize + fan-out', kind: 'async' },
+			{ from: 'resize', to: 'media', label: 'write derivatives', kind: 'write' },
+			{ from: 'client', to: 'cdn', label: 'GET /p_9.jpg', kind: 'read' },
+			{ from: 'cdn', to: 'media', label: 'fetch on miss', kind: 'read' },
+			{ from: 'feed', to: 'timeline', label: 'ranked ids', kind: 'read' },
+			{ from: 'fanout', to: 'timeline', label: 'insert post ref', kind: 'write' },
+			{ from: 'client', to: 'feed', label: 'GET /v1/feed', kind: 'request' },
+			{ from: 'feed', to: 'client', label: 'items + photo_url', kind: 'response' },
+			{ from: 'feed', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Instagram, an object store like S3 or R2 for the bytes, a CDN for delivery, and Redis sorted sets for the ranked feed.',
@@ -777,6 +1159,12 @@ export const photoFeed: Design = {
 		],
 		productionFailure:
 			'A viral photo with no edge caching sends every view to the origin and the object store, so one popular post can take the service down.',
+		why: [
+			'The bytes and the feed scale apart: photos go to an object store behind a CDN, so the feed database holds only ids and a popular photo is served from the edge.',
+			'Derivatives are produced asynchronously, so upload returns before the resizes finish, which keeps the write path fast.',
+			'Deletes are handled by reference: the feed holds ids, so a removed post is skipped on read rather than hunted out of every timeline.',
+			'A viral photo is the failure that bites, so a long edge ttl and a warm cache are what keep one post from sending every view to the origin and the object store.',
+		],
 	},
 };
 
@@ -822,6 +1210,35 @@ export const activityFeed: Design = {
 			text: 'Absorb the burst when thousands finish at once, let the leaderboard lag the feed a few seconds, and break rank ties on a stable key so the order does not jump.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'App', role: 'client', note: 'Records an activity', partition: 0 },
+			{ id: 'svc', label: 'Activity service', role: 'service', responsibilities: ['Validate the activity', 'Publish an event'], partition: 1 },
+			{ id: 'log', label: 'activity.created', role: 'queue', note: 'The activity stream', design: 'distributed-log', partition: 2 },
+			{ id: 'fanout', label: 'Fan-out workers', role: 'service', note: 'Write follower feeds', partition: 3 },
+			{ id: 'agg', label: 'Aggregator', role: 'service', note: 'Update leaderboards', design: 'stream-processor', partition: 3 },
+			{ id: 'feedstore', label: 'Feed store', role: 'store', note: 'Follower feeds', partition: 4 },
+			{ id: 'pull', label: 'Pull merger', role: 'service', note: 'Merges large-account posts at read', partition: 4 },
+			{ id: 'board', label: 'Leaderboard store', role: 'cache', note: 'Ranked totals', design: 'redis', partition: 4 },
+			{ id: 'history', label: 'Activity archive', role: 'store', note: 'Append-only history', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Stream lag, board staleness', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on stream backlog', partition: 5 },
+		],
+		edges: [
+			{ from: 'client', to: 'svc', label: 'POST /v1/activities', kind: 'write' },
+			{ from: 'svc', to: 'log', label: 'publish event', kind: 'async' },
+			{ from: 'log', to: 'fanout', label: 'consume', kind: 'async' },
+			{ from: 'log', to: 'agg', label: 'consume', kind: 'async' },
+			{ from: 'fanout', to: 'feedstore', label: 'insert reference', kind: 'write' },
+			{ from: 'agg', to: 'board', label: 'update totals', kind: 'write' },
+			{ from: 'client', to: 'feedstore', label: 'GET /v1/feed', kind: 'read' },
+			{ from: 'client', to: 'board', label: 'GET /leaderboards', kind: 'read' },
+			{ from: 'feedstore', to: 'pull', label: 'pull large-account posts', kind: 'async' },
+			{ from: 'agg', to: 'history', label: 'append', kind: 'write' },
+			{ from: 'svc', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Strava, a log like Kafka for the activity stream, a stream processor for the aggregates, and a sorted set or a columnar store for the leaderboards.',
@@ -834,6 +1251,12 @@ export const activityFeed: Design = {
 		],
 		productionFailure:
 			'Thousands finish a race at once and the stream backs up, so both the feed and the leaderboard lag and the rank order jumps between reads without a stable tie-break.',
+		why: [
+			'One event stream feeds both views, so the feed and the leaderboards are built from the same facts and only their freshness differs.',
+			'The leaderboard is a materialized view kept current by a stream processor, so a rank query never scans the activities that produced it.',
+			'The log absorbs the burst when a race finishes all at once, and the leaderboard is allowed to lag the feed because a rank a few seconds stale is invisible.',
+			'Rank ties are broken on a stable key, so the order does not jump between two reads of the same board.',
+		],
 	},
 };
 
@@ -882,6 +1305,33 @@ export const distributedCounter: Design = {
 			text: 'Watch for a hot shard, fold shards back as the write rate falls, and use a sketch for a distinct count where an exact total is not required.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'App', role: 'client', note: 'Sends a like', partition: 0 },
+			{ id: 'svc', label: 'Counter service', role: 'service', responsibilities: ['Pick a shard', 'Apply the delta', 'Sum on read'], partition: 1 },
+			{ id: 'shards', label: 'Counter shards', role: 'cache', note: 'Partial counts', design: 'redis', partition: 2 },
+			{ id: 'cache', label: 'Total cache', role: 'cache', note: 'Cached sum for a second or two', partition: 2 },
+			{ id: 'log', label: 'Increment stream', role: 'queue', note: 'Durable deltas', design: 'distributed-log', partition: 3 },
+			{ id: 'fold', label: 'Folder job', role: 'service', note: 'Folds shards as the rate falls', partition: 3 },
+			{ id: 'sketch', label: 'Sketch store', role: 'store', note: 'Count-min or HyperLogLog where exact is too costly', partition: 3 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Write rate, hot shards', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a hot shard', partition: 5 },
+			{ id: 'schema', label: 'counter -> [ shard_delta ]', role: 'store', annotation: true, beside: 'shards', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'svc', label: 'POST /counters/{id}/incr', kind: 'write' },
+			{ from: 'svc', to: 'log', label: 'append delta', kind: 'write' },
+			{ from: 'log', to: 'shards', label: 'apply to shard', kind: 'async' },
+			{ from: 'client', to: 'svc', label: 'GET /counters/{id}', kind: 'read' },
+			{ from: 'svc', to: 'cache', label: 'cached total', kind: 'read' },
+			{ from: 'svc', to: 'shards', label: 'sum shards', kind: 'read' },
+			{ from: 'svc', to: 'client', label: 'total', kind: 'response' },
+			{ from: 'fold', to: 'shards', label: 'fold shards', kind: 'async' },
+			{ from: 'svc', to: 'sketch', label: 'estimate distinct', kind: 'read' },
+			{ from: 'svc', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'hot shard', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Instagram and Twitter like and view counts, Redis INCR across shards, and a count-min or HyperLogLog sketch where an estimate is enough.',
@@ -894,6 +1344,13 @@ export const distributedCounter: Design = {
 		],
 		productionFailure:
 			'A viral post makes one counter a hot row, and every like writes it, so the counter becomes the bottleneck until the count is sharded.',
+		why: [
+			'One row per counter cannot absorb every write, so increments are spread across shards and summed on read, which is the whole trick of a high-volume counter.',
+			'The shard is picked by a key that spreads the load, such as the hash of the acting user, so a million likes land on many shards instead of one.',
+			'The sum is cached briefly, which bounds both the read cost and the staleness, and that trade is why a total can lag the last write by a second.',
+			'Where an exact total is not required, a count-min or HyperLogLog sketch estimates in fixed memory, which is how a distinct-view count stays cheap.',
+			'A hot shard is the failure that bites, so the shard key is chosen never to be the counter itself.',
+		],
 	},
 };
 
@@ -940,6 +1397,35 @@ export const autocomplete: Design = {
 			text: 'Serve from memory at the edge, debounce and cancel in-flight requests, and shard the index so one prefix hot spot does not stall the rest.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Search box', role: 'client', note: 'Debounces keystrokes', partition: 0 },
+			{ id: 'edge', label: 'Edge cache', role: 'cache', note: 'Serves hot prefixes', design: 'cdn', partition: 1 },
+			{ id: 'svc', label: 'Suggest service', role: 'service', responsibilities: ['Look up the prefix', 'Return the top completions'], partition: 2 },
+			{ id: 'log', label: 'Query log', role: 'queue', note: 'Accepted queries', design: 'distributed-log', partition: 2 },
+			{ id: 'trie', label: 'Prefix index', role: 'cache', note: 'In-memory trie', design: 'redis', partition: 3 },
+			{ id: 'index', label: 'Completion store', role: 'store', note: 'Prefix to ranked completions', design: 'search-index', partition: 3 },
+			{ id: 'build', label: 'Batch builder', role: 'service', note: 'Aggregates counts and rebuilds the index', partition: 3 },
+			{ id: 'publish', label: 'Snapshot publisher', role: 'service', note: 'Publishes the new index to serving nodes', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Latency, cache hit ratio', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a latency spike', partition: 5 },
+			{ id: 'schema', label: 'prefix -> [ (query, score) ]', role: 'store', annotation: true, beside: 'trie', partition: 3 },
+		],
+		edges: [
+			{ from: 'client', to: 'edge', label: 'GET /v1/suggest?q=', kind: 'request' },
+			{ from: 'edge', to: 'svc', label: 'cache miss', kind: 'request' },
+			{ from: 'svc', to: 'trie', label: 'prefix lookup', kind: 'read' },
+			{ from: 'trie', to: 'svc', label: 'top completions', kind: 'response' },
+			{ from: 'svc', to: 'client', label: 'suggestions', kind: 'response' },
+			{ from: 'client', to: 'log', label: 'accepted query', kind: 'async' },
+			{ from: 'log', to: 'build', label: 'consume', kind: 'async' },
+			{ from: 'build', to: 'index', label: 'rebuild scores', kind: 'write' },
+			{ from: 'index', to: 'publish', label: 'new snapshot', kind: 'async' },
+			{ from: 'publish', to: 'trie', label: 'load in memory', kind: 'async' },
+			{ from: 'svc', to: 'metrics', label: 'export latency', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Elasticsearch completion suggesters, a Redis-backed trie, or a purpose-built prefix service; Cloudflare or CDN caches absorb the hot prefixes.',
@@ -952,6 +1438,13 @@ export const autocomplete: Design = {
 		],
 		productionFailure:
 			'Every keystroke fires a request with no debounce or cancellation, so a fast typist floods the service and the suggestions lag behind the typing.',
+		why: [
+			'The answer must arrive in the gap between two keystrokes, so the prefix index lives in memory and hot prefixes are cached at the edge.',
+			'Scores are updated offline from the query log, so the read path never writes and the ranking can lag reality by minutes while the answer cannot lag the typing.',
+			'Debounce and cancellation belong on the client, because a fast typist firing a request per keystroke floods the service and the suggestions fall behind the typing.',
+			'The index is sharded by prefix and hot prefixes are replicated, since a single popular prefix can take most of the traffic.',
+			'A prefix with no useful completion still returns fast, because a keystroke that returns nothing is cheaper than one that stalls the box.',
+		],
 	},
 };
 
@@ -998,6 +1491,36 @@ export const search: Design = {
 			text: 'Tune ranking and recall together, keep a replica per shard, and rebuild an index behind an alias so a reindex never breaks a live query.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'crawler', label: 'Crawler', role: 'service', note: 'Fetches pages', partition: 0 },
+			{ id: 'user', label: 'User', role: 'client', note: 'Types a query', partition: 0 },
+			{ id: 'query', label: 'Query service', role: 'service', responsibilities: ['Parse the query', 'Fan out to shards', 'Merge and rank'], partition: 1 },
+			{ id: 'indexer', label: 'Indexer', role: 'service', note: 'Builds postings off the log', partition: 2 },
+			{ id: 'log', label: 'Index stream', role: 'queue', note: 'Document changes', design: 'distributed-log', partition: 2 },
+			{ id: 'alias', label: 'Index alias', role: 'service', note: 'Swaps a rebuilt index in atomically', partition: 2 },
+			{ id: 'index', label: 'Index shards', role: 'store', note: 'Inverted index', design: 'search-index', partition: 3 },
+			{ id: 'replica', label: 'Index replica', role: 'store', note: 'Serves reads, survives a shard loss', partition: 3 },
+			{ id: 'docs', label: 'Document store', role: 'store', note: 'Fetched pages', design: 'object-store-component', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Query latency, index lag', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a latency or freshness drop', partition: 5 },
+		],
+		edges: [
+			{ from: 'crawler', to: 'docs', label: 'store page', kind: 'write' },
+			{ from: 'crawler', to: 'log', label: 'publish change', kind: 'async' },
+			{ from: 'log', to: 'indexer', label: 'consume', kind: 'async' },
+			{ from: 'indexer', to: 'index', label: 'write postings', kind: 'write' },
+			{ from: 'index', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'user', to: 'query', label: 'GET /v1/search?q=', kind: 'request' },
+			{ from: 'query', to: 'index', label: 'term lookup', kind: 'read' },
+			{ from: 'index', to: 'query', label: 'postings', kind: 'response' },
+			{ from: 'query', to: 'docs', label: 'hydrate snippets', kind: 'read' },
+			{ from: 'query', to: 'user', label: 'ranked results', kind: 'response' },
+			{ from: 'alias', to: 'index', label: 'swap on rebuild', kind: 'async' },
+			{ from: 'query', to: 'metrics', label: 'export latency', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Elasticsearch, OpenSearch, or Solr hold the inverted index; a log like Kafka feeds it and CDC keeps it in sync, the shape of a search platform.',
@@ -1010,6 +1533,13 @@ export const search: Design = {
 		],
 		productionFailure:
 			'A reindex or a mapping change runs against the live index and every query slows or fails, because there was no alias to swap behind.',
+		why: [
+			'The inverted index is the whole idea: a query is a lookup and a merge, not a scan of the corpus, which is what makes a millisecond answer possible.',
+			'Freshness comes from indexing each change off a log, not from writing the store and the index at once, so a failure between them cannot leave them disagreeing.',
+			'A reindex is built behind an alias and swapped, so a live query never sees a half-built index, and running one against the live index is the failure that bites.',
+			'The index is sharded so a query fans out to a few nodes, and replicated so a shard loss does not drop the corpus.',
+			'Ranking is tuned against recall, because a perfect ranking of the wrong candidate set is useless.',
+		],
 	},
 };
 
@@ -1057,6 +1587,35 @@ export const postSearch: Design = {
 			text: 'Shard the index, keep a replica per shard, and rebuild from a post-store snapshot plus the log tail, so drift is repairable without a full replay.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'App', role: 'client', note: 'Writes and searches posts', partition: 0 },
+			{ id: 'postsvc', label: 'Post service', role: 'service', responsibilities: ['Write the post and an outbox event in one transaction'], partition: 1 },
+			{ id: 'store', label: 'Post store', role: 'store', note: 'Source of truth', design: 'relational-database', partition: 2 },
+			{ id: 'outbox', label: 'Outbox', role: 'store', note: 'Event in the same commit', design: 'relational-database', partition: 2 },
+			{ id: 'relay', label: 'Outbox relay', role: 'service', note: 'Publishes committed events', partition: 3 },
+			{ id: 'log', label: 'Post stream', role: 'queue', note: 'post.created', design: 'distributed-log', partition: 3 },
+			{ id: 'indexer', label: 'Indexer', role: 'service', note: 'Writes documents', partition: 4 },
+			{ id: 'index', label: 'Search index', role: 'store', note: 'Inverted index', design: 'search-index', partition: 5 },
+			{ id: 'replica', label: 'Index replica', role: 'store', note: 'Serves reads', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Index lag, query rate', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on index lag', partition: 5 },
+		],
+		edges: [
+			{ from: 'app', to: 'postsvc', label: 'POST /v1/posts', kind: 'write' },
+			{ from: 'postsvc', to: 'store', label: 'INSERT post', kind: 'write' },
+			{ from: 'postsvc', to: 'outbox', label: 'INSERT event (same txn)', kind: 'write' },
+			{ from: 'outbox', to: 'relay', label: 'read uncommitted events', kind: 'read' },
+			{ from: 'relay', to: 'log', label: 'relay publish', kind: 'async' },
+			{ from: 'log', to: 'indexer', label: 'consume', kind: 'async' },
+			{ from: 'indexer', to: 'index', label: 'index document', kind: 'write' },
+			{ from: 'index', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'app', to: 'index', label: 'GET /v1/search/posts', kind: 'read' },
+			{ from: 'index', to: 'app', label: 'results', kind: 'response' },
+			{ from: 'app', to: 'metrics', label: 'export query rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'index lag', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Elasticsearch or OpenSearch for the index, a log like Kafka for the change stream, and the post store as the write model, the shape of a social search feature.',
@@ -1069,6 +1628,12 @@ export const postSearch: Design = {
 		],
 		productionFailure:
 			'An application that writes the post store and the index in one request fails between them, and the index is wrong with no way to notice until the log-fed rebuild.',
+		why: [
+			'The write model is the post store and the read model is the search index, kept in sync by events, which is CQRS in one direction.',
+			'The event is written with the post in one outbox transaction, so a crash cannot leave a post with no event to index.',
+			'Dual-writing is the failure that bites: writing the store and the index in one request fails between them and leaves the index wrong with no way to notice.',
+			'The index is derived, so it can be rebuilt by replaying the log, and a shard plus a replica keeps a query fast and a loss survivable.',
+		],
 	},
 };
 
@@ -1113,6 +1678,33 @@ export const newsAggregator: Design = {
 			text: 'Hold a sliding window on the cluster so a breaking story merges as articles arrive, and absorb the spike when every source publishes at once.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'sources', label: 'News sources', role: 'external', note: 'Feeds and pages', partition: 0 },
+			{ id: 'ingest', label: 'Ingest', role: 'service', responsibilities: ['Pull feeds', 'Fetch new articles', 'Publish articles'], partition: 1 },
+			{ id: 'log', label: 'Article stream', role: 'queue', note: 'Raw articles', design: 'distributed-log', partition: 2 },
+			{ id: 'cluster', label: 'Story clusterer', role: 'service', note: 'Dedupe into stories', design: 'stream-processor', partition: 3 },
+			{ id: 'cache', label: 'Story cache', role: 'cache', note: 'Hot stories', design: 'redis', partition: 3 },
+			{ id: 'index', label: 'Story index', role: 'store', note: 'Stories by topic', design: 'search-index', partition: 4 },
+			{ id: 'agg', label: 'Topic aggregator', role: 'service', note: 'Rank stories per reader', partition: 4 },
+			{ id: 'reader', label: 'Reader', role: 'client', note: 'Browses stories', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Ingest rate, cluster size', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a dedupe miss', partition: 5 },
+		],
+		edges: [
+			{ from: 'sources', to: 'ingest', label: 'fetch feed', kind: 'read' },
+			{ from: 'ingest', to: 'log', label: 'publish article', kind: 'async' },
+			{ from: 'log', to: 'cluster', label: 'consume', kind: 'async' },
+			{ from: 'cluster', to: 'index', label: 'index story', kind: 'write' },
+			{ from: 'cluster', to: 'cache', label: 'cache hot story', kind: 'write' },
+			{ from: 'reader', to: 'agg', label: 'GET /v1/stories', kind: 'request' },
+			{ from: 'agg', to: 'index', label: 'topic query', kind: 'read' },
+			{ from: 'agg', to: 'cache', label: 'hot stories', kind: 'read' },
+			{ from: 'agg', to: 'reader', label: 'ranked stories', kind: 'response' },
+			{ from: 'ingest', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'dedupe miss', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Google News and Apple News, a stream processor for the clustering, and a search index for the story corpus, over a large crawl of sources.',
@@ -1125,6 +1717,12 @@ export const newsAggregator: Design = {
 		],
 		productionFailure:
 			'A breaking story hits every source within minutes and naive dedupe shows the same event twenty times, so the aggregator looks broken at the moment it matters.',
+		why: [
+			'Dedupe is the design: exact url matching catches little because outlets rewrite headlines, so articles are clustered by body text, entities, and publish window.',
+			'Clustering runs on a stream rather than a nightly batch, so a breaking story merges as articles arrive instead of hours later.',
+			'A story carries the count of sources that reported it, which is both the product answer and a ranking signal.',
+			'The breaking story is the failure that bites, because every source publishes within minutes, so a sliding window and a similarity threshold keep the flood to one story.',
+		],
 	},
 };
 
@@ -1175,6 +1773,33 @@ export const videoStreaming: Design = {
 			text: 'Pre-warm a video that is about to go viral so the first views do not all hit the origin, and let the player switch rendition on a segment boundary so a bandwidth dip lowers quality instead of stalling.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'uploader', label: 'Uploader', role: 'client', note: 'Uploads a video', partition: 0 },
+			{ id: 'ingest', label: 'Upload service', role: 'service', responsibilities: ['Store the original', 'Enqueue transcode'], partition: 1 },
+			{ id: 'media', label: 'Media store', role: 'store', note: 'Originals and renditions', design: 'object-store-component', partition: 2 },
+			{ id: 'transcode', label: 'Transcoder', role: 'service', note: 'Renditions and segments', design: 'batch-engine', partition: 3 },
+			{ id: 'manifest', label: 'Manifest service', role: 'service', note: 'Lists renditions and segment urls', partition: 3 },
+			{ id: 'warm', label: 'Pre-warmer', role: 'service', note: 'Pushes a popular video to the edge ahead of demand', partition: 4 },
+			{ id: 'cdn', label: 'CDN', role: 'cache', note: 'Serves segments', design: 'cdn', partition: 4 },
+			{ id: 'viewer', label: 'Viewer', role: 'client', note: 'Plays with adaptive bitrate', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Transcode queue, cache hit ratio', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a cold popular video', partition: 5 },
+		],
+		edges: [
+			{ from: 'uploader', to: 'ingest', label: 'POST /v1/videos', kind: 'write' },
+			{ from: 'ingest', to: 'media', label: 'store original', kind: 'write' },
+			{ from: 'ingest', to: 'transcode', label: 'enqueue job', kind: 'async' },
+			{ from: 'transcode', to: 'media', label: 'write renditions', kind: 'write' },
+			{ from: 'transcode', to: 'manifest', label: 'publish manifest', kind: 'write' },
+			{ from: 'viewer', to: 'cdn', label: 'GET manifest.mpd', kind: 'read' },
+			{ from: 'viewer', to: 'cdn', label: 'GET seg_042.m4s', kind: 'read' },
+			{ from: 'cdn', to: 'media', label: 'fetch on miss', kind: 'read' },
+			{ from: 'warm', to: 'cdn', label: 'push popular segments', kind: 'async' },
+			{ from: 'ingest', to: 'metrics', label: 'export queue depth', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'YouTube and Netflix, an object store like S3 for the renditions, a CDN like CloudFront or Fastly for delivery, and a batch fleet for the transcode.',
@@ -1187,6 +1812,12 @@ export const videoStreaming: Design = {
 		],
 		productionFailure:
 			'A video goes viral before its segments are warm at the edge, so the first views all hit the origin and the transcode fleet at once.',
+		why: [
+			'Transcoding is a batch fan-out, so one original becomes many renditions across a batch engine and the upload path stays short.',
+			'Delivery is pure edge: segments are immutable and cached with a long ttl, so a viral video is a cache hit and the origin is touched once.',
+			'The player switches rendition on a segment boundary, so a dip in bandwidth lowers quality instead of stalling.',
+			'A cold popular video is the failure that bites, so popular videos are pre-warmed at the edge and the manifest points at cache-friendly urls.',
+		],
 	},
 };
 
@@ -1230,6 +1861,34 @@ export const liveStreaming: Design = {
 			text: 'Keep the buffer short, drop a viewer to a lower rendition or skip segments when they fall behind, and never buffer without bound, or the delay grows until the stream is useless.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'caster', label: 'Broadcaster', role: 'client', note: 'Pushes a live stream', partition: 0 },
+			{ id: 'ingest', label: 'Ingest', role: 'service', responsibilities: ['Repackage in real time', 'Rewrite the manifest'], partition: 1 },
+			{ id: 'repack', label: 'Repackager', role: 'service', note: 'Produces a small ladder of renditions', partition: 2 },
+			{ id: 'bus', label: 'Segment bus', role: 'queue', note: 'New segments', design: 'message-queue', partition: 2 },
+			{ id: 'manifest', label: 'Manifest writer', role: 'service', note: 'Rewrites the manifest every few seconds', partition: 2 },
+			{ id: 'edge', label: 'Edge cache', role: 'cache', note: 'Holds the recent segments', design: 'cdn', partition: 3 },
+			{ id: 'origin', label: 'Origin shield', role: 'cache', note: 'One fetch per segment per region', partition: 3 },
+			{ id: 'viewer', label: 'Viewer', role: 'client', note: 'Plays a few seconds behind', partition: 4 },
+			{ id: 'chat', label: 'Chat relay', role: 'service', note: 'Carries the live chat beside the video', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Ingest latency, drift', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on rising drift', partition: 5 },
+		],
+		edges: [
+			{ from: 'caster', to: 'ingest', label: 'RTMP / WHIP', kind: 'write' },
+			{ from: 'ingest', to: 'repack', label: 'repackage', kind: 'async' },
+			{ from: 'repack', to: 'bus', label: 'publish segment', kind: 'async' },
+			{ from: 'bus', to: 'edge', label: 'push segment', kind: 'async' },
+			{ from: 'edge', to: 'origin', label: 'fetch on miss', kind: 'read' },
+			{ from: 'manifest', to: 'edge', label: 'publish manifest', kind: 'write' },
+			{ from: 'viewer', to: 'edge', label: 'GET manifest.m3u8', kind: 'read' },
+			{ from: 'viewer', to: 'edge', label: 'GET seg_N.m4s', kind: 'read' },
+			{ from: 'viewer', to: 'chat', label: 'post message', kind: 'request' },
+			{ from: 'repack', to: 'metrics', label: 'export ingest latency', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Twitch and YouTube Live, a CDN for fan-out, HLS or LL-HLS for delivery, and a repackager at the ingest, the shape of a low-latency live platform.',
@@ -1242,6 +1901,12 @@ export const liveStreaming: Design = {
 		],
 		productionFailure:
 			'A slow viewer buffers instead of dropping quality, so the delay grows and the viewer falls further behind until the stream is unwatchable.',
+		why: [
+			'There is no file to pre-transcode, so the stream is repackaged in real time into a small ladder of short segments, kept to two or three so the transcode adds little latency.',
+			'Fan-out goes through the edge, so one stream reaches many viewers without the origin serving each, and the edge holds only the recent segments.',
+			'Backpressure is the failure that bites, so a viewer who falls behind drops to a lower rendition or skips segments and never buffers without bound, or the delay grows until the stream is useless.',
+			'The manifest is rewritten every few seconds, so a player sees new segments immediately instead of waiting on a fixed playlist.',
+		],
 	},
 };
 
@@ -1292,6 +1957,34 @@ export const fileSync: Design = {
 			text: 'Surface a conflict as a copy rather than overwriting, and check a reconnecting device against the current head so an offline edit is preserved, never merged blindly.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'device', label: 'Device', role: 'client', note: 'Uploads blocks, polls changes', partition: 0 },
+			{ id: 'meta', label: 'Metadata service', role: 'service', responsibilities: ['Commit a version', 'Detect a conflict', 'Serve the change list'], partition: 1 },
+			{ id: 'blocks', label: 'Block store', role: 'store', note: 'Content-addressed blocks', design: 'object-store-component', partition: 2 },
+			{ id: 'conflict', label: 'Conflict resolver', role: 'service', note: 'Surfaces a divergent edit as a copy', partition: 2 },
+			{ id: 'versions', label: 'Version store', role: 'store', note: 'Files, versions, changes', design: 'relational-database', partition: 3 },
+			{ id: 'change', label: 'Change feed', role: 'queue', note: 'Per-device cursors', partition: 3 },
+			{ id: 'gc', label: 'Block collector', role: 'service', note: 'Reclaims unreferenced blocks', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Sync lag, conflicts', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a sync stall', partition: 5 },
+			{ id: 'schema', label: 'file -> [ block_hash ] @ version', role: 'store', annotation: true, beside: 'versions', partition: 3 },
+		],
+		edges: [
+			{ from: 'device', to: 'blocks', label: 'PUT block (hash)', kind: 'write' },
+			{ from: 'device', to: 'meta', label: 'PUT /files/{id}', kind: 'write' },
+			{ from: 'meta', to: 'versions', label: 'commit version', kind: 'write' },
+			{ from: 'meta', to: 'conflict', label: 'check parent', kind: 'request' },
+			{ from: 'conflict', to: 'versions', label: 'preserve a branch', kind: 'write' },
+			{ from: 'device', to: 'meta', label: 'GET /changes?since=', kind: 'read' },
+			{ from: 'meta', to: 'device', label: 'change list', kind: 'response' },
+			{ from: 'device', to: 'blocks', label: 'GET block', kind: 'read' },
+			{ from: 'meta', to: 'change', label: 'append change', kind: 'write' },
+			{ from: 'gc', to: 'blocks', label: 'delete orphans', kind: 'async' },
+			{ from: 'meta', to: 'metrics', label: 'export sync lag', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'threshold', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Dropbox, Google Drive, and OneDrive, an object store for the blocks, and a transactional store for the version metadata, with content hashing for dedupe.',
@@ -1304,6 +1997,12 @@ export const fileSync: Design = {
 		],
 		productionFailure:
 			'An offline device reconnects with a stale parent and its edit is overwritten, losing work, unless the divergent branch is preserved as a conflict copy.',
+		why: [
+			'Content addressing is the core: a block is stored once under its hash, so a small edit uploads only the changed blocks and identical files take space once.',
+			'The version chain is what detects a conflict, because each commit names its parent and two children of one version is a conflict by construction.',
+			'A conflict is surfaced as a copy rather than resolved by overwriting, because silently dropping an edit is the one unacceptable outcome.',
+			'An offline device reconnects with a stale parent, so the commit is checked against the current head and a divergent branch is preserved, never merged blindly.',
+		],
 	},
 };
 
@@ -1351,6 +2050,33 @@ export const rideHailing: Design = {
 			text: 'Split a dense city cell finer as it fills so one shard does not melt, and treat matching and trip state as separate systems with different durability.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'rider', label: 'Rider app', role: 'client', note: 'Requests a ride', partition: 0 },
+			{ id: 'driver', label: 'Driver app', role: 'client', note: 'Reports location', partition: 0 },
+			{ id: 'locsvc', label: 'Location service', role: 'service', responsibilities: ['Write position to its cell', 'Serve nearby drivers'], partition: 1 },
+			{ id: 'index', label: 'Cell index', role: 'cache', note: 'Drivers by hexagon', design: 'redis', partition: 2 },
+			{ id: 'match', label: 'Matcher', role: 'service', note: 'Scores candidates and offers', partition: 3 },
+			{ id: 'eta', label: 'ETA service', role: 'service', note: 'Estimates arrival from live positions', partition: 3 },
+			{ id: 'trip', label: 'Trip store', role: 'store', note: 'Durable trip state machine', design: 'key-value-store-component', partition: 4 },
+			{ id: 'tripstream', label: 'Trip events', role: 'queue', note: 'Status changes', design: 'distributed-log', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Update rate, match latency', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a hot cell', partition: 5 },
+		],
+		edges: [
+			{ from: 'driver', to: 'locsvc', label: 'PUT /drivers/{id}/location', kind: 'write' },
+			{ from: 'locsvc', to: 'index', label: 'upsert cell entry', kind: 'write' },
+			{ from: 'rider', to: 'match', label: 'POST /v1/rides', kind: 'request' },
+			{ from: 'match', to: 'index', label: 'nearby drivers', kind: 'read' },
+			{ from: 'match', to: 'eta', label: 'estimate eta', kind: 'request' },
+			{ from: 'match', to: 'trip', label: 'create trip', kind: 'write' },
+			{ from: 'trip', to: 'tripstream', label: 'publish status', kind: 'async' },
+			{ from: 'tripstream', to: 'rider', label: 'push status', kind: 'async' },
+			{ from: 'match', to: 'rider', label: '201 driver + eta', kind: 'response' },
+			{ from: 'locsvc', to: 'metrics', label: 'export update rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'hot cell', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Uber and Lyft, a spatial index such as H3 hexagons for live positions, Redis for the cell index, and a durable store for trip state.',
@@ -1363,6 +2089,12 @@ export const rideHailing: Design = {
 		],
 		productionFailure:
 			'A dense downtown cell puts a million drivers on one shard, so nearby lookups slow to a crawl until the cell is split finer.',
+		why: [
+			'Positions change every few seconds, so they live in memory in a spatial index and are overwritten in place, which avoids pure write amplification to a durable store.',
+			'The map is cut into cells such as hexagons, so a nearby search reads a few cells, not the whole fleet, which is what keeps matching under a second.',
+			'A dense downtown cell puts a million drivers on one shard, so cells are split finer as density rises.',
+			'Matching and trip state are separate systems: the index is best-effort, but a trip is a durable record, because losing a trip mid-ride is a real failure.',
+		],
 	},
 };
 
@@ -1406,6 +2138,33 @@ export const proximityService: Design = {
 			text: 'Subdivide a cell as it fills so a dense area does not make one shard slow, and hold the attributes in a search index so a query is a location range plus a relevance filter.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Map client', role: 'client', note: 'Searches near a point', partition: 0 },
+			{ id: 'svc', label: 'Proximity service', role: 'service', responsibilities: ['Map point to cells', 'Filter and rank candidates'], partition: 1 },
+			{ id: 'cache', label: 'Result cache', role: 'cache', note: 'Hot areas and queries', design: 'redis', partition: 2 },
+			{ id: 'rtree', label: 'Cell scheme', role: 'service', note: 'Quadtree or H3, bounded cells per query', partition: 2 },
+			{ id: 'index', label: 'Place index', role: 'store', note: 'Places by cell and attributes', design: 'search-index', partition: 3 },
+			{ id: 'cells', label: 'Cell map', role: 'store', note: 'Point to cell, cells subdivide as they fill', design: 'key-value-store-component', partition: 3 },
+			{ id: 'replica', label: 'Index replica', role: 'store', note: 'Serves reads', partition: 3 },
+			{ id: 'ingest', label: 'Place ingest', role: 'service', note: 'Writes and updates places', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Query latency, cell density', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a dense cell', partition: 5 },
+		],
+		edges: [
+			{ from: 'client', to: 'svc', label: 'GET /v1/places?near=', kind: 'request' },
+			{ from: 'svc', to: 'rtree', label: 'choose cells', kind: 'read' },
+			{ from: 'svc', to: 'cells', label: 'point to cell', kind: 'read' },
+			{ from: 'svc', to: 'cache', label: 'hot query', kind: 'read' },
+			{ from: 'svc', to: 'index', label: 'range + filter', kind: 'read' },
+			{ from: 'index', to: 'svc', label: 'candidates', kind: 'response' },
+			{ from: 'svc', to: 'client', label: 'ranked places', kind: 'response' },
+			{ from: 'ingest', to: 'index', label: 'upsert place', kind: 'write' },
+			{ from: 'index', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'svc', to: 'metrics', label: 'export latency', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'dense cell', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Yelp and Google Maps, a spatial cell scheme such as a quadtree, S2, or H3, and a search index for the attributes and ranking.',
@@ -1418,6 +2177,12 @@ export const proximityService: Design = {
 		],
 		productionFailure:
 			'A single dense cell holds thousands of places on one shard, so every query in a busy area is slow until the cell is subdivided.',
+		why: [
+			'Places change rarely, so the index is built once and updated in place, and a query reads a bounded number of cells rather than scanning.',
+			'The cell scheme is the choice: a grid, a quadtree, or H3 splits the map so a radius query reads a bounded set of cells, and the cells are sharded so the query fans out only to the shards in range.',
+			'Ranking blends distance with relevance, because the closest place is not always the best answer.',
+			'Density is the failure that bites: a cell holding thousands of places makes one shard slow, so cells are subdivided as they fill.',
+		],
 	},
 };
 
@@ -1463,6 +2228,32 @@ export const mapsRouting: Design = {
 			text: 'Apply traffic as a bounded weight adjustment, rebuild the overlay on a slow cycle because shortcuts depend on the weights, and partition the graph by region so a query reads only the regions it crosses.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Map client', role: 'client', note: 'Asks for a route', partition: 0 },
+			{ id: 'router', label: 'Routing service', role: 'service', responsibilities: ['Snap endpoints', 'Search the overlay', 'Apply traffic'], partition: 1 },
+			{ id: 'cache', label: 'Route cache', role: 'cache', note: 'Repeated origin-destination pairs', design: 'redis', partition: 1 },
+			{ id: 'overlay', label: 'Route overlay', role: 'store', note: 'Precomputed shortcuts', partition: 2 },
+			{ id: 'traffic', label: 'Traffic feed', role: 'external', note: 'Live edge weights', partition: 2 },
+			{ id: 'graph', label: 'Road graph', role: 'store', note: 'Nodes, edges, weights', design: 'graph-database', partition: 3 },
+			{ id: 'part', label: 'Graph partitioning', role: 'service', note: 'Splits the graph by region', partition: 3 },
+			{ id: 'prep', label: 'Preprocess job', role: 'service', note: 'Rebuilds the overlay', design: 'batch-engine', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Query latency, overlay age', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a stale overlay', partition: 5 },
+		],
+		edges: [
+			{ from: 'client', to: 'router', label: 'GET /v1/route', kind: 'request' },
+			{ from: 'router', to: 'cache', label: 'cached route', kind: 'read' },
+			{ from: 'router', to: 'overlay', label: 'bidirectional search', kind: 'read' },
+			{ from: 'overlay', to: 'graph', label: 'expand shortcuts', kind: 'read' },
+			{ from: 'traffic', to: 'graph', label: 'update weights', kind: 'write' },
+			{ from: 'prep', to: 'overlay', label: 'rebuild', kind: 'async' },
+			{ from: 'part', to: 'graph', label: 'partition by region', kind: 'write' },
+			{ from: 'router', to: 'client', label: 'path + duration', kind: 'response' },
+			{ from: 'router', to: 'metrics', label: 'export latency', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'stale overlay', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Google Maps and Bing Maps, a contraction hierarchy for the overlay, and a batch job to preprocess the road graph from OpenStreetMap or a commercial feed.',
@@ -1475,6 +2266,12 @@ export const mapsRouting: Design = {
 		],
 		productionFailure:
 			'Traffic shifts far enough that the precomputed shortcuts are wrong, so routes degrade until the overlay is rebuilt.',
+		why: [
+			'A naive search over hundreds of millions of nodes is far too slow, so the graph is preprocessed into an overlay of shortcuts and a query explores thousands of nodes, not millions.',
+			'The graph is partitioned by region, so a query reads only the regions it crosses.',
+			'Traffic is applied as a bounded weight adjustment, and the overlay is rebuilt on a slow cycle because a shortcut depends on the weights it was built from.',
+			'A traffic shift that invalidates the overlay is the failure that bites, so routes can be stale by up to one rebuild interval.',
+		],
 	},
 };
 
@@ -1520,6 +2317,33 @@ export const localDelivery: Design = {
 			text: 'Guard the offer with a short lock so two dispatchers cannot claim one courier, and make the order durable so a reassignment is a new assignment, not an edit.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'customer', label: 'Customer', role: 'client', note: 'Places an order', partition: 0 },
+			{ id: 'dispatch', label: 'Dispatcher', role: 'service', responsibilities: ['Find nearby couriers', 'Offer the order', 'Track state'], partition: 1 },
+			{ id: 'index', label: 'Courier index', role: 'cache', note: 'Live positions by cell', design: 'redis', partition: 2 },
+			{ id: 'courier', label: 'Courier app', role: 'client', note: 'Reports location, accepts', partition: 2 },
+			{ id: 'eta', label: 'ETA service', role: 'service', note: 'Estimates arrival from live positions', partition: 2 },
+			{ id: 'lock', label: 'Offer lock', role: 'service', note: 'One offer per courier', design: 'distributed-lock', partition: 3 },
+			{ id: 'queue', label: 'Offer queue', role: 'queue', note: 'Pending offers with a timeout', design: 'message-queue', partition: 3 },
+			{ id: 'orders', label: 'Order store', role: 'store', note: 'Order state machine', design: 'relational-database', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Dispatch time, unassigned orders', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on unassigned orders', partition: 5 },
+		],
+		edges: [
+			{ from: 'customer', to: 'dispatch', label: 'POST /v1/orders', kind: 'request' },
+			{ from: 'dispatch', to: 'index', label: 'nearby couriers', kind: 'read' },
+			{ from: 'dispatch', to: 'eta', label: 'estimate eta', kind: 'request' },
+			{ from: 'dispatch', to: 'lock', label: 'claim courier', kind: 'write' },
+			{ from: 'dispatch', to: 'courier', label: 'offer', kind: 'request' },
+			{ from: 'courier', to: 'dispatch', label: 'accept', kind: 'response' },
+			{ from: 'dispatch', to: 'queue', label: 'enqueue offer with timeout', kind: 'write' },
+			{ from: 'dispatch', to: 'orders', label: 'write state', kind: 'write' },
+			{ from: 'customer', to: 'orders', label: 'GET /orders/{id}', kind: 'read' },
+			{ from: 'dispatch', to: 'metrics', label: 'export dispatch time', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'unassigned orders', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Gopuff and DoorDash, a spatial index for couriers, a durable order store, and a lock service to keep two dispatchers from claiming one courier.',
@@ -1532,6 +2356,12 @@ export const localDelivery: Design = {
 		],
 		productionFailure:
 			'Two dispatchers offer the same courier two orders at once, and without a lock on the courier both are accepted and one delivery is stranded.',
+		why: [
+			'Courier positions change every few seconds and losing one is harmless, so they live in a live index; the order is durable because losing one mid-delivery is the failure that matters.',
+			'Assignment is an offer, not an assignment, with a timeout that returns the order to the pool, which keeps a courier who drops out from stranding a delivery.',
+			'The offer takes a short lock on the courier, so two dispatchers cannot claim one courier and both accept, which is the race that bites.',
+			'The accept marks the courier busy in the same step, so a second order cannot be offered once the first is taken.',
+		],
 	},
 };
 
@@ -1578,6 +2408,33 @@ export const matching: Design = {
 			text: 'Guard the match with a lock on the pair so two simultaneous likes do not both miss it, and cache a hot profile so the popular user is not fetched by everyone at once.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User app', role: 'client', note: 'Browses and swipes', partition: 0 },
+			{ id: 'svc', label: 'Matching service', role: 'service', responsibilities: ['Fetch candidates', 'Record a swipe', 'Detect a mutual like'], partition: 1 },
+			{ id: 'pool', label: 'Candidate pool', role: 'store', note: 'Profiles by location', design: 'graph-database', partition: 2 },
+			{ id: 'recent', label: 'Recent swipes cache', role: 'cache', note: 'Per-user exclusion set', design: 'redis', partition: 2 },
+			{ id: 'profile', label: 'Profile cache', role: 'cache', note: 'Hot profiles', design: 'redis', partition: 2 },
+			{ id: 'swipes', label: 'Swipe store', role: 'store', note: 'user, target, direction', design: 'redis', partition: 3 },
+			{ id: 'lock', label: 'Match lock', role: 'service', note: 'One match per pair', design: 'distributed-lock', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Swipe rate, match rate', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a hot profile', partition: 5 },
+			{ id: 'schema', label: '(user, target) -> like | pass', role: 'store', annotation: true, beside: 'swipes', partition: 3 },
+		],
+		edges: [
+			{ from: 'user', to: 'svc', label: 'GET /v1/candidates', kind: 'request' },
+			{ from: 'svc', to: 'pool', label: 'nearby profiles', kind: 'read' },
+			{ from: 'svc', to: 'recent', label: 'exclude seen', kind: 'read' },
+			{ from: 'svc', to: 'profile', label: 'hot profile', kind: 'read' },
+			{ from: 'svc', to: 'user', label: 'stack', kind: 'response' },
+			{ from: 'user', to: 'svc', label: 'POST /v1/swipes', kind: 'write' },
+			{ from: 'svc', to: 'swipes', label: 'record swipe', kind: 'write' },
+			{ from: 'svc', to: 'lock', label: 'check reverse like', kind: 'write' },
+			{ from: 'svc', to: 'user', label: '201 matched?', kind: 'response' },
+			{ from: 'svc', to: 'metrics', label: 'export swipe rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'hot profile', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Tinder, a spatial candidate pool, Redis for the swipe set and hot profiles, and a lock service for the match, over a graph of who liked whom.',
@@ -1590,6 +2447,13 @@ export const matching: Design = {
 		],
 		productionFailure:
 			'Two people like each other at the same moment and both writes miss the match, so neither gets one until a lock makes the check atomic.',
+		why: [
+			'The candidate read is a spatial query with an exclusion set, and the exclusion set is the hard part, so recent swipes are cached per user and the full set lives keyed by the pair.',
+			'The swipe write is idempotent by (user, target), so a double tap writes once, and only the latest swipe per pair counts.',
+			'A match is created in the same write that records the second like, guarded by a lock on the pair, and the reverse check reads the primary so a just-written like is seen.',
+			'Two people liking each other at the same moment is the failure that bites, because without a lock both writes miss the match.',
+			'A hot profile is cached, so the popular user is not fetched by everyone at once.',
+		],
 	},
 };
 
@@ -1635,6 +2499,33 @@ export const ticketing: Design = {
 			text: 'Front the on-sale with a virtual queue that admits a bounded rate, so the seat inventory is never hit by the whole crowd at once.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'buyer', label: 'Buyer', role: 'client', note: 'Picks seats and pays', partition: 0 },
+			{ id: 'queue', label: 'Virtual queue', role: 'service', responsibilities: ['Admit a bounded rate', 'Shed the excess'], partition: 1 },
+			{ id: 'hold', label: 'Hold service', role: 'service', note: 'Takes a seat lease', partition: 2 },
+			{ id: 'pay', label: 'Payment service', role: 'service', note: 'Charges on checkout', partition: 2 },
+			{ id: 'seats', label: 'Seat inventory', role: 'store', note: 'available, held, sold', design: 'relational-database', partition: 3 },
+			{ id: 'lock', label: 'Seat lock', role: 'service', note: 'One holder per seat', design: 'distributed-lock', partition: 3 },
+			{ id: 'avail', label: 'Availability cache', role: 'cache', note: 'Slightly stale, fine', design: 'redis', partition: 4 },
+			{ id: 'sweeper', label: 'Expiry sweeper', role: 'service', note: 'Releases holds whose checkout never finished', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Sold count, store saturation', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on store saturation', partition: 5 },
+			{ id: 'schema', label: 'seat -> available | held(expiry) | sold(buyer)', role: 'store', annotation: true, beside: 'seats', partition: 3 },
+		],
+		edges: [
+			{ from: 'buyer', to: 'queue', label: 'POST /v1/events/{id}/holds', kind: 'request' },
+			{ from: 'queue', to: 'hold', label: 'admitted', kind: 'request' },
+			{ from: 'hold', to: 'lock', label: 'lock seats', kind: 'write' },
+			{ from: 'hold', to: 'seats', label: 'mark held + expiry', kind: 'write' },
+			{ from: 'buyer', to: 'avail', label: 'view seats', kind: 'read' },
+			{ from: 'hold', to: 'buyer', label: 'hold_id + expires_at', kind: 'response' },
+			{ from: 'hold', to: 'pay', label: 'charge on checkout', kind: 'request' },
+			{ from: 'sweeper', to: 'seats', label: 'release expired hold', kind: 'write' },
+			{ from: 'seats', to: 'metrics', label: 'export sold count', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'store saturation', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Ticketmaster and Eventbrite, a relational store for the seat state, a lock or an atomic update for the hold, and a queue to shed the flash crowd.',
@@ -1647,6 +2538,12 @@ export const ticketing: Design = {
 		],
 		productionFailure:
 			'Every viewer hits the seat inventory at the on-sale moment, so the store melts unless a queue admits a bounded number of buyers at a time.',
+		why: [
+			'Availability is served from a cache and may be a second stale, which is fine because the hold is what reserves the seat, not the read.',
+			'The hold is a lease, not a lock held forever, so a buyer who abandons checkout does not strand a seat and an abandoned hold returns to the pool.',
+			'The seat state takes the hold atomically, so two buyers cannot hold the same seat, and the sale commits only when payment succeeds.',
+			'The flash crowd is the failure that bites: if every viewer hits the inventory the store melts, so a virtual queue fronts the on-sale and admits a bounded number of buyers.',
+		],
 	},
 };
 
@@ -1692,6 +2589,32 @@ export const onlineAuction: Design = {
 			text: 'Decide the close once, from one authority that reads the log end, and hold a short window for in-flight bids at the deadline so a sniping bid is not lost.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'bidder', label: 'Bidder', role: 'client', note: 'Places a bid', partition: 0 },
+			{ id: 'api', label: 'Bid service', role: 'service', responsibilities: ['Check the bid beats the price', 'Append in order'], partition: 1 },
+			{ id: 'val', label: 'Bid validator', role: 'service', note: 'Rejects a stale or too-low bid', partition: 2 },
+			{ id: 'log', label: 'Auction log', role: 'queue', note: 'One log per auction', design: 'distributed-log', partition: 2 },
+			{ id: 'watch', label: 'Watcher feed', role: 'service', note: 'Pushes the price to viewers', partition: 3 },
+			{ id: 'book', label: 'Auction state', role: 'store', note: 'Current price, winner', design: 'relational-database', partition: 3 },
+			{ id: 'close', label: 'Close authority', role: 'service', note: 'Decides the winner once', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Bid rate, close lag', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a close delay', partition: 5 },
+			{ id: 'schema', label: 'bid = (bidder, amount, seq)', role: 'store', annotation: true, beside: 'log', partition: 2 },
+		],
+		edges: [
+			{ from: 'bidder', to: 'api', label: 'POST /auctions/{id}/bids', kind: 'request' },
+			{ from: 'api', to: 'val', label: 'validate bid', kind: 'request' },
+			{ from: 'val', to: 'log', label: 'append bid', kind: 'write' },
+			{ from: 'log', to: 'book', label: 'fold in order', kind: 'write' },
+			{ from: 'log', to: 'watch', label: 'publish price', kind: 'async' },
+			{ from: 'close', to: 'log', label: 'read the end', kind: 'read' },
+			{ from: 'close', to: 'book', label: 'write winner', kind: 'write' },
+			{ from: 'api', to: 'bidder', label: 'accepted or too low', kind: 'response' },
+			{ from: 'api', to: 'metrics', label: 'export bid rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'close lag', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'eBay and Sotheby\u2019s online, a per-auction log for the bid order, and a single authority for the close, the shape of an ordered bidding system.',
@@ -1704,6 +2627,12 @@ export const onlineAuction: Design = {
 		],
 		productionFailure:
 			'A bid lands at the deadline while the close reads the log, and without a short grace window the highest bid is silently lost.',
+		why: [
+			'The auction is a single-writer problem: one log per auction, every bid appended in order, so the price is a fold over the log and the winner is the last valid bid.',
+			'The log is partitioned by auction, so different auctions run in parallel without sharing an order.',
+			'The close is decided by one authority that appends a close marker to the same log, so bids and the close share one sequence and one agreed deadline.',
+			'A sniping bid at the deadline is the failure that bites, so the authority checks the deadline as it accepts each bid and a short grace window holds in-flight bids.',
+		],
 	},
 };
 
@@ -1753,6 +2682,36 @@ export const paymentSystem: Design = {
 			text: 'Reconcile continuously, treat every external call as retryable, and make the ledger append-only so a correction is a new entry, never an edit.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', note: 'Sends a payment', partition: 0 },
+			{ id: 'api', label: 'Payment API', role: 'service', responsibilities: ['Check the idempotency key', 'Write the ledger transaction'], partition: 1 },
+			{ id: 'keys', label: 'Idempotency store', role: 'store', note: 'Key to stored outcome', design: 'relational-database', partition: 1 },
+			{ id: 'ledger', label: 'Ledger', role: 'store', note: 'Double-entry, append-only', design: 'relational-database', partition: 2 },
+			{ id: 'outbox', label: 'Outbox', role: 'store', note: 'Event in the same transaction', design: 'relational-database', partition: 2 },
+			{ id: 'bank', label: 'Bank rail', role: 'external', note: 'External, retryable', partition: 2 },
+			{ id: 'relay', label: 'Outbox relay', role: 'service', note: 'Publishes committed events', partition: 3 },
+			{ id: 'bus', label: 'Event stream', role: 'queue', note: 'Downstream reactions', design: 'distributed-log', partition: 4 },
+			{ id: 'recon', label: 'Reconciliation job', role: 'service', note: 'Compares the ledger to the bank statement', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Outcome rate, reconciliation drift', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a failure spike', partition: 5 },
+		],
+		edges: [
+			{ from: 'client', to: 'api', label: 'POST /v1/payments', kind: 'request' },
+			{ from: 'api', to: 'keys', label: 'check idempotency key', kind: 'read' },
+			{ from: 'keys', to: 'api', label: 'stored outcome or none', kind: 'response' },
+			{ from: 'api', to: 'ledger', label: 'INSERT debit + credit', kind: 'write' },
+			{ from: 'api', to: 'outbox', label: 'INSERT event', kind: 'write' },
+			{ from: 'outbox', to: 'relay', label: 'read uncommitted', kind: 'read' },
+			{ from: 'relay', to: 'bus', label: 'relay publish', kind: 'async' },
+			{ from: 'api', to: 'bank', label: 'settle', kind: 'request' },
+			{ from: 'recon', to: 'bank', label: 'read statement', kind: 'read' },
+			{ from: 'recon', to: 'ledger', label: 'compare entries', kind: 'read' },
+			{ from: 'api', to: 'client', label: '201 succeeded', kind: 'response' },
+			{ from: 'api', to: 'metrics', label: 'export outcome rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'failure spike', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Stripe and Adyen use idempotency keys and a double-entry ledger; PostgreSQL or CockroachDB holds the rows and Kafka carries the events.',
@@ -1765,6 +2724,13 @@ export const paymentSystem: Design = {
 		],
 		productionFailure:
 			'A network timeout on a charge leaves the caller unsure whether it applied, and a naive retry double-charges the customer.',
+		why: [
+			'Every request carries an idempotency key, because the network lies and a retry of a timeout would otherwise move money twice.',
+			'The ledger is double-entry and append-only, so every movement has two sides that balance and a correction is a new entry, never an edit.',
+			'The state change and the event go in one local transaction through the outbox, so neither is lost when the process dies between them, which is the transactional outbox shape.',
+			'A payment that spans two institutions cannot be one transaction, so the bank call runs as a saga with compensating steps.',
+			'Reconciliation runs continuously, because the bank view of a transfer can differ from yours, and a wrong balance is worse than a brief outage.',
+		],
 	},
 };
 
@@ -1810,6 +2776,33 @@ export const stockExchange: Design = {
 			text: 'Keep the engine deterministic so a restart is a replay of the log, and avoid any wall-clock read or hash iteration order that would make two replays diverge.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'broker', label: 'Broker', role: 'client', note: 'Submits orders', partition: 0 },
+			{ id: 'gateway', label: 'Order gateway', role: 'service', responsibilities: ['Validate', 'Stamp a sequence number'], partition: 1 },
+			{ id: 'seq', label: 'Sequencer', role: 'service', note: 'One total order', partition: 2 },
+			{ id: 'log', label: 'Event log', role: 'queue', note: 'Orders and trades', design: 'distributed-log', partition: 3 },
+			{ id: 'engine', label: 'Matching engine', role: 'service', note: 'Single-threaded, deterministic', partition: 4 },
+			{ id: 'feed', label: 'Market data feed', role: 'service', note: 'Publishes trades to subscribers', partition: 4 },
+			{ id: 'standby', label: 'Hot standby', role: 'service', note: 'Takes over on failure, replays the log', partition: 4 },
+			{ id: 'book', label: 'Order book', role: 'store', note: 'Per symbol', design: 'relational-database', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Latency, replay time', partition: 5 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a determinism check', partition: 5 },
+		],
+		edges: [
+			{ from: 'broker', to: 'gateway', label: 'new_order(symbol, side, price, qty)', kind: 'request' },
+			{ from: 'gateway', to: 'seq', label: 'sequence the order', kind: 'request' },
+			{ from: 'seq', to: 'log', label: 'append in order', kind: 'write' },
+			{ from: 'log', to: 'engine', label: 'apply in order', kind: 'async' },
+			{ from: 'engine', to: 'book', label: 'update book', kind: 'write' },
+			{ from: 'engine', to: 'log', label: 'append trades', kind: 'write' },
+			{ from: 'engine', to: 'feed', label: 'publish trade', kind: 'async' },
+			{ from: 'engine', to: 'broker', label: 'trade fill', kind: 'response' },
+			{ from: 'standby', to: 'log', label: 'replay', kind: 'read' },
+			{ from: 'engine', to: 'metrics', label: 'export latencies', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'determinism check', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Nasdaq and the LMAX architecture, a sequencer plus a log for the total order, and a single-threaded matching engine per symbol, with a hot standby replica.',
@@ -1822,6 +2815,12 @@ export const stockExchange: Design = {
 		],
 		productionFailure:
 			'A non-deterministic step inside the engine, such as a wall-clock read, makes two replays diverge, so the order book is wrong after a restart.',
+		why: [
+			'The engine is single-threaded and deterministic, so the same log in gives the same book out, which makes recovery a replay and gives every participant one order.',
+			'Orders are sequenced and written to a log that is the source of truth, so a restart rebuilds the exact book from the log rather than reconciling two states.',
+			'A non-deterministic step inside the engine, such as a wall-clock read or a hash iteration order, is the failure that bites, because it makes two replays diverge and the book wrong.',
+			'Around the engine the work is only to keep it fed: gateways validate and sequence, a hot standby stands by, and the market data feed fans out trades.',
+		],
 	},
 };
 
@@ -1865,6 +2864,34 @@ export const flashSale: Design = {
 			text: 'Make the reservation a lease that expires, shed load at the front so a losing crowd never reaches checkout, and let the database see only the winners.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'buyer', label: 'Buyer', role: 'client', note: 'Clicks at the on-sale moment', partition: 0 },
+			{ id: 'floor', label: 'Admission queue', role: 'queue', note: 'Bounded admission at the front', design: 'message-queue', partition: 1 },
+			{ id: 'gate', label: 'Sale gate', role: 'service', responsibilities: ['Admit the crowd', 'Return sold out fast', 'Shed the excess'], partition: 2 },
+			{ id: 'stock', label: 'Stock counter', role: 'cache', note: 'Atomic check-and-decrement in one step', design: 'redis', partition: 2 },
+			{ id: 'replica', label: 'Counter replica', role: 'cache', note: 'Survives a counter loss', partition: 2 },
+			{ id: 'worker', label: 'Claim writer', role: 'service', note: 'Writes the winning claim durably', partition: 3 },
+			{ id: 'orders', label: 'Order store', role: 'store', note: 'Winners only', design: 'relational-database', partition: 3 },
+			{ id: 'sweeper', label: 'Reservation sweeper', role: 'service', note: 'Releases expired reservations', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Reserve rate, remaining stock', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on counter saturation', partition: 5 },
+			{ id: 'schema', label: 'sale -> remaining stock, the claim carries an expiry', role: 'store', annotation: true, beside: 'stock', partition: 2 },
+		],
+		edges: [
+			{ from: 'buyer', to: 'floor', label: 'POST /sales/{id}/reserve', kind: 'request' },
+			{ from: 'floor', to: 'gate', label: 'admitted', kind: 'request' },
+			{ from: 'gate', to: 'stock', label: 'claim unit (atomic)', kind: 'write' },
+			{ from: 'stock', to: 'gate', label: 'unit or sold out', kind: 'response' },
+			{ from: 'gate', to: 'worker', label: 'record claim', kind: 'async' },
+			{ from: 'worker', to: 'orders', label: 'write claim', kind: 'write' },
+			{ from: 'stock', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'sweeper', to: 'stock', label: 'return expired unit', kind: 'write' },
+			{ from: 'gate', to: 'buyer', label: '200 reservation or 409', kind: 'response' },
+			{ from: 'gate', to: 'metrics', label: 'export reserve rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'counter saturation', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Alibaba and JD.com sale events, Redis for the atomic stock decrement, and a database that only ever sees the winning orders.',
@@ -1877,6 +2904,12 @@ export const flashSale: Design = {
 		],
 		productionFailure:
 			'Every request reaches the inventory and the store melts, so the sale fails for the whole crowd instead of cleanly refusing the losers.',
+		why: [
+			'The decisive step is a check-and-decrement of an in-memory counter in one atomic step, done in Redis with a Lua script, so the count never goes below zero and one unit goes to one buyer.',
+			'Most requests get a fast sold-out answer, so the database sees only the winners, which is what lets a crowd far larger than the stock be served.',
+			'The reservation is a lease that expires, so a buyer who abandons checkout does not hold stock forever.',
+			'The stampede is the failure that bites: if every request reaches the inventory the store melts, so load is shed at the front and the losing crowd never reaches checkout.',
+		],
 	},
 };
 
@@ -1923,6 +2956,34 @@ export const storefront: Design = {
 			text: 'Hold the hot inventory count in memory so a sale on one product does not make a hot row, and decouple checkout from browse so a slow payment does not stall the catalog.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'shopper', label: 'Shopper', role: 'client', note: 'Browses and checks out', partition: 0 },
+			{ id: 'catalog', label: 'Catalog service', role: 'service', responsibilities: ['Serve product pages', 'Serve search'], partition: 1 },
+			{ id: 'search', label: 'Catalog index', role: 'store', note: 'Products by facet', design: 'search-index', partition: 2 },
+			{ id: 'cache', label: 'Page cache', role: 'cache', note: 'Rendered product pages', design: 'cdn', partition: 2 },
+			{ id: 'cart', label: 'Cart store', role: 'store', note: 'Per-user cart', design: 'key-value-store-component', partition: 3 },
+			{ id: 'checkout', label: 'Checkout service', role: 'service', note: 'Reserve, charge, order', partition: 3 },
+			{ id: 'hotstock', label: 'Hot stock counter', role: 'cache', note: 'In-memory count for a sale', design: 'redis', partition: 4 },
+			{ id: 'inventory', label: 'Inventory', role: 'store', note: 'Stock per sku', design: 'relational-database', partition: 4 },
+			{ id: 'pay', label: 'Payment service', role: 'service', note: 'Takes payment with an idempotency key', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Browse rate, checkout latency', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a hot sku', partition: 5 },
+		],
+		edges: [
+			{ from: 'shopper', to: 'catalog', label: 'GET /v1/catalog?q=', kind: 'request' },
+			{ from: 'catalog', to: 'search', label: 'facet query', kind: 'read' },
+			{ from: 'catalog', to: 'cache', label: 'page cache', kind: 'read' },
+			{ from: 'shopper', to: 'cart', label: 'POST /v1/cart/items', kind: 'write' },
+			{ from: 'shopper', to: 'checkout', label: 'POST /v1/checkout', kind: 'request' },
+			{ from: 'checkout', to: 'hotstock', label: 'reserve stock (atomic)', kind: 'write' },
+			{ from: 'checkout', to: 'inventory', label: 'confirm reservation', kind: 'write' },
+			{ from: 'checkout', to: 'pay', label: 'charge', kind: 'request' },
+			{ from: 'checkout', to: 'cart', label: 'clear cart', kind: 'write' },
+			{ from: 'catalog', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'hot sku', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Amazon and Shopify, a search index for the catalog, a CDN for the images, Redis or a key-value store for the cart, and a relational store for inventory and orders.',
@@ -1935,6 +2996,12 @@ export const storefront: Design = {
 		],
 		productionFailure:
 			'A sale sends a burst to one product, and the single inventory row becomes hot, so checkout slows for everyone buying that item.',
+		why: [
+			'The catalog, the cart, and the checkout have different shapes, so each gets its own store: an index behind a cache for browse, a key-value record for the cart, and an atomic count for stock.',
+			'Catalog reads go to a search index behind a cache, so a product page is served without the database, and the index is fed by events.',
+			'The contended resource is inventory, so a checkout decrements it atomically and the payment carries an idempotency key so a retry is safe.',
+			'A sale that sends a burst to one product is the failure that bites, so the hot count is held in memory and the checkout is decoupled from the browse path.',
+		],
 	},
 };
 
@@ -1980,6 +3047,34 @@ export const hotelBooking: Design = {
 			text: 'Run a booking that spans a hotel and a flight as a saga with a compensating cancel, because it cannot be one transaction across services.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'guest', label: 'Guest', role: 'client', note: 'Searches and books', partition: 0 },
+			{ id: 'search', label: 'Search service', role: 'service', responsibilities: ['Read availability', 'Rank results'], partition: 1 },
+			{ id: 'cache', label: 'Availability cache', role: 'cache', note: 'Range reads, slightly stale', design: 'redis', partition: 2 },
+			{ id: 'avail', label: 'Availability store', role: 'store', note: 'Counts per date', design: 'relational-database', partition: 2 },
+			{ id: 'reserve', label: 'Reservation service', role: 'service', note: 'Locks the range', partition: 3 },
+			{ id: 'lock', label: 'Room-type lock', role: 'service', note: 'One holder per room type, overlapping ranges serialize', design: 'distributed-lock', partition: 4 },
+			{ id: 'saga', label: 'Booking saga', role: 'service', note: 'Orchestrates hotel plus flight with a compensating cancel', partition: 4 },
+			{ id: 'pay', label: 'Payment service', role: 'service', note: 'Charges on confirm', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Search rate, double-booking attempts', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires on a double-booking attempt', partition: 5 },
+			{ id: 'schema', label: 'room_type -> room[date]', role: 'store', annotation: true, beside: 'avail', partition: 2 },
+		],
+		edges: [
+			{ from: 'guest', to: 'search', label: 'GET /v1/hotels?from=&to=', kind: 'request' },
+			{ from: 'search', to: 'avail', label: 'read counts', kind: 'read' },
+			{ from: 'search', to: 'cache', label: 'cached range', kind: 'read' },
+			{ from: 'guest', to: 'reserve', label: 'POST /v1/reservations', kind: 'request' },
+			{ from: 'reserve', to: 'lock', label: 'lock the room type', kind: 'write' },
+			{ from: 'reserve', to: 'avail', label: 'decrement nights', kind: 'write' },
+			{ from: 'saga', to: 'reserve', label: 'reserve the hotel leg', kind: 'request' },
+			{ from: 'reserve', to: 'pay', label: 'charge on confirm', kind: 'request' },
+			{ from: 'reserve', to: 'guest', label: '201 reservation', kind: 'response' },
+			{ from: 'search', to: 'metrics', label: 'export query rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'double-booking attempt', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Booking.com and Expedia, a calendar of counts per room type and date, a lock or atomic update for the range, and a saga for multi-part bookings.',
@@ -1992,6 +3087,13 @@ export const hotelBooking: Design = {
 		],
 		productionFailure:
 			'Two guests book the last room for overlapping nights at the same moment, and without an atomic lock on the whole range both reservations succeed.',
+		why: [
+			'Availability is a calendar of counts and the search is a range read over it, served from a cache that can be a second stale.',
+			'A reservation locks the room type across the whole range and decrements each night, because one room must be free for every night, not each night counted on its own.',
+			'The reservation is a lease that expires, so an abandoned checkout frees the nights instead of stranding the room.',
+			'Two guests booking the last room for overlapping nights is the failure that bites, which is why holding the whole range is atomic.',
+			'A booking that spans a hotel and a flight cannot be one transaction, so it runs as a saga with a compensating cancel.',
+		],
 	},
 };
 
@@ -2037,6 +3139,34 @@ export const digitalWallet: Design = {
 			text: 'Run a top-up or withdrawal to a bank as a saga with compensating entries, because the bank settles on its own schedule and can reverse a transfer.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User', role: 'client', note: 'Tops up and sends', partition: 0 },
+			{ id: 'api', label: 'Wallet API', role: 'service', responsibilities: ['Store the key and outcome in the ledger transaction', 'Append ledger entries'], partition: 1 },
+			{ id: 'ledger', label: 'Ledger', role: 'store', note: 'Append-only entries', design: 'relational-database', partition: 2 },
+			{ id: 'saga', label: 'Bank saga', role: 'service', note: 'Top-up or withdrawal with compensating entries', partition: 2 },
+			{ id: 'bank', label: 'Bank link', role: 'external', note: 'Settles on its own schedule', partition: 3 },
+			{ id: 'balance', label: 'Balance cache', role: 'cache', note: 'Derived sum, refreshed', design: 'redis', partition: 3 },
+			{ id: 'events', label: 'Movement stream', role: 'queue', note: 'For downstream', design: 'distributed-log', partition: 4 },
+			{ id: 'recon', label: 'Reconciliation job', role: 'service', note: 'Compares the ledger to the bank statement', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Transfer rate, reconciliation drift', partition: 4 },
+			{ id: 'alerts', label: 'Alerting', role: 'service', note: 'Fires when a drift is detected', partition: 5 },
+		],
+		edges: [
+			{ from: 'user', to: 'api', label: 'POST /v1/transfers', kind: 'request' },
+			{ from: 'api', to: 'ledger', label: 'append debit + credit', kind: 'write' },
+			{ from: 'api', to: 'balance', label: 'update cached sum', kind: 'write' },
+			{ from: 'api', to: 'events', label: 'publish movement', kind: 'async' },
+			{ from: 'api', to: 'saga', label: 'top up / withdraw', kind: 'request' },
+			{ from: 'saga', to: 'bank', label: 'settle', kind: 'request' },
+			{ from: 'bank', to: 'saga', label: 'reversal or confirmation', kind: 'response' },
+			{ from: 'recon', to: 'bank', label: 'read statement', kind: 'read' },
+			{ from: 'recon', to: 'ledger', label: 'compare entries', kind: 'read' },
+			{ from: 'user', to: 'api', label: 'GET /balance', kind: 'read' },
+			{ from: 'api', to: 'metrics', label: 'export transfer rate', kind: 'async' },
+			{ from: 'metrics', to: 'alerts', label: 'drift detected', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'PayPal and Cash App, a double-entry ledger in a relational store, a balance cache for reads, and a saga against the bank rail.',
@@ -2049,6 +3179,12 @@ export const digitalWallet: Design = {
 		],
 		productionFailure:
 			'The bank reverses a transfer after settlement, and without a saga with compensating entries the wallet balance drifts from the truth.',
+		why: [
+			'The ledger is the truth and the balance is a derived view, cached for fast reads and rebuilt from the ledger when it is in doubt.',
+			'Every movement is a balanced pair of entries, appended and never edited, so a correction is a new entry.',
+			'Movements are exactly-once by an idempotency key stored with the outcome, so a retry after a timeout does not move money twice.',
+			'The bank settles on its own schedule and can reverse a transfer, so a top-up or withdrawal runs as a saga with compensating entries and reconciles against the statement.',
+		],
 	},
 };
 
@@ -2094,6 +3230,34 @@ export const priceTracking: Design = {
 			text: 'Alarm on extraction failures rather than swallowing them, back off when a fetcher is blocked, and dedupe alerts by product and watcher so a flapping price does not spam.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'sites', label: 'Retailer pages', role: 'external', note: 'Tracked product pages', partition: 0 },
+			{ id: 'scheduler', label: 'Fetch scheduler', role: 'service', responsibilities: ['Rate limit per retailer', 'Schedule re-checks'], partition: 1 },
+			{ id: 'fetcher', label: 'Fetcher fleet', role: 'service', note: 'Pulls pages politely', partition: 2 },
+			{ id: 'raw', label: 'Page store', role: 'store', note: 'Fetched html', design: 'object-store-component', partition: 3 },
+			{ id: 'extract', label: 'Extractor', role: 'service', note: 'Parses the price and alarms on failure', partition: 3 },
+			{ id: 'history', label: 'Price history', role: 'store', note: 'Append-only, one row per sample', partition: 3 },
+			{ id: 'compare', label: 'Price comparator', role: 'service', note: 'Compares to the last value and each target', partition: 4 },
+			{ id: 'watchers', label: 'Watcher store', role: 'store', note: 'Subscriptions and target prices', partition: 4 },
+			{ id: 'alerts', label: 'Alert queue', role: 'queue', note: 'Per watcher', design: 'message-queue', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Fetch rate, extraction failures', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on an extraction failure', partition: 5 },
+		],
+		edges: [
+			{ from: 'scheduler', to: 'fetcher', label: 'next url', kind: 'request' },
+			{ from: 'fetcher', to: 'sites', label: 'GET page', kind: 'read' },
+			{ from: 'fetcher', to: 'raw', label: 'store html', kind: 'write' },
+			{ from: 'raw', to: 'extract', label: 'parse', kind: 'read' },
+			{ from: 'extract', to: 'compare', label: 'price point', kind: 'write' },
+			{ from: 'compare', to: 'history', label: 'append sample', kind: 'write' },
+			{ from: 'compare', to: 'watchers', label: 'match target', kind: 'read' },
+			{ from: 'compare', to: 'alerts', label: 'enqueue drop', kind: 'async' },
+			{ from: 'alerts', to: 'scheduler', label: 'notify watchers', kind: 'async' },
+			{ from: 'extract', to: 'metrics', label: 'export failure rate', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'extraction failure', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'camelcamelcamel and Keepa, a polite crawl partitioned by retailer, an object store for the fetched pages, and a queue for the alerts.',
@@ -2106,6 +3270,13 @@ export const priceTracking: Design = {
 		],
 		productionFailure:
 			'A retailer changes its page layout, the extractor returns no price, and the tracker silently misses every drop until extraction failures are alarmed.',
+		why: [
+			'The crawl is the cost, so tracked urls are partitioned by retailer and fetched under one store rate limit, and the schedule spreads the fetches.',
+			'The price history is append-only, one row per sample, cheap and easy to chart.',
+			'A retailer that changes its layout or blocks the fetcher is the failure that bites, because the extractor silently returns no price until failures are alarmed.',
+			'Alerts are deduped by the price-point id, so a retry does not spam, but a later drop to the same price still alerts.',
+			'A price seen a few minutes late is fine; a dip between two fetches is missed, and the fetch interval is the bound on that.',
+		],
 	},
 };
 
@@ -2155,6 +3326,34 @@ export const metricsPipeline: Design = {
 			text: 'Bound cardinality at ingest, cap series per tenant, and never let a query scan all history or the tail latency will take the dashboard down.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'host', label: 'Host agent', role: 'client', note: 'Pushes samples', partition: 0 },
+			{ id: 'ingest', label: 'Ingest service', role: 'service', responsibilities: ['Validate the series', 'Bound cardinality'], partition: 1 },
+			{ id: 'log', label: 'Sample stream', role: 'queue', note: 'Partitioned by series', design: 'distributed-log', partition: 2 },
+			{ id: 'rollup', label: 'Rollup worker', role: 'service', note: 'Downsamples old data', design: 'stream-processor', partition: 3 },
+			{ id: 'query', label: 'Query service', role: 'service', note: 'Fans out to shards, evaluates the expression', partition: 3 },
+			{ id: 'tsdb', label: 'Time-series store', role: 'store', note: 'Chunks by series and time', design: 'time-series-database', partition: 4 },
+			{ id: 'index', label: 'Series index', role: 'store', note: 'series to chunk', partition: 4 },
+			{ id: 'alert', label: 'Alert evaluator', role: 'service', note: 'Runs rule queries on a timer', partition: 4 },
+			{ id: 'dashboard', label: 'Dashboard', role: 'client', note: 'Renders the charts', partition: 5 },
+			{ id: 'obs', label: 'Metrics store', role: 'store', note: 'Ingest rate, cardinality', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a cardinality spike', partition: 5 },
+		],
+		edges: [
+			{ from: 'host', to: 'ingest', label: 'POST /api/v1/write', kind: 'write' },
+			{ from: 'ingest', to: 'log', label: 'append sample', kind: 'write' },
+			{ from: 'log', to: 'rollup', label: 'consume', kind: 'async' },
+			{ from: 'rollup', to: 'tsdb', label: 'write chunks', kind: 'write' },
+			{ from: 'tsdb', to: 'index', label: 'update series index', kind: 'write' },
+			{ from: 'dashboard', to: 'query', label: 'promql query', kind: 'read' },
+			{ from: 'query', to: 'tsdb', label: 'range scan', kind: 'read' },
+			{ from: 'alert', to: 'query', label: 'evaluate rule', kind: 'read' },
+			{ from: 'query', to: 'dashboard', label: 'series', kind: 'response' },
+			{ from: 'ingest', to: 'obs', label: 'export ingest rate', kind: 'async' },
+			{ from: 'obs', to: 'oncall', label: 'cardinality spike', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Prometheus and InfluxDB for the recent window, ClickHouse or BigQuery for the history, Kafka plus Flink for the stream, the shape of Datadog and Grafana Cloud.',
@@ -2167,6 +3366,12 @@ export const metricsPipeline: Design = {
 		],
 		productionFailure:
 			'A label with unbounded values explodes the series count and the index, so the ingest falls behind and the dashboard goes stale.',
+		why: [
+			'Samples are append-only and never updated, so the store is a time-series database that compresses delta and run-length encoded chunks well.',
+			'Partitioning by series and time spreads the write and bounds each query to a slice, and the recent window stays hot while older data is rolled up.',
+			'Cardinality is the cost driver, so it is bounded at ingest and each tenant has a series cap; an unbounded label explodes the index and the dashboard goes stale.',
+			'A query never scans all history, because one that does turns tail latency into a dashboard outage.',
+		],
 	},
 };
 
@@ -2216,6 +3421,34 @@ export const adClickAggregator: Design = {
 			text: 'Key the stream to spread a skewed ad, set the watermark that finalises a window generously, and settle the bill only after the window closes.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'ad', label: 'Ad server', role: 'client', note: 'Emits a click', partition: 0 },
+			{ id: 'collector', label: 'Collector', role: 'service', responsibilities: ['Dedupe by the client event id', 'Append to the stream'], partition: 1 },
+			{ id: 'log', label: 'Click stream', role: 'queue', note: 'Keyed by ad id and bucket', design: 'distributed-log', partition: 2 },
+			{ id: 'count', label: 'Window counter', role: 'service', note: 'Dedupe by event id', design: 'stream-processor', partition: 3 },
+			{ id: 'replay', label: 'Replay job', role: 'service', note: 'Recomputes counts when the logic changes', partition: 3 },
+			{ id: 'wh', label: 'Reporting store', role: 'store', note: 'Counts per window', design: 'olap-warehouse', partition: 4 },
+			{ id: 'raw', label: 'Raw event archive', role: 'store', note: 'Replayable truth', design: 'object-store-component', partition: 4 },
+			{ id: 'billing', label: 'Billing job', role: 'service', note: 'Settles the bill after the window closes', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Click rate, skew', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a skewed ad', partition: 5 },
+			{ id: 'schema', label: 'click = (event_id, ad_id, ts, window)', role: 'store', annotation: true, beside: 'log', partition: 2 },
+		],
+		edges: [
+			{ from: 'ad', to: 'collector', label: 'POST /v1/clicks', kind: 'write' },
+			{ from: 'collector', to: 'log', label: 'append click', kind: 'write' },
+			{ from: 'log', to: 'count', label: 'consume', kind: 'async' },
+			{ from: 'count', to: 'wh', label: 'write counts', kind: 'write' },
+			{ from: 'log', to: 'raw', label: 'archive', kind: 'async' },
+			{ from: 'replay', to: 'log', label: 'replay', kind: 'read' },
+			{ from: 'replay', to: 'wh', label: 'rebuild counts', kind: 'write' },
+			{ from: 'billing', to: 'wh', label: 'read settled windows', kind: 'read' },
+			{ from: 'ad', to: 'wh', label: 'GET /v1/report', kind: 'read' },
+			{ from: 'collector', to: 'metrics', label: 'export rate', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'skew', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'A log like Kafka for the click stream, Flink for the windowed counts, and a columnar store like ClickHouse or BigQuery for reporting, the shape of an ad platform.',
@@ -2228,6 +3461,12 @@ export const adClickAggregator: Design = {
 		],
 		productionFailure:
 			'A skewed ad takes most of the clicks on one partition, so the count lags and the bill is late unless the stream is keyed to spread hot ads.',
+		why: [
+			'The raw click stream is the truth and the counts are a derived view, so a logic change is a replay, not a correction.',
+			'Clicks carry an event id and the counter dedupes by it, because a retry must not bill twice, which is exactly-once as an idempotent count.',
+			'Late clicks are the hard part, so the window holds a grace period and a click later than that is a billing adjustment against the settled window.',
+			'A skewed ad is the failure that bites, so the stream is keyed to spread hot ads across partitions and the per-bucket counts merge later.',
+		],
 	},
 };
 
@@ -2272,6 +3511,32 @@ export const topK: Design = {
 			text: 'Size the sketch so a hash collision does not inflate a rare item into the top-K, and run a second exact pass over the small candidate set where an exact count is needed.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'events', label: 'Event source', role: 'client', note: 'Emits items', partition: 0 },
+			{ id: 'log', label: 'Event stream', role: 'queue', note: 'Partitioned by item', design: 'distributed-log', partition: 1 },
+			{ id: 'shard', label: 'Stream shards', role: 'service', responsibilities: ['Partition by item', 'Update a local sketch'], partition: 2 },
+			{ id: 'sketch', label: 'Local sketches', role: 'store', note: 'Count-min per shard', design: 'stream-processor', partition: 3 },
+			{ id: 'cand', label: 'Candidate lists', role: 'store', note: 'Likely heavy hitters per shard', partition: 3 },
+			{ id: 'merge', label: 'Merge + extract', role: 'service', note: 'Combine sketches, take top-K', partition: 4 },
+			{ id: 'exact', label: 'Exact refinement', role: 'service', note: 'Counts the candidates exactly in a second pass', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Throughput, error bound', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a collision risk', partition: 5 },
+			{ id: 'schema', label: 'sketch -> top-K list', role: 'store', annotation: true, beside: 'merge', partition: 4 },
+		],
+		edges: [
+			{ from: 'events', to: 'log', label: 'POST /v1/events', kind: 'write' },
+			{ from: 'log', to: 'shard', label: 'consume', kind: 'async' },
+			{ from: 'shard', to: 'sketch', label: 'update count', kind: 'write' },
+			{ from: 'shard', to: 'cand', label: 'update candidate', kind: 'write' },
+			{ from: 'sketch', to: 'merge', label: 'merge sketches', kind: 'read' },
+			{ from: 'cand', to: 'merge', label: 'merge candidates', kind: 'read' },
+			{ from: 'merge', to: 'exact', label: 'refine top candidates', kind: 'request' },
+			{ from: 'merge', to: 'events', label: 'GET /v1/topk', kind: 'response' },
+			{ from: 'merge', to: 'metrics', label: 'export error bound', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'collision risk', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'A stream processor like Flink or Kafka Streams, with count-min sketches merged across partitions, the shape of a trending or most-viewed feature.',
@@ -2284,6 +3549,12 @@ export const topK: Design = {
 		],
 		productionFailure:
 			'A sketch that is too small lets a hash collision push a rare item into the top-K, so the reported list is wrong at exactly the place users look.',
+		why: [
+			'The stream is too large to store, so the counts are approximate in a bounded-memory sketch, and memory stays fixed no matter how many distinct items appear.',
+			'A count-min sketch with a candidate list is the shape: it finds the heavy hitters without a counter per item, and sketches merge cheaply across shards.',
+			'A hash collision that inflates a rare item into the top-K is the failure that bites, so the structure is sized to keep the error small relative to the counts.',
+			'Where an exact answer is required, the small candidate set is counted in a second pass over the events the window still retains.',
+		],
 	},
 };
 
@@ -2330,6 +3601,34 @@ export const analyticsPipeline: Design = {
 			text: 'Keep the raw events as the source of truth so a model change is a replay, capture database changes from the log rather than dual-writing, and add a streaming layer only for the tables that must be fresh.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', note: 'Emits events and changes', partition: 0 },
+			{ id: 'ingest', label: 'Ingest', role: 'service', responsibilities: ['Land raw events', 'Capture database changes'], partition: 1 },
+			{ id: 'cdc', label: 'Change capture', role: 'service', note: 'Reads the write-ahead log', design: 'change-data-capture', partition: 2 },
+			{ id: 'land', label: 'Landing zone', role: 'store', note: 'Raw files', design: 'object-store-component', partition: 3 },
+			{ id: 'build', label: 'Model builder', role: 'service', note: 'Batch transforms', design: 'batch-engine', partition: 4 },
+			{ id: 'stream', label: 'Streaming layer', role: 'service', note: 'Keeps a few tables fresh', partition: 4 },
+			{ id: 'wh', label: 'Warehouse', role: 'store', note: 'Columnar, partitioned', design: 'olap-warehouse', partition: 5 },
+			{ id: 'query', label: 'Query engine', role: 'service', note: 'Scans only the partitions in range', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Job status, freshness', partition: 5 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on schema drift', partition: 5 },
+		],
+		edges: [
+			{ from: 'app', to: 'ingest', label: 'event stream', kind: 'async' },
+			{ from: 'app', to: 'cdc', label: 'database change', kind: 'async' },
+			{ from: 'ingest', to: 'land', label: 'write raw files', kind: 'write' },
+			{ from: 'cdc', to: 'land', label: 'write change events', kind: 'write' },
+			{ from: 'land', to: 'build', label: 'read files', kind: 'read' },
+			{ from: 'build', to: 'wh', label: 'write tables', kind: 'write' },
+			{ from: 'stream', to: 'wh', label: 'update fresh tables', kind: 'write' },
+			{ from: 'query', to: 'wh', label: 'SELECT ... GROUP BY', kind: 'read' },
+			{ from: 'app', to: 'query', label: 'SQL query', kind: 'request' },
+			{ from: 'query', to: 'app', label: 'result set', kind: 'response' },
+			{ from: 'build', to: 'metrics', label: 'export job status', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'schema drift', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Snowflake, BigQuery, Redshift, and ClickHouse for the warehouse; Spark and Flink for the transforms; Debezium for change capture; S3 for the landing zone.',
@@ -2342,6 +3641,13 @@ export const analyticsPipeline: Design = {
 		],
 		productionFailure:
 			'A schema change breaks the model build, and without the raw events kept, the data is lost; the landing zone makes the fix a replay instead.',
+		why: [
+			'The warehouse is columnar and partitioned, which is what makes a wide scan cheap, because only the columns and date partitions a query names are read.',
+			'The pipeline is batch-first because a rebuild is a replay over landed files, and the model is derived, never the source of truth.',
+			'Database changes are captured from the write-ahead log rather than dual-written by the application, so the pipeline cannot miss a change the app forgot to send.',
+			'Schema drift is the failure that bites, so the landing zone keeps raw events and a bad model change is a replay, not a data loss.',
+			'A streaming layer feeds only the few tables that must be fresh, accepting that those are approximate until the batch catches up.',
+		],
 	},
 };
 
@@ -2388,6 +3694,34 @@ export const jobScheduler: Design = {
 			text: 'Spread a common-time stampede with jitter, detect a dead worker by a missed heartbeat and retry, and send a job that keeps failing to a dead-letter queue.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'defs', label: 'Job definitions', role: 'client', note: 'Schedules and payloads', partition: 0 },
+			{ id: 'jitter', label: 'Jitter', role: 'service', note: 'Spreads a common-time stampede', partition: 1 },
+			{ id: 'timer', label: 'Timer fleet', role: 'service', responsibilities: ['Own a slice of the schedule', 'Fire a run once'], partition: 1 },
+			{ id: 'lock', label: 'Run lock', role: 'service', note: 'One owner per firing', design: 'distributed-lock', partition: 2 },
+			{ id: 'runs', label: 'Run store', role: 'store', note: 'Run state and heartbeat', design: 'relational-database', partition: 3 },
+			{ id: 'dispatch', label: 'Dispatch queue', role: 'queue', note: 'Pending runs', design: 'message-queue', partition: 4 },
+			{ id: 'dlq', label: 'Dead letter queue', role: 'queue', note: 'Jobs that keep failing', design: 'message-queue', partition: 4 },
+			{ id: 'workers', label: 'Worker pool', role: 'service', note: 'Execute and report', design: 'scheduler', partition: 5 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Claim rate, run outcomes', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a stampede or a stall', partition: 5 },
+			{ id: 'schema', label: 'run = (job_id, fire_time, state, worker)', role: 'store', annotation: true, beside: 'runs', partition: 3 },
+		],
+		edges: [
+			{ from: 'defs', to: 'timer', label: 'register schedule', kind: 'write' },
+			{ from: 'timer', to: 'jitter', label: 'spread the firing', kind: 'request' },
+			{ from: 'timer', to: 'lock', label: 'claim the firing', kind: 'write' },
+			{ from: 'timer', to: 'runs', label: 'create run record', kind: 'write' },
+			{ from: 'runs', to: 'dispatch', label: 'dispatch pending runs', kind: 'async' },
+			{ from: 'dispatch', to: 'workers', label: 'deliver run', kind: 'async' },
+			{ from: 'workers', to: 'runs', label: 'report result', kind: 'write' },
+			{ from: 'runs', to: 'dlq', label: 'after N failures', kind: 'async' },
+			{ from: 'runs', to: 'timer', label: 'retry dead run', kind: 'async' },
+			{ from: 'lock', to: 'metrics', label: 'export claim rate', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'stampede', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Kubernetes CronJobs and Airflow, Temporal and Cloudflare Workflows for durable runs, and a coordination service like etcd or ZooKeeper for the firing lock.',
@@ -2400,6 +3734,13 @@ export const jobScheduler: Design = {
 		],
 		productionFailure:
 			'Millions of jobs scheduled for midnight fire at once and the workers are swamped, so most runs are late unless the firings are spread with jitter.',
+		why: [
+			'The timer is sharded, so no single node holds every job, and each firing is owned by exactly one node through a lease.',
+			'A run is a durable record, so a worker that dies is detected by a missed heartbeat and the run is retried, which is why at-least-once is the honest guarantee.',
+			'At-least-once means a job is expected to be idempotent or carry a run id, because a retried run will execute the work again.',
+			'A common-time stampede is the failure that bites, so the scheduler spreads the firings with a small jitter and the dispatch queue absorbs the burst.',
+			'A job that keeps failing goes to a dead letter queue rather than blocking the timer.',
+		],
 	},
 };
 
@@ -2443,6 +3784,32 @@ export const collaborativeEditing: Design = {
 			text: 'Replay the missed operations on reconnect, keep presence and cursors ephemeral, and make the operations the truth so the text is derived and no keystroke is lost.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'editor', label: 'Editor', role: 'client', note: 'Types, holds a live connection', partition: 0 },
+			{ id: 'svc', label: 'Document service', role: 'service', responsibilities: ['Order operations', 'Broadcast to peers'], partition: 1 },
+			{ id: 'merge', label: 'Merge rule', role: 'service', note: 'Operational transform or CRDT', partition: 2 },
+			{ id: 'ops', label: 'Operation stream', role: 'queue', note: 'Ordered edits', design: 'distributed-log', partition: 3 },
+			{ id: 'doc', label: 'Document store', role: 'store', note: 'Operations and snapshots', design: 'relational-database', partition: 4 },
+			{ id: 'snapshot', label: 'Snapshot store', role: 'store', note: 'Periodic full snapshots', partition: 4 },
+			{ id: 'presence', label: 'Presence', role: 'cache', note: 'Cursors and selections', design: 'redis', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Sync latency, divergences', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a divergence', partition: 5 },
+			{ id: 'schema', label: 'document = fold(operations)', role: 'store', annotation: true, beside: 'doc', partition: 4 },
+		],
+		edges: [
+			{ from: 'editor', to: 'svc', label: 'WS insert(pos, text, rev)', kind: 'request' },
+			{ from: 'svc', to: 'merge', label: 'order the operation', kind: 'request' },
+			{ from: 'merge', to: 'ops', label: 'append operation', kind: 'write' },
+			{ from: 'ops', to: 'doc', label: 'persist revision', kind: 'write' },
+			{ from: 'svc', to: 'editor', label: 'broadcast op', kind: 'response' },
+			{ from: 'doc', to: 'snapshot', label: 'capture snapshot', kind: 'async' },
+			{ from: 'editor', to: 'doc', label: 'resync on reconnect', kind: 'read' },
+			{ from: 'editor', to: 'presence', label: 'cursor update', kind: 'write' },
+			{ from: 'svc', to: 'metrics', label: 'export latency', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'divergence', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Google Docs and Etherpad use operational transform; Figma and many editors use CRDTs; a live connection carries the operations.',
@@ -2455,6 +3822,13 @@ export const collaborativeEditing: Design = {
 		],
 		productionFailure:
 			'An offline editor reconnects with a stale base, and without transforming its operations against what landed, an edit is dropped or the text diverges.',
+		why: [
+			'The merge rule is the design: an operational transform rewrites a remote edit against the local ones, or a CRDT gives each character a stable identity, so concurrent edits converge.',
+			'Edits apply locally first, so the editor feels instant and the network is hidden on a slow connection.',
+			'The operations are the truth and the text is derived, so a reconnect is a replay of what the client missed.',
+			'An offline editor that reconnects with a stale base is the failure that bites, so its operations are transformed against everything that landed and no keystroke is lost.',
+			'Presence is separate and ephemeral, held in memory and dropped when a session ends.',
+		],
 	},
 };
 
@@ -2498,6 +3872,35 @@ export const collaborativeWhiteboard: Design = {
 			text: 'Keep presence on a separate, non-durable channel, order changes per object so a hot object does not stall, and send a late joiner a snapshot plus the changes since.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User', role: 'client', note: 'Draws and moves shapes', partition: 0 },
+			{ id: 'board', label: 'Board service', role: 'service', responsibilities: ['Order changes per object', 'Broadcast to the room'], partition: 1 },
+			{ id: 'merge', label: 'Object model', role: 'service', note: 'CRDT or last-writer-wins per object', partition: 2 },
+			{ id: 'log', label: 'Change stream', role: 'queue', note: 'Object changes', design: 'distributed-log', partition: 3 },
+			{ id: 'batch', label: 'Durable batcher', role: 'service', note: 'Batches durable writes per object', partition: 3 },
+			{ id: 'state', label: 'Canvas state', role: 'store', note: 'Objects and properties', design: 'relational-database', partition: 4 },
+			{ id: 'snapshot', label: 'Snapshot store', role: 'store', note: 'Canvas snapshot for late joiners', partition: 4 },
+			{ id: 'presence', label: 'Presence', role: 'cache', note: 'Cursors, selections', design: 'redis', partition: 4 },
+			{ id: 'latejoin', label: 'Late-join sync', role: 'service', note: 'Sends a snapshot plus changes since', partition: 3 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Room latency, hot objects', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a hot object', partition: 5 },
+		],
+		edges: [
+			{ from: 'user', to: 'board', label: 'WS change(obj, props, rev)', kind: 'request' },
+			{ from: 'board', to: 'merge', label: 'resolve per object', kind: 'request' },
+			{ from: 'merge', to: 'log', label: 'append change', kind: 'write' },
+			{ from: 'log', to: 'batch', label: 'batch durable writes', kind: 'async' },
+			{ from: 'batch', to: 'state', label: 'apply to canvas', kind: 'write' },
+			{ from: 'board', to: 'user', label: 'broadcast change', kind: 'response' },
+			{ from: 'state', to: 'snapshot', label: 'capture snapshot', kind: 'async' },
+			{ from: 'latejoin', to: 'snapshot', label: 'read snapshot', kind: 'read' },
+			{ from: 'latejoin', to: 'log', label: 'read changes since', kind: 'read' },
+			{ from: 'user', to: 'presence', label: 'cursor update', kind: 'write' },
+			{ from: 'board', to: 'metrics', label: 'export room latency', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'hot object', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Figma and Miro, a live connection per user, a CRDT or last-writer-wins model for the canvas, and an in-memory presence channel.',
@@ -2510,6 +3913,12 @@ export const collaborativeWhiteboard: Design = {
 		],
 		productionFailure:
 			'Everyone drags the same shape at once and the change stream to one object saturates, so the canvas lags for the whole room.',
+		why: [
+			'Each object is a small CRDT or a last-writer-wins register with a stable id, so a concurrent move resolves to one agreed value on every client.',
+			'Changes are ordered per object, so everyone dragging one shape does not stall the rest of the canvas.',
+			'Presence is a separate, high-frequency channel with no durability, because a cursor is worthless a second later and persisting it would swamp the durable path.',
+			'A late joiner is sent a snapshot plus the changes since, so the canvas is durable and a reconnect is cheap.',
+		],
 	},
 };
 
@@ -2555,6 +3964,34 @@ export const onlineJudge: Design = {
 			text: 'Isolate the runners from each other and the host, because the code is untrusted, and enforce time and memory in the sandbox, not in the program.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'Contestant', role: 'client', note: 'Submits code', partition: 0 },
+			{ id: 'api', label: 'Submission API', role: 'service', responsibilities: ['Accept a submission', 'Enqueue a run'], partition: 1 },
+			{ id: 'queue', label: 'Run queue', role: 'queue', note: 'Absorbs the contest burst', design: 'message-queue', partition: 2 },
+			{ id: 'pool', label: 'Runner pool', role: 'service', note: 'Bounded concurrency, bulkheaded', partition: 3 },
+			{ id: 'runner', label: 'Sandbox runners', role: 'service', note: 'One disposable box per run', partition: 3 },
+			{ id: 'sandbox', label: 'Sandbox host', role: 'external', note: 'Untrusted, isolated from other runs', partition: 3 },
+			{ id: 'cases', label: 'Test cases', role: 'store', note: 'Hidden inputs and outputs', design: 'object-store-component', partition: 4 },
+			{ id: 'results', label: 'Result store', role: 'store', note: 'Per-case outcome', partition: 4 },
+			{ id: 'score', label: 'Scorer', role: 'service', note: 'Aggregates per-case results', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Queue depth, run time', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a sandbox escape', partition: 5 },
+		],
+		edges: [
+			{ from: 'user', to: 'api', label: 'POST /v1/submissions', kind: 'request' },
+			{ from: 'api', to: 'queue', label: 'enqueue run', kind: 'write' },
+			{ from: 'queue', to: 'pool', label: 'deliver run', kind: 'async' },
+			{ from: 'pool', to: 'runner', label: 'start a sandbox', kind: 'request' },
+			{ from: 'runner', to: 'cases', label: 'read test case', kind: 'read' },
+			{ from: 'runner', to: 'results', label: 'write outcome', kind: 'write' },
+			{ from: 'runner', to: 'sandbox', label: 'execute untrusted', kind: 'request' },
+			{ from: 'score', to: 'results', label: 'aggregate per-case results', kind: 'read' },
+			{ from: 'user', to: 'results', label: 'GET /submissions/{id}', kind: 'read' },
+			{ from: 'pool', to: 'metrics', label: 'export queue depth', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'sandbox escape', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'LeetCode and Codeforces, a queue for the burst, and a container or microVM sandbox per run, the shape of a secure code-execution platform.',
@@ -2567,6 +4004,12 @@ export const onlineJudge: Design = {
 		],
 		productionFailure:
 			'A sandbox weakness lets submitted code reach the host or another run, so one submission can read or damage the judge itself.',
+		why: [
+			'The sandbox is the design: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout.',
+			'Runs are queued because submissions burst during a contest, so the queue absorbs the spike while a bounded pool of runners drains it.',
+			'The runners are isolated from each other and the host, which is the bulkhead that stops one submission reaching another or the judge itself.',
+			'Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.',
+		],
 	},
 };
 
@@ -2613,6 +4056,34 @@ export const aiChatbot: Design = {
 			text: 'Open a circuit breaker when the model backend degrades, and retrieve over a knowledge base before the call when the answer needs sources.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User', role: 'client', note: 'Sends a message', partition: 0 },
+			{ id: 'edge', label: 'Edge and CDN', role: 'external', note: 'Terminates the stream close to the user', partition: 1 },
+			{ id: 'api', label: 'Chat service', role: 'service', responsibilities: ['Rate limit', 'Assemble context', 'Stream tokens'], partition: 2 },
+			{ id: 'limiter', label: 'Rate limiter', role: 'service', note: 'Per user and key', design: 'rate-limiter-component', partition: 2 },
+			{ id: 'cache', label: 'Prompt cache', role: 'cache', note: 'Repeated system prompts', design: 'redis', partition: 3 },
+			{ id: 'retrieval', label: 'Retrieval', role: 'service', note: 'Fetches relevant passages', design: 'vector-database', partition: 3 },
+			{ id: 'breaker', label: 'Circuit breaker', role: 'service', note: 'Opens when the backend degrades', partition: 3 },
+			{ id: 'model', label: 'Model backend', role: 'external', note: 'Slow, expensive, streams', partition: 4 },
+			{ id: 'conv', label: 'Conversation store', role: 'store', note: 'Turns and context', design: 'relational-database', partition: 4 },
+			{ id: 'obs', label: 'Observability', role: 'service', note: 'Traces and usage', design: 'observability-stack', partition: 5 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a cost or latency spike', partition: 5 },
+		],
+		edges: [
+			{ from: 'user', to: 'edge', label: 'HTTPS', kind: 'request' },
+			{ from: 'edge', to: 'api', label: 'WS message', kind: 'request' },
+			{ from: 'api', to: 'limiter', label: 'check quota', kind: 'request' },
+			{ from: 'api', to: 'retrieval', label: 'fetch context', kind: 'read' },
+			{ from: 'api', to: 'cache', label: 'cached prompt', kind: 'read' },
+			{ from: 'api', to: 'breaker', label: 'call model', kind: 'request' },
+			{ from: 'breaker', to: 'model', label: 'complete(prompt)', kind: 'request' },
+			{ from: 'model', to: 'user', label: 'stream tokens', kind: 'response' },
+			{ from: 'api', to: 'conv', label: 'append turn', kind: 'write' },
+			{ from: 'api', to: 'obs', label: 'emit trace', kind: 'async' },
+			{ from: 'obs', to: 'oncall', label: 'cost spike', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'ChatGPT and Claude, a streaming proxy in front of a model API, a vector store for retrieval, and a rate limiter for cost control.',
@@ -2625,6 +4096,13 @@ export const aiChatbot: Design = {
 		],
 		productionFailure:
 			'A user loops the chatbot and burns the token budget, or a degrading backend piles up calls, unless a rate limit and a circuit breaker sit in front.',
+		why: [
+			'The model call is slow and expensive, so the reply is streamed token by token and the user sees progress in a second while the full answer takes many seconds.',
+			'Requests are rate limited per user and per key, because one caller in a loop can burn the whole token budget.',
+			'A circuit breaker opens when the backend degrades, returning a clear error rather than piling up calls that will time out.',
+			'The conversation is stored per user and the context window is bounded, so older turns are summarized or dropped rather than growing without limit.',
+			'Retrieval over a knowledge base runs before the model call when the answer needs sources.',
+		],
 	},
 };
 
@@ -2670,6 +4148,35 @@ export const recommendation: Design = {
 			text: 'Add recent actions as serving-time features so the model reacts to what the user just did, and retrain on a short cycle, because a model on last week\u2019s data cannot.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User', role: 'client', note: 'Opens a page', partition: 0 },
+			{ id: 'svc', label: 'Ranking service', role: 'service', responsibilities: ['Gather candidates', 'Fetch features', 'Score'], partition: 1 },
+			{ id: 'cache', label: 'Result cache', role: 'cache', note: 'Repeated page loads', design: 'redis', partition: 1 },
+			{ id: 'cand', label: 'Candidate stage', role: 'service', note: 'Millions to hundreds', design: 'vector-database', partition: 2 },
+			{ id: 'features', label: 'Feature store', role: 'store', note: 'Same value at train and serve', design: 'feature-store', partition: 3 },
+			{ id: 'ranker', label: 'Ranker', role: 'service', note: 'Scores candidates by predicted engagement', partition: 3 },
+			{ id: 'history', label: 'Interaction history', role: 'store', note: 'Training data', design: 'olap-warehouse', partition: 4 },
+			{ id: 'trainer', label: 'Trainer', role: 'service', note: 'Retrains on a short cycle', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Engagement and latency', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a feature or engagement drop', partition: 5 },
+			{ id: 'schema', label: 'score = f(user, item, context)', role: 'store', annotation: true, beside: 'ranker', partition: 3 },
+		],
+		edges: [
+			{ from: 'user', to: 'svc', label: 'GET /v1/recommendations', kind: 'request' },
+			{ from: 'svc', to: 'cache', label: 'cached list', kind: 'read' },
+			{ from: 'svc', to: 'cand', label: 'candidate lookup', kind: 'read' },
+			{ from: 'svc', to: 'features', label: 'fetch features', kind: 'read' },
+			{ from: 'features', to: 'ranker', label: 'feature vector', kind: 'response' },
+			{ from: 'ranker', to: 'svc', label: 'scores', kind: 'response' },
+			{ from: 'svc', to: 'user', label: 'ranked items', kind: 'response' },
+			{ from: 'user', to: 'history', label: 'log reaction', kind: 'async' },
+			{ from: 'history', to: 'trainer', label: 'training data', kind: 'read' },
+			{ from: 'trainer', to: 'features', label: 'publish features', kind: 'write' },
+			{ from: 'svc', to: 'metrics', label: 'export latency', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'engagement drop', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'YouTube and Netflix recommendations, a vector store for candidate retrieval, a feature store for consistent features, and a warehouse for the training data.',
@@ -2682,6 +4189,13 @@ export const recommendation: Design = {
 		],
 		productionFailure:
 			'A feature computed one way offline and another way online makes the model wrong at serving time, and the failure is invisible until engagement drops.',
+		why: [
+			'The design is a funnel: a cheap candidate stage reduces millions to hundreds, and an expensive ranker orders those, so the response stays fast.',
+			'Features come from a feature store with one definition per feature and point-in-time values, so a feature is computed the same way offline and online.',
+			'A feature computed two ways is the failure that bites, because the model is quietly wrong at serving time and nothing shows until engagement drops.',
+			'A model on last week data cannot react to what the user just clicked, so recent actions are added as serving-time features.',
+			'Candidates come from several sources, such as an embedding nearest-neighbour lookup, recent popularity, and the user history, merged before ranking.',
+		],
 	},
 };
 
@@ -2726,6 +4240,32 @@ export const onlineChess: Design = {
 			text: 'Give each move a sequence number so a retried move is idempotent, and advance the clock on the server, because the client\u2019s clock cannot be trusted.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'player', label: 'Player', role: 'client', note: 'Sends a move', partition: 0 },
+			{ id: 'svc', label: 'Game service', role: 'service', responsibilities: ['Validate the move', 'Apply in order', 'Broadcast'], partition: 1 },
+			{ id: 'match', label: 'Matchmaker', role: 'service', note: 'Pairs similar players', design: 'redis', partition: 2 },
+			{ id: 'eval', label: 'Rules engine', role: 'service', note: 'Checks legality, check, checkmate', partition: 2 },
+			{ id: 'games', label: 'Game store', role: 'store', note: 'Move list per game', design: 'relational-database', partition: 3 },
+			{ id: 'clock', label: 'Clock', role: 'store', note: 'Server-advanced time', partition: 3 },
+			{ id: 'watch', label: 'Spectator feed', role: 'service', note: 'Pushes moves to viewers', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Move rate, clock drift', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on clock drift', partition: 5 },
+			{ id: 'schema', label: 'position = fold(moves)', role: 'store', annotation: true, beside: 'games', partition: 3 },
+		],
+		edges: [
+			{ from: 'player', to: 'match', label: 'POST /games', kind: 'request' },
+			{ from: 'player', to: 'svc', label: 'POST /games/{id}/moves', kind: 'write' },
+			{ from: 'svc', to: 'eval', label: 'validate the move', kind: 'request' },
+			{ from: 'svc', to: 'games', label: 'append move(seq)', kind: 'write' },
+			{ from: 'svc', to: 'clock', label: 'advance clock', kind: 'write' },
+			{ from: 'svc', to: 'player', label: 'new position + clock', kind: 'response' },
+			{ from: 'svc', to: 'watch', label: 'publish move', kind: 'async' },
+			{ from: 'player', to: 'games', label: 'resync on reconnect', kind: 'read' },
+			{ from: 'svc', to: 'metrics', label: 'export move rate', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'clock drift', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Chess.com and Lichess, an authoritative server per game, a durable move list, and a matchmaker over player ratings.',
@@ -2738,6 +4278,12 @@ export const onlineChess: Design = {
 		],
 		productionFailure:
 			'A client retries after a timeout and sends the same move twice, so without a sequence number the move is applied twice and the position is wrong.',
+		why: [
+			'The server is the authority: it holds the position, validates every move, and applies it in one order, so a client that lies about the position is overruled.',
+			'The move list is the durable record and the position is derived from it, so a reconnect is a replay and a disputed game can be reviewed move by move.',
+			'Each move carries a sequence number, so a client that retries after a timeout sends the move twice but the server accepts only the next one.',
+			'The clock is advanced by the server, never the client, because the client clock cannot be trusted.',
+		],
 	},
 };
 
@@ -2782,6 +4328,32 @@ export const leaderboard: Design = {
 			text: 'Shard a global board and keep a merged top list at the head, so the top N does not read every shard and a hot board does not take all the writes.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'player', label: 'Player', role: 'client', note: 'Reports a score, views rank', partition: 0 },
+			{ id: 'svc', label: 'Leaderboard service', role: 'service', responsibilities: ['Update a score', 'Read the top N', 'Read a rank'], partition: 1 },
+			{ id: 'board', label: 'Score-ordered board', role: 'cache', note: 'Sorted set per board', design: 'redis', partition: 2 },
+			{ id: 'replica', label: 'Board replica', role: 'cache', note: 'Serves reads', partition: 2 },
+			{ id: 'shards', label: 'Board shards', role: 'cache', note: 'A global board split across shards', design: 'redis', partition: 2 },
+			{ id: 'merge', label: 'Top-list merger', role: 'service', note: 'Keeps a merged top list at the head', partition: 3 },
+			{ id: 'archive', label: 'Score archive', role: 'store', note: 'Per-period history', design: 'olap-warehouse', partition: 4 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Update rate, hot boards', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a hot board', partition: 5 },
+			{ id: 'schema', label: 'board -> { player: score }', role: 'store', annotation: true, beside: 'board', partition: 2 },
+		],
+		edges: [
+			{ from: 'player', to: 'svc', label: 'POST /boards/{id}/scores', kind: 'write' },
+			{ from: 'svc', to: 'board', label: 'ZADD score', kind: 'write' },
+			{ from: 'board', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'board', to: 'shards', label: 'shard a global board', kind: 'async' },
+			{ from: 'shards', to: 'merge', label: 'merge tops', kind: 'read' },
+			{ from: 'svc', to: 'board', label: 'range top N', kind: 'read' },
+			{ from: 'board', to: 'archive', label: 'snapshot period', kind: 'async' },
+			{ from: 'svc', to: 'player', label: 'ranks', kind: 'response' },
+			{ from: 'svc', to: 'metrics', label: 'export update rate', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'hot board', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Game leaderboards on Redis sorted sets, and a columnar store for per-period history, the shape of a ranked-score feature.',
@@ -2794,6 +4366,12 @@ export const leaderboard: Design = {
 		],
 		productionFailure:
 			'One popular board takes all the writes, so score updates queue up and the board goes stale for everyone watching it.',
+		why: [
+			'A sorted set keeps members ordered by score, so the top N is a range and a rank is an index lookup, both fast.',
+			'A global board is sharded with a merged top list at the head, so the top N does not read every shard.',
+			'A player global rank sums, across shards, the count of scores above the player and the count of equal scores that sort ahead on the tie-break key.',
+			'One popular board taking all the writes is the failure that bites, so score updates are batched and the board is replicated for reads.',
+		],
 	},
 };
 
@@ -2837,6 +4415,34 @@ export const multiplayerGame: Design = {
 			text: 'Keep a short history of past states and rewind to the shooter\u2019s view when resolving a hit, so a laggy player is not always a miss.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Game client', role: 'client', note: 'Sends inputs, predicts locally', partition: 0 },
+			{ id: 'region', label: 'Region router', role: 'service', note: 'Puts players on a nearby match server', partition: 1 },
+			{ id: 'match', label: 'Match service', role: 'service', note: 'Places players in a match', partition: 1 },
+			{ id: 'server', label: 'Game server', role: 'service', responsibilities: ['Tick the world', 'Apply inputs in order', 'Broadcast snapshots'], partition: 2 },
+			{ id: 'relay', label: 'Snapshot relay', role: 'service', note: 'Sends only the state each client needs', partition: 2 },
+			{ id: 'state', label: 'World state', role: 'store', note: 'Authoritative, per match', design: 'redis', partition: 3 },
+			{ id: 'history', label: 'Tick history', role: 'queue', note: 'Past states for rewind', design: 'distributed-log', partition: 3 },
+			{ id: 'lag', label: 'Lag compensator', role: 'service', note: 'Rewinds to the shooter view', partition: 3 },
+			{ id: 'presence', label: 'Session store', role: 'cache', note: 'Who is connected', design: 'redis', partition: 2 },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', note: 'Tick time, drift', partition: 4 },
+			{ id: 'oncall', label: 'Alerting', role: 'service', note: 'Fires on a tick overrun', partition: 5 },
+		],
+		edges: [
+			{ from: 'client', to: 'match', label: 'join match', kind: 'request' },
+			{ from: 'match', to: 'region', label: 'place on a nearby server', kind: 'request' },
+			{ from: 'client', to: 'server', label: 'input(tick, action)', kind: 'request' },
+			{ from: 'server', to: 'state', label: 'apply at tick', kind: 'write' },
+			{ from: 'server', to: 'history', label: 'append snapshot', kind: 'async' },
+			{ from: 'server', to: 'relay', label: 'broadcast snapshot', kind: 'async' },
+			{ from: 'relay', to: 'client', label: 'snapshot(tick)', kind: 'response' },
+			{ from: 'lag', to: 'history', label: 'rewind to the tick', kind: 'read' },
+			{ from: 'server', to: 'presence', label: 'live session', kind: 'write' },
+			{ from: 'server', to: 'metrics', label: 'export tick time', kind: 'async' },
+			{ from: 'metrics', to: 'oncall', label: 'tick overrun', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Valve and Riot game servers, a fixed-tick authoritative loop, and client-side prediction with server reconciliation, the shape of a real-time netcode design.',
@@ -2849,6 +4455,12 @@ export const multiplayerGame: Design = {
 		],
 		productionFailure:
 			'A laggy player sees the world behind and its shots miss, so without server-side rewind the game punishes the player for the network.',
+		why: [
+			'The server runs a fixed-tick authoritative loop and applies inputs in tick order, so all players share one truth and a client word about the world is not trusted.',
+			'Clients predict their own movement to hide latency and correct against the server snapshot, which is what makes the game feel responsive.',
+			'A laggy player is the failure that bites, so the server keeps a short history and rewinds to the shooter view when resolving a hit, instead of punishing the player for the network.',
+			'A dropped connection is a disconnect with a grace period, so the match continues for the others.',
+		],
 	},
 };
 
