@@ -267,6 +267,8 @@ import LoadVersusThroughput from './LoadVersusThroughput.svelte';
 import ClaimsToConcepts from './ClaimsToConcepts.svelte';
 import BuildAndMirror from './BuildAndMirror.svelte';
 import TheStackLayers from './TheStackLayers.svelte';
+import RuntimeStackMap from './RuntimeStackMap.svelte';
+import InterviewAnswerArc from './InterviewAnswerArc.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -574,32 +576,36 @@ export const FIGURES: Record<string, Component> = {
 	'http-idempotency': HttpIdempotencyFigure,
 	'slo-budget': SloBudgetFigure,
 
-	// module 57
-	'compiler-runtime-boundary': CompilerRuntimeBoundary,
+	// module 57 (the overview)
+	'runtime-stack-map': RuntimeStackMap,
 	// module 58
-	'xla-graph-fusion': XlaGraphFusion,
+	'compiler-runtime-boundary': CompilerRuntimeBoundary,
 	// module 59
-	'pjrt-layers': PjrtLayers,
+	'xla-graph-fusion': XlaGraphFusion,
 	// module 60
-	'buffer-lifetime': BufferLifetime,
+	'pjrt-layers': PjrtLayers,
 	// module 61
-	'execution-and-shapes': ExecutionAndShapes,
+	'buffer-lifetime': BufferLifetime,
 	// module 62
-	'sharding-collectives': ShardingCollectives,
+	'execution-and-shapes': ExecutionAndShapes,
 	// module 63
-	'tpu-vs-gpu': TpuVsGpu,
+	'sharding-collectives': ShardingCollectives,
 	// module 64
-	'tfrt-layers': TfrtLayers,
+	'tpu-vs-gpu': TpuVsGpu,
 	// module 65
-	'counters-and-percentiles': CountersAndPercentiles,
+	'tfrt-layers': TfrtLayers,
 	// module 66
-	'load-versus-throughput': LoadVersusThroughput,
+	'counters-and-percentiles': CountersAndPercentiles,
 	// module 67
-	'claims-to-concepts': ClaimsToConcepts,
+	'load-versus-throughput': LoadVersusThroughput,
 	// module 68
-	'build-and-mirror': BuildAndMirror,
+	'claims-to-concepts': ClaimsToConcepts,
 	// module 69
+	'build-and-mirror': BuildAndMirror,
+	// module 70
 	'the-stack-layers': TheStackLayers,
+	// module 71 (the drill)
+	'interview-answer-arc': InterviewAnswerArc,
 };
 
 export function figureFor(slug: string): Component | null {
