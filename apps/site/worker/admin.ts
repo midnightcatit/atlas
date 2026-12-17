@@ -1,16 +1,18 @@
 import type { Env } from './env';
 import { currentSession } from './session';
 import {
-	baselineAdminEmails,
+	adminDomains,
 	allowedDomains,
+	baselineAdminEmails,
 	grantAccess,
-	isAdminEmail,
+	isAdmin,
 	isBaselineAllowed,
 	listAudit,
 	listGrants,
 	normalizeEmail,
 	recentSignIns,
 	revokeAccess,
+	setGrantAdmin,
 } from './access';
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -115,7 +117,11 @@ async function grantsPayload(env: Env): Promise<unknown> {
 		grants.map(async (row) => ({ ...row, signIns: await recentSignIns(env, row.email) })),
 	);
 	return {
-		baseline: { admins: baselineAdminEmails(env), domains: allowedDomains() },
+		baseline: {
+			admins: baselineAdminEmails(env),
+			adminDomains: adminDomains(),
+			domains: allowedDomains(),
+		},
 		grants: withSignIns,
 		audit,
 	};
@@ -129,7 +135,7 @@ async function grantsPayload(env: Env): Promise<unknown> {
 export async function handleAdminApi(request: Request, env: Env, url: URL): Promise<Response> {
 	const session = await currentSession(request, env);
 	if (!session) return json({ error: 'unauthorized' }, 401);
-	if (!isAdminEmail(session.email, env)) return json({ error: 'forbidden' }, 403);
+	if (!(await isAdmin(env, session.email))) return json({ error: 'forbidden' }, 403);
 
 	const path = url.pathname;
 
@@ -176,6 +182,30 @@ export async function handleAdminApi(request: Request, env: Env, url: URL): Prom
 		}
 		const removed = await revokeAccess(env, email, session.email);
 		if (!removed) return json({ error: 'not_found', message: 'No grant for that address.' }, 404);
+		return json(await grantsPayload(env));
+	}
+
+	if (path === '/admin/api/grants/admin' && request.method === 'POST') {
+		const body = (await request.json().catch(() => null)) as {
+			email?: unknown;
+			admin?: unknown;
+		} | null;
+		const email = normalizeEmail(typeof body?.email === 'string' ? body.email : null);
+		if (!email) return json({ error: 'invalid_email', message: 'Enter an email address.' }, 400);
+		if (typeof body?.admin !== 'boolean') {
+			return json({ error: 'invalid_admin', message: 'Say whether to set or clear admin.' }, 400);
+		}
+		if (isBaselineAllowed(email, env)) {
+			return json(
+				{
+					error: 'baseline',
+					message: 'That address is admin or access by the baseline, so its flag is set there.',
+				},
+				400,
+			);
+		}
+		const updated = await setGrantAdmin(env, email, body.admin, session.email);
+		if (!updated) return json({ error: 'not_found', message: 'No grant for that address.' }, 404);
 		return json(await grantsPayload(env));
 	}
 

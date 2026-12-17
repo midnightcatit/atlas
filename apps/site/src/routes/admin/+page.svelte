@@ -1,18 +1,18 @@
 <script lang="ts">
 	type Grant = {
 		email: string;
-		grant: { grantedAt: string; by: string; note?: string };
+		grant: { grantedAt: string; by: string; note?: string; admin?: boolean };
 		signIns: string[];
 	};
 	type AuditEntry = {
 		at: string;
 		by: string;
-		action: 'grant' | 'revoke';
+		action: 'grant' | 'revoke' | 'admin' | 'unadmin';
 		email: string;
 		note?: string;
 	};
 	type Payload = {
-		baseline: { admins: string[]; domains: string[] };
+		baseline: { admins: string[]; adminDomains: string[]; domains: string[] };
 		grants: Grant[];
 		audit: AuditEntry[];
 	};
@@ -93,9 +93,38 @@
 		}
 	}
 
+	async function setAdmin(target: string, admin: boolean) {
+		if (busy) return;
+		busy = true;
+		message = '';
+		try {
+			const res = await fetch('/admin/api/grants/admin', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ email: target, admin }),
+			});
+			const body = (await res.json().catch(() => null)) as (Payload & { message?: string }) | null;
+			if (!res.ok || !body) {
+				message = body?.message ?? 'Could not change that.';
+				return;
+			}
+			data = body;
+			message = admin ? 'Admin on.' : 'Admin off.';
+		} finally {
+			busy = false;
+		}
+	}
+
 	function when(iso: string): string {
 		const d = new Date(iso);
 		return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+	}
+
+	function actionLabel(action: AuditEntry['action']): string {
+		if (action === 'grant') return 'added';
+		if (action === 'revoke') return 'removed';
+		if (action === 'admin') return 'admin on';
+		return 'admin off';
 	}
 </script>
 
@@ -108,9 +137,10 @@
 	<p class="eyebrow">Access</p>
 	<h1>Who can read the private pages</h1>
 	<p class="lede">
-		The baseline lives in code: the admins, and any address at an allowed domain. Everyone else is
-		granted here, one address at a time. A grant is checked on every request, so removing one closes
-		the door at once.
+		Two addresses and one domain are admins by rule, and any address at an allowed domain can read
+		the private pages. Everyone else is granted here, one at a time: a grant gives access, and
+		flagging it as admin lets that person manage this list too. Every change takes effect on the
+		next request.
 	</p>
 </header>
 
@@ -128,6 +158,10 @@
 			<li>
 				<span class="label">Admins</span>
 				<span class="value mono">{data.baseline.admins.join(', ')}</span>
+			</li>
+			<li>
+				<span class="label">Admin domains</span>
+				<span class="value mono">{data.baseline.adminDomains.map((d) => `@${d}`).join(', ')}</span>
 			</li>
 			<li>
 				<span class="label">Allowed domains</span>
@@ -170,6 +204,7 @@
 						<th>By</th>
 						<th>Note</th>
 						<th>Sign-ins</th>
+						<th>Admin</th>
 						<th><span class="sr-only">Remove</span></th>
 					</tr>
 				</thead>
@@ -181,6 +216,18 @@
 							<td class="mono">{row.grant.by}</td>
 							<td>{row.grant.note ?? ''}</td>
 							<td class="mono">{row.signIns.length ? when(row.signIns[0]!) : 'never'}</td>
+							<td>
+								<button
+									type="button"
+									class="role"
+									class:on={row.grant.admin === true}
+									disabled={busy}
+									aria-pressed={row.grant.admin === true}
+									onclick={() => setAdmin(row.email, row.grant.admin !== true)}
+								>
+									{row.grant.admin ? 'Admin' : 'Make admin'}
+								</button>
+							</td>
 							<td>
 								<button
 									type="button"
@@ -207,8 +254,8 @@
 				{#each data.audit.slice(0, 20) as entry (entry.at + entry.email + entry.action)}
 					<li>
 						<span class="mono">{when(entry.at)}</span>
-						<span class="act" class:revoke={entry.action === 'revoke'}>
-							{entry.action === 'grant' ? 'added' : 'removed'}
+						<span class="act" class:revoke={entry.action === 'revoke' || entry.action === 'unadmin'}>
+							{actionLabel(entry.action)}
 						</span>
 						<span class="mono">{entry.email}</span>
 						<span class="by">by <span class="mono">{entry.by}</span></span>
@@ -357,6 +404,32 @@
 		color: var(--copper);
 	}
 	.remove:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
+	.role {
+		font: inherit;
+		font-family: var(--font-data);
+		font-size: 0.8rem;
+		padding: 0.25rem 0.7rem;
+		border: 1px solid var(--hairline-strong);
+		border-radius: var(--radius);
+		background: var(--die);
+		color: var(--steel);
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.role:hover {
+		border-color: var(--signal);
+		color: var(--signal);
+	}
+	.role.on {
+		border-color: var(--signal);
+		background: var(--wash);
+		color: var(--signal);
+	}
+	.role:disabled {
 		opacity: 0.6;
 		cursor: default;
 	}
