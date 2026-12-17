@@ -220,6 +220,32 @@ export const distributedCache: Design = {
 			text: 'The naive fix for a cold cache is to let every caller rebuild from the database at once, a stampede onto the origin. The answer is a lock on the miss, stale-while-revalidate, or request coalescing, plus a plan for the hot key that lands on one shard and an invalidation that stops a value going stale forever.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Reads the cache first, the database on a miss' },
+			{ id: 'router', label: 'Cache client or proxy', role: 'service', partition: 1, note: 'Hashes the key and holds the shard map' },
+			{ id: 'shard', label: 'Cache node', role: 'service', partition: 2, responsibilities: ['Owns one shard of the key space', 'Serves hits from RAM'] },
+			{ id: 'memory', label: 'In-memory store', role: 'cache', partition: 2, note: 'key to value, a TTL per entry, LRU eviction', design: 'redis' },
+			{ id: 'ring', label: 'Hash ring', role: 'store', partition: 2, note: 'Consistent hashing: a join or loss moves only its share' },
+			{ id: 'replica', label: 'Replica', role: 'store', partition: 3, note: 'A copy of the shard, so a lost node is not a lost slice' },
+			{ id: 'origin', label: 'Origin database', role: 'store', partition: 3, note: 'The cache protects it; the app reads and fills on a miss', design: 'relational-database' },
+			{ id: 'miss', label: 'Miss protection', role: 'service', partition: 3, note: 'A lock on the miss, stale-while-revalidate, or request coalescing' },
+			{ id: 'invalidate', label: 'Invalidation', role: 'service', partition: 3, note: 'TTL or a write-through path, so a value cannot go stale forever' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Hit rate, eviction rate, the hot key, per-shard load' },
+			{ id: 'schema', label: 'GET key -> value or miss\nSET key value EX 3600\nkey -> node by consistent hashing', role: 'store', annotation: true, beside: 'memory', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'router', label: 'GET key', kind: 'request' },
+			{ from: 'router', to: 'shard', label: 'route by hash', kind: 'request' },
+			{ from: 'shard', to: 'memory', label: 'read / write', kind: 'write' },
+			{ from: 'memory', to: 'shard', label: 'value or miss', kind: 'response' },
+			{ from: 'shard', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'shard', to: 'miss', label: 'on a miss', kind: 'request' },
+			{ from: 'miss', to: 'origin', label: 'read and fill', kind: 'read' },
+			{ from: 'shard', to: 'invalidate', label: 'on write', kind: 'write' },
+			{ from: 'shard', to: 'metrics', label: 'hit / miss counts', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Redis Cluster, Memcached fleets, and managed caches such as Amazon ElastiCache, Google Cloud Memorystore, and Azure Cache for Redis. It sits in front of a database in almost every read-heavy service.',
@@ -232,6 +258,13 @@ export const distributedCache: Design = {
 		],
 		productionFailure:
 			'A hot or lost shard sends every request for its keys to the database at once, and the origin, sized for a fraction of the real read volume, falls over.',
+		why: [
+			'The shard map is the design. Hashing the key to one node is what lets capacity and read throughput grow by adding machines, and consistent hashing is why a node joining or leaving moves only its own share instead of reshuffling every key.',
+			'Cache-aside, not write-through, is the default because it fails safe. The cache holds no source of truth, so a lost or cold shard reloads from the database rather than losing a write.',
+			'The origin is sized for a fraction of the real read volume, which is exactly why a stampede is the failure. A cold shard, a deploy that flushes memory, or a hot key sends every miss to the database at once, so a lock, stale-while-revalidate, or request coalescing stands in front of it.',
+			'A replica per shard is the difference between one lost node and one lost slice of the cache. When the node is gone, traffic shifts to the replica instead of the origin.',
+			'The hot key is the one thing the hash cannot fix. Whatever the function, the key lands on one shard, so a single celebrity or a single counter saturates one node while the fleet idles, and real designs split the hot key or cache it separately.',
+		],
 	},
 };
 
@@ -303,6 +336,32 @@ export const messageQueue: Design = {
 			text: 'The hard part is the visibility timeout. Too short and a slow handler gets a duplicate the moment the window expires; too long and a crash stalls redelivery. Size it above the worst-case handler time, make the handler idempotent, and watch a poison message that cycles until it drains the dead-letter queue dry.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'producer', label: 'Producer', role: 'client', partition: 0, note: 'Sends a message and returns' },
+			{ id: 'api', label: 'Queue service', role: 'service', partition: 1, responsibilities: ['Accept and store the message', 'Track delivery and acknowledgements'] },
+			{ id: 'queue', label: 'Message store', role: 'queue', partition: 2, note: 'The ordered buffer of messages' },
+			{ id: 'inflight', label: 'In-flight set', role: 'store', partition: 2, note: 'Delivered messages hidden for a visibility timeout' },
+			{ id: 'worker', label: 'Worker fleet', role: 'service', partition: 3, note: 'Pull, process, acknowledge; the handler is idempotent' },
+			{ id: 'dlq', label: 'Dead-letter queue', role: 'queue', partition: 3, note: 'Messages that fail on every attempt' },
+			{ id: 'retry', label: 'Retry and backoff', role: 'service', partition: 3, note: 'Redelivery when the visibility timeout expires' },
+			{ id: 'bound', label: 'Load shedding', role: 'service', partition: 4, note: 'Bound the queue; shed or backpressure when it is full' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Depth, in-flight count, redelivery rate, age of oldest' },
+			{ id: 'schema', label: 'message: body + attributes\ndelivery: at-least-once, hidden until ack', role: 'store', annotation: true, beside: 'queue', partition: 2 },
+		],
+		edges: [
+			{ from: 'producer', to: 'api', label: 'SendMessage', kind: 'request' },
+			{ from: 'api', to: 'queue', label: 'enqueue, return', kind: 'write' },
+			{ from: 'api', to: 'inflight', label: 'hide on delivery', kind: 'write' },
+			{ from: 'worker', to: 'api', label: 'ReceiveMessage', kind: 'request' },
+			{ from: 'api', to: 'worker', label: 'deliver one', kind: 'response' },
+			{ from: 'worker', to: 'api', label: 'DeleteMessage (ack)', kind: 'response' },
+			{ from: 'worker', to: 'dlq', label: 'dead-letter after N tries', kind: 'async' },
+			{ from: 'api', to: 'retry', label: 'visibility timeout expires', kind: 'async' },
+			{ from: 'api', to: 'bound', label: 'queue full', kind: 'async' },
+			{ from: 'api', to: 'metrics', label: 'depth and redeliveries', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Amazon SQS, RabbitMQ, ActiveMQ, Google Cloud Pub/Sub, and Cloudflare Queues. It buffers work between a web request and a background worker in most services.',
@@ -315,6 +374,13 @@ export const messageQueue: Design = {
 		],
 		productionFailure:
 			'A handler runs longer than the visibility timeout, the message reappears while it is still being processed, and a second worker runs the same job a second time.',
+		why: [
+			'The queue exists to break the wait. The producer sends and returns, so a slow consumer never blocks a web request, and the two sides scale and fail independently, which is the whole reason a queue sits between them.',
+			'Delivery is at-least-once because exactly-once would need a coordination the queue does not have. A worker that crashes after the effect but before the ack gets the message again, so the handler has to be idempotent, not the queue.',
+			'The visibility timeout is the one number that matters. Too short and a slow handler gets a duplicate while it is still working, too long and a crash stalls redelivery for the whole window. SQS, RabbitMQ, and Cloudflare Queues all make you set it, because the queue cannot know how long your handler runs.',
+			'The dead-letter queue turns a poison message from an outage into a queue. A message that fails on every attempt would otherwise cycle forever, blocking the partition it sits in with a retry that never succeeds.',
+			'Bounding the queue is what keeps memory and backlog honest. An unbounded queue absorbs a spike until the disk fills, so a real design sheds or backpressures when the depth passes a line.',
+		],
 	},
 };
 
@@ -394,6 +460,30 @@ export const distributedLog: Design = {
 			text: 'The failure modes are rebalance and skew. A slow consumer stops fetching, falls off the group, and triggers a rebalance that stalls every partition, and one hot partition caps the topic because a group can have at most one reader per partition. Pick the partition key for spread, size the fetch and max-poll for the handler, and cap retention so the disk does not fill.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'producer', label: 'Producers', role: 'client', partition: 0, note: 'Append a record, keyed for spread' },
+			{ id: 'broker', label: 'Leader broker', role: 'service', partition: 1, responsibilities: ['Append and assign the next offset', 'Serve reads for its partitions'] },
+			{ id: 'partition', label: 'Partition log', role: 'store', partition: 2, note: 'Append-only, ordered by offset, retained by time or size' },
+			{ id: 'followers', label: 'Follower replicas', role: 'store', partition: 2, note: 'Copy the partition; a record is committed once enough have it' },
+			{ id: 'controller', label: 'Cluster controller', role: 'service', partition: 2, note: 'Elects leaders and tracks broker liveness' },
+			{ id: 'group', label: 'Consumer group', role: 'client', partition: 3, note: 'Splits the partitions; one reader per partition' },
+			{ id: 'offset', label: 'Committed offset', role: 'store', partition: 3, note: "Each group's own position, replayed on demand" },
+			{ id: 'retention', label: 'Retention and compaction', role: 'service', partition: 4, note: 'Drop by time or size; compact by key for a changelog' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Consumer lag, in-sync replicas, under-replicated partitions' },
+			{ id: 'schema', label: 'record: key, value, timestamp\noffset: the position in the partition', role: 'store', annotation: true, beside: 'partition', partition: 2 },
+		],
+		edges: [
+			{ from: 'producer', to: 'broker', label: 'produce(topic, key)', kind: 'request' },
+			{ from: 'broker', to: 'partition', label: 'append at the next offset', kind: 'write' },
+			{ from: 'broker', to: 'followers', label: 'replicate', kind: 'async' },
+			{ from: 'group', to: 'broker', label: 'fetch(topic, partition, offset)', kind: 'read' },
+			{ from: 'group', to: 'offset', label: 'commit(group, offset)', kind: 'write' },
+			{ from: 'controller', to: 'broker', label: 'elect leader, rebalance', kind: 'async' },
+			{ from: 'broker', to: 'retention', label: 'drop or compact old segments', kind: 'async' },
+			{ from: 'broker', to: 'metrics', label: 'lag and ISR', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Apache Kafka, Amazon Kinesis, Apache Pulsar, Redpanda, and Cloudflare K2. It is the event backbone behind Flink and Spark jobs feeding a warehouse.',
@@ -406,6 +496,13 @@ export const distributedLog: Design = {
 		],
 		productionFailure:
 			'One partition takes far more traffic than the rest, its single consumer cannot keep up, and the whole consumer group lags behind real time.',
+		why: [
+			'The append-only log is the design. Nothing is removed on read, so a record is immutable and retention is a policy, which is what lets many consumers read the same stream and replay a bad run without a second copy per reader.',
+			"The offset is the consumer's own bookkeeping, not the log's. Kafka holds no per-message state for a reader, so one slow consumer lags without blocking a fast one, and a consumer can rewind by committing an older offset.",
+			'Partitioning is what turns one broker into a cluster, and it is also the ceiling. Order holds only within a partition, and a group allows one reader per partition, so the partition count caps parallelism and one hot partition caps the topic.',
+			'Replication is the durability dial. A record is committed once enough in-sync replicas have it, and the acknowledgement setting trades the tail of lost writes on a leader loss against write latency.',
+			'Retention is a storage budget, not a delete on read. Keeping a week of events lets a new consumer replay from the start of the window, which is why the log doubles as the source for stream processors and change streams.',
+		],
 	},
 };
 
@@ -476,6 +573,31 @@ export const streamProcessor: Design = {
 			text: 'State has to survive a crash, so the processor checkpoints its state and the source offset together and replays from the checkpoint on restart. The exactly-once claim hides a cost: a transaction to the sink or an idempotent write. Watch for a hot key that piles state on one operator, and for state that never expires.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'source', label: 'Source topic', role: 'queue', partition: 0, note: 'Kafka or Kinesis, partitioned by key', design: 'distributed-log' },
+			{ id: 'manager', label: 'Job manager', role: 'service', partition: 1, note: 'Plans the operator graph and restarts from the last checkpoint' },
+			{ id: 'job', label: 'Operator graph', role: 'service', partition: 1, responsibilities: ['Filters, keys, windows, joins', 'One operator per key on each partition'] },
+			{ id: 'state', label: 'Keyed state', role: 'store', partition: 2, note: 'Windowed counts and joins, held per key' },
+			{ id: 'watermark', label: 'Watermarks', role: 'service', partition: 2, note: 'Wait a bounded time for late data, then drop the rest' },
+			{ id: 'checkpoint', label: 'Checkpoint store', role: 'store', partition: 2, note: 'State and source offset saved together', design: 'object-store-component' },
+			{ id: 'timer', label: 'Window trigger', role: 'service', partition: 3, note: 'Emits when the window closes or the watermark passes' },
+			{ id: 'sink', label: 'Sink', role: 'store', partition: 3, note: 'Output topic or table, written idempotently' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Throughput, checkpoint duration, state size, lag' },
+			{ id: 'schema', label: 'stream.keyBy(key).window(1m).reduce(count)\nstate + offset, checkpointed together', role: 'store', annotation: true, beside: 'state', partition: 2 },
+		],
+		edges: [
+			{ from: 'source', to: 'job', label: 'consume events', kind: 'read' },
+			{ from: 'manager', to: 'job', label: 'plan and restart', kind: 'request' },
+			{ from: 'job', to: 'state', label: 'read / update keyed state', kind: 'write' },
+			{ from: 'state', to: 'job', label: 'current value', kind: 'response' },
+			{ from: 'job', to: 'watermark', label: 'event time', kind: 'async' },
+			{ from: 'watermark', to: 'timer', label: 'window may close', kind: 'async' },
+			{ from: 'timer', to: 'sink', label: 'emit the aggregate', kind: 'write' },
+			{ from: 'job', to: 'checkpoint', label: 'snapshot state + offset', kind: 'async' },
+			{ from: 'job', to: 'metrics', label: 'throughput and state size', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Apache Flink, Kafka Streams, Spark Structured Streaming, and Google Cloud Dataflow. It feeds live dashboards, alerts, and feature pipelines from a Kafka or Kinesis stream.',
@@ -488,6 +610,13 @@ export const streamProcessor: Design = {
 		],
 		productionFailure:
 			'State grows without bound because no window expires it, the operator runs out of memory, and the job restarts in a loop, replaying the same state.',
+		why: [
+			'State is the design. A running count per key is the whole difference between a stream processor and a message queue, and the window and watermark exist only to bound how much of that state stays live.',
+			'Event time, not arrival time, is why watermarks exist. A phone that went offline and uploaded late makes processing time lie, so the job waits a bounded period for stragglers and drops the rest, which is a product decision about how late is too late.',
+			'Checkpointing state with the source offset is what makes recovery cheap. A restart resumes from the last snapshot instead of replaying the stream from the beginning, which is why Flink and Kafka Streams checkpoint on a timer.',
+			'Exactly-once is a claim about the sink, not the operator. It needs an idempotent write or a real transaction with the sink, and without one a crash mid-window double counts, which is why the honest answer is at-least-once with an idempotent sink.',
+			'Keying is the parallelism unit, and the hot key is its cost. All events for one user land on one operator, so one busy key piles state and CPU on one task while the cluster idles, and state that never expires is how a job runs out of memory.',
+		],
 	},
 };
 
@@ -567,6 +696,33 @@ export const batchEngine: Design = {
 			text: 'The failure modes are skew and shuffle size. One key with far more records makes a single task run alone while the cluster waits, and a shuffle that does not fit on disk fails the stage. Sample the keys, salt the hot one, size the partitions, and pick the file format and compression, because the object store is the real bottleneck.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Submits a job' },
+			{ id: 'coordinator', label: 'Coordinator', role: 'service', partition: 1, responsibilities: ['Plan the stages, split the input', 'Schedule one task per partition'] },
+			{ id: 'worker', label: 'Worker fleet', role: 'service', partition: 2, note: 'Runs a task, retried on another worker if lost' },
+			{ id: 'input', label: 'Input files', role: 'store', partition: 2, note: 'Partitioned files in the object store', design: 'object-store-component' },
+			{ id: 'shuffle', label: 'Shuffle', role: 'store', partition: 2, note: 'Records regrouped by key between stages, written to disk' },
+			{ id: 'skew', label: 'Skew handling', role: 'service', partition: 3, note: 'Salt or pre-aggregate the hot key so one task does not run alone' },
+			{ id: 'output', label: 'Output', role: 'store', partition: 3, note: 'Columnar files or a table for the next reader' },
+			{ id: 'catalog', label: 'Table catalog', role: 'store', partition: 3, note: 'Registers the result for the warehouse', design: 'olap-warehouse' },
+			{ id: 'storage', label: 'Object store', role: 'store', partition: 4, note: 'Durability and cheap capacity; the file layout is the bottleneck', design: 'object-store-component' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Stage time, shuffle bytes, spill, task retries' },
+			{ id: 'schema', label: 'read().filter().map().groupByKey().reduce()\nthe shuffle is where a job lives or dies', role: 'store', annotation: true, beside: 'shuffle', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'coordinator', label: 'submit job', kind: 'request' },
+			{ from: 'coordinator', to: 'input', label: 'split by files', kind: 'read' },
+			{ from: 'coordinator', to: 'worker', label: 'assign task', kind: 'request' },
+			{ from: 'worker', to: 'input', label: 'read partition', kind: 'read' },
+			{ from: 'worker', to: 'shuffle', label: 'exchange by key', kind: 'write' },
+			{ from: 'worker', to: 'output', label: 'write result', kind: 'write' },
+			{ from: 'worker', to: 'coordinator', label: 'task done', kind: 'response' },
+			{ from: 'output', to: 'catalog', label: 'register the table', kind: 'write' },
+			{ from: 'coordinator', to: 'skew', label: 'hot key seen', kind: 'async' },
+			{ from: 'worker', to: 'metrics', label: 'stage and shuffle stats', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Apache Spark, Hadoop MapReduce, Amazon EMR, and Google Cloud Dataproc. It builds nightly reports, backfills, and the tables a warehouse serves.',
@@ -579,6 +735,13 @@ export const batchEngine: Design = {
 		],
 		productionFailure:
 			'One partition holds a single hot key, every other task finishes and idles, and the last task runs for hours, so the whole job waits on the slowest partition.',
+		why: [
+			'The shuffle is where a batch job lives or dies. Reading and mapping are embarrassingly parallel, but a group-by or join moves every record across the network and onto disk, so the key that balances the shuffle, not the compute, sets the runtime.',
+			'One hot key leaves a single task running after the rest finish. Salting the key or pre-aggregating it is the fix, and it matters because the whole job waits on the slowest partition even when every other worker is idle.',
+			'The object store is treated as the bottleneck it is, because it is. Reading fewer, larger files in a columnar format with compression beats thousands of small reads, and sizing a partition to fit in memory avoids the spill that turns a fast stage into a slow one.',
+			'Retrying a lost task, and never recomputing a finished one, is what makes a cluster of cheap machines reliable. A worker is expected to fail, so the coordinator re-runs only its partition and the job still finishes.',
+			'A batch engine trades freshness for throughput on purpose. It reads all history and writes a result that does not need to be live, which is why nightly reports, backfills, and the tables a warehouse serves still run here rather than as a streaming job.',
+		],
 	},
 };
 
@@ -657,6 +820,30 @@ export const changeDataCapture: Design = {
 			text: 'The hard parts are schema change, initial snapshot, and tombstones. A column added to the database must not break the connector, so it carries schema history. A new consumer needs a consistent snapshot plus the change stream from that point, or it misses writes in between. A delete arrives as a tombstone the consumer must interpret. Replication slots hold the log open, so an idle consumer can fill the source disk.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Writes one row to the database' },
+			{ id: 'db', label: 'Database', role: 'service', partition: 1, note: 'Applies the change, and logs it first', design: 'relational-database' },
+			{ id: 'wal', label: 'Write-ahead log', role: 'store', partition: 2, note: 'The ordered, durable record the database already keeps' },
+			{ id: 'connector', label: 'CDC connector', role: 'service', partition: 2, note: 'Tails the log in commit order, one event per change' },
+			{ id: 'stream', label: 'Change stream', role: 'queue', partition: 3, note: 'Ordered insert, update, and delete events', design: 'distributed-log' },
+			{ id: 'snapshot', label: 'Consistent snapshot', role: 'store', partition: 3, note: "A new consumer's start, taken before it follows the stream" },
+			{ id: 'slot', label: 'Replication slot', role: 'service', partition: 3, note: 'Holds the log open; an idle consumer fills the source disk' },
+			{ id: 'sink', label: 'Derived store', role: 'store', partition: 4, note: 'A search index or a cache, kept in sync without a dual write' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Consumer lag, slot lag, schema history, tombstone rate' },
+			{ id: 'schema', label: 'op: insert | update | delete\nafter: { id, total, status }', role: 'store', annotation: true, beside: 'stream', partition: 3 },
+		],
+		edges: [
+			{ from: 'app', to: 'db', label: 'write row', kind: 'write' },
+			{ from: 'db', to: 'wal', label: 'log before apply', kind: 'write' },
+			{ from: 'connector', to: 'wal', label: 'tail the log', kind: 'read' },
+			{ from: 'connector', to: 'stream', label: 'publish one event per change', kind: 'write' },
+			{ from: 'snapshot', to: 'stream', label: 'follow from this point', kind: 'read' },
+			{ from: 'stream', to: 'sink', label: 'apply the change', kind: 'async' },
+			{ from: 'wal', to: 'slot', label: 'held open by the slot', kind: 'async' },
+			{ from: 'stream', to: 'metrics', label: 'lag and tombstones', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Debezium against PostgreSQL, MySQL, MongoDB, and Oracle, plus AWS Database Migration Service, DynamoDB Streams, and Google Cloud Datastream. It feeds search indexes and caches from a Postgres or MySQL primary.',
@@ -669,6 +856,13 @@ export const changeDataCapture: Design = {
 		],
 		productionFailure:
 			'A connector stops advancing, the database holds the write-ahead log open for it, and the source disk fills until writes fail.',
+		why: [
+			"The database's own log is the design. It is already durable and in commit order for recovery, so tailing it adds no new failure point to the write path and no dual write the application has to keep consistent.",
+			'Derived stores update from the event, not a second write, which is why a search index or a cache stops drifting. The application writes one place, and every derived view follows the same ordered stream.',
+			'A new consumer needs a snapshot and then the stream from that position, or it misses every write in between. That is the one hard handoff in change data capture, and it is why Debezium and DynamoDB Streams both give a consistent starting point.',
+			'Deletes arrive as tombstones, not as missing events, so a consumer can tell a delete from a row it never saw. Reading a delete wrong is how a search index keeps a document that no longer exists.',
+			'The replication slot is the quiet risk. It holds the source log open for a consumer, so one that stops advancing fills the source disk until writes fail, which is why slot lag is watched and not assumed.',
+		],
 	},
 };
 
@@ -748,6 +942,31 @@ export const relationalDatabase: Design = {
 			text: 'The failure modes are lock contention, bloat, and an unbounded query. A long transaction holds locks and blocks writers, update-heavy tables bloat and need vacuum, and an unindexed query scans a whole table. Use the right isolation level, keep transactions short, index the columns you filter on, and read from a replica to move reporting load off the primary.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'SQL over a connection, or an ORM' },
+			{ id: 'engine', label: 'Query engine', role: 'service', partition: 1, responsibilities: ['Parse, plan, and execute', 'Choose an access path over the indexes'] },
+			{ id: 'txn', label: 'Transactions', role: 'service', partition: 2, note: 'Atomicity and isolation around a group of writes' },
+			{ id: 'buffer', label: 'Buffer pool', role: 'cache', partition: 2, note: 'Hot pages kept in memory' },
+			{ id: 'btree', label: 'B-tree storage', role: 'store', partition: 2, note: 'Rows in pages, indexes by key' },
+			{ id: 'wal', label: 'Write-ahead log', role: 'store', partition: 2, note: 'Written before the page, so a crash replays' },
+			{ id: 'replica', label: 'Read replica', role: 'store', partition: 3, note: 'Streams the log; serves reporting and can fail over' },
+			{ id: 'vacuum', label: 'Vacuum and compaction', role: 'service', partition: 3, note: 'Reclaim old row versions and stale pages' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Lock waits, cache hit ratio, replication lag, bloat' },
+			{ id: 'schema', label: 'BEGIN; UPDATE ...; COMMIT;\nrow -> page, keyed by a primary key', role: 'store', annotation: true, beside: 'btree', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'engine', label: 'SQL statement', kind: 'request' },
+			{ from: 'engine', to: 'txn', label: 'begin / commit', kind: 'request' },
+			{ from: 'txn', to: 'btree', label: 'read / write page', kind: 'write' },
+			{ from: 'engine', to: 'buffer', label: 'page lookup', kind: 'read' },
+			{ from: 'buffer', to: 'btree', label: 'miss: read the page', kind: 'read' },
+			{ from: 'engine', to: 'wal', label: 'append change', kind: 'write' },
+			{ from: 'engine', to: 'replica', label: 'stream the log', kind: 'async' },
+			{ from: 'btree', to: 'vacuum', label: 'old row versions', kind: 'async' },
+			{ from: 'engine', to: 'metrics', label: 'lock waits, lag', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'PostgreSQL, MySQL, and SQL Server on one node, and Amazon Aurora, Google Cloud SQL, CockroachDB, and Cloud Spanner when it must scale or span regions. It is the system of record behind almost every application.',
@@ -760,6 +979,13 @@ export const relationalDatabase: Design = {
 		],
 		productionFailure:
 			'A long-running transaction holds a lock on a hot row, every write to that row queues behind it, and the application stalls until a timeout fires.',
+		why: [
+			'The write-ahead log is the spine. A change is durable the moment it is logged, not when the page is written, so a crash replays the log instead of corrupting a half-written page, and that ordering is what lets transactions promise atomicity.',
+			'The isolation level is a trade, not a setting to ignore. Serializable is correct and slow, a snapshot level is fast and can hide a write skew, and PostgreSQL, MySQL, and SQL Server all ship a default that is a compromise between the two.',
+			'Indexes are the difference between a lookup and a scan. The planner can only use the indexes that exist, so a query that filters or joins on an unindexed column reads the whole table, and that is a design choice made when the schema is written, not when the query is slow.',
+			'Keeping transactions short is what keeps writers moving. A long transaction holds locks and blocks every writer to the same row, which is why an interactive session left open on a hot row stalls the application until a timeout fires.',
+			'The replica lags, and that is the point. Streaming a copy is how reporting load and read traffic move off the primary, at the cost that a read can be a moment behind the write, so a read-after-write path stays on the primary.',
+		],
 	},
 };
 
@@ -831,6 +1057,31 @@ export const keyValueStore: Design = {
 			text: 'The failure modes are a hot key, a lost quorum, and a tombstone storm. One key taking most of the traffic lands on one node whatever the hash, a partition without a quorum refuses writes to stay consistent, and a delete-heavy workload leaves tombstones that slow reads until compaction. Choose a key with spread, and know what your store does when it loses a quorum.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'GET / PUT / DELETE on a hot path' },
+			{ id: 'router', label: 'Partition router', role: 'service', partition: 1, note: 'Hashes the key to a range and a node; consistent hashing' },
+			{ id: 'node', label: 'Storage node', role: 'service', partition: 2, responsibilities: ['Own a key range', 'Replicate the write to peers'] },
+			{ id: 'store', label: 'On-disk store', role: 'store', partition: 2, note: 'LSM or B-tree, the value as opaque bytes' },
+			{ id: 'replica', label: 'Replica', role: 'store', partition: 2, note: 'A copy of the range, for reads and failover' },
+			{ id: 'ring', label: 'Hash ring', role: 'store', partition: 2, note: 'Adding a node moves only its share of keys' },
+			{ id: 'quorum', label: 'Quorum', role: 'service', partition: 3, note: 'Read and write quorums set the consistency and the latency' },
+			{ id: 'tombstones', label: 'Tombstones', role: 'store', partition: 3, note: 'Deletes marked, then compaction reclaims them' },
+			{ id: 'gc', label: 'Compaction', role: 'service', partition: 3, note: 'Merges levels and drops tombstones' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'p99 latency, hot key, quorum loss, tombstone count' },
+			{ id: 'schema', label: 'GET user:42 -> value or not found\nkey -> opaque value, no schema, no joins', role: 'store', annotation: true, beside: 'store', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'router', label: 'get / put key', kind: 'request' },
+			{ from: 'router', to: 'node', label: 'route by hash', kind: 'request' },
+			{ from: 'node', to: 'store', label: 'read / write', kind: 'write' },
+			{ from: 'store', to: 'node', label: 'value or not found', kind: 'response' },
+			{ from: 'node', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'node', to: 'quorum', label: 'await peers', kind: 'request' },
+			{ from: 'store', to: 'gc', label: 'old files and tombstones', kind: 'async' },
+			{ from: 'node', to: 'metrics', label: 'latency and hot key', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Amazon DynamoDB, Redis, Riak, etcd, Cloudflare KV, and Aerospike. It backs sessions, carts, profiles, and the small fast lookups a service makes on a hot path.',
@@ -843,6 +1094,13 @@ export const keyValueStore: Design = {
 		],
 		productionFailure:
 			'A single hot key takes most of the writes, lands on one node, and that node saturates while the rest of the cluster sits idle.',
+		why: [
+			'The key is the whole design. It decides the partition and the node, so a key with spread makes the cluster scale and a key that clusters or is monotonic sends every write to one node, whatever the hash function.',
+			"No schema and no joins is a deliberate subtraction. The value is opaque bytes, which is what lets the store shard to hundreds of nodes and answer under a millisecond, at the cost that every relation and every index the database gave you is now the application's problem.",
+			'Consistency is a dial, not a property. A single-node read is fast and can be stale, a quorum read and write are strongly consistent and slower, and Dynamo and DynamoDB made that read and write quorum setting a first-class part of the design.',
+			"Replication turns one node's failure into a failover rather than a lost range, which is why a write goes to a set of peers and not just the owner. A partition that loses its quorum stops taking writes to stay consistent, and that refusal is the trade.",
+			'Deletes leave tombstones, and tombstones cost until compaction. A delete-heavy workload writes a marker that every read has to consider, so compaction lag is a performance problem that looks like a storage problem.',
+		],
 	},
 };
 
@@ -914,6 +1172,34 @@ export const wideColumnStore: Design = {
 			text: 'The failure modes come from the data model, which you must choose up front. A partition key with low cardinality puts every write on one node, and an unbounded partition grows a single row too large. Reads are fast only when they name the partition key, because a scan across partitions reads every node. Pick a high-cardinality key, bound partition size, and model the query before the table.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Writes a row with a partition key' },
+			{ id: 'node', label: 'Coordinator node', role: 'service', partition: 1, note: 'Hashes the partition key to a node and a replica set' },
+			{ id: 'topology', label: 'Token ring', role: 'service', partition: 2, note: 'Partition key hashed to a token range on the ring' },
+			{ id: 'memtable', label: 'Memtable', role: 'store', partition: 2, note: 'In-memory write buffer, appended to' },
+			{ id: 'commitlog', label: 'Commit log', role: 'store', partition: 2, note: 'On-disk record for durability before the flush' },
+			{ id: 'sstable', label: 'SSTables', role: 'store', partition: 2, note: 'Immutable, sorted files, flushed when memory fills' },
+			{ id: 'replica', label: 'Replica set', role: 'store', partition: 2, note: 'The same partition on more nodes, for durability' },
+			{ id: 'compaction', label: 'Compaction', role: 'service', partition: 3, note: 'Merges sorted files in the background' },
+			{ id: 'read', label: 'Read path', role: 'service', partition: 3, note: "Merges the memtable and the SSTables for a key's range" },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Write rate, compaction backlog, partition size, read latency' },
+			{ id: 'schema', label: 'partition key -> node\nclustering column -> sort inside the partition', role: 'store', annotation: true, beside: 'sstable', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'node', label: 'write row', kind: 'write' },
+			{ from: 'client', to: 'node', label: 'read a range', kind: 'read' },
+			{ from: 'node', to: 'topology', label: 'hash the partition key', kind: 'request' },
+			{ from: 'node', to: 'memtable', label: 'append', kind: 'write' },
+			{ from: 'node', to: 'commitlog', label: 'record for durability', kind: 'write' },
+			{ from: 'memtable', to: 'sstable', label: 'flush when full', kind: 'async' },
+			{ from: 'node', to: 'replica', label: 'replicate', kind: 'async' },
+			{ from: 'sstable', to: 'compaction', label: 'merge', kind: 'async' },
+			{ from: 'node', to: 'read', label: 'merge memory and files', kind: 'read' },
+			{ from: 'read', to: 'sstable', label: 'scan sorted files', kind: 'read' },
+			{ from: 'node', to: 'metrics', label: 'compaction backlog', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Apache Cassandra, ScyllaDB, HBase, and Google Bigtable. It stores time-series events, messages, and activity data at a write volume a single relational node cannot take.',
@@ -926,6 +1212,13 @@ export const wideColumnStore: Design = {
 		],
 		productionFailure:
 			'A partition key with low cardinality sends an entire application to one node and one partition, which grows until it is unreadable.',
+		why: [
+			'The data model is the design, and you choose it before the table. A partition key with low cardinality puts every write on one node, and a partition that grows unbounded turns one key into a hot spot compaction cannot save, so the key is a design decision, not a detail.',
+			'Writes append to memory and flush to immutable sorted files, with no read-modify-write, which is what makes the write volume high. That is the LSM tree, and it is why the store takes a write rate a single relational node cannot.',
+			'A read that names the partition key reads one node, and a read that does not scans the cluster. Cassandra, Bigtable, and ScyllaDB all pay that cost, so modelling the query before the table is the discipline the store demands.',
+			'Clustering columns inside a partition are what make a time-ordered range cheap. Rows sorted by a timestamp mean a range is a sequential scan of one partition, which is the shape of an event stream or a message history.',
+			'Replication and a bound on partition size are the two guardrails. Each partition lives on several nodes so a loss is a copy and not a range, and a deliberate size cap keeps compaction and repair from falling behind.',
+		],
 	},
 };
 
@@ -1005,6 +1298,33 @@ export const documentStore: Design = {
 			text: 'The failure modes are unbounded document growth, a shard key that cannot split, and an unindexed query. An array that grows without limit makes the document, and every write to it, more expensive. A monotonically increasing shard key sends every insert to one shard. A query on an unindexed field scans every document. Cap the arrays, pick a spread shard key, and index the fields you query.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Reads and writes a whole document' },
+			{ id: 'router', label: 'Router', role: 'service', partition: 1, note: 'Hashes the shard key to a shard' },
+			{ id: 'node', label: 'Shard', role: 'service', partition: 2, responsibilities: ['Own a slice of the documents', 'Serve reads and writes for it'] },
+			{ id: 'docs', label: 'Document collection', role: 'store', partition: 2, note: 'Documents by key, nested fields and arrays' },
+			{ id: 'index', label: 'Secondary indexes', role: 'store', partition: 2, note: 'Look up a document by any indexed field' },
+			{ id: 'shardkey', label: 'Shard key', role: 'service', partition: 2, note: 'A field with spread, so inserts do not all land on one shard' },
+			{ id: 'replica', label: 'Replica set', role: 'store', partition: 3, note: 'A copy of each shard, for reads and failover' },
+			{ id: 'embed', label: 'Embed or reference', role: 'service', partition: 3, note: 'A relation is an embedded child or a second read' },
+			{ id: 'cap', label: 'Size cap', role: 'service', partition: 3, note: 'Bound the arrays and the document, or every write rewrites more' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Query latency, index size, document growth, shard balance' },
+			{ id: 'schema', label: 'db.users.find({ tags: "pro" })\n{ _id, name, tags: [...], plan }', role: 'store', annotation: true, beside: 'docs', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'router', label: 'find / update', kind: 'request' },
+			{ from: 'router', to: 'node', label: 'route by shard key', kind: 'request' },
+			{ from: 'node', to: 'docs', label: 'read / write the whole document', kind: 'write' },
+			{ from: 'docs', to: 'node', label: 'the document', kind: 'response' },
+			{ from: 'node', to: 'index', label: 'lookup by field', kind: 'read' },
+			{ from: 'index', to: 'node', label: 'matching keys', kind: 'response' },
+			{ from: 'node', to: 'replica', label: 'replicate the shard', kind: 'async' },
+			{ from: 'node', to: 'embed', label: 'resolve a relation', kind: 'read' },
+			{ from: 'docs', to: 'cap', label: 'document size', kind: 'async' },
+			{ from: 'node', to: 'metrics', label: 'query latency and growth', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'MongoDB, Google Firestore, CouchDB, and Amazon DocumentDB. It backs catalogs, profiles, and content whose shape changes, where the API object maps to one document.',
@@ -1017,6 +1337,13 @@ export const documentStore: Design = {
 		],
 		productionFailure:
 			"One document's array grows without limit, so every write rewrites a larger and larger document, and writes to that record slow to a crawl.",
+		why: [
+			'The document is the unit, and every other choice follows. Reading and writing the whole document is what avoids a join for nested data and lets the shape change without a migration, which is exactly the fit for an API object.',
+			'Embed or reference is the modelling decision SQL made for you. A child you always read with the parent is embedded, a large or independently changing relation is a reference and a second read, and MongoDB and Firestore both leave that call to the schema.',
+			'The shard key decides whether the store scales. A monotonically increasing key such as a timestamp puts every insert on the last shard, so a key with spread is the difference between a cluster and one hot node.',
+			'An unindexed query scans every document, which is why the index is a design choice and not a follow-up. The store only answers cheaply from an index you declared, and a field you query without one reads the whole collection.',
+			'A document that grows without bound makes every write more expensive, and a document has a size limit. Capping the arrays is why the embed is bounded, and why an unbounded feed becomes its own collection rather than one document.',
+		],
 	},
 };
 
@@ -1096,6 +1423,33 @@ export const graphDatabase: Design = {
 			text: 'The scaling problem is that a graph is hard to shard: a supernode, a node with millions of edges, and a traversal that crosses shards both hurt. You either replicate the whole graph on every node and scale reads, or partition by node and accept a network hop per cross-partition edge. Watch the supernode, which makes one hop huge, and an unbounded traversal that explodes.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Names a start node and a path shape' },
+			{ id: 'engine', label: 'Traversal engine', role: 'service', partition: 1, responsibilities: ['Plan the walk over edges', 'Read adjacency lists one hop at a time'] },
+			{ id: 'adj', label: 'Adjacency lists', role: 'store', partition: 2, note: 'Edges stored on the node, as pointers' },
+			{ id: 'props', label: 'Node and edge properties', role: 'store', partition: 2, note: 'The fields read as the walk goes' },
+			{ id: 'cache', label: 'Adjacency cache', role: 'cache', partition: 2, note: 'Hot edge lists kept in memory' },
+			{ id: 'replica', label: 'Read replicas', role: 'store', partition: 3, note: 'The graph copied to scale reads, since it does not split cleanly' },
+			{ id: 'partition', label: 'Cross-shard hop', role: 'service', partition: 3, note: 'A network hop per edge that leaves a partition' },
+			{ id: 'supernode', label: 'Supernode', role: 'service', partition: 3, note: 'A node with millions of edges; one hop fans out to all of them' },
+			{ id: 'depth', label: 'Depth bound', role: 'service', partition: 3, note: 'Cap the traversal so it cannot explode' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Traversal depth, fan-out, supernode size, hop latency' },
+			{ id: 'schema', label: '(a)-[:FOLLOWS]->(b)-[:FOLLOWS]->(c)\neach hop is a stored pointer, not a join', role: 'store', annotation: true, beside: 'adj', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'engine', label: 'MATCH pattern', kind: 'request' },
+			{ from: 'engine', to: 'adj', label: 'walk edges', kind: 'read' },
+			{ from: 'adj', to: 'engine', label: 'neighbours', kind: 'response' },
+			{ from: 'engine', to: 'props', label: 'read properties', kind: 'read' },
+			{ from: 'engine', to: 'cache', label: 'hot edge lists', kind: 'read' },
+			{ from: 'engine', to: 'replica', label: 'read from a copy', kind: 'read' },
+			{ from: 'engine', to: 'partition', label: 'cross-shard edge', kind: 'request' },
+			{ from: 'adj', to: 'supernode', label: 'one node, a huge edge list', kind: 'async' },
+			{ from: 'engine', to: 'depth', label: 'bound the walk', kind: 'request' },
+			{ from: 'engine', to: 'metrics', label: 'hops and fan-out', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Neo4j, Amazon Neptune, JanusGraph, and TigerGraph, plus Postgres with a recursive query for a small graph. It powers recommendations, fraud rings, and access graphs where the relationships are the question.',
@@ -1108,6 +1462,13 @@ export const graphDatabase: Design = {
 		],
 		productionFailure:
 			'A single supernode with millions of edges makes one traversal step fan out to millions of neighbours, and the query that was a millisecond times out.',
+		why: [
+			"The pointer is the design. A relationship is stored on the node, so a hop is a lookup in the node's own adjacency list, not a probe into a global index, and the cost of a traversal tracks the edges it touches instead of the size of the table.",
+			'That is why a few hops are cheap here and expensive in SQL. Each SQL hop is a join, and the join cost grows with the table, so a friends-of-friends or a fraud-ring query that is milliseconds in Neo4j times out against a relational plan.',
+			'The graph does not shard cleanly, and that shapes the whole system. Either the graph is replicated on every node and reads scale, at the cost of the write set, or it is partitioned by node and every edge that crosses a cut pays a network hop.',
+			'A supernode is the failure that finds you. A single account with millions of edges makes one hop fan out to millions of neighbours, so a cheap-looking traversal explodes on the node everyone follows.',
+			'Capping the traversal depth is the guardrail. On a connected graph a two-hop can already reach most of it, so a depth bound and a limit keep a query from walking the whole graph by accident.',
+		],
 	},
 };
 
@@ -1187,6 +1548,31 @@ export const searchIndex: Design = {
 			text: 'The hard parts are keeping the index in sync and making a query cheap. Indexing is near real time, not instant, so a fresh document becomes searchable a moment later, after a refresh and a merge. A query across many shards scatters and gathers, and deep pagination is expensive, so prefer a search-after cursor over a large offset. Feed the index from change data capture, not a dual write.',
 		},
 	],
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Sends query terms and filters' },
+			{ id: 'coordinator', label: 'Query coordinator', role: 'service', partition: 1, responsibilities: ['Scatter the query to every shard', 'Merge the shard tops into one ranked list'] },
+			{ id: 'analyzer', label: 'Analyzer', role: 'service', partition: 1, note: 'Lowercase and stem text before it is indexed' },
+			{ id: 'shard', label: 'Index shard', role: 'service', partition: 2, note: 'One partition of the index' },
+			{ id: 'inverted', label: 'Inverted index', role: 'store', partition: 2, note: 'Term to postings, with positions for phrases' },
+			{ id: 'fields', label: 'Stored fields', role: 'store', partition: 3, note: 'The document fields returned on the final page' },
+			{ id: 'refresh', label: 'Refresh and merge', role: 'service', partition: 3, note: 'Near real time: a fresh document appears a moment later' },
+			{ id: 'sync', label: 'Index feed', role: 'service', partition: 3, note: 'Change data capture, not a dual write', design: 'change-data-capture' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Query latency, heap, segment count, indexing lag' },
+			{ id: 'schema', label: 'term -> ordered postings list\nranked by a score such as BM25', role: 'store', annotation: true, beside: 'inverted', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'coordinator', label: 'query terms and filters', kind: 'request' },
+			{ from: 'coordinator', to: 'shard', label: 'query every shard', kind: 'request' },
+			{ from: 'shard', to: 'inverted', label: 'lookup terms', kind: 'read' },
+			{ from: 'inverted', to: 'shard', label: 'postings, ranked', kind: 'response' },
+			{ from: 'shard', to: 'fields', label: 'fetch stored fields', kind: 'read' },
+			{ from: 'analyzer', to: 'inverted', label: 'analyzed tokens', kind: 'write' },
+			{ from: 'sync', to: 'analyzer', label: 'new documents', kind: 'write' },
+			{ from: 'refresh', to: 'inverted', label: 'make searchable', kind: 'async' },
+			{ from: 'shard', to: 'metrics', label: 'latency and heap', kind: 'async' },
+		],
+	},
 	anchors: {
 		whereItRuns:
 			'Elasticsearch, OpenSearch, Apache Solr, and Meilisearch. It powers site search, faceted filters, log search, and the retrieval step of a search engine.',
@@ -1199,6 +1585,13 @@ export const searchIndex: Design = {
 		],
 		productionFailure:
 			'A deep page request asks each shard for a huge offset, every shard sorts its whole match set, and the query fails when the heap fills.',
+		why: [
+			'The inverted index is the design. One entry per term and an ordered postings list turn a keyword search into a set of lookups, which is why it is fast where a LIKE across a table is not.',
+			'Text is analyzed before it is indexed, lowercased and stemmed, so running matches runs and a phrase query needs the stored positions. Skipping the analyzer is the difference between a search and a string compare.',
+			'Ranking is what makes the result usable. A rare term weighs more than a common one under TF-IDF or BM25, so the best match sorts first instead of the most recent or the longest document.',
+			'Indexing is near real time, not instant, so a fresh document becomes searchable a moment later, after a refresh and a merge. The sync path is why a search index is fed from change data capture rather than a second write in the application.',
+			'A deep offset is the query that bites. Every shard sorts its whole match set to return page ten thousand, so a search-after cursor replaces the offset, and the heap that fills is the query failing under load.',
+		],
 	},
 };
 
