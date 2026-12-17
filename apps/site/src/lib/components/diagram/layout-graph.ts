@@ -70,9 +70,12 @@ export function buildElkGraph(input: LayoutInput) {
 			'elk.algorithm': 'layered',
 			'elk.direction': input.direction === 'TB' ? 'DOWN' : 'RIGHT',
 			'elk.edgeRouting': input.edgeRouting,
-			'elk.layered.spacing.nodeNodeBetweenLayers': '90',
-			'elk.spacing.nodeNode': '60',
-			'elk.layered.spacing.edgeNodeBetweenLayers': '32',
+			// Room for the text written on an edge, without stretching the map so
+			// far that the nodes shrink: the label may also wrap, so a moderate gap
+			// is enough.
+			'elk.layered.spacing.nodeNodeBetweenLayers': '112',
+			'elk.spacing.nodeNode': '68',
+			'elk.layered.spacing.edgeNodeBetweenLayers': '38',
 			'elk.padding': '[top=72,left=56,bottom=64,right=72]',
 			// Auto layout: a long chain has no two-dimensional freedom in a plain
 			// layered layout, so it comes out as one very wide row and fit-view
