@@ -11,9 +11,19 @@
     // does, or a gated page's prerendered HTML would be served straight from
     // assets and never checked. Only these paths invoke the Worker; every other
     // request is served by assets exactly as before. Gated paths all live under
-    // /runtime, so keep any new one there, or add its prefix here too.
-    "run_worker_first": ["/runtime/*", "/auth", "/auth/*"]
+    // /runtime, so keep any new one there, or add its prefix here too. The admin
+    // page and its API live under /admin.
+    "run_worker_first": ["/runtime/*", "/auth", "/auth/*", "/admin", "/admin/*"]
   },
+  "kv_namespaces": [
+    {
+      // Granted emails and the audit ring. Create it with
+      // `npx wrangler kv namespace create ACCESS` and paste the id it prints
+      // here. Local `wrangler dev` simulates KV and needs no real id.
+      "binding": "ACCESS",
+      "id": "145da487e7864d41a464c9e2025d9ce5"
+    }
+  ],
   "vars": {
     // "production" makes the session and state cookies Secure and __Host-
     // prefixed. Local `wrangler dev` overrides this to "development" through

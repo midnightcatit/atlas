@@ -1,0 +1,208 @@
+import type { Env } from './env';
+
+/**
+ * Who may reach the private pages, and who may manage that list.
+ *
+ * The baseline lives here in code, not in KV, so the site is never locked out
+ * by an empty namespace:
+ *
+ * - ADMIN_EMAILS are the admins. An admin may open /admin and add or remove
+ *   granted emails. This is the only list that grants admin.
+ * - ALLOWED_DOMAINS grant access (not admin) to any address at the domain, any
+ *   local part.
+ * - env.ALLOWED_EMAILS is an optional comma list of extra addresses, merged
+ *   into the admin list, so an admin can be added without a code change.
+ *
+ * Everything is compared case-insensitively. A KV grant (see the helpers below)
+ * adds access to one address, never admin.
+ */
+export const ADMIN_EMAILS = ['samuelagyen@gmail.com'] as const;
+export const ALLOWED_DOMAINS = ['midnightcatit.com'] as const;
+
+/** Trim and lowercase an address, the one normal form used everywhere. */
+export function normalizeEmail(value: string | null | undefined): string {
+	return (value ?? '').trim().toLowerCase();
+}
+
+/** Split a comma list into normalized, de-duplicated addresses, dropping blanks. */
+export function parseEmailList(value: string | null | undefined): string[] {
+	if (!value) return [];
+	const out: string[] = [];
+	for (const part of value.split(',')) {
+		const email = normalizeEmail(part);
+		if (email && !out.includes(email)) out.push(email);
+	}
+	return out;
+}
+
+/** The baseline admin addresses: the constant plus the optional env list. */
+export function baselineAdminEmails(env: Pick<Env, 'ALLOWED_EMAILS'>): string[] {
+	const out = ADMIN_EMAILS.map(normalizeEmail);
+	for (const email of parseEmailList(env.ALLOWED_EMAILS)) {
+		if (!out.includes(email)) out.push(email);
+	}
+	return out;
+}
+
+/** The allowed domains, normalized. */
+export function allowedDomains(): string[] {
+	return ALLOWED_DOMAINS.map(normalizeEmail);
+}
+
+/** Whether an address is an admin: an exact match in the baseline admin list. */
+export function isAdminEmail(
+	email: string | null | undefined,
+	env: Pick<Env, 'ALLOWED_EMAILS'>,
+): boolean {
+	const value = normalizeEmail(email);
+	return value !== '' && baselineAdminEmails(env).includes(value);
+}
+
+function emailDomain(email: string): string {
+	const at = email.lastIndexOf('@');
+	return at === -1 ? '' : email.slice(at + 1);
+}
+
+/**
+ * Whether an address is allowed by the baseline alone: an admin, or any address
+ * at an allowed domain. The KV grant list is checked separately, in hasAccess.
+ */
+export function isBaselineAllowed(
+	email: string | null | undefined,
+	env: Pick<Env, 'ALLOWED_EMAILS'>,
+): boolean {
+	const value = normalizeEmail(email);
+	if (!value) return false;
+	if (isAdminEmail(value, env)) return true;
+	return allowedDomains().includes(emailDomain(value));
+}
+
+/** One granted email, as stored in KV. */
+export interface Grant {
+	grantedAt: string;
+	/** The admin who added it. */
+	by: string;
+	note?: string;
+}
+
+/** One entry in the audit ring: who changed the list, and when. */
+export interface AuditEntry {
+	at: string;
+	by: string;
+	action: 'grant' | 'revoke';
+	email: string;
+	note?: string;
+}
+
+const GRANT_PREFIX = 'grant:';
+const SIGNIN_PREFIX = 'signin:';
+const AUDIT_KEY = 'audit';
+/** How many recent sign-ins to keep per address. */
+const SIGNIN_RING_MAX = 5;
+/** How many audit entries to keep. */
+const AUDIT_MAX = 100;
+
+export function grantKey(email: string): string {
+	return `${GRANT_PREFIX}${normalizeEmail(email)}`;
+}
+
+/** Every granted email in KV, sorted by address. */
+export async function listGrants(kv: KVNamespace): Promise<{ email: string; grant: Grant }[]> {
+	const out: { email: string; grant: Grant }[] = [];
+	let cursor: string | undefined;
+	for (;;) {
+		const page = await kv.list({ prefix: GRANT_PREFIX, cursor });
+		for (const key of page.keys) {
+			const grant = await kv.get<Grant>(key.name, 'json');
+			if (grant) out.push({ email: key.name.slice(GRANT_PREFIX.length), grant });
+		}
+		if (page.list_complete) break;
+		cursor = page.cursor;
+	}
+	out.sort((a, b) => a.email.localeCompare(b.email));
+	return out;
+}
+
+/**
+ * Whether an address may see the private pages: the baseline, or a KV grant.
+ * This is the boundary the gate and the admin API both call, so a removed grant
+ * takes effect on the next request.
+ */
+export async function hasAccess(env: Env, email: string | null | undefined): Promise<boolean> {
+	const value = normalizeEmail(email);
+	if (!value) return false;
+	if (isBaselineAllowed(value, env)) return true;
+	const grant = await env.ACCESS.get<Grant>(grantKey(value), 'json');
+	return grant !== null;
+}
+
+/** Add a granted email and record who did it. */
+export async function grantAccess(
+	env: Env,
+	email: string,
+	by: string,
+	note?: string,
+): Promise<Grant> {
+	const value = normalizeEmail(email);
+	const actor = normalizeEmail(by);
+	const trimmed = note?.trim();
+	const grant: Grant = { grantedAt: new Date().toISOString(), by: actor };
+	if (trimmed) grant.note = trimmed;
+	await env.ACCESS.put(grantKey(value), JSON.stringify(grant));
+	await appendAudit(env, {
+		at: grant.grantedAt,
+		by: actor,
+		action: 'grant',
+		email: value,
+		...(trimmed ? { note: trimmed } : {}),
+	});
+	return grant;
+}
+
+/**
+ * Remove a granted email. A baseline address (admin or allowed domain) cannot be
+ * removed here, because it lives in code; returns false in that case and when
+ * there is no grant to remove.
+ */
+export async function revokeAccess(env: Env, email: string, by: string): Promise<boolean> {
+	const value = normalizeEmail(email);
+	if (isBaselineAllowed(value, env)) return false;
+	const existing = await env.ACCESS.get(grantKey(value));
+	if (existing === null) return false;
+	await env.ACCESS.delete(grantKey(value));
+	await appendAudit(env, {
+		at: new Date().toISOString(),
+		by: normalizeEmail(by),
+		action: 'revoke',
+		email: value,
+	});
+	return true;
+}
+
+/** The audit ring, newest first. */
+export async function listAudit(env: Env): Promise<AuditEntry[]> {
+	const entries = await env.ACCESS.get<AuditEntry[]>(AUDIT_KEY, 'json');
+	return Array.isArray(entries) ? entries : [];
+}
+
+async function appendAudit(env: Env, entry: AuditEntry): Promise<void> {
+	const entries = await listAudit(env);
+	entries.unshift(entry);
+	await env.ACCESS.put(AUDIT_KEY, JSON.stringify(entries.slice(0, AUDIT_MAX)));
+}
+
+/** Record one sign-in for an address, as a small ring, newest first. */
+export async function recordSignIn(env: Env, email: string): Promise<void> {
+	const value = normalizeEmail(email);
+	if (!value) return;
+	const key = `${SIGNIN_PREFIX}${value}`;
+	const ring = (await env.ACCESS.get<string[]>(key, 'json')) ?? [];
+	ring.unshift(new Date().toISOString());
+	await env.ACCESS.put(key, JSON.stringify(ring.slice(0, SIGNIN_RING_MAX)));
+}
+
+/** The recent sign-ins for an address, newest first. */
+export async function recentSignIns(env: Env, email: string): Promise<string[]> {
+	const ring = await env.ACCESS.get<string[]>(`${SIGNIN_PREFIX}${normalizeEmail(email)}`, 'json');
+	return Array.isArray(ring) ? ring : [];
+}
