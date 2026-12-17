@@ -753,4 +753,58 @@ export const tracks: Track[] = [
 			},
 		],
 	},
+	{
+		id: 'track-8',
+		slug: 'runtime',
+		index: 8,
+		title: 'Runtimes and accelerators',
+		level: 'systems',
+		lede: 'The machinery between a model and the silicon. A program becomes a graph, a compiler rewrites that graph for a target, one interface carries the result to whatever accelerator is plugged in, and buffers move the data across the boundary. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware, and for the interview where that gap is the whole question.',
+		modules: [
+			{
+				id: '57',
+				slug: 'compiler-and-runtime',
+				title: 'The compiler and the runtime: where the boundary sits',
+				summary:
+					'A program, a graph, a compiler that rewrites it, and a runtime that schedules it. What each side is, and where the line between them falls.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Every fast path is the compiler folding work away before it runs and the runtime deciding what to overlap, so knowing which side a change lives on decides whether the fix is in the code or in the schedule.',
+			},
+			{
+				id: '58',
+				slug: 'xla-and-hlo',
+				title: 'XLA and HLO: a program as a graph',
+				summary:
+					'How XLA reads a model graph, lowers it to HLO, and rewrites it. Fusion, buffer reuse, and why compiling for concrete shapes pays.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Fusion and memory reuse are the compiler doing the same thing a tight loop does: more work per pass over the data, so the trip to memory is paid once.',
+			},
+			{
+				id: '59',
+				slug: 'pjrt-the-plugin-interface',
+				title: 'PJRT, the plugin interface',
+				summary:
+					'The uniform device API: a framework calls one interface, each accelerator ships a plugin behind it, and PjRtClient owns the conversation with a device.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'One interface with many backends is the whole systems move: a stable call surface is how a gateway stays the same while the venue underneath it changes.',
+			},
+			{
+				id: '60',
+				slug: 'buffers-and-the-c-api',
+				title: 'Buffers and the C API',
+				summary:
+					'PjRtBuffer as a handle to device memory, the C ABI that lets a framework and a plugin in different languages meet, and the buffer rules: transfer, donation, and external references.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'A buffer is a latency budget: a copy is a stall, so the design that lets data cross a boundary without copying is the same one that keeps a hot path off the allocator.',
+			},
+		],
+	},
 ];

@@ -1499,6 +1499,33 @@ export const GLOSSARY: Record<string, string> = {
 		'The smallest unit of information, a single 0 or 1, held in hardware as a voltage above or below a threshold.',
 	byte:
 		'Eight bits, the unit a machine usually addresses and moves together.',
+	// runtime track (57 to 60)
+	compiler:
+		'A program that reads a program and writes a faster or smaller one for a target machine. It does its work before the program runs.',
+	tensor:
+		'A multi-dimensional array of numbers, the unit of data in machine learning math. A scalar, a vector, and a matrix are all tensors.',
+	executable:
+		'A program in a form a machine can run, after the compiler has translated it and the linker has finished.',
+	jit:
+		'Just-in-time compilation: compiling while the program is running, so the compiler sits inside the runtime instead of finishing at build time.',
+	'ahead-of-time':
+		'Compiling the whole program before it runs, so the runtime is left with little more than a launcher.',
+	accelerator:
+		'A device built to speed up one kind of work, such as a GPU or a TPU, separate from the main CPU and often with its own memory.',
+	buffer:
+		'A handle to a block of data on a device. It carries the shape, the data type, and where the data lives, but not the data itself.',
+	pjrt:
+		'The uniform device interface a framework calls to reach an accelerator, with a device-specific plugin behind it. It is defined in C so the two sides can be built separately.',
+	plugin:
+		'The device-specific half of an interface: it implements the interface on one side and drives one piece of hardware on the other.',
+	hlo:
+		'High-level operations, the intermediate form XLA lowers a model graph into and then optimizes, a small typed set of array operations.',
+	donation:
+		'Handing a buffer to an operation and giving up the right to use it, so the operation can write its result into the same memory instead of a new buffer.',
+	'external reference':
+		'Lending a device buffer to another component so it can be used without a copy, while a reference count keeps the memory alive.',
+	'reference count':
+		'A tally of how many holders share a piece of memory. The memory is freed when the count falls to zero, which is what makes sharing safe without copying.',
 };
 
 export function define(term: string): string | null {
