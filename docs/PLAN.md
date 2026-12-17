@@ -384,7 +384,7 @@ Done when: a reader can browse the catalogue without the page becoming a wall, o
 - Designs carry no self-checks yet, so the review queue still holds 171 items. It already picks up design
   checks with no code change if they are added.
 
-### 7.17 The runtime section: the machine learning runtime stack (IN PROGRESS, batch 1 of 4 done)
+### 7.17 The runtime section: the machine learning runtime stack (IN PROGRESS, batches 1 and 2 done)
 
 A new section that teaches the machine learning runtime stack from the ground up, for two readers:
 the one relearning it as a beginner (can call the framework, cannot yet say what sits between the
@@ -423,17 +423,32 @@ references. 5 Scale and hardware: execution, sharding, collectives, TPU against 
 and around: TFRT, counters, instrumentation. 7 Performance: load tracking, tuning. Each rung is a
 page, and the spine maps a work claim to the concept a reader needs to defend it.
 
-**Batch plan.** Four batches, each a PR on the CI gate with CodeRabbit resolved.
+**Batch plan.** Batches, each a PR on the CI gate with CodeRabbit resolved.
 - **Batch 1 (done):** the first rungs as four modules in the new `runtime` track: 57
   `compiler-and-runtime`, 58 `xla-and-hlo`, 59 `pjrt-the-plugin-interface`, 60
   `buffers-and-the-c-api`. The buffers module folds in the spec's `memory-and-transfer` page, so
   device memory, memory spaces, transfer, donation, and external references land here with the C
   API and the buffer, which is the rung the resume leans on.
-- **Batch 2:** execution and shapes, sharding and collectives, backends: TPU and GPU.
-- **Batch 3:** the runtime underneath (TFRT), counters and instrumentation, shedding and tuning.
-- **Batch 4:** the `/runtime` overview and the `defend-your-work` page, plus a pass that links the
-  section into the spine wherever a foundation already exists (compilation, memory hierarchy, ILP)
-  instead of repeating it.
+- **Batch 2 (done):** nine modules, ids 61 to 69, each with a figure and the module shape. The
+  seven spec rungs: 61 `execution-and-shapes`, 62 `sharding-and-collectives`, 63
+  `backends-tpu-and-gpu`, 64 `tfrt-underneath`, 65 `instrumentation-and-counters`, 66
+  `shedding-and-tuning`, and 67 `defend-your-work` (the interview page). Plus two pages on the
+  internal stack the work sat on, taught from public sources only: 68
+  `the-stack-build-and-version-control` and 69 `the-stack-clusters-monitoring-and-storage`.
+- **Remaining:** the `/runtime` overview page, and a pass that links the section into the spine
+  wherever a foundation already exists (compilation, memory hierarchy, ILP) instead of repeating
+  it.
+
+**The internal-stack pages and their public sources.** Batch 2 adds two modules on the stack the
+runtime sat on top of, all publicly documented and cited: the monorepo and the build system (the
+CACM account of the single repository, and Bazel as the public form of Blaze), version control at
+scale (Piper, and Copybara for the one-way mirror that is the teaching point that a public tree
+trails an internal source of truth), the cluster layer (the Borg EuroSys paper), monitoring and
+time series (Borgmon from the SRE book, and the Monarch VLDB paper), and the storage and serving
+floor (Colossus as the GFS successor, the Spanner OSDI paper, and the Dremel VLDB paper). Nothing
+internal is named; the pages teach the concepts and cite the public papers. `sharding-and-collectives`
+is taught from the public XLA and JAX material only, and never implies the author shipped it,
+per the session-notes gap.
 
 **Rules that hold across every page.** Public sources only, cited: the OpenXLA documentation and
 the OpenXLA repository for XLA, StableHLO, PJRT, and the C API; the TFRT repository and the
