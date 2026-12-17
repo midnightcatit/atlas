@@ -25,7 +25,7 @@ To add a topic, add it to the spine, then write its content. Do not invent struc
 
 ## Content conventions
 
-Module deep dives live as markdown in `apps/site/src/content/<id>.md`, named by the module id. Journeys live in `apps/site/src/content/journeys/<slug>.md`, and their drill-downs in `apps/site/src/content/journeys/<journey>/<concept>.md`. Each opens with front-matter carrying its provenance:
+Module deep dives live as markdown in `apps/site/src/content/<id>.md`, named by the module id. Journeys live in `apps/site/src/content/journeys/<slug>.md`, and their drill-downs in `apps/site/src/content/journeys/<journey>/<concept>.md`. The two gated modules are the exception: their markdown lives in `apps/site/src/private/<id>.md`, outside the glob the client build imports, so their text is not shipped in any build output or client chunk. The Worker bundles that markdown and serves it from `/api/gated/<track>/<slug>`. Each opens with front-matter carrying its provenance:
 
 ```yaml
 ---

@@ -3,6 +3,11 @@
   "name": "atlas",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-16",
+  // The two gated deep dives are bundled into the Worker as text. They live under
+  // src/private/, outside the glob the site build imports, so their text is never
+  // in the built HTML or a client chunk; this rule is what lets the Worker import
+  // them at build time and serve them from /api/gated.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "assets": {
     "directory": "./build",
     "binding": "ASSETS",
@@ -12,8 +17,17 @@
     // assets and never checked. Only these paths invoke the Worker; every other
     // request is served by assets exactly as before. Gated paths all live under
     // /runtime, so keep any new one there, or add its prefix here too. The admin
-    // page and its API live under /admin.
-    "run_worker_first": ["/runtime/*", "/auth", "/auth/*", "/admin", "/admin/*"]
+    // page and its API live under /admin; the gated content API lives under
+    // /api/gated.
+    "run_worker_first": [
+      "/runtime/*",
+      "/auth",
+      "/auth/*",
+      "/admin",
+      "/admin/*",
+      "/api/gated",
+      "/api/gated/*"
+    ]
   },
   "kv_namespaces": [
     {

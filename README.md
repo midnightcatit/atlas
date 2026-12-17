@@ -90,10 +90,13 @@ to Workers Scripts edit for the account. Until it is set, the deploy step skips 
 ## Private pages and Google sign-in
 
 Two pages are for the author only: `/runtime/interview-drill` and
-`/runtime/defend-your-work`. They are still built like every other page, so their HTML sits in
-`build/`; the Worker is the gate, not the build. When a request for one of them arrives without a
-valid session, the Worker starts the Google sign-in instead of returning the page, so the page
-content never reaches an unauthenticated request.
+`/runtime/defend-your-work`. Their markdown lives in `apps/site/src/private/`, outside the glob the
+site build imports, so their text is not in the built HTML and not in any client chunk. The Worker
+bundles that markdown at deploy time and serves it from `GET /api/gated/<track>/<slug>` only to a
+session the allowlist permits, with no caching header. The routes are not prerendered: a direct
+request without a valid session starts the Google sign-in, a signed-in address that is not allowed
+gets the refusal, and an allowed reader's page fetches the content from the Worker and renders it, so
+the deep dive never reaches anyone else.
 
 Access is by invitation, not any Google account. The allowlist has three parts:
 
@@ -118,14 +121,17 @@ session cookie, so the account bar's Admin link appears only for an admin.
 The gate lives in `apps/site/worker/`:
 
 - The list of private paths is one constant, `GATED_PATHS` in `apps/site/src/lib/gated.ts`. Add a
-  path there to gate another page, and make sure it sits under a prefix the Worker runs first for in
-  `apps/site/wrangler.jsonc` (`assets.run_worker_first`, currently `/runtime/*`, `/auth/*` and
-  `/admin/*`).
+  path there to gate another page, move its markdown to `apps/site/src/private/<id>.md`, add one line
+  in `worker/gated-content.ts`, and make sure it sits under a prefix the Worker runs first for in
+  `apps/site/wrangler.jsonc` (`assets.run_worker_first`, currently `/runtime/*`, `/auth/*`, `/admin/*`
+  and `/api/gated/*`).
 - The allowlist and its matching are in `apps/site/worker/access.ts`, and the KV helpers for the
   granted list and the audit ring are in the same file.
 - `worker/index.ts` handles `/auth/login`, `/auth/callback`, `/auth/logout` and `/auth/me`, gates the
-  private paths, and routes `/admin` and `/admin/api/*`. `worker/admin.ts` holds the admin API and
-  the refusal pages. Everything else is served from the static build, unchanged.
+  private paths, serves the gated content from `/api/gated/<track>/<slug>`, and routes `/admin` and
+  `/admin/api/*`. `worker/admin.ts` holds the admin API and the refusal pages, and
+  `worker/gated-content.ts` bundles the gated markdown into the Worker. Everything else is served from
+  the static build, unchanged.
 - The session is a JWT in an httpOnly, Secure, SameSite=Lax cookie that lasts 14 days, the same
   shape strideguide uses. In production the cookie is `__Host-`-prefixed; in local dev it is not,
   because dev runs over http. `/auth/logout` clears it.
@@ -162,8 +168,9 @@ The gate lives in `apps/site/worker/`:
    cd apps/site && npx wrangler dev
    ```
 
-Until the three values are set, a request to a private page or to any `/auth` route fails; the public
-site is unaffected, because only `/runtime/*`, `/auth/*` and `/admin/*` reach the Worker.
+Until the three values are set, a request to a private page, to any `/auth` route, or to
+`/api/gated/*` fails; the public site is unaffected, because only `/runtime/*`, `/auth/*`, `/admin/*`
+and `/api/gated/*` reach the Worker.
 
 ## Status
 

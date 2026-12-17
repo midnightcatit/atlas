@@ -8,6 +8,13 @@ import { define } from './glossary';
  * static. Content is authored in this repo, so it is trusted and rendered without
  * sanitizing.
  *
+ * The two gated modules are the exception. Their markdown lives in src/private/,
+ * outside the glob below, so it never reaches this eager import and so never lands
+ * in the built HTML or any client chunk. The Worker holds that content instead and
+ * serves it from /api/gated/<track>/<slug> once a session is allowed; loadGatedDoc
+ * fetches it in the browser and runs it through the same pipeline as any other
+ * module.
+ *
  * Conventions built in for readability:
  * - `[[term]]` or `[[term|shown]]` becomes an inline popover with a plain-English
  *   definition from the glossary.
@@ -206,6 +213,26 @@ export function loadDoc(id: string): Doc | null {
 /** Whether a module has authored content. */
 export function hasContent(id: string): boolean {
 	return rawFor(id) != null;
+}
+
+/**
+ * Fetch a gated module's markdown from the Worker and render it, for a reader
+ * the session allows. The content is not in the client bundle, so this is the
+ * only way the page gets it; a non-ok response (no session, or not allowed)
+ * yields null and the page shows the sign-in screen instead (see the Gate).
+ */
+export async function loadGatedDoc(
+	trackSlug: string,
+	moduleSlug: string,
+): Promise<Doc | null> {
+	const res = await fetch(`/api/gated/${trackSlug}/${moduleSlug}`, {
+		headers: { accept: 'text/markdown' },
+	});
+	if (!res.ok) return null;
+	const raw = await res.text();
+	const { meta, body } = parseFrontmatter(raw);
+	const { html, segments, headings } = renderMarkdown(body);
+	return { meta, html, segments, headings };
 }
 
 /** Parse and render a journey's content, or null when it has none yet. */
