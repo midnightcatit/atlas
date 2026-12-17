@@ -1646,6 +1646,36 @@ export const objectStore: Design = {
 			{ from: 'meta', to: 'gateway', label: 'location', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'PUT / GET / DELETE a whole object over HTTP' },
+			{ id: 'front', label: 'Front end', role: 'service', partition: 1, note: 'Authenticates the caller and routes to a bucket' },
+			{ id: 'meta', label: 'Metadata', role: 'store', partition: 2, note: 'key to location, version id, and checksum' },
+			{ id: 'data', label: 'Object data', role: 'store', partition: 2, note: 'Immutable chunks of bytes on disk' },
+			{ id: 'parts', label: 'Multipart upload', role: 'service', partition: 2, note: 'Upload and reassemble a large object in parts' },
+			{ id: 'version', label: 'Versioning', role: 'store', partition: 3, note: 'A version id names each write; delete removes one version' },
+			{ id: 'durable', label: 'Cross-zone copies', role: 'service', partition: 3, note: 'Each object copied across machines and zones' },
+			{ id: 'listing', label: 'Prefix listing', role: 'service', partition: 3, note: 'List by prefix; can lag behind a write, so never drive correctness from it' },
+			{ id: 'cdn', label: 'Edge reads', role: 'service', partition: 4, note: 'Serve large reads from the edge to cut egress', design: 'cdn' },
+			{ id: 'lifecycle', label: 'Lifecycle rules', role: 'service', partition: 4, note: 'Expire or tier old objects, or a bucket grows forever' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Requests, stored bytes, egress, listing lag' },
+			{ id: 'schema', label: 'PUT /bucket/key\nkey -> bytes + metadata, written once\nversion id names each write', role: 'store', annotation: true, beside: 'meta', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'front', label: 'HTTP PUT', kind: 'request' },
+			{ from: 'front', to: 'meta', label: 'write key and version', kind: 'write' },
+			{ from: 'front', to: 'data', label: 'store the bytes', kind: 'write' },
+			{ from: 'front', to: 'parts', label: 'large upload', kind: 'request' },
+			{ from: 'parts', to: 'data', label: 'assemble the chunks', kind: 'write' },
+			{ from: 'front', to: 'version', label: 'name the write', kind: 'write' },
+			{ from: 'front', to: 'durable', label: 'copy across zones', kind: 'async' },
+			{ from: 'meta', to: 'front', label: 'location', kind: 'response' },
+			{ from: 'data', to: 'cdn', label: 'fill a cached copy', kind: 'read' },
+			{ from: 'front', to: 'listing', label: 'list by prefix', kind: 'read' },
+			{ from: 'front', to: 'lifecycle', label: 'apply the rule', kind: 'async' },
+			{ from: 'front', to: 'metrics', label: 'bytes and egress', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -1675,6 +1705,13 @@ export const objectStore: Design = {
 		],
 		productionFailure:
 			'Requests read an object straight from the bucket, egress costs climb with traffic, and the bill grows faster than the user base.',
+		why: [
+			'Immutability is the whole design. An object is never edited in place, so a change is a new key and a version id names each write, which is what lets the store copy a finished object across machines and zones without a lock or a conflict.',
+			'The flat key space and the HTTP interface are why any language can use it. There is no directory and no query to hold state, so the same bucket scales to almost unlimited size and stays the cheapest place for large files.',
+			'Durability comes from copying, not from one careful disk. Each object is replicated across machines and zones, so a node or a zone loss costs nothing, which is why S3 and R2 can promise eleven nines.',
+			'Egress, not storage, is the cost that surprises. A read served straight from the bucket bills by the byte moved, so serving images and video through a CDN is the design decision that keeps the bill flat as traffic grows.',
+			'The listing operation is where the abstraction leaks. A list can lag behind a write, so anything that drives correctness from a list or a prefix scan is building on sand, and a bucket with no lifecycle rule grows forever until you set one.',
+		],
 	},
 };
 
@@ -1722,6 +1759,33 @@ export const cdn: Design = {
 			{ from: 'edge', to: 'user', label: 'cached copy', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User', role: 'client', partition: 0, note: 'GET /asset' },
+			{ id: 'anycast', label: 'Nearest edge', role: 'service', partition: 1, note: 'DNS or anycast picks a point of presence, terminates TLS, and absorbs an attack' },
+			{ id: 'edge', label: 'Edge cache', role: 'cache', partition: 2, note: 'Keyed by the URL and the headers in the cache key' },
+			{ id: 'rule', label: 'Cache rule', role: 'service', partition: 2, note: 'A TTL, a cache key, and an exclusion for a private response' },
+			{ id: 'shield', label: 'Shield cache', role: 'service', partition: 3, note: 'A mid-tier cache that shields the origin from a miss storm' },
+			{ id: 'origin', label: 'Origin', role: 'service', partition: 3, note: 'The source of truth for the asset', design: 'object-store-component' },
+			{ id: 'storage', label: 'Origin files', role: 'store', partition: 3, note: 'A bucket or an app server' },
+			{ id: 'version', label: 'Versioned URL', role: 'store', partition: 4, note: 'app.abc123.js is a new key, so no purge is needed' },
+			{ id: 'purge', label: 'Purge', role: 'service', partition: 4, note: 'Remove a shared URL before its TTL; slow and global' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Hit ratio, origin offload, purge latency, egress' },
+			{ id: 'schema', label: 'GET /app.abc123.js\nCache-Control: public, max-age=31536000, immutable\ncache key = the URL plus the headers you include', role: 'store', annotation: true, beside: 'edge', partition: 2 },
+		],
+		edges: [
+			{ from: 'user', to: 'anycast', label: 'GET asset', kind: 'request' },
+			{ from: 'anycast', to: 'edge', label: 'route to the nearest edge', kind: 'request' },
+			{ from: 'edge', to: 'user', label: 'cache hit', kind: 'response' },
+			{ from: 'rule', to: 'edge', label: 'cache this or not', kind: 'async' },
+			{ from: 'edge', to: 'shield', label: 'miss', kind: 'request' },
+			{ from: 'shield', to: 'origin', label: 'fill the cache', kind: 'request' },
+			{ from: 'origin', to: 'storage', label: 'read the file', kind: 'read' },
+			{ from: 'edge', to: 'purge', label: 'on a shared URL change', kind: 'request' },
+			{ from: 'version', to: 'edge', label: 'a new URL is a new key', kind: 'async' },
+			{ from: 'edge', to: 'metrics', label: 'hit ratio and offload', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -1751,6 +1815,13 @@ export const cdn: Design = {
 		],
 		productionFailure:
 			'The cache key omits a header the response varies on, so a cached response for one user is served to everyone, leaking data across users.',
+		why: [
+			'The cache key is the design. Include every header the response varies on and a copy for one user never reaches another; include as few as you can or nothing is ever a hit, and the two pull in opposite directions, which is why the key is set with care and not left to a default.',
+			'A versioned URL beats a purge. Naming the asset app.abc123.js makes a deploy a new key, so the old copy simply ages out, which is why the big CDNs recommend versioned assets over the slow, global purge that a shared URL needs.',
+			'A long TTL is safe once the key is right. An immutable versioned asset can be cached for a year, which is why the hit ratio stays high and the origin sees a fraction of the real read volume.',
+			'The mid-tier shield exists because a miss storm is the real risk. When a popular key expires on thousands of edges at once, every edge hits the origin together, so Cloudflare, CloudFront, and Fastly keep a second cache tier in front of it.',
+			'The edge is also a place to terminate TLS, cache an API response, and absorb a volumetric attack before it reaches the origin, which is why so much of the security layer now lives at the same point of presence as the cache.',
+		],
 	},
 };
 
@@ -1798,6 +1869,35 @@ export const loadBalancer: Design = {
 			{ from: 'lb', to: 'client', label: 'response', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Opens a connection to one address' },
+			{ id: 'vip', label: 'Fronting address', role: 'service', partition: 1, note: 'DNS or anycast fails over to a second balancer' },
+			{ id: 'lb', label: 'Load balancer', role: 'service', partition: 1, note: 'Terminates the connection and picks a backend' },
+			{ id: 'policy', label: 'Policy', role: 'service', partition: 2, note: 'Round robin, least connections, or a hash of the client for a sticky session' },
+			{ id: 'l7', label: 'Layer 7 routing', role: 'service', partition: 2, note: 'Read the request and route by path or host' },
+			{ id: 'health', label: 'Health checks', role: 'service', partition: 2, note: 'Probe the real dependency, not just the port' },
+			{ id: 'pool', label: 'Backend pool', role: 'store', partition: 2, note: 'The set of healthy backends' },
+			{ id: 'server', label: 'Backend server', role: 'service', partition: 3, note: 'One of many in the pool' },
+			{ id: 'drain', label: 'Drain', role: 'service', partition: 3, note: 'Remove a node only after in-flight requests finish' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Active connections, error rate, per-backend latency, health' },
+			{ id: 'schema', label: 'backend -> { address, weight, health }\npolicy: round_robin | least_conn | hash(client)', role: 'store', annotation: true, beside: 'pool', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'vip', label: 'TCP / HTTPS', kind: 'request' },
+			{ from: 'vip', to: 'lb', label: 'forward', kind: 'request' },
+			{ from: 'lb', to: 'policy', label: 'choose a backend', kind: 'request' },
+			{ from: 'lb', to: 'l7', label: 'read the request', kind: 'request' },
+			{ from: 'policy', to: 'server', label: 'forward by address', kind: 'request' },
+			{ from: 'l7', to: 'server', label: 'route by path or host', kind: 'request' },
+			{ from: 'server', to: 'lb', label: 'response', kind: 'response' },
+			{ from: 'lb', to: 'client', label: 'response', kind: 'response' },
+			{ from: 'lb', to: 'health', label: 'probe the real path', kind: 'read' },
+			{ from: 'health', to: 'pool', label: 'mark up or down', kind: 'write' },
+			{ from: 'lb', to: 'drain', label: 'drain before removal', kind: 'async' },
+			{ from: 'lb', to: 'metrics', label: 'connections and errors', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -1827,6 +1927,13 @@ export const loadBalancer: Design = {
 		],
 		productionFailure:
 			'A health check only tests that the port is open, so the balancer keeps routing to a server whose database connection is dead, and every request it gets fails.',
+		why: [
+			'The pool and the health check are the design. Once a new connection is spread across many servers, the health check is what keeps the spread honest, so a real probe reads the dependency the server needs and not just whether its port is open.',
+			'Layer 4 and layer 7 are two different tools. A layer 4 balancer forwards packets by address and port and is fast and blind; a layer 7 balancer reads the request and can route by path or host, which is why NGINX, HAProxy, and Envoy each offer both modes.',
+			'The policy is a product choice, not a detail. Round robin spreads evenly, least connections follows the load, and a hash of the client keeps a session on one server, which is why sticky sessions exist and why they cost you a clean failover.',
+			'The balancer is itself a single point of failure. AWS, Cloudflare, and every serious deployment front the balancer with DNS failover or a second instance, because a pool behind one dead balancer is still down.',
+			'Draining is what turns a deploy into no downtime. Removing a node while it still holds in-flight requests drops them, so a real design stops sending first, waits for the requests to finish, and only then removes the node.',
+		],
 	},
 };
 
@@ -1874,6 +1981,34 @@ export const apiGateway: Design = {
 			{ from: 'gateway', to: 'client', label: 'response', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Calls one public URL' },
+			{ id: 'gateway', label: 'API gateway', role: 'service', partition: 1, note: 'Terminates TLS, matches a route, forwards' },
+			{ id: 'route', label: 'Route table', role: 'store', partition: 2, note: 'Path or host to a backend service' },
+			{ id: 'auth', label: 'Authentication', role: 'service', partition: 2, note: 'Verify the token the identity provider issued', design: 'identity-and-access-management' },
+			{ id: 'limit', label: 'Rate limit and quota', role: 'service', partition: 2, note: 'Check the allowance before any work is done', design: 'rate-limiter-component' },
+			{ id: 'policy', label: 'Cross-cutting policy', role: 'service', partition: 3, note: 'Timeout, trace id, deadline, and a retry only on a safe call' },
+			{ id: 'compose', label: 'Response composition', role: 'service', partition: 3, note: 'Fan out to several services so a mobile client makes one call' },
+			{ id: 'upstream', label: 'Backend service', role: 'service', partition: 3, note: 'Handles the routed request' },
+			{ id: 'canary', label: 'Canary', role: 'service', partition: 4, note: 'Send a small slice of traffic to a new version' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Latency per route, error rate, quota, upstream health' },
+			{ id: 'schema', label: 'POST /v1/orders -> orders-service\nGET /v1/users/{id} -> users-service\nAuthorization: Bearer <token>, plus a trace id', role: 'store', annotation: true, beside: 'route', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'gateway', label: 'HTTPS', kind: 'request' },
+			{ from: 'gateway', to: 'auth', label: 'verify the token', kind: 'request' },
+			{ from: 'gateway', to: 'route', label: 'match the public URL', kind: 'read' },
+			{ from: 'route', to: 'gateway', label: 'the upstream', kind: 'response' },
+			{ from: 'gateway', to: 'limit', label: 'check the quota', kind: 'request' },
+			{ from: 'gateway', to: 'policy', label: 'apply the deadline', kind: 'request' },
+			{ from: 'gateway', to: 'upstream', label: 'route with a trace id', kind: 'request' },
+			{ from: 'gateway', to: 'compose', label: 'fan out for one response', kind: 'request' },
+			{ from: 'upstream', to: 'gateway', label: 'response', kind: 'response' },
+			{ from: 'gateway', to: 'canary', label: 'send a slice to a new version', kind: 'request' },
+			{ from: 'gateway', to: 'metrics', label: 'latency per route', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -1903,6 +2038,13 @@ export const apiGateway: Design = {
 		],
 		productionFailure:
 			'The gateway retries a timed-out request that already changed state downstream, so the payment is charged twice.',
+		why: [
+			'Centralizing the cross-cutting work is the design. TLS, authentication, rate limiting, and validation are the same for every service, so doing them once at the door is why a service behind the gateway can assume the caller was already checked.',
+			'The gateway must stay stateless to scale. Every request crosses it, so it holds no session and scales by adding instances, which is why Kong, Envoy, and AWS API Gateway are all built as a horizontally scaled proxy.',
+			'The timeout budget needs an owner. Every call needs a deadline shorter than the client waits and a trace id that follows it, so a slow service has a story, and a timeout with no owner is the failure that hides behind a gateway.',
+			'A retry is only safe on an idempotent call. Retrying a payment that already went through charges it twice, so a real gateway retries a GET and never a POST that moves money.',
+			'The gateway is the natural place for a canary and a quota. Sending a slice of traffic to a new version, or blocking a caller over its allowance before any work starts, are both one rule at the door, which is why they live here and not in each service.',
+		],
 	},
 };
 
@@ -1958,6 +2100,34 @@ export const rateLimiterComponent: Design = {
 			{ from: 'limiter', to: 'gateway', label: 'allow or 429', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Sends a request with a key' },
+			{ id: 'gateway', label: 'Gateway', role: 'service', partition: 1, note: 'Asks the limiter before it does any work' },
+			{ id: 'limiter', label: 'Rate limiter', role: 'service', partition: 1, note: 'Checks one rule for one key, in one atomic step' },
+			{ id: 'counter', label: 'Shared counter', role: 'cache', partition: 2, note: 'One budget per key, shared across every server', design: 'redis' },
+			{ id: 'rule', label: 'Rule and window', role: 'store', partition: 2, note: 'The limit, like 100 per minute' },
+			{ id: 'bucket', label: 'Token bucket', role: 'service', partition: 2, note: 'Refills at a rate and allows a burst up to its size' },
+			{ id: 'atomic', label: 'Atomic check', role: 'service', partition: 3, note: 'Read, compare, and write in one increment or one small script' },
+			{ id: 'key', label: 'Key choice', role: 'service', partition: 3, note: 'Match the key to the abuse; a shared route is one hot key' },
+			{ id: 'fail', label: 'Fail mode', role: 'service', partition: 3, note: 'Fail open or closed by policy when the store is down' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Allowed, rejected, hot key, per-shard load' },
+			{ id: 'schema', label: 'INCR rl:{client}:{minute}\nEXPIRE rl:{client}:{minute} 60\nallow if count <= 100, else 429', role: 'store', annotation: true, beside: 'counter', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'gateway', label: 'request', kind: 'request' },
+			{ from: 'gateway', to: 'limiter', label: 'allow?', kind: 'request' },
+			{ from: 'limiter', to: 'rule', label: 'read the limit', kind: 'read' },
+			{ from: 'limiter', to: 'counter', label: 'atomic incr', kind: 'write' },
+			{ from: 'counter', to: 'limiter', label: 'tokens left', kind: 'response' },
+			{ from: 'limiter', to: 'bucket', label: 'refill by elapsed time', kind: 'write' },
+			{ from: 'limiter', to: 'atomic', label: 'one round trip', kind: 'request' },
+			{ from: 'key', to: 'limiter', label: 'the key to count', kind: 'request' },
+			{ from: 'limiter', to: 'fail', label: 'store down', kind: 'async' },
+			{ from: 'limiter', to: 'gateway', label: 'allow or 429', kind: 'response' },
+			{ from: 'limiter', to: 'metrics', label: 'allowed and rejected', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -1987,6 +2157,13 @@ export const rateLimiterComponent: Design = {
 		],
 		productionFailure:
 			'The limiter is three round trips to the shared store per request, the check itself becomes the slow path, and under load it saturates the store and slows every caller.',
+		why: [
+			'The counter has to be shared, because the requests land on many servers. A per-server count would let a client send the full budget to each instance, so the rule is only real when one store holds the count, which is why Redis sits under almost every limiter.',
+			'The check must be one atomic step. A read, a compare, and a write in three round trips races under load, so the whole check is one increment or one small script, and a limiter that fails this becomes the bottleneck it was meant to remove.',
+			'A token bucket beats a fixed window for real traffic. Refilling at a rate and allowing a burst up to the bucket size fits a client that is idle then active, where a fixed window lets a double burst slip across the boundary.',
+			'The key is a design choice, not a default. Counting by client or by route decides which abuse you stop, and a route everyone shares concentrates on one key and one shard, which is the hot key a limiter has to watch.',
+			'Failing open or closed is a policy you set in advance. A limiter whose store is down either blocks all traffic or lets it all through, and the right answer differs for a login endpoint and a public read, so it cannot be left to chance.',
+		],
 	},
 };
 
@@ -2041,6 +2218,33 @@ export const coordinationService: Design = {
 			{ from: 'state', to: 'watch', label: 'notify', kind: 'async' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Read, write, or watch a key; holds a session' },
+			{ id: 'member', label: 'Member node', role: 'service', partition: 1, note: 'An odd-numbered cluster; any member accepts a request' },
+			{ id: 'leader', label: 'Leader', role: 'service', partition: 1, note: 'The one node that proposes a write' },
+			{ id: 'log', label: 'Replicated log', role: 'store', partition: 2, note: 'Append-only, ordered, the basis of the agreement', design: 'distributed-log' },
+			{ id: 'quorum', label: 'Quorum', role: 'service', partition: 2, note: 'A majority acknowledges the append before it commits' },
+			{ id: 'state', label: 'Key tree', role: 'store', partition: 2, note: 'Membership, configuration, locks' },
+			{ id: 'watch', label: 'Watches', role: 'service', partition: 2, note: 'Notify a client when a key changes' },
+			{ id: 'session', label: 'Sessions', role: 'service', partition: 3, note: 'Ephemeral keys tied to a session; a lost session releases them' },
+			{ id: 'detector', label: 'Failure detector', role: 'service', partition: 3, note: 'A heartbeat too tight declares a healthy node dead and starts an election' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Commit latency, leader changes, quorum size, watch pressure' },
+			{ id: 'schema', label: 'create /leader "node-3" ephemeral\nget /config/db\nwatch /members', role: 'store', annotation: true, beside: 'state', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'member', label: 'write / read / watch', kind: 'request' },
+			{ from: 'member', to: 'leader', label: 'forward the write', kind: 'request' },
+			{ from: 'leader', to: 'log', label: 'propose and append', kind: 'write' },
+			{ from: 'log', to: 'quorum', label: 'replicate the entry', kind: 'async' },
+			{ from: 'quorum', to: 'leader', label: 'majority acknowledged', kind: 'response' },
+			{ from: 'leader', to: 'state', label: 'apply the committed entry', kind: 'write' },
+			{ from: 'state', to: 'watch', label: 'notify on change', kind: 'async' },
+			{ from: 'member', to: 'session', label: 'attach the session', kind: 'write' },
+			{ from: 'detector', to: 'leader', label: 'elect on a missed heartbeat', kind: 'async' },
+			{ from: 'leader', to: 'metrics', label: 'commit latency and elections', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2070,6 +2274,13 @@ export const coordinationService: Design = {
 		],
 		productionFailure:
 			'The cluster loses a majority of its nodes, it correctly refuses writes to avoid split brain, and every service that reads its configuration stalls at once.',
+		why: [
+			'Consensus is the design, and Raft is the usual shape: one leader, an append-only log, and a rule that a write commits only when a majority has it, which is what etcd, ZooKeeper, and Consul all implement underneath.',
+			'The odd cluster size is not a style choice. Three or five nodes keep a majority after one or two failures, which is the whole reason for the count, and an even number buys you nothing and can split.',
+			'Refusing writes on a lost quorum is correct and also an outage. To avoid split brain the cluster stops accepting writes, and since everything that reads its configuration depends on it, that refusal is why the coordination store is kept small and rarely on the hot path.',
+			'The failure detector is the sharp edge. A heartbeat that is too tight declares a healthy but slow node dead and forces an election, so the timeout is set generously, a lesson learned across every Raft deployment.',
+			'This store holds coordination data, never application rows. Membership, the leader, and configuration are small and read constantly, and putting real data here is the temptation that turns a healthy cluster into a bottleneck.',
+		],
 	},
 };
 
@@ -2117,6 +2328,34 @@ export const distributedLock: Design = {
 			{ from: 'resource', to: 'worker', label: 'check token', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'worker', label: 'Worker', role: 'client', partition: 0, note: 'Acquire the lock, act, release' },
+			{ id: 'lock', label: 'Lock service', role: 'service', partition: 1, note: 'Grants the lock as a lease with a token' },
+			{ id: 'consensus', label: 'Consistent store', role: 'service', partition: 2, note: 'The grant must sit on a consensus store; a plain cache cannot promise it', design: 'coordination-service' },
+			{ id: 'store', label: 'Lock record', role: 'store', partition: 2, note: 'Owner, lease expiry, and the fencing token' },
+			{ id: 'token', label: 'Fencing token', role: 'service', partition: 2, note: 'Each grant increments the token' },
+			{ id: 'lease', label: 'Lease', role: 'service', partition: 3, note: 'Renew while the work runs; expires if the holder dies' },
+			{ id: 'pause', label: 'Paused holder', role: 'service', partition: 3, note: 'A garbage-collection pause or a network stall; the holder wakes late' },
+			{ id: 'resource', label: 'Guarded resource', role: 'service', partition: 3, note: 'Refuses any write with a token below the highest it has seen' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Hold time, lease expiries, rejected stale writes, contention' },
+			{ id: 'schema', label: 'acquire("cron:nightly") -> token 41, lease 30s\nwrite(resource, token) accepted only if 41 >= seen', role: 'store', annotation: true, beside: 'store', partition: 2 },
+		],
+		edges: [
+			{ from: 'worker', to: 'lock', label: 'acquire key', kind: 'request' },
+			{ from: 'lock', to: 'consensus', label: 'grant through consensus', kind: 'request' },
+			{ from: 'consensus', to: 'store', label: 'compare-and-set with a lease', kind: 'write' },
+			{ from: 'store', to: 'lock', label: 'token or wait', kind: 'response' },
+			{ from: 'lock', to: 'token', label: 'increment on each grant', kind: 'write' },
+			{ from: 'worker', to: 'lease', label: 'renew while working', kind: 'write' },
+			{ from: 'lease', to: 'store', label: 'extend the expiry', kind: 'write' },
+			{ from: 'worker', to: 'resource', label: 'act while holding', kind: 'request' },
+			{ from: 'resource', to: 'worker', label: 'reject a stale token', kind: 'response' },
+			{ from: 'lock', to: 'pause', label: 'a holder pauses past its lease', kind: 'async' },
+			{ from: 'pause', to: 'resource', label: 'the stale holder acts late', kind: 'async' },
+			{ from: 'lock', to: 'metrics', label: 'holds and contention', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2146,6 +2385,13 @@ export const distributedLock: Design = {
 		],
 		productionFailure:
 			'A holder pauses past its lease, a second worker acquires the lock, the first wakes and writes anyway, and two writers corrupt the same record.',
+		why: [
+			'The lease is what makes the lock survive a dead holder. A lock with no expiry would be held forever by a worker that crashed, so the grant carries a time limit and the holder renews it while it works.',
+			'The pause is the failure the design defends against. A worker can freeze for a garbage-collection pause or a network stall, lose the lease, then wake and act late, which is why a lock alone is never enough.',
+			'The fencing token is the fix, and it is the reason the resource checks. Each grant increments the token and the resource refuses a write below the highest it has seen, so a late holder becomes a rejected write instead of a corrupt one.',
+			'The grant has to sit on a consistent store. A lock on a plain cache cannot promise that two workers never both believe they hold it, which is why etcd, ZooKeeper, and Chubby use consensus and Redlock carries caveats.',
+			'A lock without fencing is a hope, not a guarantee. Kleppmann made this point against Redlock, and it holds: unless the resource can tell a stale holder from the current one, the lock is a suggestion.',
+		],
 	},
 };
 
@@ -2201,6 +2447,34 @@ export const idService: Design = {
 			{ from: 'range', to: 'node', label: 'ids', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Asks for an id on the write path' },
+			{ id: 'node', label: 'ID node', role: 'service', partition: 1, note: 'One of many generators; no central round trip per id' },
+			{ id: 'clock', label: 'Clock', role: 'store', partition: 2, note: 'Refuses or waits when it steps backwards' },
+			{ id: 'nodeid', label: 'Node id', role: 'store', partition: 2, note: 'Keeps two machines from colliding' },
+			{ id: 'counter', label: 'Sequence counter', role: 'service', partition: 2, note: 'More than one id in the same millisecond; waits on overflow' },
+			{ id: 'layout', label: 'Packed id', role: 'store', partition: 2, note: 'Time, node id, and counter in 64 bits' },
+			{ id: 'range', label: 'Reserved range', role: 'store', partition: 3, note: 'A block of ids from a shared source; avoid one hot counter' },
+			{ id: 'sort', label: 'Time order', role: 'service', partition: 3, note: 'An ordered key keeps inserts at the end of the index' },
+			{ id: 'uuid', label: 'UUIDv7', role: 'service', partition: 3, note: 'A sortable random id; a v4 UUID scatters writes' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Id rate, clock skew, counter overflow, collisions' },
+			{ id: 'schema', label: 'next_id() -> 1541815603606036480\n41 bits time | 10 bits node | 12 bits counter', role: 'store', annotation: true, beside: 'layout', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'node', label: 'next id', kind: 'request' },
+			{ from: 'node', to: 'clock', label: 'read the time', kind: 'read' },
+			{ from: 'node', to: 'nodeid', label: 'read the node id', kind: 'read' },
+			{ from: 'node', to: 'counter', label: 'increment in the millisecond', kind: 'write' },
+			{ from: 'node', to: 'layout', label: 'pack the id', kind: 'write' },
+			{ from: 'layout', to: 'node', label: 'the id', kind: 'response' },
+			{ from: 'node', to: 'range', label: 'reserve a range', kind: 'request' },
+			{ from: 'range', to: 'node', label: 'a block of ids', kind: 'response' },
+			{ from: 'node', to: 'sort', label: 'a time-ordered key', kind: 'async' },
+			{ from: 'uuid', to: 'sort', label: 'sortable, unlike a v4 UUID', kind: 'async' },
+			{ from: 'node', to: 'metrics', label: 'rate and clock skew', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2230,6 +2504,13 @@ export const idService: Design = {
 		],
 		productionFailure:
 			'A node clock steps backwards after a time sync, the node issues ids it already issued, and two rows collide on the same primary key.',
+		why: [
+			'Time order is the design. A Snowflake id packs a timestamp first, so ids sort by time, which keeps inserts at the end of the index instead of scattering them across pages the way a random UUID does.',
+			'Packing the node id and a counter is what removes the central round trip. Each node mints ids on its own and two nodes cannot collide, which is why Twitter built Snowflake rather than put a counter behind one database.',
+			'The clock is the weak point, and the design knows it. A time sync that steps the clock back makes a node reissue ids it already used, so the generator refuses or waits until the time catches up, a check every Snowflake implementation carries.',
+			'The counter trades a small burst for uniqueness. Twelve bits allow a few thousand ids in one millisecond before the node waits for the next, which is why the node id and millisecond, not the counter, carry the guarantee.',
+			'The id is a database key, and its shape decides write cost. A sortable id keeps a B-tree healthy; a random one fragments it, which is why ULID and UUIDv7 exist as sortable alternatives to the classic random UUID.',
+		],
 	},
 };
 
@@ -2284,6 +2565,35 @@ export const scheduler: Design = {
 			{ from: 'control', to: 'lease', label: 'hold leadership', kind: 'write' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Applies the desired state as a declaration' },
+			{ id: 'control', label: 'Control plane', role: 'service', partition: 1, note: 'Reconciles the desired state against the observed, in a loop' },
+			{ id: 'lease', label: 'Leader lease', role: 'store', partition: 2, note: 'One active controller, so two do not fight', design: 'distributed-lock' },
+			{ id: 'state', label: 'Desired state', role: 'store', partition: 2, note: 'What should be running' },
+			{ id: 'observed', label: 'Observed state', role: 'store', partition: 2, note: 'What is actually running' },
+			{ id: 'place', label: 'Scheduler', role: 'service', partition: 2, note: 'Places a workload on a node and keeps the declared count' },
+			{ id: 'node', label: 'Worker node', role: 'service', partition: 3, note: 'Runs the workload and reports its health' },
+			{ id: 'probe', label: 'Probes', role: 'service', partition: 3, note: 'Liveness and readiness, kept separate and honest' },
+			{ id: 'cron', label: 'Cron', role: 'service', partition: 3, note: 'Run a job on a schedule' },
+			{ id: 'rollout', label: 'Rolling update', role: 'service', partition: 4, note: 'One instance at a time; pin the version for a one-field rollback' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Reconcile rate, restart loops, probe failures, node pressure' },
+			{ id: 'schema', label: 'replicas: 10\nimage: app:v2.4.1\nlivenessProbe: /healthz\nreadinessProbe: /ready', role: 'store', annotation: true, beside: 'state', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'control', label: 'apply manifest', kind: 'request' },
+			{ from: 'control', to: 'state', label: 'read / write desired', kind: 'write' },
+			{ from: 'node', to: 'control', label: 'report observed', kind: 'response' },
+			{ from: 'control', to: 'observed', label: 'read observed', kind: 'read' },
+			{ from: 'control', to: 'lease', label: 'hold leadership', kind: 'write' },
+			{ from: 'control', to: 'place', label: 'schedule a missing workload', kind: 'request' },
+			{ from: 'place', to: 'node', label: 'place and start', kind: 'request' },
+			{ from: 'node', to: 'probe', label: 'health check', kind: 'response' },
+			{ from: 'control', to: 'cron', label: 'fire a scheduled job', kind: 'async' },
+			{ from: 'control', to: 'rollout', label: 'roll out a new version', kind: 'request' },
+			{ from: 'control', to: 'metrics', label: 'reconcile and restarts', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2313,6 +2623,13 @@ export const scheduler: Design = {
 		],
 		productionFailure:
 			'A liveness probe times out under a brief load spike, the orchestrator kills and restarts every affected pod at once, and the restart storm is worse than the spike.',
+		why: [
+			'Reconciliation is the design. A level-based loop compares the declared state to reality and closes the gap, over and over, so a lost command self-heals instead of leaving the fleet in a state nobody intended, which is the shift Kubernetes and Borg made from a one-shot command.',
+			'One leader runs the loop, held by a lease. Two controllers both acting on the same declaration would fight and thrash the fleet, so the control plane elects one leader, the same lease the coordination store gives.',
+			'The probes are where it bites. A liveness check that is too strict restarts a healthy instance in a loop and a readiness check that is too loose sends traffic to a cold process, so Kubernetes makes you keep them separate and honest.',
+			'Backoff and jitter keep a restart from becoming a stampede. Restarting a crash loop across the fleet at once multiplies the load that caused the crash, so the loop waits longer after each failure and spreads the retries.',
+			'Pinning the version makes a rollback one field. Declaring the exact image means a bad rollout is undone by changing one value back, which is why the desired state names a version and not a floating tag.',
+		],
 	},
 };
 
@@ -2368,6 +2685,34 @@ export const workflowEngine: Design = {
 			{ from: 'activity', to: 'engine', label: 'result', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Start a workflow or send a signal' },
+			{ id: 'engine', label: 'Workflow worker', role: 'service', partition: 1, note: 'Replays the history, then runs the next step' },
+			{ id: 'history', label: 'History', role: 'store', partition: 2, note: 'Every decision and event; the source of truth' },
+			{ id: 'replay', label: 'Replay', role: 'service', partition: 2, note: 'Deterministic code runs again to the same point after a crash' },
+			{ id: 'activity', label: 'Activity', role: 'service', partition: 3, note: 'A side effect, run outside the replay, with retries' },
+			{ id: 'idem', label: 'Idempotent activity', role: 'service', partition: 3, note: 'Each activity is retried, so each must be safe to repeat' },
+			{ id: 'timer', label: 'Timer', role: 'service', partition: 3, note: 'A durable wait, not a sleep in memory' },
+			{ id: 'signal', label: 'Signal', role: 'service', partition: 3, note: 'An external event sent into a running workflow' },
+			{ id: 'child', label: 'Child workflow', role: 'service', partition: 4, note: 'A long loop runs here, with a fresh and bounded history' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Workflow count, history size, activity retries, task backlog' },
+			{ id: 'schema', label: 'event -> decision, replayed to resume\ncharge = activity(chargeCard, { id })\nawait sleep(3 * days)', role: 'store', annotation: true, beside: 'history', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'engine', label: 'start workflow', kind: 'request' },
+			{ from: 'engine', to: 'history', label: 'append the decision or event', kind: 'write' },
+			{ from: 'history', to: 'engine', label: 'replay on resume', kind: 'response' },
+			{ from: 'engine', to: 'replay', label: 'run to the same point', kind: 'request' },
+			{ from: 'engine', to: 'activity', label: 'run an activity', kind: 'request' },
+			{ from: 'activity', to: 'engine', label: 'result', kind: 'response' },
+			{ from: 'engine', to: 'idem', label: 'retry the activity', kind: 'async' },
+			{ from: 'engine', to: 'timer', label: 'wait durably', kind: 'async' },
+			{ from: 'signal', to: 'engine', label: 'signal the workflow', kind: 'request' },
+			{ from: 'engine', to: 'child', label: 'spawn a child workflow', kind: 'request' },
+			{ from: 'engine', to: 'metrics', label: 'history growth and retries', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2397,6 +2742,13 @@ export const workflowEngine: Design = {
 		],
 		productionFailure:
 			'The workflow code reads the wall clock directly, the replay after a crash takes a different branch, and the process runs a step it had already completed.',
+		why: [
+			'The history is the design. Recording every decision and event is what lets the engine replay the function to the exact point it reached, so the process is ordinary code and not a hand-written state machine, which is the shift Temporal and Cadence made.',
+			'Determinism is the price of replay. No random, no direct clock, and no direct network call in the workflow body, or the replay takes a different branch, so all of that lives in an activity.',
+			'Activities must be idempotent, because the engine retries them. A charge or an email that runs twice is a real cost, so an activity carries a key or a check that makes a repeat safe.',
+			'The history is retained, so a loop grows it without bound. A workflow that loops forever accumulates an unbounded log, which is why a long loop goes in a child workflow with a fresh and bounded history.',
+			'Timers and signals are events, not sleeps. Making a durable wait an event in the history lets a workflow wait a week or wait for a human and still resume correctly after a crash, which is what separates this from a process that sleeps.',
+		],
 	},
 };
 
@@ -2451,6 +2803,35 @@ export const serviceMesh: Design = {
 			{ from: 'control', to: 'sidecarB', label: 'push certs', kind: 'async' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'caller', label: 'Calling service', role: 'client', partition: 0, note: 'Makes a normal call to a name' },
+			{ id: 'sidecarA', label: 'Sidecar (caller)', role: 'service', partition: 1, note: 'Intercepts the call; applies mTLS, timeout, retry' },
+			{ id: 'sidecarB', label: 'Sidecar (callee)', role: 'service', partition: 1, note: 'Terminates mTLS and forwards' },
+			{ id: 'callee', label: 'Called service', role: 'service', partition: 2, note: 'Receives the call, unaware of the mesh' },
+			{ id: 'policy', label: 'Policy', role: 'service', partition: 2, note: 'Retry, timeout, circuit breaker, bulkhead' },
+			{ id: 'budget', label: 'Retry budget', role: 'service', partition: 3, note: 'Spend the retries at one layer, not two' },
+			{ id: 'identity', label: 'Certificates', role: 'store', partition: 2, note: 'Issued and rotated by the control plane' },
+			{ id: 'control', label: 'Control plane', role: 'service', partition: 2, note: 'Pushes policy and certificates to the proxies' },
+			{ id: 'canary', label: 'Canary split', role: 'service', partition: 4, note: 'Send a percentage of calls to a new version' },
+			{ id: 'telemetry', label: 'Telemetry', role: 'store', partition: 4, note: 'Latency and error spans from every call', design: 'observability-stack' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Hop latency, retry rate, cert rotation, control-plane health' },
+			{ id: 'schema', label: 'curl http://users-svc:8080/profile\n# intercepted: mTLS, timeout 300ms, retry 2x, traced', role: 'store', annotation: true, beside: 'sidecarA', partition: 1 },
+		],
+		edges: [
+			{ from: 'caller', to: 'sidecarA', label: 'call B', kind: 'request' },
+			{ from: 'sidecarA', to: 'sidecarB', label: 'mTLS, timeout, retry', kind: 'request' },
+			{ from: 'sidecarB', to: 'callee', label: 'forward', kind: 'request' },
+			{ from: 'control', to: 'sidecarA', label: 'push policy', kind: 'async' },
+			{ from: 'control', to: 'sidecarB', label: 'push certs', kind: 'async' },
+			{ from: 'identity', to: 'sidecarA', label: 'issue a cert', kind: 'response' },
+			{ from: 'policy', to: 'sidecarA', label: 'apply retry and timeout', kind: 'async' },
+			{ from: 'budget', to: 'policy', label: 'retries at one layer', kind: 'async' },
+			{ from: 'sidecarA', to: 'canary', label: 'split by percentage', kind: 'async' },
+			{ from: 'sidecarA', to: 'telemetry', label: 'report spans', kind: 'async' },
+			{ from: 'sidecarA', to: 'metrics', label: 'hop latency and retries', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2480,6 +2861,13 @@ export const serviceMesh: Design = {
 		],
 		productionFailure:
 			'A retry at the service and a retry in the mesh both fire on one slow dependency, the retries multiply, and the dependency is hit far harder than the original load.',
+		why: [
+			'The sidecar is the design. Making the proxy, not the app, handle the network is what lets one control plane apply mTLS, retries, timeouts, and telemetry across every service, so Istio and Linkerd can secure a fleet without a line of code in each service.',
+			'The cost is a hop on every call. Every request now passes through a proxy, which adds latency, so the mesh is kept off the one path that cannot afford it, and that trade is why the sidecar model is not free.',
+			'The retry budget has to live at one layer. A retry in the service and a retry in the mesh multiply into a storm, so the budget is spent in one place, and the same goes for the timeout and the circuit breaker.',
+			'The control plane is a dependency you plan for. Certificates and policy come from it, so a real design decides in advance what the proxies do when it is gone: keep the last policy and stay up, or stop, and that choice is the difference between a degraded fleet and a dark one.',
+			'A canary is nearly free here. Because the proxy sees every call, it can send a percentage to a new version by a rule, which is one of the reasons the mesh was built in the first place.',
+		],
 	},
 };
 
@@ -2534,6 +2922,34 @@ export const timeSeriesDatabase: Design = {
 			{ from: 'node', to: 'rollup', label: 'downsample', kind: 'async' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'writer', label: 'Writer', role: 'client', partition: 0, note: 'Agents push or a scraper pulls samples' },
+			{ id: 'node', label: 'Ingest node', role: 'service', partition: 1, note: 'Writes and queries by series' },
+			{ id: 'chunk', label: 'Time chunks', role: 'store', partition: 2, note: 'Samples for a series, delta-encoded into a compressed block' },
+			{ id: 'index', label: 'Series index', role: 'store', partition: 2, note: 'Labels to series to chunks' },
+			{ id: 'rollup', label: 'Rollups', role: 'store', partition: 2, note: 'Precomputed average and max over a long window' },
+			{ id: 'query', label: 'Query', role: 'service', partition: 3, note: 'A range scan over a window with an aggregation' },
+			{ id: 'cardinality', label: 'Cardinality bound', role: 'service', partition: 3, note: 'A request id as a label creates one series per value' },
+			{ id: 'retention', label: 'Retention', role: 'service', partition: 3, note: 'Raw points for days, rollups for months, drop the rest' },
+			{ id: 'store', label: 'Tiered storage', role: 'service', partition: 3, note: 'Older chunks to a shared object store', design: 'object-store-component' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Ingest rate, series count, chunk size, query latency' },
+			{ id: 'schema', label: 'write cpu{host="a"} 21.4 @1733212860\nquery avg_over_time(cpu{host="a"}[5m])\nseries = one metric with a fixed label set', role: 'store', annotation: true, beside: 'chunk', partition: 2 },
+		],
+		edges: [
+			{ from: 'writer', to: 'node', label: 'write sample', kind: 'write' },
+			{ from: 'node', to: 'chunk', label: 'append compressed', kind: 'write' },
+			{ from: 'node', to: 'index', label: 'index by label', kind: 'write' },
+			{ from: 'query', to: 'node', label: 'range query with an aggregation', kind: 'request' },
+			{ from: 'node', to: 'chunk', label: 'scan the window', kind: 'read' },
+			{ from: 'chunk', to: 'node', label: 'a block of samples', kind: 'response' },
+			{ from: 'node', to: 'rollup', label: 'downsample on a schedule', kind: 'async' },
+			{ from: 'node', to: 'retention', label: 'drop or tier old data', kind: 'async' },
+			{ from: 'cardinality', to: 'index', label: 'one series per label value', kind: 'async' },
+			{ from: 'node', to: 'store', label: 'tier chunks to object storage', kind: 'async' },
+			{ from: 'node', to: 'metrics', label: 'ingest and series count', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2563,6 +2979,13 @@ export const timeSeriesDatabase: Design = {
 		],
 		productionFailure:
 			'A label with unbounded values, like a request id, creates millions of series, the index explodes, and the metrics store runs out of memory and stops ingesting.',
+		why: [
+			'The compressed chunk is the design. Samples for one series are written together and delta-encoded, so a year of one series is tiny, and that compression is what makes a high append rate affordable for Prometheus, InfluxDB, and TimescaleDB.',
+			'The series index is where the cost hides. A series is one metric with a fixed label set, so the label set, not the sample count, decides how many series exist and how large the index grows.',
+			'The cardinality bound is the design constraint you cannot ignore. A label like a request id or a user id creates one series per value and blows up the index, which is the classic way a metrics store dies, so labels are chosen to be bounded.',
+			'Retention and rollups are the cost controls. Keeping raw points for days and rollups for months matches how a dashboard is read, so a month-long chart answers from a small precomputed table instead of every raw point.',
+			'Tiering old chunks to object storage keeps the hot store small. The recent window stays on fast local disk while the rest moves, which is why the big managed metrics services sit on object storage underneath.',
+		],
 	},
 };
 
@@ -2618,6 +3041,34 @@ export const olapWarehouse: Design = {
 			{ from: 'workers', to: 'engine', label: 'partial aggregate', kind: 'response' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'client', label: 'Client', role: 'client', partition: 0, note: 'Analytical SQL' },
+			{ id: 'planner', label: 'Query planner', role: 'service', partition: 1, note: 'Plans a distributed scan and prunes partitions' },
+			{ id: 'catalog', label: 'Catalog', role: 'store', partition: 2, note: 'The table, partition, and file metadata' },
+			{ id: 'columns', label: 'Columnar files', role: 'store', partition: 2, note: 'One column per file, sorted and compressed' },
+			{ id: 'partition', label: 'Partitioning', role: 'service', partition: 2, note: 'Partition by time and cluster by the filter columns' },
+			{ id: 'workers', label: 'Scan workers', role: 'service', partition: 3, note: 'Scan and aggregate in parallel' },
+			{ id: 'storage', label: 'Object storage', role: 'store', partition: 3, note: 'Immutable sorted files on a shared store', design: 'object-store-component' },
+			{ id: 'shuffle', label: 'Shuffle', role: 'service', partition: 3, note: 'A join on a high-cardinality key moves data between workers' },
+			{ id: 'rollup', label: 'Rollup table', role: 'service', partition: 4, note: 'A pre-aggregated table for a common query' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Scan bytes, shuffle size, query time, cluster load' },
+			{ id: 'schema', label: 'column -> values, stored together\nSELECT region, sum(total) FROM orders\nWHERE day >= ... GROUP BY region', role: 'store', annotation: true, beside: 'columns', partition: 2 },
+		],
+		edges: [
+			{ from: 'client', to: 'planner', label: 'SELECT ... GROUP BY', kind: 'request' },
+			{ from: 'planner', to: 'catalog', label: 'look up partitions', kind: 'read' },
+			{ from: 'planner', to: 'workers', label: 'fan out a scan', kind: 'request' },
+			{ from: 'workers', to: 'columns', label: 'scan a column', kind: 'read' },
+			{ from: 'columns', to: 'workers', label: 'values', kind: 'response' },
+			{ from: 'workers', to: 'storage', label: 'read a file range', kind: 'read' },
+			{ from: 'partition', to: 'planner', label: 'prune whole ranges', kind: 'async' },
+			{ from: 'workers', to: 'shuffle', label: 'exchange rows for a join', kind: 'async' },
+			{ from: 'shuffle', to: 'workers', label: 'shuffle in', kind: 'async' },
+			{ from: 'rollup', to: 'planner', label: 'answer from a pre-aggregate', kind: 'async' },
+			{ from: 'workers', to: 'metrics', label: 'scan and shuffle', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2647,6 +3098,13 @@ export const olapWarehouse: Design = {
 		],
 		productionFailure:
 			'A dashboard query joins on a high-cardinality column with no date filter, the shuffle is huge, and one query saturates the cluster for everyone.',
+		why: [
+			'The columnar layout is the design. A query reads only the columns it names, and a column of similar values compresses far better than a row, so the scan touches a fraction of the bytes, which is why Snowflake, BigQuery, and ClickHouse store data this way.',
+			'The physical layout decides the cost more than the SQL does. Sorted and partitioned files let the planner skip whole ranges, so partitioning by time and clustering by the filter columns is a design choice made when the table is laid out, not when the query is slow.',
+			'The shuffle is where a join lives or dies. A join on a high-cardinality column moves enormous data between workers, so the choice of join key matters as much as the query itself, and a bad one can saturate the cluster.',
+			'The object store underneath is why the warehouse scales cheaply. Storing immutable, sorted files on shared storage lets compute scale separately from data, which is the architecture the cloud warehouses all adopted.',
+			'An unbounded scan is the failure everyone meets. A query with no date or partition filter reads the whole table, so a guardrail on the scan, and a rollup table for the common question, is what keeps one query from ruining everyone else.',
+		],
 	},
 };
 
@@ -2709,6 +3167,34 @@ export const vectorDatabase: Design = {
 			{ from: 'node', to: 'replica', label: 'replicate', kind: 'async' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Query by a vector, or upsert an embedding' },
+			{ id: 'node', label: 'Query service', role: 'service', partition: 1, note: 'Searches the index for the nearest ids' },
+			{ id: 'index', label: 'Vector index', role: 'store', partition: 2, note: 'A graph (HNSW) or clusters (IVF), with a tunable recall' },
+			{ id: 'vectors', label: 'Vectors and payload', role: 'store', partition: 2, note: 'The embeddings and their metadata' },
+			{ id: 'filter', label: 'Filtered search', role: 'service', partition: 3, note: 'The index must handle the filter, or the result starves' },
+			{ id: 'recall', label: 'Recall', role: 'service', partition: 3, note: 'The fraction of true neighbours found; measure it' },
+			{ id: 'partition', label: 'Sharding', role: 'service', partition: 3, note: 'Split the index across nodes for size and throughput' },
+			{ id: 'replica', label: 'Replica', role: 'store', partition: 3, note: 'A copy for read throughput and failover' },
+			{ id: 'embed', label: 'Re-embedding', role: 'service', partition: 4, note: 'A new model means a re-embed and a full re-index' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Recall, latency, index size, build time' },
+			{ id: 'schema', label: 'search(vector, k=10, filter={ lang: "en" })\n-> [ { id: 42, score: 0.91 }, ... ]\nvector -> ids, nearest by distance', role: 'store', annotation: true, beside: 'index', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'node', label: 'query vector, k', kind: 'request' },
+			{ from: 'node', to: 'index', label: 'walk the graph or probe clusters', kind: 'read' },
+			{ from: 'index', to: 'node', label: 'candidate ids', kind: 'response' },
+			{ from: 'node', to: 'vectors', label: 'fetch the payload', kind: 'read' },
+			{ from: 'vectors', to: 'node', label: 'payload', kind: 'response' },
+			{ from: 'node', to: 'filter', label: 'apply the metadata filter', kind: 'request' },
+			{ from: 'node', to: 'replica', label: 'serve from a copy', kind: 'read' },
+			{ from: 'node', to: 'recall', label: 'report recall', kind: 'async' },
+			{ from: 'partition', to: 'index', label: 'one shard of the index', kind: 'async' },
+			{ from: 'embed', to: 'index', label: 'rebuild on a new model', kind: 'async' },
+			{ from: 'node', to: 'metrics', label: 'recall and latency', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2738,6 +3224,13 @@ export const vectorDatabase: Design = {
 		],
 		productionFailure:
 			'A metadata filter is applied after the vector search, every one of the nearest neighbours is filtered out, and the query returns almost nothing for a filter that has plenty of matches.',
+		why: [
+			'The approximate index is the design. An exact search compares the query to every vector and does not scale, so the store walks a graph (HNSW) or probes clusters (IVF) and accepts a small chance of missing a true neighbour, which is how Milvus, Pinecone, and pgvector make a vector search fast.',
+			'Recall is the dial, and it must be measured. A smaller, faster index finds a slightly wrong set, so the fraction of true neighbours found is tracked against an exact search, or the model downstream quietly gets worse.',
+			'Filtering has to happen inside the search, not after. A metadata filter applied after the vector search can filter away every candidate, which is why the index must understand the filter rather than the query doing it last.',
+			'The index is sharded and replicated once the set is large. Splitting it across nodes gives size and throughput and copying it gives read scale and failover, the same shape every store takes at that size.',
+			'The embeddings drift when the model changes. A new model means a new vector space, so the whole set is re-embedded and re-indexed, which is the operational cost that is easy to forget when the model is chosen.',
+		],
 	},
 };
 
@@ -2799,6 +3292,33 @@ export const featureStore: Design = {
 			{ from: 'registry', to: 'pipeline', label: 'feature definition', kind: 'request' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'trainer', label: 'Training job', role: 'client', partition: 0, note: 'Reads features for training' },
+			{ id: 'server', label: 'Serving path', role: 'client', partition: 1, note: 'Reads the latest value at inference' },
+			{ id: 'pipeline', label: 'Feature pipeline', role: 'service', partition: 1, note: 'Computes a feature from events, from one definition' },
+			{ id: 'offline', label: 'Offline store', role: 'store', partition: 2, note: 'Historical values in the warehouse', design: 'olap-warehouse' },
+			{ id: 'online', label: 'Online store', role: 'store', partition: 2, note: 'Latest value per key, low latency', design: 'key-value-store-component' },
+			{ id: 'registry', label: 'Feature registry', role: 'store', partition: 2, note: 'Feature definitions and versions' },
+			{ id: 'pit', label: 'Point-in-time join', role: 'service', partition: 3, note: 'Read the value as of the label time, or the model learns the future' },
+			{ id: 'lag', label: 'Write lag', role: 'service', partition: 3, note: 'The gap between the offline and the online write' },
+			{ id: 'skew', label: 'Skew guard', role: 'service', partition: 3, note: 'One definition feeding two stores is what stops train/serve skew' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Freshness lag, serving latency, feature drift, coverage' },
+			{ id: 'schema', label: 'get_historical(["orders_7d"], entity=user, as_of=label_time)\nget_online(["orders_7d"], entity=user) -> { orders_7d: 12 }', role: 'store', annotation: true, beside: 'registry', partition: 2 },
+		],
+		edges: [
+			{ from: 'pipeline', to: 'offline', label: 'write the history', kind: 'write' },
+			{ from: 'pipeline', to: 'online', label: 'write the latest value', kind: 'write' },
+			{ from: 'trainer', to: 'offline', label: 'read history', kind: 'read' },
+			{ from: 'trainer', to: 'pit', label: 'join as of the label time', kind: 'request' },
+			{ from: 'server', to: 'online', label: 'read the latest value', kind: 'read' },
+			{ from: 'registry', to: 'pipeline', label: 'one feature definition', kind: 'request' },
+			{ from: 'registry', to: 'server', label: 'the same definition', kind: 'request' },
+			{ from: 'offline', to: 'lag', label: 'lag behind the online write', kind: 'async' },
+			{ from: 'skew', to: 'pipeline', label: 'the failure this prevents', kind: 'async' },
+			{ from: 'server', to: 'metrics', label: 'latency and freshness', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2828,6 +3348,13 @@ export const featureStore: Design = {
 		],
 		productionFailure:
 			'The training pipeline fills a missing feature with zero while the serving path fills it with the default, the model sees a different input in production than it trained on, and accuracy silently drops.',
+		why: [
+			'One definition feeding two stores is the design. Computing a feature in one place and reading it in training and in serving is what stops train/serve skew, which is the bug where the model is right offline and wrong in production, the reason Feast and Tecton exist.',
+			'The two copies are the risk you accept. An offline history in the warehouse and an online latest value in a key-value store serve two different read patterns, so both must be written from the same definition, or they drift.',
+			'Point-in-time correctness is what keeps training honest. A feature read for a training row must be the value as of the label time, or the model learns from data it could not have seen, which is a subtle leak that inflates the offline metric.',
+			'The online store is the latency budget. Serving reads it on the hot path, so the latest value per key lives in a low-latency key-value store, which is why a cloud feature store pairs a warehouse with a fast lookup store and not one or the other.',
+			'A feature that is expensive to compute is the quiet cost. If it cannot be computed on the serving path, it has to be precomputed and kept fresh, so the feature design and the feature store design are decided together.',
+		],
 	},
 };
 
@@ -2882,6 +3409,35 @@ export const secretManager: Design = {
 			{ from: 'vault', to: 'audit', label: 'log the read', kind: 'write' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Application', role: 'client', partition: 0, note: 'Requests a secret at startup or on a lease renewal' },
+			{ id: 'vault', label: 'Secret manager', role: 'service', partition: 1, note: 'Authenticates the caller, checks policy, returns the secret' },
+			{ id: 'identity', label: 'Caller identity', role: 'service', partition: 2, note: 'A workload identity or a role, not a shared password', design: 'identity-and-access-management' },
+			{ id: 'policy', label: 'Read policy', role: 'store', partition: 2, note: 'Which identity may read which secret' },
+			{ id: 'store', label: 'Encrypted secrets', role: 'store', partition: 2, note: 'Versioned, sealed with a master key' },
+			{ id: 'kms', label: 'Master key', role: 'external', partition: 2, note: 'From a KMS or an HSM, separate from the store' },
+			{ id: 'lease', label: 'Short-lived lease', role: 'service', partition: 3, note: 'A credential that expires on its own if it leaks' },
+			{ id: 'rotate', label: 'Rotation', role: 'service', partition: 3, note: 'Write a new version and keep the old for the overlap' },
+			{ id: 'stampede', label: 'Startup stampede', role: 'service', partition: 3, note: 'Every replica restarts at once and asks for the same secret' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Reads, leases, rotation age, failed auth, stampede rate' },
+			{ id: 'schema', label: 'vault.read("db/creds/app")\n-> { username, password, lease: 1h }\nsecret -> ciphertext, key from the KMS', role: 'store', annotation: true, beside: 'store', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'vault', label: 'get secret', kind: 'request' },
+			{ from: 'app', to: 'identity', label: 'authenticate as a workload', kind: 'request' },
+			{ from: 'identity', to: 'vault', label: 'proof of identity', kind: 'response' },
+			{ from: 'vault', to: 'policy', label: 'check the read policy', kind: 'read' },
+			{ from: 'vault', to: 'store', label: 'decrypt the secret', kind: 'read' },
+			{ from: 'vault', to: 'kms', label: 'unwrap the master key', kind: 'read' },
+			{ from: 'kms', to: 'vault', label: 'data key', kind: 'response' },
+			{ from: 'vault', to: 'lease', label: 'issue a short-lived credential', kind: 'write' },
+			{ from: 'lease', to: 'app', label: 'short-lived secret', kind: 'response' },
+			{ from: 'vault', to: 'rotate', label: 'write a new version', kind: 'write' },
+			{ from: 'stampede', to: 'vault', label: 'asks at once', kind: 'async' },
+			{ from: 'vault', to: 'metrics', label: 'reads and rotation age', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2911,6 +3467,13 @@ export const secretManager: Design = {
 		],
 		productionFailure:
 			'An operator rotates a database password, callers that cached the old value are not restarted in time, and the service loses its database connection until every one is refreshed.',
+		why: [
+			'The separate key is the design. The secrets are encrypted with a master key from a KMS or an HSM, so the stored data is useless without that key, which is why Vault, AWS Secrets Manager, and Key Vault all split the store from the key.',
+			'The caller authenticates as itself. A workload identity or a role, not a shared password, is what lets the manager decide who may read what, and every read is recorded so a leak has a trail.',
+			'Short-lived credentials are preferred to stored ones. A database password issued with a one-hour lease expires on its own if it leaks, which is a stronger promise than a secret that lives in a config file for years.',
+			'The startup stampede is the failure everyone hits. Every replica that restarts at once asks for the same secret, so the manager scales for it or the clients cache, and a fleet-wide deploy is exactly when it bites.',
+			'Rotation is a self-inflicted outage waiting to happen. Retiring the old secret before every caller has the new one breaks the service, so a real rotation keeps two valid versions during the overlap, which is why the store is versioned.',
+		],
 	},
 };
 
@@ -2965,6 +3528,34 @@ export const identityAndAccessManagement: Design = {
 			{ from: 'resource', to: 'idp', label: 'verify token', kind: 'request' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'user', label: 'User', role: 'client', partition: 0, note: 'Signs in once' },
+			{ id: 'idp', label: 'Identity provider', role: 'service', partition: 1, note: 'Authenticates and issues a signed token' },
+			{ id: 'federate', label: 'Federated login', role: 'service', partition: 1, note: 'OAuth2 and OIDC; one provider holds the password' },
+			{ id: 'token', label: 'Access token', role: 'store', partition: 2, note: 'A signed JWT with claims and a short expiry' },
+			{ id: 'refresh', label: 'Refresh token', role: 'store', partition: 2, note: 'A longer-lived credential; the guarded path to a new one' },
+			{ id: 'policy', label: 'Policy', role: 'store', partition: 2, note: 'Roles and permissions, kept in one place' },
+			{ id: 'resource', label: 'Resource service', role: 'service', partition: 3, note: 'Verifies the signature and the audience on every call' },
+			{ id: 'authz', label: 'Authorization', role: 'service', partition: 3, note: 'Separate from authentication, decided at the resource' },
+			{ id: 'revoke', label: 'Revocation', role: 'service', partition: 3, note: 'Keep the access token short and guard the refresh path' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Sign-ins, token failures, policy changes, refused calls' },
+			{ id: 'schema', label: 'POST /oauth/token -> { access_token, refresh_token }\nGET /profile\nAuthorization: Bearer <access_token>', role: 'store', annotation: true, beside: 'token', partition: 2 },
+		],
+		edges: [
+			{ from: 'user', to: 'idp', label: 'credentials / SSO', kind: 'request' },
+			{ from: 'idp', to: 'federate', label: 'delegate to a provider', kind: 'request' },
+			{ from: 'idp', to: 'token', label: 'issue a signed token', kind: 'write' },
+			{ from: 'idp', to: 'refresh', label: 'issue a refresh token', kind: 'write' },
+			{ from: 'idp', to: 'policy', label: 'read the roles', kind: 'read' },
+			{ from: 'user', to: 'resource', label: 'call with the token', kind: 'request' },
+			{ from: 'resource', to: 'token', label: 'verify signature and audience', kind: 'read' },
+			{ from: 'resource', to: 'authz', label: 'decide what is allowed', kind: 'request' },
+			{ from: 'authz', to: 'policy', label: 'read the rule', kind: 'read' },
+			{ from: 'revoke', to: 'token', label: 'expire a token', kind: 'async' },
+			{ from: 'resource', to: 'metrics', label: 'sign-ins and refusals', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -2994,6 +3585,13 @@ export const identityAndAccessManagement: Design = {
 		],
 		productionFailure:
 			'An access token is signed with a long lifetime and cannot be revoked, so a stolen token keeps working for hours after the account is locked.',
+		why: [
+			'The signed, short-lived token is the design. The provider holds the password and the policy and a service verifies a signature, so no service stores users and no call trusts the client, which is the deal behind OAuth2 and OIDC that Auth0, Okta, and Entra ID sell.',
+			'Authentication and authorization are separate on purpose. Proving who someone is and deciding what they may do are different questions, so the check is made at the resource and not only at the door, which is how a stolen token with the wrong role is still refused.',
+			'A short lifetime is how revocation is approximated. A JWT is valid until it expires and cannot be un-issued, so the access token is kept short and the refresh path is guarded, because a long-lived token is the one that keeps working after a lock.',
+			'Verifying the signature and the audience on every hop is not optional. A service that trusts a token without checking it can be spoofed by any caller, which is why the check is repeated at each service and not cached as a fact.',
+			'Policy in one place is what keeps roles from meaning two things. Two services that each decide what editor means will drift and disagree, which is why the policy lives in the provider and the resource reads it.',
+		],
 	},
 };
 
@@ -3055,6 +3653,37 @@ export const observabilityStack: Design = {
 			{ from: 'metrics', to: 'alert', label: 'evaluate rules', kind: 'read' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'app', label: 'Service', role: 'client', partition: 0, note: 'Emits metrics, logs, and spans' },
+			{ id: 'collector', label: 'Collector', role: 'service', partition: 1, note: 'Batches and forwards each signal over a shared protocol' },
+			{ id: 'metrics', label: 'Metrics store', role: 'store', partition: 2, note: 'Counters and histograms over time', design: 'time-series-database' },
+			{ id: 'logs', label: 'Log store', role: 'store', partition: 2, note: 'Indexed lines' },
+			{ id: 'traces', label: 'Trace store', role: 'store', partition: 2, note: 'Spans, found by trace id' },
+			{ id: 'context', label: 'Trace context', role: 'service', partition: 2, note: 'An id every service forwards, so one request is rebuilt' },
+			{ id: 'sample', label: 'Sampling and rollup', role: 'service', partition: 3, note: 'Sample traces and roll up old data to bound volume' },
+			{ id: 'cardinality', label: 'Cardinality guard', role: 'service', partition: 3, note: 'A high-cardinality label is the usual bill explosion' },
+			{ id: 'alert', label: 'Alert rules', role: 'service', partition: 3, note: 'A threshold held for a duration, on a symptom the user feels' },
+			{ id: 'shed', label: 'Load shedding', role: 'service', partition: 4, note: 'Shed or backpressure under overload so ingest is not lost silently' },
+			{ id: 'dashboards', label: 'Dashboards', role: 'service', partition: 4, note: 'A dashboard is a set of queries' },
+			{ id: 'ops', label: 'Operational surface', role: 'store', partition: 4, note: 'Ingest rate, cardinality, alert noise, cost' },
+			{ id: 'schema', label: 'emit metric http_requests_total{route="/v1/orders"} +1\nemit span trace_id=abc op=db.query 12ms\nquery rate(http_requests_total[5m])', role: 'store', annotation: true, beside: 'metrics', partition: 2 },
+		],
+		edges: [
+			{ from: 'app', to: 'collector', label: 'emit', kind: 'write' },
+			{ from: 'collector', to: 'metrics', label: 'samples', kind: 'write' },
+			{ from: 'collector', to: 'logs', label: 'lines', kind: 'write' },
+			{ from: 'collector', to: 'traces', label: 'spans', kind: 'write' },
+			{ from: 'context', to: 'traces', label: 'tie a request together', kind: 'async' },
+			{ from: 'metrics', to: 'alert', label: 'evaluate rules', kind: 'read' },
+			{ from: 'dashboards', to: 'metrics', label: 'queries', kind: 'read' },
+			{ from: 'alert', to: 'dashboards', label: 'on a threshold breach', kind: 'async' },
+			{ from: 'sample', to: 'collector', label: 'sample and roll up', kind: 'async' },
+			{ from: 'cardinality', to: 'metrics', label: 'one series per label value', kind: 'async' },
+			{ from: 'shed', to: 'collector', label: 'shed under overload', kind: 'async' },
+			{ from: 'metrics', to: 'ops', label: 'ingest and cardinality', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -3084,6 +3713,13 @@ export const observabilityStack: Design = {
 		],
 		productionFailure:
 			'A cardinality explosion from a new label inflates the metrics store, ingest is dropped under overload, and the dashboard goes blank exactly when the incident starts.',
+		why: [
+			'Three signals with three stores is the design. A metric says what changed, a trace says where the time went, and a log says what the code did, so each goes to a store shaped for it, which is why Prometheus, Grafana, Jaeger, and Datadog are all part of the same picture.',
+			'The trace context is what ties them together. An id forwarded by every service lets one request be rebuilt across the fleet, and OpenTelemetry exists to make that context flow the same way everywhere.',
+			'Cost is a design constraint, not an afterthought. Metrics and logs bill by volume, so traces are sampled and old data is rolled up, and a high-cardinality label is the usual bill explosion that nobody planned for.',
+			'An alert that fires on noise is worse than none. An alert trains people to ignore it, so the rule is on a symptom the user feels, held for a duration, which is why the on-call pager is built to be trusted or it is turned off.',
+			'Shedding under overload keeps the signal honest. When ingest outruns the store, dropping data quietly loses the incident, so a real stack sheds or backpressures and says so, rather than letting the dashboard go blank.',
+		],
 	},
 };
 
@@ -3146,6 +3782,39 @@ export const notificationGateway: Design = {
 			{ from: 'provider', to: 'receipts', label: 'delivery status', kind: 'async' },
 		],
 	},
+	finalGraph: {
+		nodes: [
+			{ id: 'producer', label: 'Producer', role: 'client', partition: 0, note: 'An event to notify about' },
+			{ id: 'gateway', label: 'Notification gateway', role: 'service', partition: 1, note: 'Resolves the channels and preferences; dedupes' },
+			{ id: 'prefs', label: 'Channel preferences', role: 'store', partition: 2, note: 'Which channels a user enabled, and quiet hours' },
+			{ id: 'dedupe', label: 'Dedupe', role: 'service', partition: 2, note: 'An idempotency key the provider honors, or a window' },
+			{ id: 'queue', label: 'Per-channel queue', role: 'queue', partition: 2, note: 'One queue per channel, so a slow provider cannot block the rest', design: 'message-queue' },
+			{ id: 'push', label: 'Push worker', role: 'service', partition: 3, note: 'Calls APNs or FCM' },
+			{ id: 'mail', label: 'Email worker', role: 'service', partition: 3, note: 'Calls SES or SNS' },
+			{ id: 'sms', label: 'SMS worker', role: 'service', partition: 3, note: 'Calls Twilio' },
+			{ id: 'receipts', label: 'Receipts', role: 'store', partition: 3, note: 'Delivery status: accepted or failed' },
+			{ id: 'retry', label: 'Retry and backoff', role: 'service', partition: 4, note: 'Resend a failure; park a message that keeps failing' },
+			{ id: 'fallback', label: 'Fallback', role: 'service', partition: 4, note: 'Send email when a push is not delivered' },
+			{ id: 'metrics', label: 'Operational surface', role: 'store', partition: 4, note: 'Per-channel send rate, provider errors, duplicates, receipts' },
+			{ id: 'schema', label: 'notify(user=42, event="order_shipped", id=evt_9)\n-> push: accepted, email: queued\nid -> status, accepted or failed', role: 'store', annotation: true, beside: 'receipts', partition: 3 },
+		],
+		edges: [
+			{ from: 'producer', to: 'gateway', label: 'notify event', kind: 'request' },
+			{ from: 'gateway', to: 'prefs', label: 'read the user channels', kind: 'read' },
+			{ from: 'gateway', to: 'dedupe', label: 'check the idempotency key', kind: 'request' },
+			{ from: 'gateway', to: 'queue', label: 'enqueue per channel', kind: 'write' },
+			{ from: 'queue', to: 'push', label: 'send', kind: 'request' },
+			{ from: 'queue', to: 'mail', label: 'send', kind: 'request' },
+			{ from: 'queue', to: 'sms', label: 'send', kind: 'request' },
+			{ from: 'push', to: 'receipts', label: 'delivery status', kind: 'async' },
+			{ from: 'mail', to: 'receipts', label: 'delivery status', kind: 'async' },
+			{ from: 'sms', to: 'receipts', label: 'delivery status', kind: 'async' },
+			{ from: 'receipts', to: 'retry', label: 'failed', kind: 'async' },
+			{ from: 'push', to: 'fallback', label: 'not delivered', kind: 'async' },
+			{ from: 'fallback', to: 'mail', label: 'fall back to email', kind: 'request' },
+			{ from: 'gateway', to: 'metrics', label: 'sends and errors', kind: 'async' },
+		],
+	},
 	levels: [
 		{
 			rung: 'know',
@@ -3175,6 +3844,13 @@ export const notificationGateway: Design = {
 		],
 		productionFailure:
 			'A retry storm after a provider timeout sends the same push three times, and the user sees three identical notifications for one event.',
+		why: [
+			'Fan-out to a queue per channel is the design. A slow SMS provider never delays a push, and each channel retries on its own, which is why the gateway does not send inline but hands each message to a worker.',
+			'Dedupe is essential because the network is not reliable. A retry after a timeout can deliver twice, so an idempotency key the provider honors, or a dedupe window, is what keeps a user from seeing the same notification twice.',
+			'The provider rate limit is real and has to be smoothed. APNs, FCM, and Twilio all cap the rate, so the gateway queues and paces rather than bursting, or the provider starts rejecting the traffic.',
+			'Push is a channel you cannot fully see. A device that never receives a push looks like a success on the send side, so the receipt is tracked and email is the fallback when push is not delivered, which is how a real notification system stays reliable.',
+			'Receipts close the loop. Recording accepted or failed for each channel is what turns a fire-and-forget send into a system that can retry the failures and report the truth.',
+		],
 	},
 };
 
