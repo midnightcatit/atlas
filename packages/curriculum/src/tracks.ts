@@ -805,6 +805,105 @@ export const tracks: Track[] = [
 				quantLens:
 					'A buffer is a latency budget: a copy is a stall, so the design that lets data cross a boundary without copying is the same one that keeps a hot path off the allocator.',
 			},
+			{
+				id: '61',
+				slug: 'execution-and-shapes',
+				title: 'Execution and shapes',
+				summary:
+					'Running a compiled executable: asynchronous dispatch, the barrier, and why a new shape means a recompile.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'An async call that returns early and a plan built for the shapes it saw are the same idea as a hot path that never blocks and never allocates on the way in.',
+			},
+			{
+				id: '62',
+				slug: 'sharding-and-collectives',
+				title: 'Sharding and collectives',
+				summary:
+					'Splitting a program and its data across devices, and the all-reduce family that joins the partial results back into one.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'A collective is a rendezvous, so the group runs at the pace of its slowest member, the same way a gateway waits on the one slow service behind it.',
+			},
+			{
+				id: '63',
+				slug: 'backends-tpu-and-gpu',
+				title: 'Two backends: TPU and GPU',
+				summary:
+					'Two accelerator models, why they differ, and the one plugin contract both satisfy behind PJRT.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Special-purpose silicon against general hardware is the depth-against-flexibility trade, the same choice as an FPGA against a CPU in a feed handler.',
+			},
+			{
+				id: '64',
+				slug: 'tfrt-underneath',
+				title: 'The runtime underneath',
+				summary:
+					'TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag first.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Fusion is more work per pass over the data, and a flag that lets two paths run at once is a rollback you can reach in a second.',
+			},
+			{
+				id: '65',
+				slug: 'instrumentation-and-counters',
+				title: 'Counters and instrumentation',
+				summary:
+					'Counters as a truth signal about a run, per-table validation, percentiles, and why one shared counter lies under multi-tenancy.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'A counter is a cheap truth and a percentile is the tail a client feels, so the numbers a system exports decide what it can catch.',
+			},
+			{
+				id: '66',
+				slug: 'shedding-and-tuning',
+				title: 'Shedding and tuning',
+				summary:
+					'Load as execution time rather than request count, shedding low-priority work at the knee, and tuning a metric by measurement.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Queue depth hides the work behind it, so the honest load signal is the same one a trading system uses: how much is actually in flight.',
+			},
+			{
+				id: '67',
+				slug: 'defend-your-work',
+				title: 'Defend your work',
+				summary:
+					'Each claim mapped to the concept that backs it, and the questions it invites: blast radius, did it land upstream, your role, why a flag first.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'A senior answer is constraint, decision, trade-off, and a defensible result, the same shape a design review expects.',
+			},
+			{
+				id: '68',
+				slug: 'the-stack-build-and-version-control',
+				title: 'The stack underneath: build and version control',
+				summary:
+					'The monorepo, Blaze and Bazel, Piper, and Copybara, and why a public tree trails an internal source of truth.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'A declared build graph and one history are the move a hot path makes: know exactly what changed, and rebuild only that.',
+			},
+			{
+				id: '69',
+				slug: 'the-stack-clusters-monitoring-and-storage',
+				title: 'The stack underneath: clusters, monitoring, and storage',
+				summary:
+					'Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel: the floor a runtime runs on, from public sources.',
+				languages: ['rust', 'python'],
+				status: 'built',
+				quantLens:
+					'Placement, monitoring, and storage are the usual trade-offs: share the machine, watch the number, and know where the bytes rest.',
+			},
 		],
 	},
 ];
