@@ -2,6 +2,7 @@ import type { Env } from './env';
 import { isAdminPath, isGatedPath } from '../src/lib/gated';
 import { hasAccess, isAdmin, recordSignIn } from './access';
 import { forbiddenPage, handleAdminApi, refusalPage } from './admin';
+import { gatedMarkdown } from './gated-content';
 import {
 	buildGoogleAuthUrl,
 	exchangeCodeForTokens,
@@ -191,6 +192,47 @@ function handleLogout(request: Request, env: Env): Response {
 	return new Response(null, { status: 302, headers });
 }
 
+/** A small JSON reply that a cache must not hold. */
+function jsonNoStore(body: unknown, status: number): Response {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+	});
+}
+
+/**
+ * The gated module content, for a session the allowlist permits.
+ *
+ * A reader who may not see the page gets nothing of it: no session is 401, a
+ * signed-in address that is not allowed is 403, and an unknown path is 404. The
+ * reply carries no caching header a proxy could honor, so the deep dive is never
+ * kept beyond the one response. The Worker holds the only copy now; the markdown
+ * is not in the static build.
+ */
+async function handleGatedContent(request: Request, env: Env, url: URL): Promise<Response> {
+	if (request.method !== 'GET' && request.method !== 'HEAD') {
+		return jsonNoStore({ error: 'method_not_allowed' }, 405);
+	}
+	const rest = url.pathname.slice('/api/gated/'.length);
+	const [track, slug, ...extra] = rest.split('/');
+	if (!track || !slug || extra.length > 0) return jsonNoStore({ error: 'not_found' }, 404);
+
+	const markdown = gatedMarkdown(track, slug);
+	if (markdown === null) return jsonNoStore({ error: 'not_found' }, 404);
+
+	const session = await currentSession(request, env);
+	if (!session) return jsonNoStore({ error: 'no_session' }, 401);
+	if (!(await hasAccess(env, session.email))) return jsonNoStore({ error: 'forbidden' }, 403);
+
+	return new Response(markdown, {
+		headers: {
+			'content-type': 'text/markdown; charset=utf-8',
+			'cache-control': 'no-store',
+			vary: 'Cookie',
+		},
+	});
+}
+
 async function handleMe(request: Request, env: Env): Promise<Response> {
 	const session = await currentSession(request, env);
 	// Admin and access are computed from the allowlist on every request, never
@@ -210,6 +252,28 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 	});
 }
 
+/**
+ * Serve a private page's own assets to a reader the gate has already passed.
+ *
+ * A gated route is not prerendered (its content comes from /api/gated), so the
+ * asset server has no file for it: it answers the request with the SPA fallback,
+ * the 404 page that boots the app and renders the route from the URL. That fallback
+ * is served here as a 200, so an authorized visit to a private page is not reported
+ * as missing. Any real asset under the path is returned as it is, and a genuine
+ * miss stays a 404.
+ */
+async function serveGatedAssets(request: Request, env: Env): Promise<Response> {
+	const response = await env.ASSETS.fetch(request);
+	// Only a page navigation gets the fallback rewritten; a missing asset keeps its
+	// 404, so the shell is never handed back for a file the page asked for.
+	const navigation = (request.headers.get('accept') ?? '').includes('text/html');
+	if (response.status !== 404 || !navigation) return response;
+	return new Response(response.body, {
+		status: 200,
+		headers: { 'content-type': 'text/html; charset=utf-8' },
+	});
+}
+
 export default {
 	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
@@ -219,6 +283,13 @@ export default {
 		if (path === '/auth/callback') return handleCallback(request, env, ctx);
 		if (path === '/auth/logout') return handleLogout(request, env);
 		if (path === '/auth/me') return handleMe(request, env);
+
+		// The gated module content. It is routed before the page gate: it is an API
+		// the page calls once its session is allowed, not a page of its own, and it
+		// carries its own session and allowlist checks.
+		if (path === '/api/gated' || path.startsWith('/api/gated/')) {
+			return handleGatedContent(request, env, url);
+		}
 
 		// The admin API does its own session and admin checks, so it is routed
 		// before the page gate.
@@ -243,6 +314,8 @@ export default {
 			if (adminPath && !(await isAdmin(env, session.email))) {
 				return forbiddenPage();
 			}
+			// The gate passed: hand back the page's assets (or the SPA fallback).
+			return serveGatedAssets(request, env);
 		}
 
 		return env.ASSETS.fetch(request);
