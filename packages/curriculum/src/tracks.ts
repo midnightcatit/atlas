@@ -330,6 +330,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'You cannot improve a number you cannot measure, and an average latency hides the tail that actually hurts.',
+				why: [
+					'The ruler is the whole foundation: every claim about speed rests on a clock reading and a subtraction, and both mislead if you do not know what they do. A wall clock can be stepped, so a duration built on it can be wrong or negative.',
+					'The trade is reading cost against correctness: the timestamp counter is the cheapest reading but it is per-core, and a thread that migrates is comparing two time bases, so pinning the work is what makes the readings comparable.',
+					'The average is not the number the strategy sees, so the honest description is a histogram and its percentiles. A service that answers in a microsecond ninety-nine times and a millisecond once has a p99 a client notices and an average that hides it.',
+					'You meet it in coordinated omission, where a benchmark that waits for each response stalls with the system and never records the requests it should have sent, so the reported tail is a fiction.',
+				],
 			},
 			{
 				id: '17',
@@ -342,6 +348,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The ring between stages of a trading path is the canonical lock-free structure, and getting its fencing wrong is silent data loss.',
+				why: [
+					'A lock is easy but contended exactly when it matters: the head and tail of a busy queue are hot spots, so the kernel arbitrates, a thread sleeps, and a context switch costs thousands of cycles.',
+					'The ring sidesteps that by giving the writer and the reader their own counters, so no two threads write the same word and no lock is needed. The delicate part is ordering, not the arithmetic.',
+					'The trade is a bounded ring: an unbounded queue turns a fast producer into an out-of-memory crash, while a bounded ring turns it into backpressure or a counted drop a system can survive.',
+					'You meet it in the hand-off between a feed thread and a strategy thread, where a release store of the producer index and an acquire load of it are the whole contract, and a missing ordering is a lost message.',
+				],
 			},
 			{
 				id: '18',
@@ -354,6 +366,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Touching memory that belongs to the wrong socket costs as much as a cache miss you could have avoided by placing it well.',
+				why: [
+					'On a two-socket machine memory is not equally far away, so a thread should work out of the close half. Ignoring it means paying a remote-memory tax on every access that could have stayed local.',
+					'The rule that decides where a page lives is first touch: it lands on the node of whichever thread writes it first, so a buffer initialized by one thread and used by another is on the wrong node half the time.',
+					'The trade is a fixed pool against a general allocator: malloc takes locks and walks free lists, and any of those can turn a fast operation into a millisecond spike, so the hot path pre-allocates and allocates with a pointer bump.',
+					'You meet it when a malloc in a hot loop shows up as a periodic millisecond spike in a histogram, and the pool makes the run flat.',
+				],
 			},
 			{
 				id: '19',
@@ -365,6 +383,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The lowest-latency shops parse and filter market data in hardware, which moves the design question from software to pipeline.',
+				why: [
+					'The unifying idea is the hardware pipeline: a CPU fetches, decodes, and executes one instruction at a time with variation, while hardware lays the stages out as circuits and lets data flow through with no fetch and no decode.',
+					'The trade is determinism for flexibility: an FPGA gives the same latency every message, which is worth more than a lower average when the constraint is the tail, but changing the algorithm means rebuilding the circuit.',
+					'The crossing is often the cost, not the compute: a bus round trip is hundreds of nanoseconds to a microsecond, so a design that moves data per message is a bus-latency design no matter how fast the chip is.',
+					'You meet it when a trading design keeps the parse and filter on the same card that receives the packets, so the data never crosses until a decision has already been made.',
+				],
 			},
 			{
 				id: '20',
@@ -377,6 +401,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'This is the systems track in production form: a pipeline with a budget per stage and a clock that does not stop.',
+				why: [
+					'The path is a pipeline of stages, each on a pinned core and each handing off through a ring, and the whole thing is timed so the sum is a number the team owns and defends.',
+					'The exchange is at the far end and its latency is not yours to change, so the budget you own is everything up to the wire plus the return, which is why effort before the order leaves is worth more than effort after.',
+					'The sequence number is the truth: a multicast feed can drop a packet and the gap is the only sign, so a feed handler that does not track it will silently serve a wrong book, which is worse than no book.',
+					'You meet it when a team measures per stage with tails, because a single end-to-end number tells you the path is slow but not where, and per-stage histograms turn a mystery into a list of targets.',
+				],
 			},
 		],
 	},
