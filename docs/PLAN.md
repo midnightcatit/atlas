@@ -384,6 +384,67 @@ Done when: a reader can browse the catalogue without the page becoming a wall, o
 - Designs carry no self-checks yet, so the review queue still holds 171 items. It already picks up design
   checks with no code change if they are added.
 
+### 7.17 The runtime section: the machine learning runtime stack (IN PROGRESS, batch 1 of 4 done)
+
+A new section that teaches the machine learning runtime stack from the ground up, for two readers:
+the one relearning it as a beginner (can call the framework, cannot yet say what sits between the
+code and the silicon) and the one preparing to defend the work in an interview. It is a case study
+of one open stack, so it teaches concepts and not a career, and it uses public sources only. No
+employer document, script, screenshot, metric, or internal system name appears in the section or in
+this plan; the work itself is described only at public resume-bullet level.
+
+**Where it sits.** The spec placed this material beside `/design` as its own area. It is implemented
+instead as a track in the spine, after the existing tracks, so the module mechanism carries it: the
+register toggle, the self-checks, the review queue, the atlas, the concept map, and the rail all
+work for free. The track is `runtime`, titled Runtimes and accelerators. This is a deliberate
+change from the spec's W1, and the reason is the reuse: a parallel area would have re-implemented
+what a track already gets.
+
+**The thirteen pages (from the spec).**
+- `/runtime` overview: why the section exists, how to read it, and the claims spine as a table.
+- `compilers-and-runtimes`: program, graph, compiler, runtime.
+- `xla-and-hlo`: XLA, HLO and StableHLO, passes, shape specialization.
+- `pjrt-the-plugin-interface`: PJRT, plugins, PjRtClient.
+- `buffers-and-the-c-api`: PjRtBuffer, the C API as a stable boundary, ABI and linking.
+- `memory-and-transfer`: device memory, memory spaces, transfer, donation, external references.
+- `execution-and-shapes`: execution and async, shape specialization in practice.
+- `sharding-and-collectives`: sharding, collectives.
+- `backends-tpu-and-gpu`: two accelerator models, and what stays the same across both.
+- `tfrt-underneath`: TFRT, sessions, graph fusion, ahead-of-time.
+- `instrumentation-and-counters`: counters, instrumentation, validating a pipeline.
+- `shedding-and-tuning`: load tracking, scheduling and priority, tuning.
+- `defend-your-work`: the claims spine as flashcards, claim, concept, one-line answer.
+
+**The seven rungs** (the teaching order, beginner upward). 1 The ground floor: program, graph,
+compiler, runtime. 2 XLA and its representation: XLA, HLO and StableHLO, compiler passes, shape
+specialization. 3 The plugin boundary: PJRT, the plugin, PjRtClient, PjRtBuffer, the C API as a
+stable boundary. 4 Memory and movement: device memory, memory spaces, transfer, donation, external
+references. 5 Scale and hardware: execution, sharding, collectives, TPU against GPU. 6 Underneath
+and around: TFRT, counters, instrumentation. 7 Performance: load tracking, tuning. Each rung is a
+page, and the spine maps a work claim to the concept a reader needs to defend it.
+
+**Batch plan.** Four batches, each a PR on the CI gate with CodeRabbit resolved.
+- **Batch 1 (done):** the first rungs as four modules in the new `runtime` track: 57
+  `compiler-and-runtime`, 58 `xla-and-hlo`, 59 `pjrt-the-plugin-interface`, 60
+  `buffers-and-the-c-api`. The buffers module folds in the spec's `memory-and-transfer` page, so
+  device memory, memory spaces, transfer, donation, and external references land here with the C
+  API and the buffer, which is the rung the resume leans on.
+- **Batch 2:** execution and shapes, sharding and collectives, backends: TPU and GPU.
+- **Batch 3:** the runtime underneath (TFRT), counters and instrumentation, shedding and tuning.
+- **Batch 4:** the `/runtime` overview and the `defend-your-work` page, plus a pass that links the
+  section into the spine wherever a foundation already exists (compilation, memory hierarchy, ILP)
+  instead of repeating it.
+
+**Rules that hold across every page.** Public sources only, cited: the OpenXLA documentation and
+the OpenXLA repository for XLA, StableHLO, PJRT, and the C API; the TFRT repository and the
+TensorFlow graph-optimization guide; LLVM and MLIR. The site's writing rules apply through (no em
+dashes, plain and specific, no hype). Each module carries the module shape: a plain read, the deep
+dive, self-checks, a figure where one helps, and the lens. A lab is not required for this section.
+
+Done when: a reader can climb from what a compiler and a runtime are to the plugin boundary, the
+buffers that cross it, execution, scale, the runtime underneath, and the performance work, and can
+defend each claim in the section out loud.
+
 ## 8. References (free and legal)
 
 The books are used as reference and cited, never copied: **Designing Data-Intensive

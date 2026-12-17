@@ -254,6 +254,10 @@ import QuorumSandbox from './QuorumSandbox.svelte';
 import AvalancheFigure from './AvalancheFigure.svelte';
 import HttpIdempotencyFigure from './HttpIdempotencyFigure.svelte';
 import SloBudgetFigure from './SloBudgetFigure.svelte';
+import CompilerRuntimeBoundary from './CompilerRuntimeBoundary.svelte';
+import XlaGraphFusion from './XlaGraphFusion.svelte';
+import PjrtLayers from './PjrtLayers.svelte';
+import BufferLifetime from './BufferLifetime.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -560,6 +564,15 @@ export const FIGURES: Record<string, Component> = {
 	avalanche: AvalancheFigure,
 	'http-idempotency': HttpIdempotencyFigure,
 	'slo-budget': SloBudgetFigure,
+
+	// module 57
+	'compiler-runtime-boundary': CompilerRuntimeBoundary,
+	// module 58
+	'xla-graph-fusion': XlaGraphFusion,
+	// module 59
+	'pjrt-layers': PjrtLayers,
+	// module 60
+	'buffer-lifetime': BufferLifetime,
 };
 
 export function figureFor(slug: string): Component | null {

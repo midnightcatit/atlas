@@ -14,6 +14,7 @@ export const TRACK_SLOT: Record<string, number> = {
 	software: 2, // azure
 	cloud: 1, // cyan
 	'mental-model': 7, // rose
+	runtime: 8, // slate, the systems register
 };
 
 /** The CSS colour a track draws in, everywhere it appears. */
