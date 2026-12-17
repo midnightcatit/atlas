@@ -105,6 +105,10 @@
 			<kbd class="hint" aria-hidden="true">/</kbd>
 		</form>
 
+		<div class="rail-account">
+			<AccountControl />
+		</div>
+
 		<nav class="nav" aria-label="Curriculum">
 			<a class="map-link" href="/start" class:active={isActive('/start')} aria-current={isActive('/start') ? 'page' : undefined}>Start here</a>
 			<a class="map-link" href="/map" class:active={isActive('/map')} aria-current={isActive('/map') ? 'page' : undefined}>Concept map</a>
@@ -137,7 +141,6 @@
 
 		<div class="rail-foot">
 			<ThemeToggle />
-			<AccountControl />
 		</div>
 	</aside>
 
@@ -230,6 +233,20 @@
 		border-radius: 4px;
 		padding: 0 0.3rem;
 		pointer-events: none;
+	}
+
+	/* The account control sits under the search and pins to the top of the rail,
+	   so the email and the Admin and Sign out links stay in reach while the nav
+	   below scrolls. It bleeds the rail's padding, with a hairline to separate it
+	   from the modules sliding under it. */
+	.rail-account {
+		position: sticky;
+		top: 0;
+		z-index: 3;
+		margin: 0 -0.9rem 0.4rem;
+		padding: 0.35rem 0.9rem 0.5rem;
+		background: var(--die);
+		border-bottom: 1px solid var(--hairline);
 	}
 
 	.nav {

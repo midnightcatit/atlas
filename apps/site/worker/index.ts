@@ -1,6 +1,6 @@
 import type { Env } from './env';
 import { isAdminPath, isGatedPath } from '../src/lib/gated';
-import { hasAccess, isAdminEmail, recordSignIn } from './access';
+import { hasAccess, isAdmin, recordSignIn } from './access';
 import { forbiddenPage, handleAdminApi, refusalPage } from './admin';
 import {
 	buildGoogleAuthUrl,
@@ -197,7 +197,7 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
 	// read from the cookie, so a change to the list takes effect at once. The
 	// client guard reads `allowed` to hide a private page whose grant has lapsed
 	// while the cookie is still valid.
-	const admin = session ? isAdminEmail(session.email, env) : false;
+	const admin = session ? await isAdmin(env, session.email) : false;
 	const allowed = session ? await hasAccess(env, session.email) : false;
 	const body = JSON.stringify({
 		email: session?.email ?? null,
@@ -240,7 +240,7 @@ export default {
 				return refusalPage(session.email, env);
 			}
 			// The admin page is stricter still: only an admin, not any allowed user.
-			if (adminPath && !isAdminEmail(session.email, env)) {
+			if (adminPath && !(await isAdmin(env, session.email))) {
 				return forbiddenPage();
 			}
 		}

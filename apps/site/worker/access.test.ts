@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+	ADMIN_DOMAINS,
 	ADMIN_EMAILS,
 	ALLOWED_DOMAINS,
 	grantAccess,
 	hasAccess,
-	isAdminEmail,
+	isAdmin,
+	isBaselineAdmin,
 	isBaselineAllowed,
 	listAudit,
 	normalizeEmail,
@@ -12,6 +14,7 @@ import {
 	recentSignIns,
 	recordSignIn,
 	revokeAccess,
+	setGrantAdmin,
 } from './access';
 import type { Env } from './env';
 
@@ -59,24 +62,28 @@ describe('parseEmailList', () => {
 	});
 });
 
-describe('isAdminEmail', () => {
-	it('matches the baseline admin list, case-insensitively', () => {
-		expect(isAdminEmail(ADMIN_EMAILS[0], env)).toBe(true);
-		expect(isAdminEmail(ADMIN_EMAILS[0].toUpperCase(), env)).toBe(true);
+describe('isBaselineAdmin', () => {
+	it('matches each baseline admin address, case-insensitively', () => {
+		for (const admin of ADMIN_EMAILS) {
+			expect(isBaselineAdmin(admin, env)).toBe(true);
+			expect(isBaselineAdmin(admin.toUpperCase(), env)).toBe(true);
+		}
 	});
 
 	it('merges the optional env list into the admins', () => {
-		expect(isAdminEmail('extra@example.com', { ALLOWED_EMAILS: 'extra@example.com' })).toBe(true);
-		expect(isAdminEmail('extra@example.com', env)).toBe(false);
+		expect(isBaselineAdmin('extra@example.com', { ALLOWED_EMAILS: 'extra@example.com' })).toBe(true);
+		expect(isBaselineAdmin('extra@example.com', env)).toBe(false);
 	});
 
-	it('does not make an allowed domain an admin', () => {
-		expect(isAdminEmail(`anyone@${ALLOWED_DOMAINS[0]}`, env)).toBe(false);
+	it('makes any address at an admin domain an admin', () => {
+		expect(isBaselineAdmin(`anyone@${ADMIN_DOMAINS[0]}`, env)).toBe(true);
+		expect(isBaselineAdmin(`Anyone@${ADMIN_DOMAINS[0].toUpperCase()}`, env)).toBe(true);
 	});
 
-	it('is false for an empty address', () => {
-		expect(isAdminEmail('', env)).toBe(false);
-		expect(isAdminEmail(null, env)).toBe(false);
+	it('is false for another domain and an empty address', () => {
+		expect(isBaselineAdmin('someone@example.com', env)).toBe(false);
+		expect(isBaselineAdmin('', env)).toBe(false);
+		expect(isBaselineAdmin(null, env)).toBe(false);
 	});
 });
 
@@ -97,6 +104,29 @@ describe('isBaselineAllowed', () => {
 	});
 });
 
+describe('isAdmin', () => {
+	it('is true for the baseline admin rule', async () => {
+		const e = fakeEnv();
+		expect(await isAdmin(e, ADMIN_EMAILS[1])).toBe(true);
+		expect(await isAdmin(e, `anyone@${ADMIN_DOMAINS[0]}`)).toBe(true);
+	});
+
+	it('is true only for a grant that carries the admin flag', async () => {
+		const e = fakeEnv();
+		await grantAccess(e, 'granted@example.com', 'samuelagyen@gmail.com');
+		expect(await isAdmin(e, 'granted@example.com')).toBe(false);
+		await setGrantAdmin(e, 'granted@example.com', true, 'samuelagyen@gmail.com');
+		expect(await isAdmin(e, 'granted@example.com')).toBe(true);
+		await setGrantAdmin(e, 'granted@example.com', false, 'samuelagyen@gmail.com');
+		expect(await isAdmin(e, 'granted@example.com')).toBe(false);
+	});
+
+	it('is false for an address with no grant', async () => {
+		const e = fakeEnv();
+		expect(await isAdmin(e, 'nobody@example.com')).toBe(false);
+	});
+});
+
 describe('the KV grant list', () => {
 	it('grants access on add and takes it away on remove', async () => {
 		const e = fakeEnv();
@@ -111,6 +141,27 @@ describe('the KV grant list', () => {
 		const e = fakeEnv();
 		expect(await revokeAccess(e, ADMIN_EMAILS[0], 'samuelagyen@gmail.com')).toBe(false);
 		expect(await revokeAccess(e, `x@${ALLOWED_DOMAINS[0]}`, 'samuelagyen@gmail.com')).toBe(false);
+	});
+
+	it('sets and clears the admin flag, and records each change', async () => {
+		const e = fakeEnv();
+		// No grant for the address yet, so there is nothing to flag.
+		expect(await setGrantAdmin(e, 'a@example.com', true, 'samuelagyen@gmail.com')).toBeNull();
+		// A baseline address is admin by rule, so it has no grant to flag.
+		expect(await setGrantAdmin(e, `x@${ALLOWED_DOMAINS[0]}`, true, 'samuelagyen@gmail.com')).toBeNull();
+		await grantAccess(e, 'a@example.com', 'samuelagyen@gmail.com');
+		await setGrantAdmin(e, 'a@example.com', true, 'samuelagyen@gmail.com');
+		await setGrantAdmin(e, 'a@example.com', false, 'samuelagyen@gmail.com');
+		const audit = await listAudit(e);
+		expect(audit.map((entry) => entry.action)).toEqual(['unadmin', 'admin', 'grant']);
+	});
+
+	it('keeps the admin flag when an existing grant is added again', async () => {
+		const e = fakeEnv();
+		await grantAccess(e, 'a@example.com', 'samuelagyen@gmail.com');
+		await setGrantAdmin(e, 'a@example.com', true, 'samuelagyen@gmail.com');
+		await grantAccess(e, 'a@example.com', 'samuelagyen@gmail.com', 'again');
+		expect(await isAdmin(e, 'a@example.com')).toBe(true);
 	});
 
 	it('records each change in the audit ring, newest first', async () => {
