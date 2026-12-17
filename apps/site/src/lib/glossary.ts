@@ -1556,6 +1556,176 @@ export const GLOSSARY: Record<string, string> = {
 		'The amount of work in a system equals the rate it arrives times the time each item spends in it. It is why queue depth alone does not measure load.',
 	borg:
 		'A cluster scheduler that places jobs across a fleet of machines, shares each machine between jobs, and enforces a quota between teams.',
+	// compiler internals (the runtime track teaches XLA, HLO, and what sits below)
+	xla:
+		'The compiler behind JAX and parts of TensorFlow: it lowers a model graph, optimizes it, and emits a program for one device.',
+	stablehlo:
+		'The portable, versioned operation set a framework emits, so the framework and the compiler can change on their own schedules.',
+	mlir:
+		'A toolkit for building compilers around reusable intermediate representations, which XLA and its backends use.',
+	llvm:
+		'A compiler backend that lowers a program to machine code, used here for the CPU device path.',
+	'hlo op':
+		'One operation in HLO: a single typed array operation such as an elementwise add, a reduce, or a convolution.',
+	layout:
+		'The order in which the elements of a tensor sit in memory, which the compiler chooses so the device reads them well.',
+	fusion:
+		'See operator fusion.',
+	aot:
+		'See ahead-of-time.',
+	'graph optimization':
+		'Rewriting a graph before it runs to drop redundant work and combine operations, so the executor gets a cheaper plan.',
+	'graph executor':
+		'The runtime layer that runs a compiled graph: it finds the operations whose inputs are ready and dispatches each to a kernel.',
+	grappler:
+		'The graph optimizer in TensorFlow, which rewrites a graph before it runs and fuses operations such as a convolution, a bias add, and an activation.',
+	// device and buffer internals
+	'device kernel':
+		'The compiled routine a device runs for one operation, the unit a runtime dispatches when its inputs are ready.',
+	'device memory':
+		'The memory attached to an accelerator, separate from the host and small, which the whole computation has to fit in.',
+	'pjrt client':
+		'The object a framework holds for one backend, which lists the devices, describes the memory spaces, and compiles and runs programs.',
+	'pjrt buffer':
+		'The handle PJRT hands across its boundary, naming a block of device memory by its shape, its type, and its place.',
+	interconnect:
+		'The fast link that joins the chips in a cluster, over which collectives move their data.',
+	// the stack underneath the runtime (69 to 70)
+	borgmon:
+		'The early monitoring system that collected counters from jobs and evaluated rules over them, before Monarch.',
+	monarch:
+		"The planet-scale time-series database behind Google's monitoring, the successor to Borgmon, holding fleet metrics and answering queries over them.",
+	colossus:
+		'The distributed filesystem under many Google services, the successor to the Google File System, holding huge files across many machines with replication.',
+	spanner:
+		'A globally distributed database that keeps data strongly consistent across regions by ordering transactions with synchronized clocks.',
+	dremel:
+		'An interactive query engine over huge datasets, scanning a columnar layout so an ad-hoc query returns in seconds.',
+	'google file system':
+		'The early distributed filesystem behind Google, built for huge files across many machines, later replaced by Colossus.',
+	blaze:
+		"The internal build system at Google, the ancestor of the public Bazel, which reads a declared graph of targets.",
+	bazel:
+		'The public build system descended from Blaze: it reads a declared graph of targets and rebuilds only the parts whose inputs changed.',
+	piper:
+		"The central version control at Google, holding the whole monorepo in one history.",
+	copybara:
+		'A tool that exports a filtered, one-way copy of an internal source tree to a public repository.',
+	'one-way mirror':
+		'A publication from an internal tree to a public one where changes flow one way, so the public tree trails the source.',
+	// design components
+	'distributed cache':
+		'A cache spread across many machines with partitioning and replication, so capacity and throughput grow past one server.',
+	'distributed log':
+		'An append-only, partitioned log that many consumers read independently and each can replay from its own offset.',
+	'stream processor':
+		'A system that computes over unbounded event streams with windows and joins and produces live aggregates.',
+	'batch engine':
+		'A system that processes a bounded dataset in parallel across a cluster, the workhorse for large offline jobs.',
+	'change data capture':
+		'Reading a database change log and republishing each change as an event, so a derived store stays in sync without dual writes.',
+	'graph database':
+		'A store that keeps nodes and edges and walks relationships directly, answering multi-hop queries a join-heavy database handles poorly.',
+	'object store':
+		'A store that keeps whole blobs under a key, reached over HTTP, durable and cheap, with no database in the path.',
+	'rate limiter':
+		'A component that caps how many requests a client may make in a window, protecting a shared resource and enforcing a quota.',
+	'coordination service':
+		'A small, strongly consistent cluster that holds membership, configuration, and leader election, the base a consensus system builds on.',
+	'distributed lock':
+		'A lock that works across machines, held with a lease and a fencing token, so one worker owns a critical section at a time.',
+	'id service':
+		'A service that mints unique, roughly time-ordered identifiers across many nodes without a central round trip.',
+	'workflow engine':
+		'A system that runs long, multi-step processes as code that survives crashes and retries, so a business flow needs no hand-rolled state machine.',
+	'service mesh':
+		'A proxy beside each service that handles service-to-service traffic, mutual TLS, retries, and telemetry without changing the application code.',
+	'olap warehouse':
+		'A columnar store built for large analytical scans and aggregations, answering over-all-history questions a row store does badly.',
+	'vector database':
+		'A store that keeps embedding vectors and finds the nearest ones to a query, the index behind semantic search and retrieval.',
+	'secret manager':
+		'A managed service that stores and injects credentials and keys with access control, versioning, and rotation.',
+	'identity and access management':
+		'The system that authenticates users, issues tokens, and authorizes what they may do, the one trusted source of identity.',
+	'observability stack':
+		'The tooling that collects metrics, logs, and traces and lets you query them and alert on them.',
+	'notification gateway':
+		'A service that fans one message out to push, email, SMS, and in-app channels through provider APIs, with per-channel retries.',
+	// design patterns
+	partitioning:
+		'Splitting data across many nodes so no single machine holds the whole set, and choosing a key that spreads the load and the queries.',
+	'consistency model':
+		'A named promise about what a reader sees, such as strong or eventual, so a caller knows what it may assume.',
+	'leader election':
+		'Choosing one node to coordinate and detecting when it stops, using heartbeats, leases, or a generation number.',
+	idempotency:
+		'Making an operation safe to repeat, so a retry or a redelivery cannot apply it twice.',
+	'event sourcing':
+		'Storing state as an append-only sequence of events and deriving the current state by replaying them.',
+	cqrs:
+		'Command query responsibility segregation: separating the write model from one or more read models, each shaped for its own query.',
+	'caching strategy':
+		'Where a cache sits and who fills it, such as cache-aside, read-through, write-through, or write-behind.',
+	'cache invalidation':
+		'Deciding when a cached value is stale and removing or refreshing it, the hard half of caching.',
+	'cache stampede':
+		'Many callers rebuilding the same expired entry at once, which a lock, a lease, or stale-while-revalidate prevents.',
+	'hot key':
+		'A few keys that take most of the traffic, spread or replicated so one shard does not melt.',
+	'read replica':
+		'A follower that serves reads to lift read throughput and cut latency, at the cost of a little replication lag.',
+	'materialized view':
+		'A stored result of an expensive query, kept up to date so reads are cheap.',
+	bulkhead:
+		'Isolating pools of resources so one failing workload cannot exhaust the rest.',
+	retry:
+		'Trying a failed call again, usually after a growing, jittered delay, with a cap so retries do not become the outage.',
+	timeout:
+		'A bound on how long a call may take, after which it is abandoned so a slow dependency cannot hold the caller forever.',
+	deadline:
+		'The absolute time a call or a request must finish by, carried down a call chain so every step knows the budget left.',
+	'lsm tree':
+		'A write path that buffers changes in memory and merges them into sorted files on disk, good for heavy writes at the cost of read work.',
+	'multi-region':
+		'Placing data and compute in several regions so readers are close and the loss of one region is survivable.',
+	// design sub-terms
+	'cache-aside':
+		'A caching pattern where the application reads from the cache, and on a miss reads the database and fills the cache itself.',
+	'read-through':
+		'A cache that loads a missing value from the database on its own and then hands the caller the value.',
+	'write-through':
+		'A cache that writes to the cache and the database together, so the cache is never ahead of the store.',
+	'write-behind':
+		'A cache that acknowledges a write and flushes it to the database later, trading durability for speed.',
+	'stale-while-revalidate':
+		'Serving a slightly stale cached value while refreshing it in the background, so a caller never waits on the refresh.',
+	'thundering herd':
+		'Many clients hitting a system at once because a shared resource expired or restarted, which jitter and locks spread out.',
+	'fencing token':
+		'A number that rises with each lock grant, which a store checks so a stalled holder cannot write after its lease has passed.',
+	lease:
+		'A grant with an expiry, so a holder that dies does not keep it forever and the system can hand it to another.',
+	'bloom filter':
+		'A small, probabilistic set that answers either that a value is definitely absent or that it may be present, used to skip work.',
+	embedding:
+		'A list of numbers that stands for a piece of text, image, or item, placed so similar things land close together.',
+	'nearest neighbour':
+		'The stored vectors closest to a query vector, found by a similarity search over an embedding index.',
+	mtls:
+		'Mutual TLS: both sides of a connection present a certificate, so a service proves its identity to another.',
+	sidecar:
+		'A helper process that runs beside a service and adds a cross-cutting job, such as proxying traffic or collecting telemetry.',
+	ledger:
+		'A record of money movements, where each entry is appended and a balance is the sum of the entries.',
+	overselling:
+		'Selling more stock than exists, the failure a reservation or an atomic decrement prevents.',
+	'log-structured merge':
+		'A write path that buffers changes in memory and merges them into sorted files on disk, good for write-heavy workloads.',
+	compaction:
+		'Merging several files or log segments into fewer, dropping overwritten and deleted records to reclaim space.',
+	tombstone:
+		'A marker that a record was deleted, kept until compaction so the deletion is not lost.',
 };
 
 export function define(term: string): string | null {
