@@ -127,16 +127,18 @@ The machinery between a model and the silicon: the compiler that turns a program
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 57 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
-| 58 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
-| 59 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
-| 60 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, transfer, donation, and external references. |
-| 61 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
-| 62 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
-| 63 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
-| 64 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
-| 65 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
-| 66 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
-| 67 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
-| 68 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
-| 69 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
+| 57 | The runtime work: the whole story in one pass | The problem the work was about, where the compiler ends and the runtime begins, how the modules fit together, and one honest line on the role. |
+| 58 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
+| 59 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
+| 60 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
+| 61 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, the versioned struct, transfer, donation, external references, and lifetime across the boundary. |
+| 62 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
+| 63 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
+| 64 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
+| 65 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
+| 66 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
+| 67 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
+| 68 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
+| 69 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
+| 70 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
+| 71 | The interview drill | The questions an interviewer asks about this work, each with a short model answer and the public source beside it. |

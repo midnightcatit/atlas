@@ -384,7 +384,7 @@ Done when: a reader can browse the catalogue without the page becoming a wall, o
 - Designs carry no self-checks yet, so the review queue still holds 171 items. It already picks up design
   checks with no code change if they are added.
 
-### 7.17 The runtime section: the machine learning runtime stack (IN PROGRESS, batches 1 and 2 done)
+### 7.17 The runtime section: the machine learning runtime stack (DONE, batches 1 to 3)
 
 A new section that teaches the machine learning runtime stack from the ground up, for two readers:
 the one relearning it as a beginner (can call the framework, cannot yet say what sits between the
@@ -435,9 +435,23 @@ page, and the spine maps a work claim to the concept a reader needs to defend it
   `shedding-and-tuning`, and 67 `defend-your-work` (the interview page). Plus two pages on the
   internal stack the work sat on, taught from public sources only: 68
   `the-stack-build-and-version-control` and 69 `the-stack-clusters-monitoring-and-storage`.
-- **Remaining:** the `/runtime` overview page, and a pass that links the section into the spine
-  wherever a foundation already exists (compilation, memory hierarchy, ILP) instead of repeating
-  it.
+- **Batch 3 (done):** closes the interview-fluency gap with two new modules and a deepening, all
+  from public sources. New at the top of the track: 57 `the-runtime-work`, the overview that tells
+  the whole story in one pass (the problem the work was about, where the compiler ends and the
+  runtime begins, how the modules fit together in order, and one honest line on the role). New at
+  the end: 71 `interview-drill`, the rehearsal, where each question an interviewer asks has a short
+  model answer and the public source beside it. Deepened in place: `buffers-and-the-c-api`, which
+  now carries the C surface specifics in one page (the versioned struct of function pointers, a
+  minor against a major version bump, ownership and lifetime across the boundary, and the transfer,
+  donation, and external-reference paths). Opening a slot at id 57 for the overview shifted the
+  existing runtime modules by one: `compiler-and-runtime` is now 58, `xla-and-hlo` 59,
+  `pjrt-the-plugin-interface` 60, `buffers-and-the-c-api` 61, `execution-and-shapes` 62,
+  `sharding-and-collectives` 63, `backends-tpu-and-gpu` 64, `tfrt-underneath` 65,
+  `instrumentation-and-counters` 66, `shedding-and-tuning` 67, `defend-your-work` 68,
+  `the-stack-build-and-version-control` 69, and `the-stack-clusters-monitoring-and-storage` 70.
+  Slugs are unchanged, so no URL moved.
+- **Remaining:** a pass that links the section into the spine wherever a foundation already
+  exists (compilation, memory hierarchy, ILP) instead of repeating it.
 
 **The internal-stack pages and their public sources.** Batch 2 adds two modules on the stack the
 runtime sat on top of, all publicly documented and cited: the monorepo and the build system (the
