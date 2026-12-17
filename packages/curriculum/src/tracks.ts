@@ -829,6 +829,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A region is a latency choice and a failure domain, and where you place a service sets both its floor and its blast radius.',
+				why: [
+					'The cloud is made of the same boxes you already learned, arranged and shared differently, so the questions change: where you place a resource decides how far a request travels and how much of the world goes dark when one building fails.',
+					'The trade is the zone as the unit of failure and the region as the unit of latency: copies in three zones survive a zone loss, and the distance between zones sets a floor on cross-zone latency that no tuning removes.',
+					'Every service has a control plane that manages it and a data plane that serves traffic, and knowing which one is degraded decides whether you have an incident or an inconvenience.',
+					'You meet it when a provider says the API is degraded but your traffic keeps flowing, because the control plane is down and the data plane is not.',
+				],
 			},
 			{
 				id: '43',
@@ -840,6 +846,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Serverless trades a cold start for no idle cost; a VM trades a boot for control, and the choice is a latency decision.',
+				why: [
+					'The three shapes are three points on one line from the most control to the least, and the trade is the same at every point: the more the provider hides, the less you own and the less you pay when nothing runs.',
+					'The trade is a cold start: scaling to zero is cheap and it has a cost, because the first request after a quiet spell pays for a copy to be created while the rest do not.',
+					'Isolation differs too, and it is a security property: a hypervisor gives the strongest wall, a container shares the kernel, and a function uses the platform sandbox, so a stronger wall costs more to build and to cross.',
+					'You meet it when an app is fast on the first tap of the day and instant after that, because the first tap paid a cold start the later ones did not.',
+				],
 			},
 			{
 				id: '44',
@@ -852,6 +864,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Object storage is cheap and slow, block storage is fast and attached, and the wrong one is a latency bug you cannot fix in code.',
+				why: [
+					'Storing bytes and serving bytes are two different promises, and holding them apart clears up the design: a store can promise eleven nines of durability and still be unreachable for about fifty minutes a year.',
+					'The trade is the primitive against the access pattern: object storage is cheap and slow with no seeking, block storage is fast and tied to one machine, and file storage sits between, so a database on object storage is a slower database.',
+					'The tiers trade a lower price for slower or rarer access, with a minimum duration that bites when you delete early and are billed as if it stayed.',
+					'You meet it when a service says it is experiencing issues while insisting your data is safe, which is the durability and availability split in one sentence.',
+				],
 			},
 			{
 				id: '45',
@@ -864,6 +882,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Every hop a packet takes inside the cloud is a few hundred microseconds, and the topology decides how many hops there are.',
+				why: [
+					'Networking is the space between storage and compute, and almost every latency number a user feels is set here and almost every security boundary is drawn here.',
+					'The trade is the public and private split: a private subnet has no route to the internet, so a database can reach out through a gateway while nothing inbound can reach it, which is the first security decision in any cloud design.',
+					'Latency is the sum of the hops, and the hops are not equal: a round trip inside a zone is a fraction of a millisecond, across an ocean it is a hundred or more, so count the hops rather than blame the code.',
+					'You meet it when a static image loads instantly and the same page with a database query behind it feels slow, because the image came from an edge cache and the query crossed a region.',
+				],
 			},
 			{
 				id: '46',
@@ -876,6 +900,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The store you pick fixes the query plan, the consistency, and the latency, so it is the first decision, not the last.',
+				why: [
+					'The store fixes the query you can afford, so the family is the first decision and not the last: rows you filter and join want a relational database, one value by key wants a key-value store, and a huge history you scan wants a warehouse.',
+					'The trade is the access pattern: every store is fast at one shape of question and slow at the others, so a search box that greps a relational table is slow because a relational table is not a search index.',
+					'You must know which store is the source of truth, because a cache and a read replica are copies, and a read from a lagging replica is fine for a dashboard and wrong for the balance you just changed.',
+					'You meet it when a feature is slow in a way no amount of tuning fixes, because the store was chosen for the wrong access pattern.',
+				],
 			},
 			{
 				id: '47',
@@ -888,6 +918,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A queue decouples a fast producer from a slow consumer, and the guarantee it gives decides your failure modes.',
+				why: [
+					'A service that calls another over the network waits, so if the callee is slow the caller is slow and if the callee is down the caller fails, and messaging is how one part hands work to another without being hostage to its speed or its uptime.',
+					'The trade is that the work is asynchronous: the producer gets an acknowledgement that the message was accepted, not that it was done, so at-least-once is the honest default and a lost acknowledgement means a duplicate.',
+					'The fix is an idempotent consumer with a key that turns a repeat into a no-op, which is how at-least-once delivery becomes an effect that happens once.',
+					'You meet it when the order confirmation email lands a second after the checkout page thanks you, because the page published an event and returned and a separate worker sent the mail.',
+				],
 			},
 			{
 				id: '48',
@@ -899,6 +935,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The identity model is the security boundary, and a too-wide role is the quietest outage waiting to happen.',
+				why: [
+					'Every request comes from an identity, and two questions follow that are worth keeping apart: authentication proves who is making the request and authorization decides what they may do, and confusing the two is the classic mistake.',
+					'The trade is that permissions creep: a developer debugging one thing gets a broad permission just for now, and two years later a compromised build pipeline can delete the production database with a role nobody remembers granting.',
+					'The three rules are default deny, explicit deny wins, and a wildcard is a promise you probably do not want to make, because the list is the point.',
+					'You meet it when a build deploys your site with nothing stored as a secret, because the CI job presents a signed token and the cloud issues a credential that expires when the job ends.',
+				],
 			},
 			{
 				id: '49',
@@ -911,6 +953,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The three signals answer three questions, and the one you skipped is the one the incident needs.',
+				why: [
+					'A service you cannot see inside is a service you run on hope, and observability is the property that lets you ask new questions of a running system from what it already emits, without shipping new code.',
+					'The trade is three signals with three shapes: metrics are cheap dials for is it healthy, logs are the expensive diary for what happened, and traces follow one request to show where the time went, and the incident always needs the one you did not collect.',
+					'The trap is cardinality: every distinct combination of label values is a separate time series, so a user id in a label explodes the count, the bill follows, and the backend falls over.',
+					'You meet it when the status page says all systems operational while a support queue fills up, because the check asked does the endpoint answer and the endpoint answered.',
+				],
 			},
 			{
 				id: '50',
@@ -923,6 +971,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A backup you have not restored is a hope, and an RTO you have not tested is a number in a document.',
+				why: [
+					'Everything fails, so reliability engineering asks two questions: how much can you lose before it matters, and how long can you be down, and those two numbers set the cost of the system.',
+					'The trade is availability as a product and a chain: components in series multiply, so a request through five things each 99.9 percent available is 99.5 percent, and adding a dependency can lower availability more than adding a replica raises it.',
+					'The only backup that counts is the one you have restored, and a failover that has not been rehearsed is like a backup that has not been restored, which is why the real numbers come from drills.',
+					'You meet it when a team says it backs up every night and discovers the restore is a full-cluster operation that takes six hours and has never been run.',
+				],
 			},
 			{
 				id: '51',
@@ -934,6 +988,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Egress and idle capacity are where the bill hides, so cost is a design axis, not an afterthought.',
+				why: [
+					'In the cloud the cost is a flow metered by the second and the byte, set by the architecture long before anyone opens a bill, which makes it a design constraint like latency, not an afterthought.',
+					'The trade is two invisible costs: egress is charged by the gigabyte while ingress is free, so a service that serves a lot of data can pay more to send it than to store it, and idle is compute you reserved and did not use.',
+					'The levers follow from the shapes: right-size, turn off what is idle, tier storage, cache near the user, and commit the baseline.',
+					"You meet it when an image service's first bill is far larger than the estimate, because the transfer cost was set the moment the architecture put the origin in one region and the viewers everywhere else.",
+				],
 			},
 		],
 	},
