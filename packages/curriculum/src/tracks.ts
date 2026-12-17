@@ -428,6 +428,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Every signal is a claim about a distribution, and the hard part is that the distribution moves.',
+				why: [
+					'A price is not a fact but a draw from a distribution you never see, so probability is the language for talking about it. A signal is a claim that the process is not a martingale in some window, and the burden is on the signal to show it.',
+					'The trade is a model against reality: the normal is clean and everywhere because of the central limit theorem, but real returns break its two conditions, so the middle matches and the tail does not, which is exactly where the money is.',
+					'Uncertainty grows with the square root of time, not with time, which is why a one-day move is about the square root of 252 times smaller than a one-year move and why annualized volatility is the daily number times that root.',
+					'You meet it when a position sized on a normal assumption understates the loss from a tail event, systematically, because the tails are where the normal is most wrong.',
+				],
 			},
 			{
 				id: '22',
@@ -439,6 +445,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Two formulas that are equal on paper are not equal in binary, and the gap shows up as a wrong price at the worst time.',
+				why: [
+					'Binary cannot hold most decimals exactly, so floating point rounds every result, and the gap between two formulas equal on paper is where prices go wrong at the worst moment.',
+					'The serious error is not a single rounding but cancellation: subtract two nearly equal numbers and the small error already present becomes most of the answer. The fix is almost never more precision, it is rewriting the formula.',
+					'The trade is range for exactness: floating point spends its precision relative to the magnitude, so it covers a huge range in 64 bits, and it is not reproducible across machines the way fixed point is.',
+					'You meet it when a naive running sum drops small contributions once the total is large, which is the default behavior of a running mean or variance computed naively.',
+				],
 			},
 			{
 				id: '23',
@@ -451,6 +463,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The order book is the data structure the whole business reads, and its update rules are a systems problem as much as an economics one.',
+				why: [
+					'The book exists as two sorted lists of resting interest, and the gap between the best bid and ask is the cost of trading now instead of waiting. A taker pays it for immediacy; a maker waits and earns it.',
+					'The trade is adverse selection: the orders that trade against a resting order are more likely to be the informed ones, so the spread is what the maker earns on uninformed flow to cover the losses on informed flow.',
+					'Queue position is a real asset under price-time priority, which is why speed matters even for a maker and why a needless cancel and repost costs you your place.',
+					'You meet it when the book empties in a crash: it is not a glitch, it is makers correctly deciding that the risk of being filled is not worth the spread.',
+				],
 			},
 			{
 				id: '24',
@@ -463,6 +481,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Knowing the match algorithm and the protocol is knowing exactly what your order will do and how long the round trip is.',
+				why: [
+					'The engine applies one message at a time in a fixed order so every participant can rebuild the same result, and the hard constraint is determinism, not raw throughput.',
+					'The trade is the match rule: FIFO rewards speed and queue position, pro-rata rewards size, and a strategy tuned on one venue can fail on another with a different allocation rule.',
+					'The feed is an event log, not a summary: a participant starts from a snapshot and applies increments by sequence, and a gap is a correctness fault to re-snapshot, not something to patch over.',
+					'You meet it in the ack window, where an order may or may not be live and a system that assumes it is not can double up on a retry.',
+				],
 			},
 			{
 				id: '25',
@@ -474,6 +498,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A backtest that ignores queue position, latency, and fees is a story, and the systems track is what keeps it honest.',
+				why: [
+					'A backtest is a rehearsal, and the danger is that the rehearsal is easier than the show: fills at prices that were not available, a universe that keeps only the survivors, and no fees.',
+					'The trade is honesty against flattery: the only test that means anything is data the strategy has never seen, so a result that only holds in-sample describes a strategy that worked once, not one that works.',
+					'Costs decide the strategy: a high-turnover strategy lives or dies on the spread and the fee, and a fill model that fills at the midpoint for free is optimistic by half a spread per trade.',
+					'You meet it when the drawdown, not the return, decides survival, and when pre-trade risk checks, price band, size limit, position limit, and kill switch, are the last line before a single bad order ends a firm.',
+				],
 			},
 		],
 	},
