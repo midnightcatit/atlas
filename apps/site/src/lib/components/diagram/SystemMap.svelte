@@ -665,7 +665,14 @@
 		font-family: var(--font-data);
 		font-size: 10px;
 		line-height: 1.5;
-		white-space: nowrap;
+		/* Long interfaces wrap rather than clip: a label is the whole point of the
+		   edge, so it gets to be read in full, and the measurement twin below uses
+		   the same box so the placement math agrees with what is drawn. */
+		white-space: normal;
+		max-width: 14rem;
+		text-align: center;
+		overflow-wrap: anywhere;
+		box-sizing: border-box;
 		box-shadow: 0 1px 2px rgba(15, 18, 24, 0.06);
 	}
 
@@ -682,6 +689,10 @@
 		font-family: var(--font-data);
 		font-size: 10px;
 		line-height: 1.5;
-		white-space: nowrap;
+		white-space: normal;
+		max-width: 14rem;
+		text-align: center;
+		overflow-wrap: anywhere;
+		box-sizing: border-box;
 	}
 </style>
