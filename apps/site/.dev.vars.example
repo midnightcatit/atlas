@@ -1,0 +1,18 @@
+# Copy this file to .dev.vars for local `wrangler dev`. The real file is
+# gitignored; never commit a value. In production these are set with
+# `wrangler secret put` (see the README).
+
+# A Google OAuth client of type "Web application". Register the redirect URI
+# https://atlas.midnightcatit.com/auth/callback on it for production, and
+# http://localhost:8787/auth/callback as well if you want to sign in locally.
+GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="your-client-secret"
+
+# Signs the session cookie and the OAuth state. At least 32 bytes of random.
+# Generate one with: openssl rand -base64 48
+SESSION_SECRET="replace-with-a-long-random-value"
+
+# Local dev runs over http, so this switches the cookies to the non-Secure,
+# non-prefixed names. Production leaves ENVIRONMENT unset (defaults to
+# production in the Worker).
+ENVIRONMENT="development"

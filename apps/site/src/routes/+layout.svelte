@@ -5,6 +5,7 @@
 	import { tracks } from '@m2m/curriculum';
 	import { page } from '$app/state';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import AccountBar from '$lib/components/AccountBar.svelte';
 
 	let { children } = $props();
 
@@ -130,6 +131,7 @@
 
 		<div class="rail-foot">
 			<ThemeToggle />
+			<AccountBar />
 		</div>
 	</aside>
 

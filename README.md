@@ -87,6 +87,52 @@ typecheck, test and build; the labs run on `main` only (they are slow); and a de
 the Worker after both pass. The deploy needs one repository secret, `CLOUDFLARE_API_TOKEN`, scoped
 to Workers Scripts edit for the account. Until it is set, the deploy step skips with a note.
 
+## Private pages and Google sign-in
+
+Two pages are for the author only: `/runtime/interview-drill` and
+`/runtime/defend-your-work`. They are still built like every other page, so their HTML sits in
+`build/`; the Worker is the gate, not the build. When a request for one of them arrives without a
+valid session, the Worker starts the Google sign-in instead of returning the page, so the page
+content never reaches an unauthenticated request.
+
+The gate lives in `apps/site/worker/`:
+
+- The list of private paths is one constant, `GATED_PATHS` in `apps/site/src/lib/gated.ts`. Add a
+  path there to gate another page, and make sure it sits under a prefix the Worker runs first for in
+  `apps/site/wrangler.jsonc` (`assets.run_worker_first`, currently `/runtime/*` and `/auth/*`).
+- `worker/index.ts` handles `/auth/login`, `/auth/callback`, `/auth/logout` and `/auth/me`, and
+  gates the private paths. Everything else is served from the static build, unchanged.
+- The session is a JWT in an httpOnly, Secure, SameSite=Lax cookie that lasts 14 days, the same
+  shape strideguide uses. In production the cookie is `__Host-`-prefixed; in local dev it is not,
+  because dev runs over http. `/auth/logout` clears it.
+
+### What the author has to set up
+
+1. Create a Google OAuth client of type **Web application** in the Google Cloud console, and add the
+   authorized redirect URI `https://atlas.midnightcatit.com/auth/callback`. Add
+   `http://localhost:8787/auth/callback` as well if you want to sign in locally. Copy the client id
+   and the client secret.
+
+2. Set the three values on the Worker. They are secrets, so they are never committed:
+
+   ```bash
+   cd apps/site
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   npx wrangler secret put SESSION_SECRET   # at least 32 random bytes, e.g. openssl rand -base64 48
+   ```
+
+3. For local sign-in, copy `apps/site/.dev.vars.example` to `apps/site/.dev.vars` and fill in the
+   same values. `apps/site/.dev.vars` is gitignored. Then serve the built site through the Worker:
+
+   ```bash
+   pnpm build
+   cd apps/site && npx wrangler dev
+   ```
+
+Until the three values are set, a request to a private page or to any `/auth` route fails; the public
+site is unaffected, because only `/runtime/*` and `/auth/*` reach the Worker.
+
 ## Status
 
 The whole spine is written (57 modules, 00 to 56) with a deep dive, a plain read, a lens, a lab
