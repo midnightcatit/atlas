@@ -3,11 +3,11 @@
 	import { session } from '$lib/session.svelte';
 
 	/**
-	 * The account control, always in the rail footer. Signed out it is a quiet
-	 * "Sign in"; signed in it shows the email, the Admin link for an admin, and a
-	 * Sign out. The links force a full page load, because /auth/* is handled by
-	 * the Worker, not the client router, and both flows return to the site with a
-	 * new cookie.
+	 * The account control, pinned under the search box at the top of the rail.
+	 * Signed out it is a quiet "Sign in"; signed in it shows the email, the Admin
+	 * link for an admin, and a Sign out. The links force a full page load, because
+	 * /auth/* is handled by the Worker, not the client router, and both flows
+	 * return to the site with a new cookie.
 	 */
 	$effect(() => {
 		session.load();
@@ -41,8 +41,6 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		min-height: 1.4rem;
-		padding: 0.5rem 0.4rem 0.2rem;
-		border-top: 1px solid var(--hairline);
 	}
 	.who {
 		margin: 0;
