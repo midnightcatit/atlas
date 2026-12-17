@@ -63,7 +63,11 @@
 
 		<div class="badges">
 			<span class="badge is-track"><span class="dot"></span>{mod.track.title}</span>
-			<span class="badge" class:is-built={mod.status === 'built'} class:is-planned={mod.status !== 'built'}>
+			<span
+				class="badge"
+				class:is-built={mod.status === 'built'}
+				class:is-planned={mod.status !== 'built'}
+			>
 				<span class="dot"></span>{mod.status === 'built' ? 'Built' : 'Planned'}
 			</span>
 			{#if meta?.last_reviewed}
@@ -79,14 +83,14 @@
 				type="button"
 				class:active={register === 'full'}
 				aria-pressed={register === 'full'}
-				onclick={() => (register = 'full')}
-			>Full read</button>
+				onclick={() => (register = 'full')}>Full read</button
+			>
 			<button
 				type="button"
 				class:active={register === 'plain'}
 				aria-pressed={register === 'plain'}
-				onclick={() => (register = 'plain')}
-			>Plain read</button>
+				onclick={() => (register = 'plain')}>Plain read</button
+			>
 		</div>
 	</header>
 
@@ -123,11 +127,23 @@
 				<div class="rail-block spec">
 					<p class="eyebrow">At a glance</p>
 					<dl>
-						<div><dt>Track</dt><dd>{mod.track.title}</dd></div>
-						<div><dt>Module</dt><dd class="tabular">{mod.id}</dd></div>
-						<div><dt>Status</dt><dd>{mod.status === 'built' ? 'Built' : 'Planned'}</dd></div>
+						<div>
+							<dt>Track</dt>
+							<dd>{mod.track.title}</dd>
+						</div>
+						<div>
+							<dt>Module</dt>
+							<dd class="tabular">{mod.id}</dd>
+						</div>
+						<div>
+							<dt>Status</dt>
+							<dd>{mod.status === 'built' ? 'Built' : 'Planned'}</dd>
+						</div>
 						{#if meta?.last_reviewed}
-							<div><dt>Reviewed</dt><dd class="tabular">{meta.last_reviewed}</dd></div>
+							<div>
+								<dt>Reviewed</dt>
+								<dd class="tabular">{meta.last_reviewed}</dd>
+							</div>
 						{/if}
 						{#if mod.languages.length}
 							<div>
@@ -154,11 +170,22 @@
 		<div class="empty card">
 			<p class="eyebrow">Planned</p>
 			<p>
-				This module is on the spine but not written yet. The deep dive, the lab, and the charts
-				land here next. Start at
+				This module is on the spine but not written yet. The deep dive, the lab, and the charts land
+				here next. Start at
 				<a href="/foundations/bits-and-gates">00, bits and gates</a>.
 			</p>
 		</div>
+	{/if}
+
+	{#if mod.why?.length}
+		<section class="why" aria-label="Why it is built this way">
+			<h2>Why it is built this way</h2>
+			<ul>
+				{#each mod.why as line, i (i)}
+					<li>{line}</li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 
 	{#if meta?.references?.length}
@@ -323,7 +350,9 @@
 		font-size: 0.78rem;
 		color: var(--steel);
 		cursor: pointer;
-		transition: color var(--dur-1) ease, background var(--dur-1) ease;
+		transition:
+			color var(--dur-1) ease,
+			background var(--dur-1) ease;
 	}
 	.register button:hover {
 		color: var(--ink);
@@ -339,6 +368,30 @@
 	.empty a {
 		color: var(--signal);
 		text-decoration: underline;
+	}
+	/* The reason behind the topic, in the same card style as a design anchor,
+	   with the track accent the rest of the page uses. */
+	.why {
+		max-width: var(--measure);
+		margin: 2.4rem auto 0;
+		border: 1px solid var(--hairline);
+		border-left: 3px solid var(--track);
+		border-radius: var(--radius-lg);
+		background: var(--die);
+		padding: 1rem 1.1rem;
+	}
+	.why h2 {
+		font-size: 1rem;
+		margin: 0 0 0.5rem;
+	}
+	.why ul {
+		margin: 0;
+		padding-left: 1.1rem;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+	.why li + li {
+		margin-top: 0.35rem;
 	}
 	.refs {
 		margin-top: 2.5rem;

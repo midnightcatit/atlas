@@ -31,6 +31,12 @@ export interface Module {
 	 * is architecture and systems; this is the lens at the end, not the point.
 	 */
 	quantLens: string;
+	/**
+	 * Why the topic is built the way it is: the forces behind it, the trade it
+	 * makes, and where it shows up, one idea per line. Renders as a panel on the
+	 * module page. Optional, so a module without one reads as before.
+	 */
+	why?: string[];
 }
 
 export interface Track {
