@@ -130,24 +130,44 @@
 		box-shadow: 0 1px 2px rgba(15, 18, 24, 0.06);
 	}
 
-	/* The role drives the shape. A pill for a client, a data cylinder for a store
-	   and a cache, a notched block for a queue, a dashed box for an external. */
+	/* The role drives the shape, so a map can be read before it is read: a pill
+	   for a client, a data cylinder for a store and a cache, a slanted block for a
+	   queue, a plain rounded rectangle for a service, a dashed box for an external
+	   or an annotation. */
 	[data-role='client'] .card {
 		min-width: 7rem;
 		border-radius: 999px;
 		padding-inline: 14px;
 	}
+	/* A cylinder: a body with an elliptical cap on top, the shape every reader
+	   already knows means stored data. */
 	[data-role='store'] .card,
 	[data-role='cache'] .card {
-		border-radius: 50% / 16%;
-		border-top-width: 2px;
+		position: relative;
+		border-radius: 8px;
+		padding-top: 17px;
+		margin-top: 7px;
 	}
-	[data-role='cache'] .card {
+	[data-role='store'] .card::before,
+	[data-role='cache'] .card::before {
+		content: '';
+		position: absolute;
+		left: -1px;
+		right: -1px;
+		top: -8px;
+		height: 15px;
+		border: 1px solid var(--g-hairline);
+		border-radius: 50%;
+		background: var(--g-surface);
+	}
+	[data-role='cache'] .card,
+	[data-role='cache'] .card::before {
 		border-style: dashed;
 	}
+	/* A queue is a slanted block, distinct from a service at a glance. */
 	[data-role='queue'] .card {
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 62%, 7% 50%, 0 38%);
-		padding-left: 15px;
+		clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+		padding-inline: 19px;
 	}
 	[data-role='external'] .card {
 		border-style: dashed;
