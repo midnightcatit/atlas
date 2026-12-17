@@ -763,6 +763,17 @@ export const tracks: Track[] = [
 		modules: [
 			{
 				id: '57',
+				slug: 'the-runtime-work',
+				title: 'The runtime work: the whole story in one pass',
+				summary:
+					'The problem the work was about, where the compiler ends and the runtime begins, how the track fits together, and one honest line on the role behind it.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'The same seam a trading stack lives on: where a change lands decides whether it is a schedule or a rewrite.',
+			},
+			{
+				id: '58',
 				slug: 'compiler-and-runtime',
 				title: 'The compiler and the runtime: where the boundary sits',
 				summary:
@@ -773,7 +784,7 @@ export const tracks: Track[] = [
 					'Every fast path is the compiler folding work away before it runs and the runtime deciding what to overlap, so knowing which side a change lives on decides whether the fix is in the code or in the schedule.',
 			},
 			{
-				id: '58',
+				id: '59',
 				slug: 'xla-and-hlo',
 				title: 'XLA and HLO: a program as a graph',
 				summary:
@@ -784,7 +795,7 @@ export const tracks: Track[] = [
 					'Fusion and memory reuse are the compiler doing the same thing a tight loop does: more work per pass over the data, so the trip to memory is paid once.',
 			},
 			{
-				id: '59',
+				id: '60',
 				slug: 'pjrt-the-plugin-interface',
 				title: 'PJRT, the plugin interface',
 				summary:
@@ -795,7 +806,7 @@ export const tracks: Track[] = [
 					'One interface with many backends is the whole systems move: a stable call surface is how a gateway stays the same while the venue underneath it changes.',
 			},
 			{
-				id: '60',
+				id: '61',
 				slug: 'buffers-and-the-c-api',
 				title: 'Buffers and the C API',
 				summary:
@@ -806,7 +817,7 @@ export const tracks: Track[] = [
 					'A buffer is a latency budget: a copy is a stall, so the design that lets data cross a boundary without copying is the same one that keeps a hot path off the allocator.',
 			},
 			{
-				id: '61',
+				id: '62',
 				slug: 'execution-and-shapes',
 				title: 'Execution and shapes',
 				summary:
@@ -817,7 +828,7 @@ export const tracks: Track[] = [
 					'An async call that returns early and a plan built for the shapes it saw are the same idea as a hot path that never blocks and never allocates on the way in.',
 			},
 			{
-				id: '62',
+				id: '63',
 				slug: 'sharding-and-collectives',
 				title: 'Sharding and collectives',
 				summary:
@@ -828,7 +839,7 @@ export const tracks: Track[] = [
 					'A collective is a rendezvous, so the group runs at the pace of its slowest member, the same way a gateway waits on the one slow service behind it.',
 			},
 			{
-				id: '63',
+				id: '64',
 				slug: 'backends-tpu-and-gpu',
 				title: 'Two backends: TPU and GPU',
 				summary:
@@ -839,7 +850,7 @@ export const tracks: Track[] = [
 					'Special-purpose silicon against general hardware is the depth-against-flexibility trade, the same choice as an FPGA against a CPU in a feed handler.',
 			},
 			{
-				id: '64',
+				id: '65',
 				slug: 'tfrt-underneath',
 				title: 'The runtime underneath',
 				summary:
@@ -850,7 +861,7 @@ export const tracks: Track[] = [
 					'Fusion is more work per pass over the data, and a flag that lets two paths run at once is a rollback you can reach in a second.',
 			},
 			{
-				id: '65',
+				id: '66',
 				slug: 'instrumentation-and-counters',
 				title: 'Counters and instrumentation',
 				summary:
@@ -861,7 +872,7 @@ export const tracks: Track[] = [
 					'A counter is a cheap truth and a percentile is the tail a client feels, so the numbers a system exports decide what it can catch.',
 			},
 			{
-				id: '66',
+				id: '67',
 				slug: 'shedding-and-tuning',
 				title: 'Shedding and tuning',
 				summary:
@@ -872,7 +883,7 @@ export const tracks: Track[] = [
 					'Queue depth hides the work behind it, so the honest load signal is the same one a trading system uses: how much is actually in flight.',
 			},
 			{
-				id: '67',
+				id: '68',
 				slug: 'defend-your-work',
 				title: 'Defend your work',
 				summary:
@@ -883,7 +894,7 @@ export const tracks: Track[] = [
 					'A senior answer is constraint, decision, trade-off, and a defensible result, the same shape a design review expects.',
 			},
 			{
-				id: '68',
+				id: '69',
 				slug: 'the-stack-build-and-version-control',
 				title: 'The stack underneath: build and version control',
 				summary:
@@ -894,7 +905,7 @@ export const tracks: Track[] = [
 					'A declared build graph and one history are the move a hot path makes: know exactly what changed, and rebuild only that.',
 			},
 			{
-				id: '69',
+				id: '70',
 				slug: 'the-stack-clusters-monitoring-and-storage',
 				title: 'The stack underneath: clusters, monitoring, and storage',
 				summary:
@@ -903,6 +914,17 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Placement, monitoring, and storage are the usual trade-offs: share the machine, watch the number, and know where the bytes rest.',
+			},
+			{
+				id: '71',
+				slug: 'interview-drill',
+				title: 'The interview drill: the questions and the answers',
+				summary:
+					'The questions an interviewer asks about this work, each with a short model answer built from public sources, and the public reference beside it.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'Constraint, decision, trade-off, result: the shape a design review expects, rehearsed before the room asks.',
 			},
 		],
 	},
