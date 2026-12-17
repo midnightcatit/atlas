@@ -21,7 +21,7 @@
       // `npx wrangler kv namespace create ACCESS` and paste the id it prints
       // here. Local `wrangler dev` simulates KV and needs no real id.
       "binding": "ACCESS",
-      "id": "REPLACE_WITH_ACCESS_NAMESPACE_ID"
+      "id": "145da487e7864d41a464c9e2025d9ce5"
     }
   ],
   "vars": {
