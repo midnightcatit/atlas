@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { atlasGroups, countEntries } from '$lib/atlas';
+	import { session } from '$lib/session.svelte';
 
-	const groups = atlasGroups();
-	const total = countEntries(groups);
+	// Rebuilt from the session, so the rows and the filter behind them hold only
+	// what the reader may open.
+	const groups = $derived(atlasGroups(session.allowed));
+	const total = $derived(countEntries(groups));
 
 	const kindCounts = $derived([
 		{ label: 'Modules', n: groups.reduce((n, g) => n + (g.id.startsWith('track-') ? g.entries.length : 0), 0) },

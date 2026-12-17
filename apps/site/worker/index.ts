@@ -193,13 +193,17 @@ function handleLogout(request: Request, env: Env): Response {
 
 async function handleMe(request: Request, env: Env): Promise<Response> {
 	const session = await currentSession(request, env);
-	// Admin is computed from the allowlist on every request, never read from the
-	// cookie, so a change to the list takes effect at once.
+	// Admin and access are computed from the allowlist on every request, never
+	// read from the cookie, so a change to the list takes effect at once. The
+	// client guard reads `allowed` to hide a private page whose grant has lapsed
+	// while the cookie is still valid.
 	const admin = session ? isAdminEmail(session.email, env) : false;
+	const allowed = session ? await hasAccess(env, session.email) : false;
 	const body = JSON.stringify({
 		email: session?.email ?? null,
 		name: session?.name ?? null,
 		admin,
+		allowed,
 	});
 	return new Response(body, {
 		headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },

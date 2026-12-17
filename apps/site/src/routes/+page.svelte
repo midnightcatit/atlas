@@ -1,12 +1,19 @@
 <script lang="ts">
-	import { allModules, tracks } from '@m2m/curriculum';
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
 	import { waveformPath } from '$lib/viz/waveform';
 	import { trackColor } from '$lib/tokens';
 	import TrackProgressFigure from '$lib/components/figures/TrackProgressFigure.svelte';
+	import { session } from '$lib/session.svelte';
+	import { visibleTracks } from '$lib/visible';
 
-	const built = allModules.filter((m) => m.status === 'built').length;
-	const total = allModules.length;
+	// The home list, its counts and the progress chart all read the visible
+	// curriculum, so nothing on the page names a private module to a reader who
+	// may not open it.
+	const navTracks = $derived(visibleTracks(session.allowed));
+	const built = $derived(
+		navTracks.reduce((n, t) => n + t.modules.filter((m) => m.status === 'built').length, 0),
+	);
+	const total = $derived(navTracks.reduce((n, t) => n + t.modules.length, 0));
 
 	/** A clock and a data bus for the hero, the two traces a scope would show. */
 	const clk = Array.from({ length: 46 }, (_, i) => (i % 2 === 0 ? 1 : 0));
@@ -47,7 +54,7 @@
 			<span class="eyebrow">modules</span>
 		</div>
 		<div class="stat">
-			<span class="stat-n tabular">{tracks.length}</span>
+			<span class="stat-n tabular">{navTracks.length}</span>
 			<span class="eyebrow">tracks</span>
 		</div>
 		<div class="stat">
@@ -58,10 +65,10 @@
 	</div>
 </section>
 
-<TrackProgressFigure />
+<TrackProgressFigure tracks={navTracks} />
 
 <section class="map" aria-label="Curriculum map">
-	{#each tracks as track (track.id)}
+	{#each navTracks as track (track.id)}
 		{@const done = track.modules.filter((m) => m.status === 'built').length}
 		<article class="track" style={`--track: ${trackColor(track.slug)}`}>
 			<header class="track-head">

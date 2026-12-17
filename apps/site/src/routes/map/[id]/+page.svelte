@@ -1,42 +1,47 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import ConceptMap from '$lib/components/diagram/ConceptMap.svelte';
-	import type { PageData } from './$types';
+	import { findView } from '$lib/map/views';
+	import { session } from '$lib/session.svelte';
 
-	let { data }: { data: PageData } = $props();
-	const view = $derived(data.view);
-	const isCourse = $derived(view.id === 'course');
+	// Rebuilt from the id and the session, so the map reflects what the reader
+	// may see rather than what the prerender froze at build time.
+	const view = $derived(findView(page.params.id ?? '', session.allowed));
+	const isCourse = $derived(view?.id === 'course');
 </script>
 
 <svelte:head>
-	<title>{view.title} · metal to market</title>
-	<meta name="description" content={view.lede} />
+	<title>{view ? `${view.title} · metal to market` : 'Concept map · metal to market'}</title>
+	{#if view}<meta name="description" content={view.lede} />{/if}
 </svelte:head>
 
-<article class="map">
-	<nav class="crumb" aria-label="Breadcrumb">
-		{#if isCourse}
-			<a href="/map">← Concept map</a>
-		{:else}
-			<a href="/map">← Concept map</a>
-			<span>/</span>
-			<span>{view.title}</span>
-		{/if}
-	</nav>
+{#if view}
+	<article class="map">
+		<nav class="crumb" aria-label="Breadcrumb">
+			{#if isCourse}
+				<a href="/map">← Concept map</a>
+			{:else}
+				<a href="/map">← Concept map</a>
+				<span>/</span>
+				<span>{view.title}</span>
+			{/if}
+		</nav>
 
-	<header class="head">
-		<p class="eyebrow">{isCourse ? 'The course, one layer' : 'A track, its modules'}</p>
-		<h1>{view.title}</h1>
-		<p class="lede">{view.lede}</p>
-	</header>
+		<header class="head">
+			<p class="eyebrow">{isCourse ? 'The course, one layer' : 'A track, its modules'}</p>
+			<h1>{view.title}</h1>
+			<p class="lede">{view.lede}</p>
+		</header>
 
-	<ConceptMap {view} />
+		<ConceptMap {view} />
 
-	<p class="hint">
-		{isCourse
-			? 'Click a track to open its own map of modules.'
-			: 'Click a module to open it, or go back to the course map.'}
-	</p>
-</article>
+		<p class="hint">
+			{isCourse
+				? 'Click a track to open its own map of modules.'
+				: 'Click a module to open it, or go back to the course map.'}
+		</p>
+	</article>
+{/if}
 
 <style>
 	.map {

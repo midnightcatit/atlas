@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { FIGURES } from '$lib/components/figures';
+	import GatedProse from '$lib/components/GatedProse.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -29,7 +30,7 @@
 	{#if data.segments.length}
 		{#each data.segments as seg, i (i)}
 			{#if seg.kind === 'html'}
-				<div class="prose">{@html seg.html}</div>
+				<div class="prose"><GatedProse html={seg.html} /></div>
 			{:else}
 				{@const Fig = FIGURES[seg.slug]}
 				{#if Fig}

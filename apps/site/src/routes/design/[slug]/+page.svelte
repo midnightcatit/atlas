@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { allModules, isTemplated } from '@m2m/curriculum';
 	import { FIGURES } from '$lib/components/figures';
+	import GatedProse from '$lib/components/GatedProse.svelte';
 	import SystemMap from '$lib/components/diagram/SystemMap.svelte';
 	import type { PageData } from './$types';
 
@@ -121,7 +122,7 @@
 						<div class="panel-body">
 							{#each panel.segments as seg, j (j)}
 								{#if seg.kind === 'html'}
-									<div class="prose">{@html seg.html}</div>
+									<div class="prose"><GatedProse html={seg.html} /></div>
 								{:else}
 									{@const Fig = FIGURES[seg.slug]}
 									{#if Fig}
@@ -165,7 +166,7 @@
 					<div class="intro">
 						{#each panel.segments as seg, j (j)}
 							{#if seg.kind === 'html'}
-								<div class="prose">{@html seg.html}</div>
+								<div class="prose"><GatedProse html={seg.html} /></div>
 							{:else}
 								{@const Fig = FIGURES[seg.slug]}
 								{#if Fig}
@@ -301,7 +302,7 @@
 			{#if data.segments.length}
 				{#each data.segments as seg, i (i)}
 					{#if seg.kind === 'html'}
-						<div class="prose">{@html seg.html}</div>
+						<div class="prose"><GatedProse html={seg.html} /></div>
 					{:else}
 						{@const Fig = FIGURES[seg.slug]}
 						{#if Fig}

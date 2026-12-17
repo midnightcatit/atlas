@@ -28,6 +28,29 @@ export function isGatedPath(pathname: string): boolean {
 	return GATED_PATHS.some((gated) => path === gated || path.startsWith(`${gated}/`));
 }
 
+/** Whether a piece of rendered html carries a link to a gated page. */
+function hasGatedLink(html: string): boolean {
+	for (const match of html.matchAll(/\bhref="([^"]*)"/g)) {
+		const href = (match[1] ?? '').split(/[?#]/)[0] ?? '';
+		if (isGatedPath(href)) return true;
+	}
+	return false;
+}
+
+/**
+ * Take the links to gated pages out of a block of rendered content, for a reader
+ * who may not see them. A list item that points at a gated page drops out whole;
+ * an inline link is unwrapped to its text. Both rules read the same GATED_PATHS,
+ * so naming a page anywhere in the prose follows from adding it in one place.
+ */
+export function redactGatedLinks(html: string): string {
+	return html
+		.replace(/<li\b[^>]*>[\s\S]*?<\/li>/g, (item) => (hasGatedLink(item) ? '' : item))
+		.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, (anchor) =>
+			hasGatedLink(anchor) ? anchor.replace(/<[^>]+>/g, '') : anchor,
+		);
+}
+
 /**
  * The admin page and its API. It is gated too, but stricter: only an admin may
  * reach it, not merely any allowed address. The Worker runs first for it, so it

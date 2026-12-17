@@ -1,15 +1,19 @@
 <script lang="ts">
-	import { neighbours } from '@m2m/curriculum';
 	import SignalStrip from '$lib/components/SignalStrip.svelte';
 	import InfoButton from '$lib/components/InfoButton.svelte';
+	import GatedProse from '$lib/components/GatedProse.svelte';
 	import { FIGURES } from '$lib/components/figures';
 	import { trackColor } from '$lib/tokens';
+	import { session } from '$lib/session.svelte';
+	import { visibleNeighbours } from '$lib/visible';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const mod = $derived(data.module);
-	const nav = $derived(neighbours(mod.id));
+	// The pager walks the modules the reader may see, so it never names a private
+	// neighbour.
+	const nav = $derived(visibleNeighbours(session.allowed, mod.id));
 	const hue = $derived(trackColor(mod.track.slug));
 	const meta = $derived(data.meta);
 	const labDir = $derived(mod.lab ?? `${mod.id}-${mod.slug}`);
@@ -110,7 +114,7 @@
 			{/if}
 			{#each data.segments as seg, i (i)}
 				{#if seg.kind === 'html'}
-					<div class="prose">{@html seg.html}</div>
+					<div class="prose"><GatedProse html={seg.html} /></div>
 				{:else}
 					{@const Fig = FIGURES[seg.slug]}
 					{#if Fig}

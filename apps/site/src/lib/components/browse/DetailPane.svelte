@@ -9,6 +9,7 @@
 	import { allModules, type Design } from '@m2m/curriculum';
 	import type { DesignPanel } from '$lib/content';
 	import { FIGURES } from '$lib/components/figures';
+	import GatedProse from '$lib/components/GatedProse.svelte';
 	import SystemMap from '$lib/components/diagram/SystemMap.svelte';
 
 	let {
@@ -101,7 +102,7 @@
 					<div class="panel-body">
 						{#each panel.segments as seg, j (j)}
 							{#if seg.kind === 'html'}
-								<div class="prose">{@html seg.html}</div>
+								<div class="prose"><GatedProse html={seg.html} /></div>
 							{:else}
 								{@const Fig = FIGURES[seg.slug]}
 								{#if Fig}
@@ -129,7 +130,7 @@
 				<div class="intro">
 					{#each panel.segments as seg, j (j)}
 						{#if seg.kind === 'html'}
-							<div class="prose">{@html seg.html}</div>
+							<div class="prose"><GatedProse html={seg.html} /></div>
 						{:else}
 							{@const Fig = FIGURES[seg.slug]}
 							{#if Fig}

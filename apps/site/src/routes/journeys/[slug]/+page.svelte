@@ -4,6 +4,7 @@
 	import StackFigure from '$lib/components/journeys/StackFigure.svelte';
 	import SequenceFigure from '$lib/components/journeys/SequenceFigure.svelte';
 	import LatencyFigure from '$lib/components/journeys/LatencyFigure.svelte';
+	import GatedProse from '$lib/components/GatedProse.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -46,7 +47,7 @@
 
 		{#each data.segments as seg, i (i)}
 			{#if seg.kind === 'html'}
-				<div class="prose">{@html seg.html}</div>
+				<div class="prose"><GatedProse html={seg.html} /></div>
 			{:else if seg.slug === 'diagram'}
 				<div class="figure-bleed"><JourneyDiagram {journey} /></div>
 			{:else if seg.slug === 'stack'}

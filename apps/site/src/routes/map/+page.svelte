@@ -2,8 +2,11 @@
 	import ConceptMap from '$lib/components/diagram/ConceptMap.svelte';
 	import TrackProgressFigure from '$lib/components/figures/TrackProgressFigure.svelte';
 	import { courseOverview } from '$lib/map/views';
+	import { session } from '$lib/session.svelte';
+	import { visibleTracks } from '$lib/visible';
 
-	const view = courseOverview();
+	const view = $derived(courseOverview(session.allowed));
+	const navTracks = $derived(visibleTracks(session.allowed));
 </script>
 
 <svelte:head>
@@ -24,7 +27,7 @@
 	</p>
 </header>
 
-<TrackProgressFigure />
+<TrackProgressFigure tracks={navTracks} />
 
 <ConceptMap {view} />
 

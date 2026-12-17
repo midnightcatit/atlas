@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GATED_PATHS, isAdminPath, isGatedPath } from './gated';
+import { GATED_PATHS, isAdminPath, isGatedPath, redactGatedLinks } from './gated';
 
 describe('isGatedPath', () => {
 	it('gates each configured path in the spellings a browser or the build may use', () => {
@@ -40,5 +40,24 @@ describe('isAdminPath', () => {
 		expect(isAdminPath('/')).toBe(false);
 		expect(isAdminPath('/administrator')).toBe(false);
 		expect(isAdminPath('/runtime/interview-drill')).toBe(false);
+	});
+});
+
+describe('redactGatedLinks', () => {
+	it('drops a list item that points at a gated page, and nothing else', () => {
+		const gated = GATED_PATHS[0];
+		const html = `<ul><li><a href="/runtime/the-runtime-work">The runtime work</a>: the story.</li><li><a href="${gated}">A private page</a>: held back.</li></ul>`;
+		const out = redactGatedLinks(html);
+		expect(out).toContain('The runtime work');
+		expect(out).not.toContain(gated);
+		expect(out).not.toContain('A private page');
+	});
+
+	it('unwraps an inline link to a gated page but keeps its text', () => {
+		const gated = GATED_PATHS[1];
+		const out = redactGatedLinks(`<p>Read this, then jump to <a href="${gated}">the drill</a>.</p>`);
+		expect(out).not.toContain('<a');
+		expect(out).not.toContain(gated);
+		expect(out).toContain('the drill');
 	});
 });
