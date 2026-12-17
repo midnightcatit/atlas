@@ -24,6 +24,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Every latency number you will ever quote is counts of these switching events at a clock, so the clock period and the gate delay set the floor.',
+				why: [
+					'Everything above rests on this floor, so a gap here shows up everywhere. The clock period set by a gate delay is the unit every later latency number is quoted in.',
+					'The trade is made once, in the gates: a wire is treated as a clean boolean, and the price is delay and power. That is why a faster clock costs more power and why frequency stalled.',
+					'NAND is the unit because it is universal, so a process can optimize one cell and let synthesis build the rest. The lab builds each layer from the one below it for the same reason.',
+					"You meet it when a cache miss is quoted as a couple hundred cycles: the cycle is this module's unit, and the carry chain is the depth the clock has to cover.",
+				],
 			},
 			{
 				id: '01',
@@ -35,6 +41,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The decision logic in a matching rule or a risk check is combinational logic, and its depth sets how late in the cycle it can resolve.',
+				why: [
+					'A circuit with no state is a function, so two designs can compute the same thing and differ hugely in speed. What matters is not what they compute but how many gates deep the answer is.',
+					'The craft is shrinking the function, because the raw truth table doubles with every input. Boolean algebra and the Karnaugh map are two ways to find a smaller expression, and smaller means fewer gates, less power, and a shorter chain.',
+					'The trade is area against depth, the same one carry lookahead made: fewer levels is faster and wider, fewer gates is smaller and deeper. Synthesis searches that space only if you tell it what you want.',
+					'You meet it on the fast path, where a risk check or a routing decision is a pure function of the incoming message, and its depth is a hard part of the latency budget.',
+				],
 			},
 			{
 				id: '02',
@@ -46,6 +58,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A protocol state machine in a feed handler is a clocked FSM, and a missed timing constraint is a dropped message under load.',
+				why: [
+					'The clock exists to make a large design tractable: state changes only on an edge, so every part updates together and timing reduces to one question, is the data ready before the edge and still there after.',
+					'The edge-triggered flip-flop beats a transparent latch for exactly that reason: a latch lets a change ripple through several cells in one gulp, and the timing becomes impossible to bound.',
+					'The trade is latency for safety at every clock-domain crossing: a synchronizer spends at least two destination clocks to make a metastable value settle, and that is a real number on a hot path.',
+					'You meet it when a design runs one clock everywhere it can, because every crossing is a tax in nanoseconds you cannot wish away.',
+				],
 			},
 			{
 				id: '03',
@@ -58,6 +76,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Pricing and position math is integer and fixed point on the fast path, and knowing where overflow bites is the difference between a check and a bug.',
+				why: [
+					"The bits carry no meaning on their own, so the convention is yours to define and yours to defend. Two's complement is chosen because it makes subtraction the same hardware as addition, and fixed point because the same inputs produce the same bits on every machine.",
+					'The machine adds bits and does not check what you meant, so overflow is where a wrong convention turns into a wrong price. The overflow flag is nearly free once the adder exists, which is why you check rather than hope.',
+					'The trade is area for depth again: a ripple carry is linear, a carry lookahead is logarithmic, and a multiplier is a grid of ANDs and a tree of adders. Depth is the budget.',
+					'You meet it in trading, where price and quantity are integers or fixed point, and determinism across two machines is worth more than the range floating point buys.',
+				],
 			},
 			{
 				id: '04',
@@ -70,6 +94,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The ISA decides what is cheap: a load, a branch, an atomic. Latency work is steering the compiler to the cheap instructions.',
+				why: [
+					'The contract exists so software and hardware can change independently: a program built years ago still runs on a new chip because the promise did not move, only the machinery underneath was rebuilt.',
+					'The line is what makes an implementation free to improve without breaking software. Blur it and an optimization becomes a compatibility disaster.',
+					'The trade shows in the encoding: fixed-length instructions are trivial to fetch and decode but waste space, variable-length pack more in but make the decoder complex and the next address unknown.',
+					'You meet it when a binary keeps running on a chip decades newer, and when the instruction mix tells you loads and branches dominate before you open a profiler.',
+				],
 			},
 			{
 				id: '05',
@@ -82,6 +112,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A mispredicted branch on a hot path costs more than the arithmetic around it, which is why branchless code shows up in tight loops.',
+				why: [
+					'A pipeline exists because an instruction uses different parts of the chip at each step, so running one at a time leaves most of the machine idle. It raises throughput, not the speed of any single instruction.',
+					'The catch is that instructions now interfere, so the hardware forwards results, stalls when it cannot, and guesses branches. The work is keeping the overlap correct, not making one instruction faster.',
+					'The trade is depth against penalty: a deeper pipeline raises the clock but makes every hazard and misprediction cost more to unwind, which is why the clock-rate race ended and effort moved to IPC.',
+					'You meet it when a mispredicted branch costs ten to twenty cycles, which is why a hard-to-predict branch is worth removing and branchless code shows up in tight loops.',
+				],
 			},
 			{
 				id: '06',
@@ -94,6 +130,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The single most useful table in the field: if a cache miss costs a hundred cycles and a branch a fraction of that, layout beats cleverness.',
+				why: [
+					'A cache is a bet that the data just used, or the data next to it, is the data used next. The bet pays because programs reuse values and touch nearby bytes, so a small copy catches most reads.',
+					'The trade is size for speed at every rung, and the design is a ladder a read walks down only as far as it must. The gap between a register and DRAM is the single most important number in performance work.',
+					'Associativity exists to absorb the collisions a single slot cannot, at the cost of comparators and a replacement decision. The rule of thumb is that doubling associativity buys about what doubling the size buys, up to four ways.',
+					'You meet it when a loop is slower than its arithmetic suggests: the question is almost always which plateau the working set has fallen onto, and layout beats cleverness.',
+				],
 			},
 			{
 				id: '07',
@@ -106,6 +148,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Page faults and TLB misses on a hot path are outages, which is why latency systems pre-fault, pin memory, and use huge pages.',
+				why: [
+					'The indirection exists for three reasons at once: relocation, so a program need not know where it sits; protection, so two processes cannot read each other; and a larger address space than the machine has.',
+					'The cost is a translation on every access, so a cache of translations, the TLB, is what makes it cheap. A miss sends the hardware on a page walk, and a walk on a cold cache can cost several DRAM trips.',
+					'The trade is page size against waste: huge pages cover far more memory with the same entries, but a huge page is all-or-nothing and needs a contiguous block of physical memory, which is why the kernel does not use them everywhere.',
+					'You meet it in a latency process that pre-faults and pins its buffers, because a fault in the middle of a trade is a missed market.',
+				],
 			},
 			{
 				id: '08',
@@ -118,6 +166,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Any path that touches a device is orders of magnitude slower than one that does not, so the first move is always to keep it off the hot path.',
+				why: [
+					'Once you cross to a device, the speed of the CPU stops mattering, so the skill is not speed but avoidance: keep the crossing off the fast path, cross in bulk when you must, and let the slow part run while the fast part works.',
+					'Interrupts and DMA exist so the CPU does not idle during the wait: the device raises an interrupt when done, and a DMA engine moves the bytes without the CPU touching each one.',
+					'The trade between polling and interrupts is CPU against latency, and both ends are legitimate: a latency loop polls a pinned core, a busy server takes interrupts.',
+					'You meet it when the same file read is fast the second time: the page cache is the only fast I/O, which is why caching is the first move before any hardware change.',
+				],
 			},
 		],
 	},
