@@ -258,6 +258,15 @@ import CompilerRuntimeBoundary from './CompilerRuntimeBoundary.svelte';
 import XlaGraphFusion from './XlaGraphFusion.svelte';
 import PjrtLayers from './PjrtLayers.svelte';
 import BufferLifetime from './BufferLifetime.svelte';
+import ExecutionAndShapes from './ExecutionAndShapes.svelte';
+import ShardingCollectives from './ShardingCollectives.svelte';
+import TpuVsGpu from './TpuVsGpu.svelte';
+import TfrtLayers from './TfrtLayers.svelte';
+import CountersAndPercentiles from './CountersAndPercentiles.svelte';
+import LoadVersusThroughput from './LoadVersusThroughput.svelte';
+import ClaimsToConcepts from './ClaimsToConcepts.svelte';
+import BuildAndMirror from './BuildAndMirror.svelte';
+import TheStackLayers from './TheStackLayers.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -573,6 +582,24 @@ export const FIGURES: Record<string, Component> = {
 	'pjrt-layers': PjrtLayers,
 	// module 60
 	'buffer-lifetime': BufferLifetime,
+	// module 61
+	'execution-and-shapes': ExecutionAndShapes,
+	// module 62
+	'sharding-collectives': ShardingCollectives,
+	// module 63
+	'tpu-vs-gpu': TpuVsGpu,
+	// module 64
+	'tfrt-layers': TfrtLayers,
+	// module 65
+	'counters-and-percentiles': CountersAndPercentiles,
+	// module 66
+	'load-versus-throughput': LoadVersusThroughput,
+	// module 67
+	'claims-to-concepts': ClaimsToConcepts,
+	// module 68
+	'build-and-mirror': BuildAndMirror,
+	// module 69
+	'the-stack-layers': TheStackLayers,
 };
 
 export function figureFor(slug: string): Component | null {

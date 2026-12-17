@@ -1526,6 +1526,36 @@ export const GLOSSARY: Record<string, string> = {
 		'Lending a device buffer to another component so it can be used without a copy, while a reference count keeps the memory alive.',
 	'reference count':
 		'A tally of how many holders share a piece of memory. The memory is freed when the count falls to zero, which is what makes sharing safe without copying.',
+	async:
+		'Asynchronous: starting work and returning before it finishes, so the caller can do other things while a device works. The caller blocks only when it needs the result.',
+	'shape specialization':
+		'Compiling a program for the concrete sizes of the arrays it will use, so the compiler can pick kernels and plan memory exactly. A different size is a different shape and needs a new compile.',
+	sharding:
+		'Splitting a program and its data across many devices so one computation runs in parallel, each device holding a slice.',
+	collective:
+		'An operation a group of devices runs together, such as all-reduce, which combines a value from every device. It finishes only when the last device in the group arrives.',
+	'all-reduce':
+		'Combining a value from every device into one total and giving that same total to every device. It is built from a reduction followed by a broadcast.',
+	spmd:
+		'Single program, multiple data: the same program runs on every device, each on its own slice of the data, with no per-device branching.',
+	'systolic array':
+		'A grid of small multiply-and-add units wired so values flow from one to the next, accumulating as they go. It is the shape of a dense matrix multiply in silicon.',
+	tpu:
+		'A tensor processing unit, an accelerator built around a grid for dense matrix math and joined to its peers by a fast interconnect for collectives.',
+	tfrt:
+		'The TensorFlow Runtime, the execution layer under the graph that schedules operations and dispatches each to its kernel on the device.',
+	instrumentation:
+		'The loop that turns a raw counter into a signal: collect the numbers, compare them to a rule, export them as a metric, and alert when they diverge.',
+	percentile:
+		'A value in a distribution that a given share of events fall below or above, such as the p99, which 99 percent of events beat. It exposes the tail an average hides.',
+	'operator fusion':
+		'Combining several operations into one kernel so the data between them never goes to memory. The arithmetic is unchanged; the trips to memory are removed.',
+	'memory space':
+		'A named place memory can live, such as on one device or reachable across devices. A buffer is described by where it lives as well as what it holds.',
+	'littles law':
+		'The amount of work in a system equals the rate it arrives times the time each item spends in it. It is why queue depth alone does not measure load.',
+	borg:
+		'A cluster scheduler that places jobs across a fleet of machines, shares each machine between jobs, and enforces a quota between teams.',
 };
 
 export function define(term: string): string | null {

@@ -123,7 +123,7 @@ The connective layer the whole site rests on: the few numbers, the few trade-off
 
 ## Track 8: Runtimes and accelerators
 
-The machinery between a model and the silicon: the compiler that turns a program into a graph, XLA that rewrites that graph for a target, PJRT that carries the result to whatever accelerator is plugged in, and the buffers that cross the boundary. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware.
+The machinery between a model and the silicon: the compiler that turns a program into a graph, XLA that rewrites that graph for a target, PJRT that carries the result to whatever accelerator is plugged in, the buffers that cross the boundary, execution and the scale across devices, the runtime underneath, the performance work, and the stack the whole thing runs on. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware.
 
 | # | Module | What it covers |
 |---|--------|----------------|
@@ -131,3 +131,12 @@ The machinery between a model and the silicon: the compiler that turns a program
 | 58 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
 | 59 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
 | 60 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, transfer, donation, and external references. |
+| 61 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
+| 62 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
+| 63 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
+| 64 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
+| 65 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
+| 66 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
+| 67 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
+| 68 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
+| 69 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
