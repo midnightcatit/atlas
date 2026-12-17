@@ -2,8 +2,14 @@
 	/**
 	 * One node on the design map. The node's role drives its shape: a service is a
 	 * rounded rectangle, a store and a cache are drawn as a data cylinder, a queue
-	 * as a notched block, a client as a small pill, and an external system dashed.
+	 * as a slanted block, a client as a small pill, and an external system dashed.
 	 * An annotation node is free text (a data model, a caveat) with no role chip.
+	 *
+	 * The shape is an inline SVG drawn behind the content, so it stays crisp and
+	 * reads at any zoom. The content lays the node out and is what the layout
+	 * engine measures; the SVG follows that measured box and, because it sits
+	 * behind, never clips the text. Its fill and stroke come from the same tokens
+	 * the card used to draw with, so light and dark both hold.
 	 *
 	 * A node that names a component (`design`) carries a drill chip that opens
 	 * that component's own page, the same drill the concept map offers as a
@@ -15,6 +21,7 @@
 	import type { DesignGraphNode } from '@m2m/curriculum';
 	import { GRAPH_FOCUS, type GraphFocus } from './focus';
 	import { GRAPH_TRACE, NO_TRACE, type GraphTrace } from './traceContext';
+	import { silhouette, type ShapeKey } from './silhouette';
 
 	type MapNodeData = { node: DesignGraphNode };
 
@@ -35,6 +42,7 @@
 	const node = $derived<DesignGraphNode>(data.node);
 	const role = $derived(node.role ?? 'service');
 	const isAnnotation = $derived(Boolean(node.annotation));
+	const shapeKey = $derived<ShapeKey>(isAnnotation ? 'annotation' : role);
 	const active = $derived(focus.activeId === id);
 	const neighbor = $derived(!active && focus.activeId !== null && focus.isNeighbor(id));
 	const dimmed = $derived(focus.focusedId !== null && focus.focusedId !== id);
@@ -45,6 +53,12 @@
 			node.note ? `. ${node.note}` : ''
 		}${drillHref ? `. Opens the ${node.design} design` : ''}`,
 	);
+
+	// The node's measured box, in pixels. The content drives it and the layout
+	// engine reads it; the SVG only follows it.
+	let w = $state(0);
+	let h = $state(0);
+	const shape = $derived(silhouette(shapeKey, w, h));
 </script>
 
 <div
@@ -67,31 +81,46 @@
 		class:is-traced={traced}
 		role="group"
 		aria-label={label}
+		bind:clientWidth={w}
+		bind:clientHeight={h}
 		onmouseenter={() => focus.setLocalFocus(id)}
 		onmouseleave={() => focus.clearLocalFocus(id)}
 	>
-		{#if isAnnotation}
-			<span class="anno">{node.label}</span>
-			{#if node.note}<span class="note mono">{node.note}</span>{/if}
-		{:else}
-			<span class="top">
-				<span class="chip">{role}</span>
-				{#if node.design}
-					<a class="drill" href={drillHref} title={`Open the ${node.design} design`}>
-						<span class="drill-dot" aria-hidden="true"></span>{node.design}
-					</a>
+		<svg
+			class="shape"
+			viewBox={`0 0 ${w} ${h}`}
+			preserveAspectRatio="none"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<path class="ring" d={shape.outline} />
+			<path class="fill" d={shape.outline} />
+			{#if shape.rim}<path class="rim" d={shape.rim} />{/if}
+		</svg>
+		<div class="content">
+			{#if isAnnotation}
+				<span class="anno">{node.label}</span>
+				{#if node.note}<span class="note mono">{node.note}</span>{/if}
+			{:else}
+				<span class="top">
+					<span class="chip">{role}</span>
+					{#if node.design}
+						<a class="drill" href={drillHref} title={`Open the ${node.design} design`}>
+							<span class="drill-dot" aria-hidden="true"></span>{node.design}
+						</a>
+					{/if}
+				</span>
+				<span class="label">{node.label}</span>
+				{#if node.note}<span class="note">{node.note}</span>{/if}
+				{#if node.responsibilities?.length}
+					<ul class="resp">
+						{#each node.responsibilities as r (r)}
+							<li>{r}</li>
+						{/each}
+					</ul>
 				{/if}
-			</span>
-			<span class="label">{node.label}</span>
-			{#if node.note}<span class="note">{node.note}</span>{/if}
-			{#if node.responsibilities?.length}
-				<ul class="resp">
-					{#each node.responsibilities as r (r)}
-						<li>{r}</li>
-					{/each}
-				</ul>
 			{/if}
-		{/if}
+		</div>
 	</div>
 	<Handle
 		type="source"
@@ -116,65 +145,83 @@
 	}
 
 	.card {
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
+		position: relative;
 		min-width: 9rem;
 		max-width: 15rem;
 		padding: 9px 11px;
-		border: 1px solid var(--g-hairline);
-		border-radius: 10px;
-		background: var(--g-surface);
 		color: var(--g-ink);
 		text-align: left;
-		box-shadow: 0 1px 2px rgba(15, 18, 24, 0.06);
+	}
+
+	/* The silhouette behind the content. Its fill and stroke are the card's old
+	   background and border, from the same tokens, so both themes hold. */
+	.shape {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+		filter: drop-shadow(0 1px 1.5px rgba(15, 18, 24, 0.1));
+	}
+	.shape .fill {
+		fill: var(--g-surface);
+		stroke: var(--g-hairline);
+		stroke-width: 1;
+	}
+	.shape .rim {
+		fill: none;
+		stroke: var(--g-hairline);
+		stroke-width: 1;
+	}
+	/* The highlight ring: the node's own outline, stroked in the role colour and
+	   revealed on hover, focus and the play walk. */
+	.shape .ring {
+		fill: none;
+		stroke: var(--g-rail);
+		stroke-width: 3;
+		opacity: 0;
 	}
 
 	/* The role drives the shape, so a map can be read before it is read: a pill
 	   for a client, a data cylinder for a store and a cache, a slanted block for a
 	   queue, a plain rounded rectangle for a service, a dashed box for an external
-	   or an annotation. */
+	   or an annotation. The padding clears the silhouette at every size. */
 	[data-role='client'] .card {
 		min-width: 7rem;
-		border-radius: 999px;
-		padding-inline: 14px;
+		padding-inline: 18px;
 	}
-	/* A cylinder: a body with an elliptical cap on top, the shape every reader
-	   already knows means stored data. */
 	[data-role='store'] .card,
 	[data-role='cache'] .card {
-		position: relative;
-		border-radius: 8px;
-		padding-top: 17px;
-		margin-top: 7px;
+		padding-top: 21px;
+		padding-bottom: 13px;
 	}
-	[data-role='store'] .card::before,
-	[data-role='cache'] .card::before {
-		content: '';
-		position: absolute;
-		left: -1px;
-		right: -1px;
-		top: -8px;
-		height: 15px;
-		border: 1px solid var(--g-hairline);
-		border-radius: 50%;
-		background: var(--g-surface);
+	[data-role='cache'] .shape .fill,
+	[data-role='cache'] .shape .rim {
+		stroke-dasharray: 5 4;
 	}
-	[data-role='cache'] .card,
-	[data-role='cache'] .card::before {
-		border-style: dashed;
-	}
-	/* A queue is a slanted block, distinct from a service at a glance. */
 	[data-role='queue'] .card {
-		clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
 		padding-inline: 19px;
 	}
-	[data-role='external'] .card {
-		border-style: dashed;
+	[data-role='external'] .shape .fill {
+		stroke-dasharray: 5 4;
 	}
 	[data-role='annotation'] .card {
-		border-style: dashed;
-		background: color-mix(in oklab, var(--g-surface) 92%, var(--role-annotation));
+		padding-inline: 12px;
+	}
+	[data-role='annotation'] .shape .fill {
+		stroke-dasharray: 5 4;
+		fill: color-mix(in oklab, var(--g-surface) 92%, var(--role-annotation));
+	}
+
+	.content {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
 	}
 
 	.top {
@@ -259,24 +306,25 @@
 		color: var(--g-rail);
 	}
 
-	.card.is-active {
-		box-shadow:
-			0 0 0 2px var(--g-rail),
-			0 8px 20px -12px rgba(15, 18, 24, 0.5);
+	.card.is-active .shape .ring {
+		opacity: 1;
+		stroke-width: 5;
+	}
+	.card.is-neighbor .shape .ring {
+		opacity: 0.6;
 	}
 	/* The play control's current stop: a signal ring, distinct from the hover
 	   ring, so the walk and a pointer hover never read as the same thing. */
-	.card.is-traced {
-		box-shadow:
-			0 0 0 3px var(--signal),
-			0 10px 24px -12px rgba(15, 18, 24, 0.55);
-	}
-	.card.is-neighbor {
-		border-color: var(--g-rail);
+	.card.is-traced .shape .ring {
+		opacity: 1;
+		stroke: var(--signal);
+		stroke-width: 5;
 	}
 	.card.is-dimmed {
 		opacity: 0.28;
-		box-shadow: none;
+	}
+	.card.is-dimmed .shape {
+		filter: none;
 	}
 	.drill:focus-visible {
 		outline: 2px solid var(--g-rail);
