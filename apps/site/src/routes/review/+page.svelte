@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { load, dueItems, mark, count, type ReviewState } from '$lib/review';
-	import type { PageData } from './$types';
+	import { buildReviewIndex, type ReviewCheck } from '$lib/review-index';
+	import { session } from '$lib/session.svelte';
+	import { visibleModules } from '$lib/visible';
 
-	let { data }: { data: PageData } = $props();
+	type Check = ReviewCheck;
 
-	type Check = PageData['index'][number];
-
-	const index = $derived(data.index);
+	// Built on the client from the modules the reader may see, so the private
+	// pages' questions are absent rather than merely hidden.
+	const index = $derived(buildReviewIndex(visibleModules(session.allowed)));
 	const STARTER = 10;
 	const DAY_MS = 24 * 60 * 60 * 1000;
 	const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

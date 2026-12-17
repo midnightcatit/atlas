@@ -1,18 +1,25 @@
 <script lang="ts">
-	import { allModules, tracks } from '@m2m/curriculum';
+	import type { Track } from '@m2m/curriculum';
 	import { BarChart } from 'layerchart';
 
 	/**
 	 * Coverage across the spine, as a layerchart bar chart: built modules per track.
-	 * Generated from the spine, so the chart and the map can never disagree.
+	 * Generated from the spine the caller hands in, so the chart, the map and the
+	 * navigation can never disagree, private modules included.
 	 */
-	const data = tracks.map((t) => ({
-		name: t.title,
-		built: t.modules.filter((m) => m.status === 'built').length,
-		total: t.modules.length,
-	}));
-	const built = allModules.filter((m) => m.status === 'built').length;
-	const total = allModules.length;
+	let { tracks }: { tracks: Track[] } = $props();
+
+	const data = $derived(
+		tracks.map((t) => ({
+			name: t.title,
+			built: t.modules.filter((m) => m.status === 'built').length,
+			total: t.modules.length,
+		})),
+	);
+	const built = $derived(
+		tracks.reduce((n, t) => n + t.modules.filter((m) => m.status === 'built').length, 0),
+	);
+	const total = $derived(tracks.reduce((n, t) => n + t.modules.length, 0));
 </script>
 
 <figure class="chart">

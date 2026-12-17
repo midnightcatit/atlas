@@ -1,11 +1,15 @@
 <script lang="ts">
-	import { tracks, projects } from '@m2m/curriculum';
+	import { projects } from '@m2m/curriculum';
 	import { trackColor } from '$lib/tokens';
+	import { session } from '$lib/session.svelte';
+	import { visibleTracks } from '$lib/visible';
 
-	const moduleCount = tracks.reduce((n, t) => n + t.modules.length, 0);
-	const built = tracks.reduce(
-		(n, t) => n + t.modules.filter((m) => m.status === 'built').length,
-		0,
+	// The track list and its counts read the visible curriculum, so a private
+	// module is never counted or named to a reader who may not open it.
+	const navTracks = $derived(visibleTracks(session.allowed));
+	const moduleCount = $derived(navTracks.reduce((n, t) => n + t.modules.length, 0));
+	const built = $derived(
+		navTracks.reduce((n, t) => n + t.modules.filter((m) => m.status === 'built').length, 0),
 	);
 
 	const sections = [
@@ -101,7 +105,7 @@
 		<section id="tracks">
 			<h2>The tracks</h2>
 			<ul class="tracks">
-				{#each tracks as t (t.id)}
+				{#each navTracks as t (t.id)}
 					<li>
 						<span class="dot" style={`background: ${trackColor(t.slug)}`}></span>
 						<span class="tname">{t.title}</span>

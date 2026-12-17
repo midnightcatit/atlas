@@ -1,14 +1,17 @@
-import { allModules, tracks } from '@m2m/curriculum';
 import type { GraphView } from '$lib/components/diagram/types';
+import { visibleTracks } from '$lib/visible';
 
 /**
  * The concept-map views. Three layers, like the study atlas: the whole course,
  * then a track, then a module. Each layer is its own map, opened by clicking a
- * node, so no map is ever a wall of fifty nodes.
+ * node, so no map is ever a wall of fifty nodes. Every view is built from the
+ * reader's visible curriculum, so a private module is never drawn for someone
+ * who may not open it.
  */
 
 /** The course as one map: the eight tracks, with what feeds what. */
-export function courseOverview(): GraphView {
+export function courseOverview(allowed: boolean): GraphView {
+	const tracks = visibleTracks(allowed);
 	const nodes = tracks.map((t) => {
 		const kind =
 			t.slug === 'foundations'
@@ -32,6 +35,7 @@ export function courseOverview(): GraphView {
 	});
 
 	const id = (slug: string) => `track:${slug}`;
+	const present = new Set(tracks.map((t) => t.slug));
 	const edges = [
 		...tracks.slice(1).map((t, i) => ({
 			from: id(tracks[i]!.slug),
@@ -42,7 +46,7 @@ export function courseOverview(): GraphView {
 		{ from: id('foundations'), to: id('physical'), kind: 'extends' as const, label: 'below the wire' },
 		{ from: id('low-latency'), to: id('quant'), kind: 'calls' as const, label: 'serves' },
 		{ from: id('systems'), to: id('software'), kind: 'contains' as const, label: 'applied' },
-	];
+	].filter((e) => present.has(e.from.slice('track:'.length)) && present.has(e.to.slice('track:'.length)));
 
 	return {
 		id: 'course',
@@ -55,8 +59,8 @@ export function courseOverview(): GraphView {
 }
 
 /** A track map: one track's modules, in spine order, each pointing at its page. */
-export function trackView(slug: string): GraphView | null {
-	const track = tracks.find((t) => t.slug === slug);
+export function trackView(slug: string, allowed: boolean): GraphView | null {
+	const track = visibleTracks(allowed).find((t) => t.slug === slug);
 	if (!track) return null;
 
 	const nodes = track.modules.map((m) => ({
@@ -85,8 +89,8 @@ export function trackView(slug: string): GraphView | null {
 }
 
 /** Resolve a map id, as linked from a node's childGraphId. */
-export function findView(id: string): GraphView | null {
-	if (id === 'course') return courseOverview();
-	if (id.startsWith('track-')) return trackView(id.slice(6)) ?? null;
+export function findView(id: string, allowed: boolean): GraphView | null {
+	if (id === 'course') return courseOverview(allowed);
+	if (id.startsWith('track-')) return trackView(id.slice(6), allowed) ?? null;
 	return null;
 }

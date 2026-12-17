@@ -1,6 +1,7 @@
 import { designs, findDesign, journeys, projects, tracks, type DesignKind } from '@m2m/curriculum';
 import { GLOSSARY } from './glossary';
 import { CLOUD_EQUIVALENTS, equivalentSearchTerms, equivalentSummary } from './cloud-equivalents';
+import { isGatedPath } from './gated';
 
 export interface AtlasEntry {
 	title: string;
@@ -49,30 +50,34 @@ function designSearchText(d: (typeof designs)[number]): string {
 /**
  * Every named thing on the site, one line each, grouped the way the site is
  * organized: the spine track by track, then the glossary, the journeys, the
- * designs by kind, and the projects.
+ * designs by kind, and the projects. The private modules are left out unless the
+ * reader's session is allowed, so they never enter the rows or the search index
+ * behind them.
  */
-export function atlasGroups(): AtlasGroup[] {
+export function atlasGroups(allowed = false): AtlasGroup[] {
 	const groups: AtlasGroup[] = [];
 
 	for (const track of tracks) {
 		groups.push({
 			id: `track-${track.slug}`,
 			title: `Track ${track.index} · ${track.title}`,
-			entries: track.modules.map((m) => {
-				// Cloud modules carry a provider equivalents table, shown as a data
-				// line and matched in full by the atlas filter.
-				const rows = track.slug === 'cloud' ? CLOUD_EQUIVALENTS[m.id] : undefined;
-				const search = rows
-					? `${m.quantLens} ${equivalentSearchTerms(rows)}`
-					: m.quantLens;
-				return {
-					title: `${m.id} ${m.title.split(':')[0]}`,
-					text: m.summary,
-					href: `/${track.slug}/${m.slug}`,
-					search,
-					...(rows ? { extra: equivalentSummary(rows) } : {}),
-				};
-			}),
+			entries: track.modules
+				.filter((m) => allowed || !isGatedPath(`/${track.slug}/${m.slug}`))
+				.map((m) => {
+					// Cloud modules carry a provider equivalents table, shown as a data
+					// line and matched in full by the atlas filter.
+					const rows = track.slug === 'cloud' ? CLOUD_EQUIVALENTS[m.id] : undefined;
+					const search = rows
+						? `${m.quantLens} ${equivalentSearchTerms(rows)}`
+						: m.quantLens;
+					return {
+						title: `${m.id} ${m.title.split(':')[0]}`,
+						text: m.summary,
+						href: `/${track.slug}/${m.slug}`,
+						search,
+						...(rows ? { extra: equivalentSummary(rows) } : {}),
+					};
+				}),
 		});
 	}
 

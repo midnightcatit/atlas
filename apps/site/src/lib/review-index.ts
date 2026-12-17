@@ -1,8 +1,13 @@
-import { allModules, journeys, designs } from '@m2m/curriculum';
-import { loadDoc, loadJourney, loadDesign } from '$lib/content';
-import type { PageLoad } from './$types';
+import { designs, journeys, type PlacedModule } from '@m2m/curriculum';
+import { loadDesign, loadDoc, loadJourney } from '$lib/content';
 
-export const prerender = true;
+/**
+ * The index of self-check questions behind the review page, built from the
+ * modules, journeys and designs the reader may see. It is built on the client so
+ * the private pages' questions never enter the prerendered data: the page then
+ * shows exactly the set the session is allowed, and a reader without one never
+ * has the private pages named in their questions or links.
+ */
 
 /** One self-check question, collected from a module, journey or design. */
 export interface ReviewCheck {
@@ -60,7 +65,7 @@ function checksIn(
 	label: string,
 	href: string,
 	track: string,
-	trackLabel: string
+	trackLabel: string,
 ): ReviewCheck[] {
 	const out: ReviewCheck[] = [];
 	for (const match of html.matchAll(CHECK_RE)) {
@@ -80,11 +85,11 @@ function checksIn(
 }
 
 /**
- * Walk every module, journey and design, collect the self-check questions from
- * each, and return the whole index as page data. The page prerenders this at
- * build time, so the browser only has to read the schedule.
+ * Walk the given modules, then every journey and design, and return the whole
+ * index of self-check questions. `modules` is the reader's visible set, so the
+ * caller decides what is in scope.
  */
-export const load: PageLoad = () => {
+export function buildReviewIndex(modules: readonly PlacedModule[]): ReviewCheck[] {
 	const index: ReviewCheck[] = [];
 	const seen = new Set<string>();
 
@@ -96,7 +101,7 @@ export const load: PageLoad = () => {
 		}
 	};
 
-	for (const mod of allModules) {
+	for (const mod of modules) {
 		const doc = loadDoc(mod.id);
 		if (!doc) continue;
 		add(
@@ -105,15 +110,17 @@ export const load: PageLoad = () => {
 				`Module ${mod.id} · ${mod.title}`,
 				`/${mod.track.slug}/${mod.slug}`,
 				mod.track.slug,
-				mod.track.title
-			)
+				mod.track.title,
+			),
 		);
 	}
 
 	for (const journey of journeys) {
 		const doc = loadJourney(journey.slug);
 		if (!doc) continue;
-		add(checksIn(doc.html, `Journey · ${journey.title}`, `/journeys/${journey.slug}`, 'journeys', 'Journeys'));
+		add(
+			checksIn(doc.html, `Journey · ${journey.title}`, `/journeys/${journey.slug}`, 'journeys', 'Journeys'),
+		);
 	}
 
 	for (const design of designs) {
@@ -125,10 +132,10 @@ export const load: PageLoad = () => {
 				`Design · ${design.title}`,
 				`/design/${design.slug}`,
 				'designs',
-				'System designs'
-			)
+				'System designs',
+			),
 		);
 	}
 
-	return { index };
-};
+	return index;
+}

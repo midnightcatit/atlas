@@ -2,15 +2,21 @@
 	import '../app.css';
 	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
-	import { tracks } from '@m2m/curriculum';
 	import { page } from '$app/state';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import AccountBar from '$lib/components/AccountBar.svelte';
+	import AccountControl from '$lib/components/AccountControl.svelte';
+	import Gate from '$lib/components/Gate.svelte';
+	import { session } from '$lib/session.svelte';
+	import { visibleTracks } from '$lib/visible';
 
 	let { children } = $props();
 
 	const path = $derived(page.url.pathname);
 	const isActive = (href: string) => path === href;
+
+	// The rail shows only the modules the reader may open; the private ones come
+	// back when the session is allowed.
+	const navTracks = $derived(visibleTracks(session.allowed));
 
 	let searchQ = $state('');
 	let searchEl = $state<HTMLInputElement | null>(null);
@@ -105,7 +111,7 @@
 			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')} aria-current={path.startsWith('/journeys') ? 'page' : undefined}>Journeys</a>
 			<a class="map-link" href="/design" class:active={path.startsWith('/design')} aria-current={path.startsWith('/design') ? 'page' : undefined}>System design</a>
 			<a class="map-link" href="/build" class:active={path.startsWith('/build')} aria-current={path.startsWith('/build') ? 'page' : undefined}>Build it</a>
-			{#each tracks as track (track.id)}
+			{#each navTracks as track (track.id)}
 				<div class="group">
 					<p class="eyebrow group-label">{track.title}</p>
 					<ul>
@@ -131,7 +137,7 @@
 
 		<div class="rail-foot">
 			<ThemeToggle />
-			<AccountBar />
+			<AccountControl />
 		</div>
 	</aside>
 
@@ -141,7 +147,9 @@
 
 	<main id="main" class="content" tabindex="-1">
 		{#key path}
-			<div in:fade={{ duration: 180 }}>{@render children()}</div>
+			<div in:fade={{ duration: 180 }}>
+				<Gate {path}>{@render children()}</Gate>
+			</div>
 		{/key}
 	</main>
 </div>
