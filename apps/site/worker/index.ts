@@ -1,5 +1,7 @@
 import type { Env } from './env';
-import { isGatedPath } from '../src/lib/gated';
+import { isAdminPath, isGatedPath } from '../src/lib/gated';
+import { hasAccess, isAdminEmail, recordSignIn } from './access';
+import { forbiddenPage, handleAdminApi, refusalPage } from './admin';
 import {
 	buildGoogleAuthUrl,
 	exchangeCodeForTokens,
@@ -99,7 +101,11 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
 	return new Response(null, { status: 302, headers });
 }
 
-async function handleCallback(request: Request, env: Env): Promise<Response> {
+async function handleCallback(
+	request: Request,
+	env: Env,
+	ctx: ExecutionContext,
+): Promise<Response> {
 	const url = new URL(request.url);
 	const secure = secureCookies(env);
 	const clearState = serializeCookie(stateCookieName(env), '', {
@@ -140,7 +146,16 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
 	}
 	if (!identity.email) return withStateCleared(authErrorPage('invalid_google_identity', '/'));
 
+	// Access is by invitation: a verified Google account that is not on the list
+	// gets the refusal, and no session is minted, so the gate stays closed even
+	// if they come back to a private page.
+	if (!(await hasAccess(env, identity.email))) {
+		return withStateCleared(refusalPage(identity.email, env));
+	}
+
 	const token = await signSession(env, { email: identity.email, name: identity.name });
+	// Record the sign-in for the admin view without holding up the redirect.
+	ctx.waitUntil(recordSignIn(env, identity.email).catch(() => undefined));
 	const headers = new Headers();
 	headers.append('Set-Cookie', clearState);
 	headers.append(
@@ -178,27 +193,52 @@ function handleLogout(request: Request, env: Env): Response {
 
 async function handleMe(request: Request, env: Env): Promise<Response> {
 	const session = await currentSession(request, env);
-	const body = JSON.stringify({ email: session?.email ?? null, name: session?.name ?? null });
+	// Admin is computed from the allowlist on every request, never read from the
+	// cookie, so a change to the list takes effect at once.
+	const admin = session ? isAdminEmail(session.email, env) : false;
+	const body = JSON.stringify({
+		email: session?.email ?? null,
+		name: session?.name ?? null,
+		admin,
+	});
 	return new Response(body, {
 		headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
 	});
 }
 
 export default {
-	async fetch(request: Request, env: Env): Promise<Response> {
+	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
 		const path = url.pathname;
 
 		if (path === '/auth/login') return handleLogin(request, env);
-		if (path === '/auth/callback') return handleCallback(request, env);
+		if (path === '/auth/callback') return handleCallback(request, env, ctx);
 		if (path === '/auth/logout') return handleLogout(request, env);
 		if (path === '/auth/me') return handleMe(request, env);
 
+		// The admin API does its own session and admin checks, so it is routed
+		// before the page gate.
+		if (path.startsWith('/admin/api/')) return handleAdminApi(request, env, url);
+
 		const gated = isGatedPath(path);
-		if (gated && !(await currentSession(request, env))) {
-			// No valid session, so the page never leaves the Worker: start the
-			// Google sign-in instead of handing back the prerendered HTML.
-			return startLogin(url);
+		const adminPath = isAdminPath(path);
+
+		if (gated || adminPath) {
+			const session = await currentSession(request, env);
+			if (!session) {
+				// No valid session, so the page never leaves the Worker: start the
+				// Google sign-in instead of handing back the prerendered HTML.
+				return startLogin(url);
+			}
+			// A signed-in address that is not on the list gets the refusal, never
+			// the page, so a lapsed or removed grant closes the door at once.
+			if (!(await hasAccess(env, session.email))) {
+				return refusalPage(session.email, env);
+			}
+			// The admin page is stricter still: only an admin, not any allowed user.
+			if (adminPath && !isAdminEmail(session.email, env)) {
+				return forbiddenPage();
+			}
 		}
 
 		return env.ASSETS.fetch(request);

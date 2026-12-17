@@ -1,20 +1,23 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { isGatedPath } from '$lib/gated';
+	import { isAdminPath, isGatedPath } from '$lib/gated';
 
-	type Me = { email: string | null; name: string | null };
+	type Me = { email: string | null; name: string | null; admin?: boolean };
 
 	let me = $state<Me | null>(null);
 	let loaded = $state(false);
 
 	const path = $derived(page.url.pathname);
-	const gated = $derived(isGatedPath(path));
+	// The bar shows on the private pages and on the admin page, which are the
+	// only places a session matters.
+	const showBar = $derived(isGatedPath(path) || isAdminPath(path));
 
 	// The pages are gated server-side, so this only ever shows the identity of
 	// someone who already has a session; the signed-out state is what a person
-	// sees if the session has lapsed while the page stayed open.
+	// sees if the session has lapsed while the page stayed open. Admin is
+	// computed server-side from the allowlist, never trusted from the client.
 	$effect(() => {
-		if (!gated) return;
+		if (!showBar) return;
 		let cancelled = false;
 		fetch('/auth/me', { headers: { accept: 'application/json' } })
 			.then((res) => (res.ok ? res.json() : { email: null, name: null }))
@@ -34,15 +37,19 @@
 	});
 
 	const signedIn = $derived(Boolean(me?.email));
+	const isAdmin = $derived(Boolean(me?.admin));
 	const loginHref = $derived(`/auth/login?redirect=${encodeURIComponent(path)}`);
 </script>
 
-{#if gated}
+{#if showBar}
 	<div class="account">
 		{#if signedIn}
 			<p class="who">
 				Signed in as <span class="email">{me?.email}</span>
 			</p>
+			{#if isAdmin}
+				<a class="action" href="/admin">Admin</a>
+			{/if}
 			<a class="action" href="/auth/logout">Sign out</a>
 		{:else if loaded}
 			<a class="action" href={loginHref}>Sign in</a>

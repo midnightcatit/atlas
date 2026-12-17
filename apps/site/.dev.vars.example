@@ -16,3 +16,10 @@ SESSION_SECRET="replace-with-a-long-random-value"
 # non-prefixed names. Production leaves ENVIRONMENT unset (defaults to
 # production in the Worker).
 ENVIRONMENT="development"
+
+# Optional. A comma list of extra admin addresses, merged with the baseline in
+# apps/site/worker/access.ts. Leave it out to use the baseline alone.
+# ALLOWED_EMAILS="someone@example.com,other@example.com"
+
+# The granted-email list lives in the ACCESS KV namespace, wired in
+# wrangler.jsonc. Local `wrangler dev` simulates it, so no id is needed here.

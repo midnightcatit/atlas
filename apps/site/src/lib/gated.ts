@@ -27,3 +27,19 @@ export function isGatedPath(pathname: string): boolean {
 	if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
 	return GATED_PATHS.some((gated) => path === gated || path.startsWith(`${gated}/`));
 }
+
+/**
+ * The admin page and its API. It is gated too, but stricter: only an admin may
+ * reach it, not merely any allowed address. The Worker runs first for it, so it
+ * is added to `assets.run_worker_first` in wrangler.jsonc alongside the gated
+ * paths.
+ */
+export const ADMIN_PATH = '/admin';
+
+/** Whether a request path names the admin page or anything beneath it. */
+export function isAdminPath(pathname: string): boolean {
+	let path = pathname;
+	if (path.endsWith('.html')) path = path.slice(0, -'.html'.length);
+	if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+	return path === ADMIN_PATH || path.startsWith(`${ADMIN_PATH}/`);
+}
