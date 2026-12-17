@@ -120,3 +120,14 @@ The connective layer the whole site rests on: the few numbers, the few trade-off
 | 54 | The abstraction stack | From electricity to a distributed system: what each layer hides and costs. |
 | 55 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
 | 56 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |
+
+## Track 8: Runtimes and accelerators
+
+The machinery between a model and the silicon: the compiler that turns a program into a graph, XLA that rewrites that graph for a target, PJRT that carries the result to whatever accelerator is plugged in, and the buffers that cross the boundary. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| 57 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
+| 58 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
+| 59 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
+| 60 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, transfer, donation, and external references. |
