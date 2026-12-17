@@ -640,6 +640,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The wrong structure turns a linear walk into a quadratic crawl, and on a hot path that is the whole budget.',
+				why: [
+					'The structure is the arrangement and the algorithm is the steps that use it, and the two are chosen together, because the layout decides which operations are fast.',
+					'The trade is pay now or pay per call: sort once and a later lookup is a handful of steps, keep it unsorted and every lookup is a walk, which is the shape of every structure decision.',
+					'The honest lesson is that layout beats cleverness: a linked list often loses to an array even for the insert it is supposed to win, because the cache respects contiguous memory and not the picture in your head.',
+					'You meet it when a scan inside a loop over the same list turns linear work into quadratic, and a hash table or a tree turns the inner scan into a lookup.',
+				],
 			},
 			{
 				id: '33',
@@ -652,6 +658,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Complexity is the first-order question; after that the constant and the cache behaviour decide.',
+				why: [
+					'Complexity exists to compare algorithms by how their cost grows, because at a million items the difference between a walk and every-item-against-every-other decides whether the job finishes in a second or a week.',
+					'The trade is a first cut against a verdict: Big O drops the constants and keeps the shape, but the constant factor, the memory hierarchy, and the actual size of n decide real performance.',
+					'Amortized is a stronger promise than average case: it bounds the total cost over any long sequence of operations, whatever the input order, which is why a dynamic array is safe as a stack or a queue.',
+					'You meet it when the algorithm with the worse class still wins below the crossover size, which is why real sort routines switch to insertion sort for small runs.',
+				],
 			},
 			{
 				id: '34',
@@ -664,6 +676,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A system you cannot change is a system you cannot make fast, so design is a performance concern too.',
+				why: [
+					'Design is the shape of the whole program, and it decides whether the next change is a one-line edit or a week of untangling, which on a trading system is the difference between a system you can make fast and one you cannot.',
+					'The trade is indirection against coupling: every interface, wrapper, and layer costs a hop and a thing to read, so add one when it hides a decision or breaks a dependency, not to look organized.',
+					'The goal is a directed acyclic graph of dependencies, because a cycle means two things are really one, and breaking it is usually the single highest-value refactor in a tangled codebase.',
+					'You meet it when illegal states become unrepresentable: writing the states and transitions of a state machine down makes a whole class of bugs disappear instead of being tested for.',
+				],
 			},
 			{
 				id: '35',
@@ -676,6 +694,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A latency bug is found by a test that runs the path, not by staring at it, so correctness work is the base of the fast path.',
+				why: [
+					'Nobody can prove a real program correct, so a good engineer gathers evidence cheaply and continuously instead, and arranges the code so the evidence is easy to get.',
+					'The trade is speed against realism: unit tests are fast and precise, integration tests catch wiring mistakes, and end-to-end tests are convincing but fragile, so the count follows the cost and the failure signal.',
+					'A regression test is the highest-value kind, because it is aimed at a real failure rather than an imagined one and it fails before the fix and passes after, so the bug can never come back silently.',
+					'You meet it when untested code is where the outage lives: the error path, the reconnect, the cancel, and the partial fill run rarely and matter most, so test the paths that only fire when something else has gone wrong.',
+				],
 			},
 			{
 				id: '36',
@@ -687,6 +711,12 @@ export const tracks: Track[] = [
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens: 'A build you cannot reproduce is a benchmark you cannot trust.',
+				why: [
+					'Software is made in teams over years, so a change that cannot be traced, a build that differs from the last one, or a dependency that silently drifts is a bug you will spend a day on.',
+					'The trade is control for convenience: a lockfile records the exact versions actually installed so every machine builds the identical tree, and vendoring or a monorepo trades some convenience for that control.',
+					'Reproducibility is a debugging tool: when the build is a pure function of the source, a hash names an exact binary, and you can prove the shipped artifact came from the reviewed commit.',
+					'You meet it when two developers build different software from the same source because the lockfile was not committed, which is one of the most confusing bugs in the field.',
+				],
 			},
 			{
 				id: '37',
@@ -699,6 +729,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The data model decides the query plan, and the query plan decides the latency, long before any tuning.',
+				why: [
+					'A database exists because a file will hold bytes but will not answer a question like which orders shipped late last week, and the moment data has structure you want to ask things of it.',
+					'The trade is lookup against write cost: an index maps values to rows so the engine jumps instead of scans, and every write maintains it, which is why a table with many indexes writes more slowly.',
+					'The plan is the latency, not the SQL text: the same query can run as a fast path or a slow one, and the planner picks from estimated costs, which is why EXPLAIN ANALYZE is where you look.',
+					'You meet it when a query that is fast with a selective filter gets slow when the filter is loosened, because the planner ignores the index once it matches a large fraction of the table.',
+				],
 			},
 			{
 				id: '38',
@@ -711,6 +747,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A distributed system trades latency for a guarantee, and the guarantee is the thing you are actually buying.',
+				why: [
+					'A distributed system is several computers that must look like one over a network that can lose, delay, and reorder anything and whose clocks do not agree, and almost every hard problem comes from that gap.',
+					'The trade is that a timeout is not a failure: a remote call may have succeeded and you never heard, so the design is to make operations idempotent and safe to retry, which is how at-least-once becomes effectively exactly once.',
+					'Consensus costs a round trip to a majority, and reads that want to be linearizable need the leader or a quorum read, which is the latency you pay for the guarantee and a single-node database does not.',
+					'You meet it when a user saves and then sees the old value, because the reload hit a lagging replica, and the fix is a guarantee narrower than the whole system, such as read-your-writes.',
+				],
 			},
 			{
 				id: '39',
@@ -723,6 +765,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					"A bit of key or digest buys security on a logarithmic scale, so every extra bit doubles the attacker's work.",
+				why: [
+					'The network is where an adversary lives, so security is the set of techniques that make a conversation safe over a channel you do not control, where anyone on the path can read, change, replay, or drop what you send.',
+					'The trade is that the primitives are rarely the weak point: a nonce reused in a stream cipher can expose plaintext, and encrypting without authenticating lets an attacker flip bits, so how they are used is the risk.',
+					'The bugs that actually get exploited are injection, cross-site scripting, secrets in the wrong places, and trusting the client, not a broken cipher.',
+					'You meet it when a certificate proves the name and not the honesty: phishing works because the attacker gets a valid certificate for a lookalike name.',
+				],
 			},
 			{
 				id: '40',
@@ -735,6 +783,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The wire changed three times and the semantics did not, so the method, path, and status code are the parts worth getting right.',
+				why: [
+					'Almost every service speaks one protocol, so most web design questions are about using it well: which verb, which status code, what to cache, how to carry identity, and how to change the API without breaking every client.',
+					'The trade is the method promises: safe methods do not change state and idempotent methods give the same result whether sent once or several times, which is why a retried POST can create two orders and why payment systems ask for an idempotency key.',
+					'Follow the conventions and everything in the network understands your service, and an error returned as 200 hides failures from every cache, proxy, and monitor in the path.',
+					'You meet it when a change did not deploy but the request is being served from a cache in front of it, and the fix is a Cache-Control that says what the cache may do.',
+				],
 			},
 			{
 				id: '41',
@@ -747,6 +801,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The p99 you promise is the p99 someone will notice, and observability is how you find out before they do.',
+				why: [
+					'A program is a file and a service is a program running for other people right now, so the second half of the job is delivering it without an outage and seeing what it is doing when it misbehaves.',
+					'The trade is an error budget: a target of 99.9 percent leaves a budget for failure, so a risky deploy is a decision to spend some, and a team that aims for 100 percent has no room to ship.',
+					'An alert should fire on a symptom a user would notice, not on a cause you guessed, because high CPU on a service that is keeping up is not an incident and a service can be broken at low CPU.',
+					'You meet it when you mitigate before you diagnose, because the first job is to reduce the impact, and a blameless postmortem is the only way to get accurate detail and make the next time cheaper.',
+				],
 			},
 		],
 	},
