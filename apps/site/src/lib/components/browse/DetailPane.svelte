@@ -150,6 +150,15 @@
 		{/if}
 	</div>
 
+	{#if design.finalGraph}
+		<section class="panel final-map" aria-label="The full system">
+			<h3 id="the-full-system">The full system, as one map</h3>
+			<div class="hero">
+				<SystemMap graph={design.finalGraph} />
+			</div>
+		</section>
+	{/if}
+
 	<section class="anchors" aria-label="Anchors">
 		<div class="anchor anchor-where">
 			<h3>Where this runs</h3>
@@ -301,6 +310,12 @@
 	}
 	.planned {
 		color: var(--steel);
+	}
+
+	/* The full system map, the same panel the design's own page carries, sits
+	   after the spine and before the anchors. */
+	.final-map {
+		margin-top: 2rem;
 	}
 
 	.ladder {
