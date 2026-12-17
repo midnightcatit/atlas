@@ -1016,6 +1016,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Almost every "it is slow" and "it is fast" reduces to a handful of numbers and how many of them a path spends.',
+				why: [
+					'Almost every it is slow and it is fast reduces to a handful of latencies and how many of them a path spends, so learning roughly how long each rung takes lets you estimate almost any system on the back of an envelope.',
+					'The trade is that time is distance: a round trip across an ocean cannot be coded away because it is the speed of light, so a length of wire is a budget and past a point the only lever left is physics.',
+					'Latency and throughput are not the same number, and confusing them causes real designs to fail: a bus full of people has high throughput and terrible latency, and a batching system trades one for the other on purpose.',
+					'You meet it when a feature is fast on your laptop and slow in production, because the laptop had the data in cache and production had to cross a network.',
+				],
 			},
 			{
 				id: '53',
@@ -1028,6 +1034,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A design is a set of choices about which cost to pay, and the interview is watching you name them.',
+				why: [
+					'Every design is a set of choices about which cost to pay, and almost all of them are the same handful of trade-offs wearing different clothes, so a system design becomes a set of decisions you can name.',
+					'The trade is the CAP choice under a partition, and the second mistake is treating it as permanent: a system can choose per operation and shift as the network changes, which is what PACELC fills in for the normal case.',
+					"Latency against throughput is arithmetic, not a design flaw: batching raises throughput and makes every request wait, and by Little's law the latency blows up as you push toward the ceiling.",
+					'You meet it when you update your profile picture, the page reloads, and the old picture is still there, because the system chose availability and low latency over strict consistency.',
+				],
 			},
 			{
 				id: '54',
@@ -1040,6 +1052,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Every abstraction is a promise about what you may ignore and a bill for when the promise breaks.',
+				why: [
+					'Everything in the spine is a layer built on the one below, and the layers are why the field feels large, but once you see the shape they stop being separate facts and become one idea repeated.',
+					'The trade is that every boundary is a place where work is done for you and each kind of crossing has a characteristic cost, from a function call to a cross-region request, five orders of magnitude apart.',
+					'No abstraction is perfect: a leaky abstraction was supposed to let you ignore something and then forces it on you anyway, which is where the hard bugs live.',
+					'You meet it when a page that felt instant on your machine takes ten seconds in production, because the database call inside the loop looked like a local function and was a network round trip each time.',
+				],
 			},
 			{
 				id: '55',
@@ -1052,6 +1070,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The method is the difference between recalling an answer and deriving one, which is what makes you unshakeable.',
+				why: [
+					'The method is a short, fixed set of steps you run on any design question so the answer is derived rather than recalled, and the order matters because each step narrows the next.',
+					'The trade is that the estimate does the heavy lifting: it is not for precision but to find out whether the system is one machine or a thousand, and the answer is almost always a power of ten.',
+					'Asking questions is a step of its own, because a candidate who assumes a requirement instead of asking for it builds the wrong system well.',
+					'You meet it the first time you are asked to estimate something before you build it, how many writes a day, how much it will cost, how long a query will take.',
+				],
 			},
 			{
 				id: '56',
@@ -1064,6 +1088,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The map is the model: when you can place any new thing on it, you are never lost.',
+				why: [
+					'The whole field can be drawn as one long line from a single bit to a request answered by a system spread across the world, and every topic on the site sits somewhere on it.',
+					'The trade is that latency is a sum of the stages a request crosses, so the total is what the user feels, and the cheapest win is to not cross a stage at all.',
+					'Every stage is a layer that hides the ones below it and charges rent, every stage is a trade, and debugging is finding the stage the time went to.',
+					'You meet it when you read a trace of a slow request and see that 190 of the 200 milliseconds were one cross-region call and the compute was nothing.',
+				],
 			},
 		],
 	},
