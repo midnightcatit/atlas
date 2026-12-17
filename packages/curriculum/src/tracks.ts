@@ -308,8 +308,7 @@ export const tracks: Track[] = [
 				lab: '22-numerics',
 				slug: 'numerical-methods',
 				title: 'Numerical methods and floating point',
-				summary:
-					'IEEE 754, error, stability, and why the naive formula is often the wrong one.',
+				summary: 'IEEE 754, error, stability, and why the naive formula is often the wrong one.',
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens:
@@ -531,7 +530,7 @@ export const tracks: Track[] = [
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens:
-					'A bit of key or digest buys security on a logarithmic scale, so every extra bit doubles the attacker\'s work.',
+					"A bit of key or digest buys security on a logarithmic scale, so every extra bit doubles the attacker's work.",
 			},
 			{
 				id: '40',
@@ -631,7 +630,8 @@ export const tracks: Track[] = [
 				lab: '47-messaging-and-streaming',
 				slug: 'messaging-and-streaming',
 				title: 'Messaging and streaming',
-				summary: 'Queues, publish-subscribe, event buses, and streams, and the delivery guarantees of each.',
+				summary:
+					'Queues, publish-subscribe, event buses, and streams, and the delivery guarantees of each.',
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens:
@@ -653,7 +653,8 @@ export const tracks: Track[] = [
 				lab: '49-observability-and-ops',
 				slug: 'observability-and-ops',
 				title: 'Observability and operations',
-				summary: 'Logging, metrics, tracing, configuration, and running a service without guessing.',
+				summary:
+					'Logging, metrics, tracing, configuration, and running a service without guessing.',
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens:
@@ -664,7 +665,8 @@ export const tracks: Track[] = [
 				lab: '50-reliability-and-dr',
 				slug: 'reliability-and-dr',
 				title: 'Reliability and disaster recovery',
-				summary: 'Multi-zone, backups, failover, recovery objectives, and the drills that prove them.',
+				summary:
+					'Multi-zone, backups, failover, recovery objectives, and the drills that prove them.',
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens:
@@ -771,6 +773,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The same seam a trading stack lives on: where a change lands decides whether it is a schedule or a rewrite.',
+				why: [
+					'The track is written as one story before the detail because the stack only makes sense end to end: a compiler, an interface, buffers, a runtime, and the floor under it. Read as separate topics, the seam between them is invisible.',
+					'It is taught from public sources only, so every claim can be checked. The cost is that employer specifics are left out, and the gain is that the material outlives any one job.',
+					'The last page is a drill rather than a summary, because the work is judged by whether you can defend it out loud, not by whether you can recite it.',
+					"The honest role line is part of the design: the pieces were built by a team, and the page says which part was the author's, because the follow-up question always asks.",
+				],
 			},
 			{
 				id: '58',
@@ -782,6 +790,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Every fast path is the compiler folding work away before it runs and the runtime deciding what to overlap, so knowing which side a change lives on decides whether the fix is in the code or in the schedule.',
+				why: [
+					'The split exists because the two jobs change for different reasons: a compiler changes when a language or a chip changes, a runtime when a schedule or a device changes. One boundary keeps each side from breaking the other.',
+					'The line is a division of labor, not two files. A just-in-time compiler moves it into the run, an ahead-of-time path moves it back to build time, and naming which side owns a cost is the first move in a profile.',
+					'Without the split, every why-is-this-slow question has no home. With it, the answer is either remove the work, which the compiler owns, or schedule it better, which the runtime owns.',
+					'You meet it in this site when a framework says it compiles a function: the boundary just moved toward run time.',
+				],
 			},
 			{
 				id: '59',
@@ -793,6 +807,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Fusion and memory reuse are the compiler doing the same thing a tight loop does: more work per pass over the data, so the trip to memory is paid once.',
+				why: [
+					'XLA works on the whole graph because the wins come from seeing every operation at once. Fusion, constant folding, and memory reuse are impossible one call at a time.',
+					"HLO is the compiler's own form so one set of passes serves every framework. StableHLO is the frozen handoff so the framework and the compiler can each change without breaking the other.",
+					'The trade is a compile cost up front for less work every run, and shape specialization is where it bites: a new batch size means a recompile because the old plan no longer fits.',
+					'You meet it whenever a model recompiles on the first new batch size, the stall that shape specialization explains.',
+				],
 			},
 			{
 				id: '60',
@@ -804,6 +824,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'One interface with many backends is the whole systems move: a stable call surface is how a gateway stays the same while the venue underneath it changes.',
+				why: [
+					'PJRT is a hub because direct connections grow as frameworks times devices and each one rots alone. One interface cuts that to frameworks plus devices.',
+					'The interface is defined so a new chip is a plugin, not a change to every framework. The CPU is a plugin too, because a uniform path beats a special case.',
+					'The trade is a fixed contract every backend must honor, including the awkward operations. It is paid once by the plugin author and repaid by every framework that never learns the chip exists.',
+					'You meet it when a framework runs on a new accelerator without a rewrite: the chip shipped a plugin and nothing above it changed.',
+				],
 			},
 			{
 				id: '61',
@@ -815,6 +841,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A buffer is a latency budget: a copy is a stall, so the design that lets data cross a boundary without copying is the same one that keeps a hot path off the allocator.',
+				why: [
+					'The boundary is C because two binaries built by different tools cannot be trusted to share a C++ layout. A flat, versioned struct of function pointers is the smallest contract that stays stable across years.',
+					'The whole design exists to avoid a copy, because a transfer is a stall. Donation and external references are the two ways to cross without one, each with a lifetime rule attached.',
+					'The size field and extension pointer are what make an addition safe across binaries built years apart: an old caller reads only the part it was built against.',
+					'You meet it in the public changelog, a long run of additive entries and the rare breaking one that moves the version.',
+				],
 			},
 			{
 				id: '62',
@@ -826,6 +858,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'An async call that returns early and a plan built for the shapes it saw are the same idea as a hot path that never blocks and never allocates on the way in.',
+				why: [
+					'Execution is asynchronous because the device is a separate processor. Returning early lets the host queue the next step while the device computes, and the host waits only at the barrier where it needs a result.',
+					'The plan is only valid for the shapes it was built for, so a new shape means a fresh compile and a first-call stall. That stall is the cost of specialization.',
+					'Ahead-of-time trades a stall you control for one you do not: it compiles the expected shapes before the run, and a shape outside the set still compiles on demand.',
+					'You meet it when the first request at a new batch size is slow: the runtime is compiling a plan it has never seen.',
+				],
 			},
 			{
 				id: '63',
@@ -837,6 +875,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A collective is a rendezvous, so the group runs at the pace of its slowest member, the same way a gateway waits on the one slow service behind it.',
+				why: [
+					'Sharding exists because one device has finite memory and finite speed, so a large model has to be spread. The split lifts both ceilings.',
+					'Collectives are the price of the split: the slices depend on each other, so partial results have to be joined. Sharding makes the work parallel and collectives make it correct again.',
+					'The cost lands on the interconnect, because a collective is a meeting every device must reach and the slowest link sets the pace. That is why a sharding that avoids a cross-device dependency is worth more than a convenient one.',
+					'You meet it when a model is trained across many chips: the all-reduce is the join that keeps the copies in step.',
+				],
 			},
 			{
 				id: '64',
@@ -848,6 +892,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Special-purpose silicon against general hardware is the depth-against-flexibility trade, the same choice as an FPGA against a CPU in a feed handler.',
+				why: [
+					'The two designs encode different bets. The TPU spends its silicon on dense matrix math and wins when the workload stays that shape; the GPU spreads across many general processors and leans on software.',
+					'Neither bet is free: the TPU gives up generality, the GPU gives up some peak efficiency on the one shape. Where a workload sits decides which pays.',
+					'The interface is what makes the choice a plugin swap rather than a rewrite, so the framework above never learns which chip is underneath.',
+					'You meet it when the same model runs on a TPU in one place and a GPU in another with no change above the line.',
+				],
 			},
 			{
 				id: '65',
@@ -859,6 +909,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Fusion is more work per pass over the data, and a flag that lets two paths run at once is a rollback you can reach in a second.',
+				why: [
+					'A graph executor exists because the compiled program does not schedule itself. Something has to find the ready operations, dispatch each to its kernel, and unblock the next, and every check and hand-off is on the critical path.',
+					'A session wraps a graph with its variables, device mapping, and lifecycle, so a served model is a session created, fed, and torn down. That is what makes a runtime switch a session-level choice.',
+					'Graph optimization runs above the executor so the runtime below sees a smaller plan. Fusion is the pass that pays because it removes the trips to memory, not the arithmetic.',
+					'You meet it when a model moves to a new runtime behind a flag: the migration is reversible because the session selects the target.',
+				],
 			},
 			{
 				id: '66',
@@ -870,6 +926,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A counter is a cheap truth and a percentile is the tail a client feels, so the numbers a system exports decide what it can catch.',
+				why: [
+					'A counter is the cheapest truth about a run, so a pipeline keeps many, one per interesting thing. On its own it is trivia; instrumentation is the loop that compares it to a rule and acts.',
+					'Validation belongs at the boundary, per table, so one bad input fails its own rows instead of the whole run. A per-table counter is what names the unit that failed.',
+					'Percentiles beat averages because the mean hides the tail clients feel. A p99 exposes the slow end the average conceals.',
+					"A shared counter lies under multi-tenancy: one tenant's burst raises the number for everyone, so the fix is to measure the work that competes for the device, not a single shared count.",
+				],
 			},
 			{
 				id: '67',
@@ -881,6 +943,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Queue depth hides the work behind it, so the honest load signal is the same one a trading system uses: how much is actually in flight.',
+				why: [
+					'Load is measured as work, not requests, because one request can be trivial and the next enormous. Execution time of the queued work is the honest sum; queue depth cannot tell the two apart.',
+					'The signal is normalized against a threshold so the shedding decision is one comparison and the tuning is one number a person can move.',
+					'Shedding decides what not to do at the peak, deliberately, so the work that matters keeps its objective instead of the saturated device failing at random.',
+					'You meet it when a service refuses low-priority work under load and the high-priority path still meets its target.',
+				],
 			},
 			{
 				id: '68',
@@ -892,6 +960,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A senior answer is constraint, decision, trade-off, and a defensible result, the same shape a design review expects.',
+				why: [
+					'The page is a rehearsal because the work is judged out loud. Each claim is paired with the concept that backs it, so no result is stated without the mechanism.',
+					'The blast radius is the real answer to where the engineering was: a small diff to an interface reaches everyone who depends on it, so the risk is the surface, not the lines.',
+					'The honest upstream answer is stronger than a bold one, because it survives the follow-up: a closed request can still mean the change landed through an internal-first flow.',
+					'Impact is answered with mechanism and direction before any figure, because direction is always defensible and a number you cannot trace is not.',
+				],
 			},
 			{
 				id: '69',
@@ -903,6 +977,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A declared build graph and one history are the move a hot path makes: know exactly what changed, and rebuild only that.',
+				why: [
+					'A monorepo exists so a cross-project change is one commit, and the tree is never half-changed. Visibility is the other gain: every project can use every other with no version to pin.',
+					'A declared graph of targets is what makes the build incremental and cacheable. Scanning for files can do neither reliably, which is why hermetic builds are enforced rather than hoped for.',
+					'The one-way mirror is why the public tree trails the source of truth by design, so a closed pull request is not a verdict on the work.',
+					'You meet it when a change appears as a filtered commit in the open tree: the internal tree is the source of truth and the public one is a delayed view.',
+				],
 			},
 			{
 				id: '70',
@@ -914,6 +994,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Placement, monitoring, and storage are the usual trade-offs: share the machine, watch the number, and know where the bytes rest.',
+				why: [
+					'A runtime is one job among many on a shared fleet, so a scheduler places it, enforces quotas, and restarts it elsewhere on failure. The runtime is shielded from which machine it is on.',
+					'Monitoring is time series because a service is judged on how a number moves, not on one value. The store is what turns a counter into a signal you can watch.',
+					'The storage floor answers different questions: Colossus holds the bytes, Spanner keeps a coherent database, and Dremel makes huge data legible in seconds.',
+					'You meet it when a runtime reads its weights from a distributed filesystem and reports its health to a fleet-wide metric store.',
+				],
 			},
 			{
 				id: '71',
@@ -925,6 +1011,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Constraint, decision, trade-off, result: the shape a design review expects, rehearsed before the room asks.',
+				why: [
+					'The drill is questions and short answers because a true answer is shorter than a vague one, and every claim here can be traced to a public page.',
+					'Each answer has the same shape, the constraint, the decision, and the trade-off, so the mechanism carries the claim rather than the result.',
+					'The recurring facts are the ones worth memorizing: the C boundary, additive against breaking, the buffer rules that avoid a copy, and the public repository as the honest source.',
+					'You meet it when you say the answer out loud and it holds: the page is built to be rehearsed, not read.',
+				],
 			},
 		],
 	},
