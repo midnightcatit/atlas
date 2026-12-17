@@ -48,6 +48,13 @@ export const replication: Design = {
 		],
 		productionFailure:
 			'A read from a lagging replica shows the user data they already changed, or a failover promotes the most lagged follower and silently drops the last writes.',
+		why: [
+			'A single node caps both storage and read throughput, and one disk failure loses the data, so replication is the first thing added when either limit is near. PostgreSQL streaming replication, MySQL binlog replicas, and MongoDB replica sets are the same response to the same limit.',
+			'A leader and its followers keep one write order, which is simpler to reason about than letting any node take a write, and it is the shape Raft, Paxos, and Zab all encode. A single writer turns a concurrency problem into a log.',
+			'Asynchronous replication is the default because a write that waits for every follower moves at the speed of the slowest one, so one stalled node stalls the write for everyone. The lag is the price the design pays for that decoupling.',
+			'A majority quorum rather than all copies, because waiting on every replica means a single slow or dead follower blocks the write, and three replicas is the smallest set where a majority survives one loss. That majority rule is also the commit rule inside every Raft group.',
+			'Failover is where the promise is kept or broken. If the promoted node was the most lagged, the writes it never received are gone, which is why the sync mode and the replica count are a decision about how much an acknowledged write may lose.',
+		],
 	},
 };
 
@@ -91,6 +98,13 @@ export const partitioning: Design = {
 		],
 		productionFailure:
 			'A timestamp key under range partitioning sends every new write to the last shard, which melts while the rest sit idle.',
+		why: [
+			'A single machine bounds the dataset by its disk and the write rate by its IOPS, so past that point the only way to grow is to split the data. Cassandra and DynamoDB partition by a key, MongoDB shards by a shard key, and Vitess shards MySQL, all for the same reason.',
+			'The key is chosen before the data arrives and is painful to change once it is, because every row already lives where its key put it. That cost is why the key is a design decision and not a schema detail.',
+			'A key that matches the common query keeps that read on one shard; a key that does not turns every such read into a fan-out that hits every shard and merges the answers, which is slower and breaks when one shard is down.',
+			'Range partitioning is easy to reason about and easy to get wrong, because a monotonic key such as a timestamp parks every new write on the last shard while the rest sit idle. Hashing the key spreads those writes, at the price of cheap range scans.',
+			'Rebalancing is the recurring cost. A shard that outgrows its peers has to be split and moved, and doing that while it serves traffic is its own hard problem, which is why DynamoDB and Cassandra make the partition count large and fixed and move whole partitions instead of reshaping them.',
+		],
 	},
 };
 
@@ -134,6 +148,12 @@ export const consistentHashing: Design = {
 		],
 		productionFailure:
 			'One extremely hot key lands on a single node and saturates it, because the ring spreads keys evenly, not traffic.',
+		why: [
+			'Plain modulo hashing ties every key to the node count, so adding or losing one machine remaps nearly every key. On a cache that is a miss storm that falls through to the origin; on a store it is a shuffle that moves the whole dataset at once.',
+			'The ring exists so the mapping needs no central directory. Each node computes the owner of a key from the same hash space, so a node can join or leave without a coordinator handing out a new table.',
+			'Virtual nodes are there because real machines differ in size and one point on the ring gives lumpy load; placing each node at many points evens the share and makes a departure spread across several neighbours rather than dumping the whole range on one.',
+			'The ring spreads keys, not traffic, so it does nothing for a single key that takes most of the requests. That gap is why a consistent-hashing layer is always paired with a hot-key answer, and why Redis Cluster keeps a fixed set of hash slots rather than a pure ring.',
+		],
 	},
 };
 
@@ -177,6 +197,12 @@ export const quorums: Design = {
 		],
 		productionFailure:
 			'A write quorum set to one for speed drops the read-write overlap, so a read quietly returns an older value than the one just written.',
+		why: [
+			'Copies on unreliable nodes disagree after a partition, so the design needs a rule for when an answer counts. A majority is the smallest set that two groups cannot both hold, which is why it appears in every Raft and Paxos commit.',
+			'The R plus W greater than N rule is the arithmetic of the overlap: a read set and a write set that each hold a majority must share a node. That shared node is what turns a group of flaky replicas into a store a caller can trust.',
+			'The cost is latency, because a write waits for W replicas and a read for R, and both slow down as the numbers rise. Cassandra lets a caller trade that latency per query with a tunable consistency, so one table can serve a fast approximate read and a slow exact one.',
+			'The tunable dial is easy to set wrong. DynamoDB does not expose it and instead offers a plain consistent-read flag per GetItem, because a caller who drops the write quorum for speed loses the overlap without noticing.',
+		],
 	},
 };
 
@@ -220,6 +246,13 @@ export const transactions: Design = {
 		],
 		productionFailure:
 			'Two concurrent requests read the same balance, both subtract, and both write back, so the account is debited once instead of twice.',
+		why: [
+			'Two writers touching the same row at once corrupt it unless the database has a unit that commits or aborts as a whole. That all-or-nothing unit is what makes a crash mid-way leave no half state, and it is the oldest idea in the relational engine.',
+			'Isolation is a dial and not a fact, because every level that forbids more anomalies also removes more concurrency. PostgreSQL, MySQL, and SQL Server ship selectable levels with read-committed as the default, which is why a lost update is the surprise people meet first.',
+			'The default is chosen for throughput, not for the caller, so it is a poor fit for a counter or a ledger. Two reads of a balance and two writes back vanish one debit under read-committed, which is why those need an explicit lock or a serializable check.',
+			'Strong isolation has a real price across a cluster. Spanner and CockroachDB reach serializable only by paying a quorum round trip per commit, which is why they are kept where correctness outranks latency.',
+			'Long transactions are the other cost. Holding locks and old row versions for a whole request is the usual reason a database slows under a busy hour, so keeping transactions short is a discipline the engine cannot enforce for you.',
+		],
 	},
 };
 
@@ -290,6 +323,13 @@ export const consensus: Design = {
 		],
 		productionFailure:
 			'A partition lets two nodes each believe they lead and both commit, so the log diverges and the copies can never be merged without discarding one side.',
+		why: [
+			'A single machine has one order for free; a group of machines has none, and two partitions can each accept a write and diverge with no way to merge. Consensus is the machinery that gives the group an order, which is why it sits under every replicated log and leader election.',
+			'The majority rule is the safety core. Any two majorities of the same set overlap on at least one node, so no two leaders can each commit a conflicting value, which is the property the Paxos and Raft papers exist to prove.',
+			'The term or generation number is how a superseded leader is rejected, since a node that missed the election must not keep acting. Every protocol in the family, Raft, Multi-Paxos, and Zab, carries one.',
+			'The cost is a round trip per commit, because every value waits for a majority to store it. That latency is why consensus groups stay small, usually three or five nodes, and off the request hot path, holding membership and configuration instead of user traffic.',
+			'Real systems pick different members: Raft in etcd, Consul, and CockroachDB; Paxos in Chubby and Spanner; Zab in ZooKeeper. The choice matters less than the shared shape, a leader, a majority, and one ordered log.',
+		],
 	},
 };
 
@@ -333,6 +373,12 @@ export const consistencyModels: Design = {
 		],
 		productionFailure:
 			'A user saves a profile, is routed to a lagging replica on the next request, and sees the old value, so they save again and again, each time on stale data.',
+		why: [
+			'A store that says it is eventually consistent and nothing more leaves every caller to guess, and a wrong guess shows up as a bug the store never warned about. Naming the model turns an assumption into a contract the caller can code against.',
+			'The models form a ladder because strength costs latency and availability. Linearizable reads behave as if there were one copy and pay for it, while causal, read-your-writes, and eventual each give up something to gain speed, so a design picks by the anomaly it cannot tolerate.',
+			'The useful choice is per query, not per system. DynamoDB lets one GetItem ask for a strongly consistent read and the next a cheap eventually consistent one, which is the shape a product with both a profile edit and a public feed needs.',
+			'Writing the model into the API contract is the point. If a caller cannot tell what it may assume, the model is a hope rather than a guarantee, which is why Spanner and CockroachDB advertise linearizable reads as a feature and not a default.',
+		],
 	},
 };
 
@@ -376,6 +422,13 @@ export const capAndPacelc: Design = {
 		],
 		productionFailure:
 			'A team assumes strong consistency because the store advertises it, but under a partition the store drops to availability and serves stale reads that the app never handled.',
+		why: [
+			'A partition is rare and the choice it forces is permanent, because a store that keeps answering during a split has already promised stale reads. Deciding that up front is the only way the promise is deliberate, which is why the pick between AP and CP is made before the first request.',
+			'CP stores refuse the minority so the copies cannot diverge and pay with availability during the split; AP stores keep answering and take the conflict on reconnect. Spanner and CockroachDB sit on the CP side with a quorum, while DynamoDB and Cassandra lean AP and tunable.',
+			'PACELC is the part that runs every day, because even with no partition a stronger read waits for a quorum and a weaker read answers from one node. That round trip is the latency a product pays constantly, not only during a rare split.',
+			'The trap is reading CAP as always on, so teams argue about it on a healthy day when nothing is partitioned. It only bites during a split, and the rest of the time the real dial is latency against consistency.',
+			'A single node is CP for free by having one copy, but replication reintroduces the trade, which is why Redis Cluster, replicating asynchronously, can acknowledge a write and then lose it when a replica is promoted over an unreachable primary.',
+		],
 	},
 };
 
@@ -419,6 +472,13 @@ export const leaderElection: Design = {
 		],
 		productionFailure:
 			'A leader freezes on a long garbage-collection pause, misses its heartbeat, and a new leader starts; the old one wakes and both write, corrupting the log.',
+		why: [
+			'A single writer is the simplest way to keep one order, so a group elects a node to be it. The difficulty is not the election but the detection, because a slow node and a dead node look the same across an unreliable network.',
+			'A plain timeout is unsafe for that reason, since several nodes can time out together and several claim leadership. A majority requirement and a generation number are what make the extra claims lose, and they are the election core of Raft and Zab.',
+			'A lease bounds how long a leader may act even if it cannot hear anyone, which is the answer to a leader that pauses. But a lease alone does not stop a stopped-the-world process from resuming after its lease expired, a hazard the Raft authors wrote about directly.',
+			'The real fix is at the resource, not only the elector. A follower must reject a write that carries a stale generation, or a paused leader that wakes still writes, which is why every fencing scheme pairs a term number with a check where the write lands.',
+			'The pattern shows up far from the consensus libraries. A Kafka controller, a Kubernetes leader election lease, and a PostgreSQL primary promoted by Patroni are all the same shape with different names.',
+		],
 	},
 };
 
@@ -462,6 +522,12 @@ export const idempotency: Design = {
 		],
 		productionFailure:
 			'A charge times out, the client retries with no key, and the customer is billed twice because the server had no way to tell the retry from a new charge.',
+		why: [
+			'A network timeout leaves the caller certain only that it does not know the outcome, so retrying is normal rather than exceptional. Without idempotency every retry risks doing the work twice, which is why payment and messaging APIs make the retry a first-class case.',
+			'The key is the mechanism, and it works only when the store enforces it. A check-then-insert lets two retries both pass the check, so the guarantee has to come from a unique constraint that makes the second write fail, which is how PostgreSQL and Stripe enforce it.',
+			'Real APIs carry the key in different places for different clients: Stripe in the Idempotency-Key header, Square in a JSON field, AWS in a client token, and Kafka in a producer id plus sequence. The location differs, the idea does not.',
+			'The key has to outlive any retry window and be scoped to the caller. A key that expires too soon lets a late retry run again, and a key shared across callers lets one client retry collide with another client request.',
+		],
 	},
 };
 
@@ -505,6 +571,12 @@ export const exactlyOnce: Design = {
 		],
 		productionFailure:
 			'The consumer applies the message, crashes before committing the offset, and on restart replays it, so a side effect that was not keyed fires twice.',
+		why: [
+			'A broker that never loses a message delivers it at least once, because an ack can be lost after the work is done. Exactly-once is therefore not a broker setting but the consumer making its own work safe to repeat, which is the only place the guarantee can be enforced.',
+			'The mechanism is to key the effect and commit the record together. Store the message id with the state change and the offset in one transaction, then check the id before applying, so a replay sees the work already done and skips.',
+			'The guarantee stops at the process boundary. Kafka transactions and Flink checkpoints cover work inside the system, but the moment the effect leaves as an email or a payment the broker cannot make it exactly-once, so that side effect must be idempotent and keyed on its own.',
+			'The cost is bookkeeping and a bound on the dedupe window. Storing every id forever is expensive, so the window is sized to the longest redelivery, and a message older than the window can still double.',
+		],
 	},
 };
 
@@ -567,6 +639,13 @@ export const transactionalOutbox: Design = {
 		],
 		productionFailure:
 			'The service writes the order, then crashes before publishing, so the database has the order and the rest of the system never hears about it.',
+		why: [
+			'Writing the database and publishing to the broker are two systems with no shared commit, so a crash between them loses the event or sends one for a change that did not happen. The outbox closes that gap by making the database the only place the decision is recorded.',
+			'The event row lives in the same transaction as the state change, so the two can never disagree, and the publish becomes a retryable follow-up on data the database already holds. That is why the pattern is the standard answer to a lost event in a microservice.',
+			'The relay is at-least-once, so the consumer has to dedupe on the event id. Publishing exactly once from a poll loop is not possible, and pretending it is is the usual way a double is shipped.',
+			'Polling the outbox adds query load and a latency floor, so a change-data-capture reader that tails the outbox or the write-ahead log is the common upgrade. Debezium reading PostgreSQL or MySQL into Kafka is the shape most teams reach for.',
+			'It costs a table, a relay, and the dedupe on the other side, which is the price of not having a distributed transaction span the database and the broker.',
+		],
 	},
 };
 
@@ -610,6 +689,13 @@ export const eventSourcing: Design = {
 		],
 		productionFailure:
 			'An event schema is changed in place, so old events no longer replay, and a rebuild of state fails or silently produces the wrong balance.',
+		why: [
+			'Storing only the latest row throws away how you got there, and with it the audit trail, the ability to rebuild a read model, and the answer to what this looked like last week. Event sourcing keeps the history because the history is the thing of value.',
+			'The events are the source of truth and the current row is a projection, which is what lets a new read model be built by replaying the same stream without touching the writer. Banks and ledgers have worked this way for centuries for the same reason.',
+			'Immutability is the hard rule, not a preference. An event that has been written must replay forever, so a schema change is a new event type with a version and never an edit in place, or a rebuild fails on data the new code cannot read.',
+			'Replaying the whole log on every read does not scale, so snapshots shorten the replay to the events since the last one. That is a performance device and not a change to the model, which is why Kafka-backed stores and EventStoreDB both offer it.',
+			'The cost is operational: the log grows without bound, consumers must be replayable, and every change in the business language becomes an event that has to stay readable for years. That is why the pattern is a commitment rather than a library.',
+		],
 	},
 };
 
@@ -653,6 +739,13 @@ export const cqrs: Design = {
 		],
 		productionFailure:
 			'A user saves a change, the write succeeds, but the read view has not caught up, so the next page shows the old data and the user thinks the save failed.',
+		why: [
+			'A normalised write model is the right place to enforce the rules and the wrong shape to answer a screen that needs a dozen joins. Splitting the two lets each be built for its own job, at the cost of a projection to keep them in step.',
+			'The read side is denormalised and served without joins or a lock on the write side, which is what lets reads scale apart from writes and use a different store entirely. A search index or a warehouse behind the write database is the common shape.',
+			'The cost is lag. The read model is behind the write, so a user can write and then read a view that has not caught up, which the product has to handle rather than pretend away.',
+			'It only pays where the read and write shapes genuinely differ. Building a view per screen multiplies the systems to keep in sync, so the pattern is reserved for the reads that are too slow or too awkward on the write model.',
+			'Real systems pair a relational write store with Elasticsearch or a warehouse, kept current by Kafka or CDC, which is exactly the split the pattern names.',
+		],
 	},
 };
 
@@ -696,6 +789,13 @@ export const sagas: Design = {
 		],
 		productionFailure:
 			'A payment step fails after the inventory step reserved stock, and the compensation for the reservation itself times out, so stock is held forever with no order.',
+		why: [
+			'A long process across services cannot hold a global lock without blocking the whole system, so the saga replaces one transaction with a series of small commits and a way to undo them. Order, booking, and payment flows are the flows it was invented for.',
+			'The compensation is a new action that counteracts a step rather than a rollback, because the step already committed and other readers may have seen it. That is why a compensation can itself fail and needs its own retry and a plan for when it never succeeds.',
+			'Every step and every compensation has to be idempotent, since a retry or a redelivery can run one twice. The saga state also has to be durable, or a crash mid-process restarts from the top instead of resuming at the right step.',
+			'Orchestration through Temporal, Camunda, AWS Step Functions, or Azure Durable Functions makes the sequence explicit and inspectable, while choreography lets each service react to the last event. The first is easier to reason about at the cost of a coordinator to run.',
+			'Because each step commits before the next runs, another service can observe a state the saga later compensates, so recovery is an attempt to converge and not a guarantee that no one saw the partial result. That is the honest cost of dropping the lock.',
+		],
 	},
 };
 
@@ -760,6 +860,13 @@ export const twoPhaseCommit: Design = {
 		],
 		productionFailure:
 			'The coordinator crashes after telling one participant to commit, so the others stay locked and blocked, and the whole cluster stalls until an operator intervenes.',
+		why: [
+			'Several participants committing together need one decision they all follow, and prepare-then-commit is the classic way to get it. Databases and message brokers offered it for years through the XA interface, which is where most people meet it.',
+			'A participant that votes yes locks its rows and must wait, so the prepare phase buys atomicity with blocked resources. That lock is the price, and it is why the protocol works well when the coordinator is reliable and badly when it is not.',
+			'The design assumes the coordinator never dies, which is the exact case it must survive. A coordinator that crashes after some participants commit leaves the rest holding locks for a decision that may never come, and the recovery record is the only thing that frees them.',
+			'Permanent loss of the decision is the real hazard, since the participants block indefinitely with no safe way to guess. That is why 2PC is common inside one database, where the coordinator is recovered, and rare across services, where a saga or a consensus group is chosen instead.',
+			'Raft replaced 2PC for replication precisely because it does not block on a single coordinator: a majority keeps making progress. The trade moved from a blocked cluster to a latency round trip per commit.',
+		],
 	},
 };
 
@@ -803,6 +910,13 @@ export const deadLetterQueue: Design = {
 		],
 		productionFailure:
 			'A single malformed message fails every attempt and, with no redrive limit, blocks its partition so the entire stream stalls behind it.',
+		why: [
+			'A message that fails for a bad payload will fail the same way on every attempt, so retrying it forever blocks its partition and everything behind it. Moving it aside is what keeps one poison message from stopping the healthy stream.',
+			'The redrive limit is the whole control. Without a maximum the broker keeps redelivering, and with no dead letter queue the operator has nowhere to look, which is why SQS encodes this as a maxReceiveCount and RabbitMQ as a dead-letter exchange.',
+			'The queue is meant to be read. A dead letter queue that nobody watches is a silent pile of unprocessed work, so the alert on a non-empty queue is as much the pattern as the queue itself.',
+			'Replay has to be idempotent, because a message may have partly succeeded before it failed and a second attempt can run those parts again. Kafka retry and DLT topics and SQS redrive both assume the consumer made replay safe.',
+			'The cost is a place to hold work that is neither done nor lost, plus the operational habit of draining it. That is the price of not letting a bad message take the stream down with it.',
+		],
 	},
 };
 
@@ -846,6 +960,13 @@ export const cachingStrategies: Design = {
 		],
 		productionFailure:
 			'A cache with no TTL and no eviction fills up, so writes start failing, and the app falls back to the database, which the cache was there to protect.',
+		why: [
+			'A hot read that hits the same slow store over and over wastes the store, so a copy closer to the reader removes the repeat. That is the whole argument for a cache, and it is why the pattern is about where the copy sits and not whether to have one.',
+			'Who fills the cache is the first design choice, because cache-aside leaves it to the application and read-through puts it in the cache layer. The two differ in failure behaviour, which is why a library usually picks one for you.',
+			'When the store is written is the second choice, and it sets the risk. Write-through keeps the two in step and pays on every write, while write-behind is faster and can lose an update the store never saw, which is where a durable log or queue becomes necessary.',
+			'A cache with no bound fills with cold data and never frees memory, so writes start failing and the app falls back to the store the cache was protecting. An eviction policy such as LRU plus a TTL is what keeps it from becoming the outage.',
+			'The pattern is everywhere: Redis and Memcached behind a service, Varnish and CDNs at the edge, and the kernel page cache under the file system. Each is the same trade of memory for a saved lookup.',
+		],
 	},
 };
 
@@ -889,6 +1010,13 @@ export const cacheInvalidation: Design = {
 		],
 		productionFailure:
 			'A cache delete and a concurrent read race, the read refills the cache with the old value, and the stale entry outlives the write that should have replaced it.',
+		why: [
+			'Once the source changes, every copy of the value is wrong, and a wrong rule serves stale data with no error to warn the caller. That silence is why invalidation is the hard half of caching and not the part you add later.',
+			'The two families trade freshness for reach. A TTL expires on its own and tolerates staleness up to the window, while an explicit delete is fresher but must reach every cache that holds the key, usually through pub/sub or a change event.',
+			'Ordering is the classic bug: delete the cache and then write the store, and a read between the two refills the old value, which then outlives the write. Writing the store first is the fix, and even that leaves a race a late fill can win.',
+			'Versioning the key, or writing through the cache, closes the race a plain delete leaves open, and a TTL is kept as the floor that bounds any missed entry. That layering is the honest shape, since no single mechanism is enough.',
+			'The reach problem is why the pattern shows up as infrastructure: Redis DEL with pub/sub to fan a delete out, CDC events that invalidate on change, and CDN purge APIs at the edge. Every cache with a TTL is doing a lazy version of the same thing.',
+		],
 	},
 };
 
@@ -932,6 +1060,13 @@ export const cacheStampede: Design = {
 		],
 		productionFailure:
 			'A popular key expires at peak, thousands of requests hit the database at once, and the database that the cache was protecting falls over.',
+		why: [
+			'A hot key expires at one instant, and every caller that was being served by it misses together and rebuilds the same value, so the store sees a burst it was never sized for. The cache becomes the thing that takes the database down.',
+			'The fix is to let one caller rebuild while the rest wait or read the old value, which is what a per-key lock, a lease, or stale-while-revalidate does. Redis SET NX with a TTL and CDN request coalescing are the same idea at different layers.',
+			'The lock must expire. A caller that dies holding a lock with no timeout blocks every rebuild after it, so the key never refreshes and the lock itself becomes the outage, which is why a short TTL matters.',
+			'The subtler case is a rebuild that outruns its lease: a second caller starts one, and the store has to reject a write whose lease token has expired, or the older rebuild overwrites the newer result. That is why a lease carries a token and not only a time.',
+			'Staggering the expiries of hot keys with a little jitter keeps them from lapsing together, which is the cheap preventive half of the pattern. The reactive half is the lock, the lease, or the stale serve.',
+		],
 	},
 };
 
@@ -975,6 +1110,13 @@ export const hotKeys: Design = {
 		],
 		productionFailure:
 			'One viral post or one large tenant pins a single shard at full CPU while the rest sit idle, and every request for that key times out.',
+		why: [
+			'An even spread of keys is not an even spread of traffic, because one celebrity, tenant, or product can take far more requests than the rest. That key maps to one shard, so that shard does all the work while the others idle.',
+			'Adding shards does not help, which is the counterintuitive part, because the hot key still maps to one of them. The fix has to change how the key maps or how many places hold it, so it is a key-design problem and not a capacity problem.',
+			'Splitting the key into sub-keys that write to different shards and summing on read, or copying it to many nodes and letting readers pick one, is the two-way answer. A write-sharded counter is the same idea for a count.',
+			'Detection is the first job and the average hides it, because the fleet looks healthy while one shard burns. Sampling per key rather than per server is what finds it, and a cold key becomes hot the day a post goes viral, so the check has to run continuously.',
+			'It shows up wherever a key is sharded: Redis Cluster, DynamoDB, and Cassandra all suffer it, and the operational tell is one shard at full CPU while the rest sit idle.',
+		],
 	},
 };
 
@@ -1033,6 +1175,13 @@ export const readReplicas: Design = {
 		],
 		productionFailure:
 			'A user updates their profile, the next page reads from a lagging replica, and they see the old value, so they save again and again on stale data.',
+		why: [
+			'Reads outnumber writes in almost every product, so serving them all from one node caps throughput well before the write path is the problem. Followers that copy the primary and answer reads are the simplest way to scale that read load.',
+			'The routing rule is the whole design, because a replica lags. A read that can tolerate staleness goes to a replica and scales out, while a read that must be current, usually just after a write, has to go to the primary, which is why a proxy such as ProxySQL or pgpool sits in front.',
+			'Read-your-writes is the bug that ships first: a user updates their profile, the next page reads a lagging replica, and they see the old value and save again on stale data. A fixed window on the primary is only a best effort, since a replica can lag longer than the window.',
+			'The lag also decides what failover costs. A replica that is behind becomes the new primary and the writes it never received are gone, so the sync mode and the replica count are a decision about how much an acknowledged write may lose.',
+			'The whole pattern shows up as an option in the managed stores, PostgreSQL streaming replicas and Aurora replicas, which is where most teams meet it before they meet the failure.',
+		],
 	},
 };
 
@@ -1076,6 +1225,13 @@ export const materializedViews: Design = {
 		],
 		productionFailure:
 			'A view refreshed only nightly serves a day-old answer, and a dashboard quietly reports yesterday numbers as if they were live.',
+		why: [
+			'An expensive query that runs on every read wastes the same work again and again, so storing its result once turns a heavy read into a lookup. That is the whole trade: write cost and a little staleness for a cheap repeated read.',
+			'The refresh is where the cost lives, because it has to keep up with the source. A full refresh rebuilds everything and can be slower than the query it replaced, while an incremental refresh updates only the changed rows, which is what keeps a large view affordable.',
+			'Incremental refresh is not as simple as the change rate, since one changed source row can touch many rows of a joined view. The number of affected view rows, not the number of edits, is what decides the refresh cost.',
+			'The staleness window is a product decision and not an implementation detail. PostgreSQL, Oracle, Snowflake, and ClickHouse all store materialized views, and each makes the refresh schedule the knob that sets how far behind the answer may be.',
+			'A dashboard that shows a nightly view as if it were live is worse than one that says as of last night, which is why naming the staleness is part of the pattern rather than an afterthought.',
+		],
 	},
 };
 
@@ -1135,6 +1291,13 @@ export const fanOut: Design = {
 		],
 		productionFailure:
 			'A celebrity post fans out to millions of timelines at once and saturates the write path, so the feed stalls for every user.',
+		why: [
+			'A feed is read far more often than it is written, so pushing a post into each follower timeline makes the common operation, the read, a single lookup. That is the argument for fan-out on write, and it is why the pattern is about where the cost sits.',
+			'The push is heavy for a large account, because one post fans out to every follower at once. That is the celebrity problem, and it is why the pure write model fails and a hybrid caps the fan-out and switches the biggest accounts to pull.',
+			'Fan-out on read is cheap to write and slow to read for someone who follows many people, because the timeline is assembled from every followed author at open time. Merging a small ranked slice with the raw feed keeps a fresh post from being missed while ranking catches up.',
+			'Real systems land on the hybrid: push for ordinary accounts, pull and merge for the few with millions of followers, with Redis sorted sets for the timelines and Kafka or Kinesis for the stream. That shape is the one Twitter and Facebook describe.',
+			'The cost is the rewrite of the read path when an account crosses the cap, and the two code paths that have to stay consistent. That is the price of serving the common read in one lookup.',
+		],
 	},
 };
 
@@ -1178,6 +1341,13 @@ export const circuitBreaker: Design = {
 		],
 		productionFailure:
 			'A slow dependency holds every request until it times out, threads pile up, and the caller runs out of threads, so it fails even for requests that did not need the dependency.',
+		why: [
+			'A dependency that stops responding does not fail your calls, it holds them, and the held threads are what carry the failure into your service. The breaker exists to convert that wait into a fast failure before your own resources are gone.',
+			'The three states are the mechanism: closed counts failures, open fails fast without calling, and half-open lets a few trial calls decide. Sizing the threshold by the dependency keeps a busy upstream from tripping on ordinary noise.',
+			'A breaker with no fallback turns every open call into a failure, so the feature is simply down. Deciding what the caller returns while it is open, a cached answer, a default, or a clear error, is part of the pattern and not an afterthought.',
+			'It only trips on a slow dependency if there is a timeout to turn the slowness into a failure, which is why the breaker and the timeout are always deployed together.',
+			'It is a per-upstream device, so service meshes ship it: Envoy and Istio outlier detection, and Resilience4j and Hystrix on the JVM. Each implements the same three-state machine against one dependency.',
+		],
 	},
 };
 
@@ -1221,6 +1391,13 @@ export const bulkhead: Design = {
 		],
 		productionFailure:
 			'One slow endpoint fills the shared thread pool, and every other endpoint, including health checks, queues behind it until the service looks completely down.',
+		why: [
+			'A single shared thread pool ties every call to every other, so one slow dependency fills it and every other call, including health checks, queues behind it. The bulkhead breaks that coupling, the way a ship compartment keeps one flood from sinking the vessel.',
+			'Isolation is by dependency, tenant, or endpoint, so a slow path can exhaust only its own slice. The health check and the critical path are isolated first, because those are the ones that must keep working when everything else is slow.',
+			'The cost is real and easy to forget: idle capacity in one pool cannot serve another, so each pool needs headroom and the total is larger than one shared pool would need. That is the price of containment.',
+			'Sizing each pool by its own load rather than the fleet total is the discipline the pattern demands, which is why cell-based architectures and Kubernetes resource limits per pod are the same idea at a coarser grain.',
+			'It shows up wherever a shared resource is split: separate connection pools per downstream, per-tenant cells, and pod resource limits, all trading some capacity for the guarantee that one workload cannot starve the rest.',
+		],
 	},
 };
 
@@ -1264,6 +1441,13 @@ export const retryAndBackoff: Design = {
 		],
 		productionFailure:
 			'A dependency slows, every client retries immediately and at once, the extra load keeps it slow, and the retries turn a small blip into a sustained outage.',
+		why: [
+			'Most failures on a busy network are transient, so a retry recovers them without a human. The difficulty is that everyone retries at once, and a storm of immediate retries is what keeps a struggling dependency down.',
+			'Backoff is what gives the dependency room, since the wait grows and the load it sees falls as it stays down. Jitter is what keeps it from a new problem, because without it every client wakes and retries in the same instant.',
+			'The cap bounds the whole thing: a maximum delay and a maximum number of attempts, so a retry cannot run forever on a call that will never succeed. That bound is what separates a recovery from a loop.',
+			'The retry is only safe on an idempotent call, because a retry after an unknown outcome can double the effect otherwise. Pairing the retry with a timeout and an idempotency key is the standard trio.',
+			'It is built into the clients people use: the AWS and Google SDKs, gRPC retry policies, Envoy retries, and the HTTP Retry-After header, so a design usually tunes a library rather than writing the loop.',
+		],
 	},
 };
 
@@ -1307,6 +1491,13 @@ export const timeouts: Design = {
 		],
 		productionFailure:
 			'With no timeout, a stuck dependency holds every worker thread, the pool fills, and the service stops answering requests that never even touched the stuck dependency.',
+		why: [
+			'Without a bound, a call that never returns holds its thread or connection until something else breaks, and the stuck dependency pulls down the caller. A timeout is the cheapest failure control, which is why every client, proxy, and driver has one.',
+			'A deadline is the stronger form, because it travels with the request and shrinks at each hop, so the whole chain finishes inside one budget instead of each hop waiting its own full timeout. gRPC deadlines carry exactly this.',
+			'The inner call must be shorter than the outer, or the caller gives up before the work stops and the resources are spent on a response no one will read. That ordering is the part teams get wrong most often.',
+			'A timeout is also what makes a circuit breaker possible, because it turns a slow dependency into a failure the breaker can count. The two patterns are deployed together for that reason.',
+			'The values show up everywhere: HTTP connect and read timeouts, database statement timeouts, and a timeout on every proxy. The pattern is less about writing one and more about setting a coherent set.',
+		],
 	},
 };
 
@@ -1350,6 +1541,13 @@ export const backpressure: Design = {
 		],
 		productionFailure:
 			'A producer outruns its consumer, the in-memory queue grows unbounded, and the process is killed by the out-of-memory killer, losing everything buffered.',
+		why: [
+			'A producer that outruns its consumer has only three outcomes without a signal: grow a buffer, drop work, or block. Ignoring the choice lets the buffer grow until memory is gone, which is why backpressure is about making the producer wait.',
+			'The signal can be a bounded queue that blocks, a credit count the consumer grants, or a pull model where the consumer asks for the next item. The common effect is that the producer learns the consumer is behind and waits for room.',
+			'Dropping when full is a different pattern, load shedding, because it returns at once and does not slow the producer. Keeping the two straight matters, since one slows the source and the other protects the server without touching the source.',
+			'It is the discipline behind flow control everywhere: the TCP receive window, gRPC and Reactive Streams, and Kafka pausing a partition when the consumer lags. Each makes the fast side respect the slow side.',
+			'The cost is that the producer slows, which is the point, and that the buffer has to have a size chosen deliberately. An unbounded buffer makes the decision for you, and it decides badly.',
+		],
 	},
 };
 
@@ -1393,6 +1591,13 @@ export const loadShedding: Design = {
 		],
 		productionFailure:
 			'Under a traffic spike the system accepts everything, queues grow, latency climbs for all, and every request times out, so it fails completely instead of shedding a little.',
+		why: [
+			'A system at more than its capacity can still answer a subset well or slow down for everyone until nothing finishes. Load shedding takes the first option on purpose, which is why it is a decision made before the spike and not during it.',
+			'The ranking is what makes it fair rather than random: background jobs first, then optional reads, and only then user requests. Under overload there is no time to rank, so the priorities have to be set in advance.',
+			'The rejection has to be clear and it has to come early. A 429 or 503 with Retry-After tells the caller what happened, and shedding at the front door keeps the cost of a rejected request near zero instead of spending a thread on it.',
+			'A status alone does not slow a retry, since a client can resend at once, so the caller has to apply backoff on top of the hint. That is the same backoff pattern doing the work on the other side.',
+			'It is the practice behind admission control in Kubernetes, priority queues at the edge, and Envoy and Istio load shedding, and it is written into the Google SRE overload playbook. Serving half the requests well is the goal.',
+		],
 	},
 };
 
@@ -1436,6 +1641,13 @@ export const rateLimiting: Design = {
 		],
 		productionFailure:
 			'The limiter calls a shared store on every request and fails closed, so when the store has a blip every request is refused and the limiter becomes the outage.',
+		why: [
+			'One caller left unchecked can take more than its share and push the rest out, so a cap per caller is a fairness control as much as a protection. That is why it sits in front of the handler, where the identity and the route are both known.',
+			'The count has to be shared, because a per-server limit lets a client multiply its allowance by the number of servers. That is the same reason the cap belongs at the edge or in the proxy, which is where Cloudflare, Envoy, and API gateways put it.',
+			'A token bucket refills at a fixed rate instead of resetting on a wall-clock window, because a fixed window lets a client spend the full allowance at the end of one window and again at the start of the next. The bucket removes that double burst at the boundary.',
+			'The check has to be atomic, since a read, a compute, and a write in three round trips lets two requests both spend the last token. Running the whole check as one script on the store is what closes that race.',
+			'The failure policy is the part that bites: failing closed on a store blip refuses all traffic, and failing open during a spike removes the cap. Deciding per endpoint, fail open for a cheap read and keep a local limit for a fragile dependency, is the honest answer.',
+		],
 	},
 };
 
@@ -1479,6 +1691,13 @@ export const lsmVsBtree: Design = {
 		],
 		productionFailure:
 			'Write volume outruns compaction, so unmerged files pile up, reads slow down as they check more files, and disk fills with duplicates.',
+		why: [
+			'The two engines are answers to the same question, how to keep sorted keys on disk, and they differ only in the write path. A B-tree updates the page a key belongs to, while an LSM tree appends and merges later, which is why write cost and read cost trade against each other.',
+			'The LSM write is fast because an append is sequential, which is what a disk and an SSD both do best. The price is a read that may have to check several files, plus background compaction that spends CPU and disk to keep that count down.',
+			'The B-tree read is one path to one page, which is what a read-heavy point-lookup workload wants. Its write pays a seek to update that page in place, so it suits the workload the LSM does not.',
+			'The LSM risk is compaction that falls behind: unmerged files pile up, reads slow as they check more of them, and disk fills with duplicates of the same key. RocksDB, LevelDB, and Cassandra all live with that risk and expose knobs for it, which is the sign it is the hard part.',
+			'Choosing by reputation is the trap, since the engines sit behind the same SQL. PostgreSQL, MySQL InnoDB, and SQL Server are B-trees; LevelDB, RocksDB, and Cassandra are LSMs, and the write and read mix of the workload is what picks between them.',
+		],
 	},
 };
 
@@ -1522,6 +1741,13 @@ export const writeAheadLog: Design = {
 		],
 		productionFailure:
 			'The system acknowledges a write before the log is flushed, a crash follows, and the acknowledged write is gone, which breaks the promise the client was given.',
+		why: [
+			'A change applied to the data file but not yet durable is lost on a crash, so the log records the change first and the data file becomes a materialised view of it. That ordering is the whole pattern, and it is the durability mechanism under most databases.',
+			'The append is what makes it fast, because writing to the end of a log is sequential and cheap while updating the data file in place is a seek. The log trades space for a write path that does not stall.',
+			'The flush before the acknowledgement is the rule that is easy to break and expensive to break, because an ack for a write that was never flushed is gone after a crash and breaks the promise the client was given. This is the first correctness knob in any store.',
+			'A checkpoint bounds recovery, since without one a restart replays the whole history and the store is unavailable until it finishes. The PostgreSQL WAL, the MySQL redo log, and every LSM log all keep one for exactly this reason.',
+			'It is everywhere a store is durable: the WAL in PostgreSQL, the redo log in MySQL, the log in every LSM store, the Raft and etcd logs, and Kafka, which is a WAL exposed as a stream.',
+		],
 	},
 };
 
@@ -1565,6 +1791,13 @@ export const multiRegion: Design = {
 		],
 		productionFailure:
 			'Two regions accept writes to the same record during a partition, and on reconnect the copies conflict with no rule to merge them, so one region data is discarded.',
+		why: [
+			'Distance costs latency, so a reader served from a nearby region is the point of multi-region, and a whole-region loss being survivable is the other. The price of both is the cross-region link, which sets the write latency and the consistency choices.',
+			'The two shapes are replicate across regions, which adds a cross-region round trip to the write, and split by region, which keeps writes local and makes a global read hard. Most systems mix them, with local data local and shared data in one home region.',
+			'Sending every write to one region and reading from all is the trap, because then every write pays the round trip and the product feels slow everywhere. Keeping writes near the user is what the design is reaching for.',
+			'A global invariant is the hardest part, since two regions accepting writes to the same record during a partition create a conflict with no automatic merge. A home region or a consensus group is what gives the record one order.',
+			'It shows up as a product feature in the managed stores: Aurora Global Database, Spanner, DynamoDB global tables, and the geo-routing of Cloudflare and Route 53. Each is a different point on the same trade.',
+		],
 	},
 };
 
@@ -1608,6 +1841,13 @@ export const failover: Design = {
 		],
 		productionFailure:
 			'A failover promotes the standby, then the old primary comes back and keeps serving, so two nodes accept writes and the data diverges.',
+		why: [
+			'A standby that takes over only when someone runs the steps is not a plan, it is a hope, so failover is defined by two numbers the business can state: how much data may be lost and how long the product may be down. Every standby tier is a price on those two.',
+			'A hotter standby lowers both and costs more, because it replicates continuously and is ready in seconds. A warm standby replicates less often, takes minutes, and loses more, which is why the tier is a budget decision as much as a technical one.',
+			'The plan that has never been run is the one that fails, usually on a forgotten credential or DNS record, so rehearsing it on a schedule and timing it is part of the pattern. The failure is discovered on the first real outage otherwise.',
+			'Fencing is the safety step, because a network partition can fail the health check while the old primary still accepts writes, so promoting on the check alone makes two writers. A lease, a generation number, or a fencing token has to stop the old primary from serving.',
+			'It is an option in the managed stores and a runbook everywhere else: RDS and Aurora failover, Patroni for PostgreSQL, and health checks from Route 53 or Cloudflare, with the split-brain guard as the part most often left out.',
+		],
 	},
 };
 
@@ -1651,6 +1891,13 @@ export const canaryDeployment: Design = {
 		],
 		productionFailure:
 			'A bad build goes to every user at once, the error rate climbs, and the only recovery is a slow redeploy while the whole site is broken.',
+		why: [
+			'Replacing every instance at once makes the blast radius the whole product, so releasing to a slice first or to a parallel stack keeps a bad build small. That is the force behind both canary and blue-green, and the difference between them is what each optimises.',
+			'A canary sends a few percent of traffic to the new version and compares it against the old, which is what proves the version on real traffic before the rollout widens. Blue-green switches all traffic at once and pays for that with a fast, clean rollback instead of a small first slice.',
+			'Watching only the average hides a regression that hits one region or one user type, so comparing the new version against the old on the same slice is what makes the canary mean something. Automating the rollback is what keeps a human out of the loop under load.',
+			'Data compatibility is the constraint people forget: if the new version changes the schema, a rollback leaves the old code reading data it does not understand. Backward-compatible changes are what make the rollback safe.',
+			'It is built into the deployment tooling, from Kubernetes rolling and canary deployments to Flagger, Argo Rollouts, and AWS CodeDeploy blue-green, with feature flags separating the release from the deploy so the two can be controlled apart.',
+		],
 	},
 };
 
