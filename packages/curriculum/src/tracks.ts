@@ -526,6 +526,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Every wireless hop is a shared medium with a collision and retry cost, which is the latency a wired path does not pay.',
+				why: [
+					'A radio link exists because air carries only smooth waves, so a square wave of ones and zeros would spread into a mess. The sender picks one pure tone and wiggles it in a pattern that carries the bits.',
+					'The trade is bits per symbol against margin: a denser constellation packs more bits into the same symbol time, and the points get closer, so it needs a cleaner channel. A link at a good ratio pushes a dense constellation and falls back to a sparse one when the channel worsens.',
+					'Bandwidth is the lever, power is not, and Shannon makes it precise: capacity grows with the logarithm of the ratio, so each extra decibel at a good ratio buys almost nothing while doubling the band doubles the capacity.',
+					'You meet it when a phone shows five bars one step and two the next, because the wave reflects off walls and people and the copies add or cancel.',
+				],
 			},
 			{
 				id: '27',
@@ -538,6 +544,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The last metre is copper or fibre, and its error and retry behaviour sets the floor on a co-located link.',
+				why: [
+					'The wire cannot send a one as a single voltage, because the receiver has no way to know where one bit ends and the next begins, so the transmitter sends transitions and the receiver rebuilds its clock from them.',
+					'The trade is bandwidth for timing: a line code guarantees frequent transitions so the clock can follow and keeps the average voltage near zero, at the cost of extra bandwidth.',
+					'The CRC detects errors, it does not correct them, and it is not a security check: a corrupt frame is dropped silently and left for a higher layer to notice the loss.',
+					'You meet it in the last metre, a few hundred nanoseconds of PHY plus about five nanoseconds per metre of cable, which is the floor between two co-located boxes.',
+				],
 			},
 			{
 				id: '28',
@@ -549,6 +561,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'WiFi is a shared, contended medium, so its tail latency is far worse than its average, which is fatal for anything real-time.',
+				why: [
+					'WiFi shares one patch of radio and has no wire to hear a collision on, so a station avoids collisions instead of recovering from them, because its own signal drowns out everything else.',
+					'The trade is fairness and few collisions, paid for in delay: the backoff window doubles on a collision, so retries spread further apart under load and the delay grows with the number of neighbours.',
+					'The average latency looks fine but the tail is ten times worse and arrives at random, which is exactly the wrong shape for anything with a deadline.',
+					'You meet it when a fast band reaches the fewest rooms, so a client that moves away drops back to the crowded, slower band.',
+				],
 			},
 			{
 				id: '29',
@@ -560,6 +578,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'BLE is duty-cycled: its latency is the connection interval, and its battery life is the price of that interval.',
+				why: [
+					'Bluetooth is built for the opposite job from WiFi: a short, private, low-power link, so it schedules instead of contending and sleeps between connection events.',
+					'The trade is latency against battery, and the connection interval is the number you tune: a shorter interval means a queued packet waits less and the peripheral wakes more, a longer one the reverse.',
+					'Throughput is small by design, a few tens of bytes per packet, so bulk work is the wrong shape and batching changes into one write beats many small ones.',
+					'You meet it when a sensor reports once a minute on a long interval and a high slave latency, sleeping almost all the time, and a mouse uses a short interval so a click is not late.',
+				],
 			},
 			{
 				id: '30',
@@ -571,6 +595,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Mobility costs a handover interruption, and the air interface is scheduled rather than contended, so its tail is steadier than WiFi and its floor is the frame.',
+				why: [
+					"Cellular schedules the air instead of letting phones fight for it, so there is no collision and no backoff, which is why a phone's rate is steady and its delay predictable.",
+					'The trade is that latency is set by the machinery, not the distance: propagation over a few kilometres is microseconds, so 5G rewrote the frame structure rather than the tower.',
+					'Bandwidth does not fix latency: a wide channel raises the rate, and the round trip is still set by the frame structure and the core, which are separate budgets.',
+					'You meet it when a handover interrupts the session for tens of milliseconds, which is the price of mobility, and a device that cannot tolerate it has to pin or handle the break.',
+				],
 			},
 			{
 				id: '31',
@@ -582,6 +612,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Positioning is a clock problem: the path delay and the clock offset are the same measurement, and the fix corrects for both.',
+				why: [
+					'Positioning turns the medium into a measurement: a satellite broadcasts what amounts to a timestamp and the receiver notes when it arrived, so the difference is a distance.',
+					"The trade is that the receiver's clock bias is one unknown added to every distance, so a single distance is useless and four satellites solve for the three coordinates and the bias at once.",
+					'The arithmetic of precision is brutal: a nanosecond of timing error is about thirty centimetres, so GPS is really a very careful clock, not a map.',
+					'You meet it when a fix wobbles in a city, because buildings reflect the signal and the receiver hears a copy that took a longer path.',
+				],
 			},
 		],
 	},
