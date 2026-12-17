@@ -194,6 +194,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A scheduler preemption on a latency thread is a spike, which is why trading processes pin cores and avoid the kernel on the hot path.',
+				why: [
+					'The kernel boundary exists for protection: user code cannot execute privileged instructions or reach kernel memory, so a bug in one program cannot corrupt another or the machine. Isolation is the page table and the privilege bit doing the work, not politeness.',
+					'The cost of the whole field of low-latency computing is the cost of the doors, the system calls. A single crossing can cost far more than the work it interrupts, which is why so much work goes into avoiding them.',
+					'The trade between a thread switch and a process switch is the price of a cold TLB: threads share a page table, processes do not, so a process switch flushes translations the TLB was holding.',
+					'You meet it when a latency thread is pinned to its own core, because a time slice is measured in milliseconds while the work is measured in microseconds.',
+				],
 			},
 			{
 				id: '10',
@@ -206,6 +212,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'A lock-free queue between a feed thread and a strategy thread is only correct if the ordering is right, and the bug is invisible in tests.',
+				why: [
+					'The memory model exists because a data race is undefined, not merely unpredictable. The compiler and the CPU are both allowed to move, merge, and delete memory operations, so the program can print a value no interleaving of the source could produce.',
+					'The whole model is one relation, happens-before, and an atomic operation is how you create it across threads. A release store publishes everything written before it, and an acquire load that sees the store makes it all visible.',
+					'The trade is cost against strength: a relaxed atomic is close to a plain access, a sequentially consistent read-modify-write on a contended line is orders of magnitude more, because it serializes the line across cores.',
+					'You meet it in the single-producer single-consumer ring, where a release store of the producer index and an acquire load of it are the whole contract, and getting the pairing wrong is a lost message.',
+				],
 			},
 			{
 				id: '11',
@@ -218,6 +230,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The hot path is written here, so control over allocation, layout, and the generated code is the job.',
+				why: [
+					'The decision is who frees the memory and when, and everything else follows from it. C trusts you and keeps no record; Rust keeps the record in the type system, so a program that would double-free or use freed memory is rejected before it runs.',
+					'The difference from a managed language is not speed alone but determinism: freeing memory at a known point instead of an unpredictable pause is exactly what a latency path needs.',
+					'The trade is compile time and, sometimes, a differently shaped data structure for rules that cost nothing at run time. Ownership and borrows are erased by the time the code is machine code.',
+					'You meet it when a hot path pre-allocates or pools instead of calling malloc, because allocation takes a lock and reducing allocations often beats any algorithmic change.',
+				],
 			},
 			{
 				id: '12',
@@ -230,6 +248,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'Market data arrives on a socket, so the kernel path and its copies are a direct cost on every message.',
+				why: [
+					'The layers exist so each solves one problem and can be replaced without touching the others, and the price is the headers, which dominate the bytes for small messages.',
+					'TCP builds an ordered, reliable stream out of an unreliable network, and the trade is a round trip to set up and a stall whenever a packet is lost. UDP makes no promises, which is right when a late message is worthless.',
+					'The socket is the only part the program sees, and each send and recv is a boundary crossing, so a program that sends a small message per call pays tens of nanoseconds of crossing for every message.',
+					'You meet it when a market data feed uses UDP and sequences its own recovery, because it wants the newest state, not a reliable replay of every message.',
+				],
 			},
 			{
 				id: '13',
@@ -242,6 +266,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'This is where the last microseconds of a receive path come from, and the reason co-located boxes run poll-mode drivers.',
+				why: [
+					"The stack is general on purpose: it checks and routes every packet, works out which of many programs owns it, and copies it into that program's memory. The cost of all that generality is paid per packet.",
+					"Bypass trades the kernel's checking and sharing for speed, so it is worth it only when the message never leaves the box and the per-packet cost is genuinely the limit.",
+					'The trade is a dedicated spinning core and owning the protocol: a poll-mode driver burns a core whether or not packets arrive, and with DPDK there is no TCP stack unless you bring one.',
+					'You meet it when a colocated trading box pairs proximity with bypass, because together they remove the geography and the kernel from the path.',
+				],
 			},
 			{
 				id: '14',
@@ -254,6 +284,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'You cannot reason about latency without knowing what the optimizer kept, removed, or reordered, and what it is forbidden to touch.',
+				why: [
+					'You do not run the code you wrote, you run what the compiler produced from the assumptions it was allowed to make, all under one rule: the program must behave as if the source had been run directly.',
+					'The as-if rule is powerful because it lets the compiler assume your program does nothing it is not allowed to do, so undefined behaviour, hidden aliasing, and data races all become licenses for the optimizer.',
+					'The trade for a latency system falls out of one requirement, no pause the program does not control, which rules out a collector and a blocking JIT and points at ahead-of-time with a small runtime.',
+					'You meet it when a benchmark you do not consume is deleted, because dead code elimination removes work whose result is never observed.',
+				],
 			},
 			{
 				id: '15',
@@ -266,6 +302,12 @@ export const tracks: Track[] = [
 				status: 'built',
 				quantLens:
 					'The whole discipline in one rule: measure first, and know your counters, because intuition about the machine is usually wrong.',
+				why: [
+					'Performance engineering is a science with a bad reputation because it is usually done as guesswork, and guesswork about a modern CPU is wrong more often than it is right. The discipline is to stop guessing.',
+					'The trade is one change at a time: two changes and a moved number tell you nothing about which one did it, so the measurement has to hold everything else fixed.',
+					'The wins that pay most are not tricks but plain facts about the machine: better memory layout, fewer instructions, and no unintended sharing between cores.',
+					'You meet it in false sharing, where two threads writing different variables on one cache line ping-pong it forever, and the fix costs a few bytes.',
+				],
 			},
 		],
 	},
