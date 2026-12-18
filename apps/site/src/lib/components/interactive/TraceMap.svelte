@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { onDestroy } from 'svelte';
 	import { prefersReducedMotion } from './motion';
+	import { traceStepKey } from './traceStepKey';
 
 	/**
 	 * The trace map primitive. A sequence of steps you play, pause, step, and scrub
@@ -127,7 +128,7 @@
 	onkeydown={onKeydown}
 >
 	<ol class="map">
-		{#each steps as s, i (s.id ?? i)}
+		{#each steps as s, i (traceStepKey(s, i))}
 			<li>
 				<button
 					type="button"
