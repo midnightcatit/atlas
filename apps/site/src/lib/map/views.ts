@@ -1,5 +1,6 @@
 import type { GraphView } from '$lib/components/diagram/types';
-import { visibleTracks } from '$lib/visible';
+import { visibleModules, visibleTracks } from '$lib/visible';
+import { findModule } from '@m2m/curriculum';
 
 /**
  * The concept-map views. Three layers, like the study atlas: the whole course,
@@ -63,13 +64,25 @@ export function trackView(slug: string, allowed: boolean): GraphView | null {
 	const track = visibleTracks(allowed).find((t) => t.slug === slug);
 	if (!track) return null;
 
-	const nodes = track.modules.map((m) => ({
-		id: `module:${m.id}`,
-		label: `${m.id} · ${m.title.split(':')[0]}`,
-		kind: 'concept' as const,
-		note: m.summary,
-		href: `/${track.slug}/${m.slug}`,
-	}));
+	const visibleIds = new Set(visibleModules(allowed).map((m) => m.id));
+	const nodes = track.modules.map((m) => {
+		// The floor, on the node that opens the module, named only for a page the
+		// reader may open.
+		const prereqTitles = (m.requires ?? [])
+			.filter((id) => visibleIds.has(id))
+			.map((id) => findModule(id)?.title.split(':')[0])
+			.filter((t): t is string => !!t);
+		const note = prereqTitles.length
+			? `${m.summary} Read first: ${prereqTitles.join(', ')}.`
+			: m.summary;
+		return {
+			id: `module:${m.id}`,
+			label: `${m.id} · ${m.title.split(':')[0]}`,
+			kind: 'concept' as const,
+			note,
+			href: `/${track.slug}/${m.slug}`,
+		};
+	});
 
 	const edges = track.modules.slice(1).map((m, i) => ({
 		from: `module:${track.modules[i]!.id}`,

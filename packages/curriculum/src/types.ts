@@ -37,6 +37,13 @@ export interface Module {
 	 * module page. Optional, so a module without one reads as before.
 	 */
 	why?: string[];
+	/**
+	 * Modules this one assumes, by id, lowest floor first. Renders as "Read first"
+	 * on the module page, in the atlas row and on the concept map, so a reader
+	 * with gaps is pointed at the floor to stand on before this module. Optional,
+	 * and omitted when empty.
+	 */
+	requires?: string[];
 }
 
 export interface Track {

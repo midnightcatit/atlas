@@ -28,5 +28,6 @@ export const load: PageLoad = ({ params }) => {
 		meta: doc?.meta ?? null,
 		segments: doc?.segments ?? [],
 		headings: doc?.headings ?? [],
+		quizzes: doc?.quizzes ?? [],
 	};
 };
