@@ -8,8 +8,8 @@
 // The files are named by module id, the same convention the public content uses
 // (src/content/<id>.md). Module 68 is defend-your-work, module 71 is the
 // interview drill.
-import defendYourWork from '../src/private/68.md';
-import interviewDrill from '../src/private/71.md';
+import defendYourWork from '../src/private/74.md';
+import interviewDrill from '../src/private/77.md';
 
 /** The gated content, keyed by the gated path form `/<track>/<slug>`. */
 const CONTENT: Record<string, string> = {
