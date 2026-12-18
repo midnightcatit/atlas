@@ -11,7 +11,7 @@ Replaying history to pretend you traded a signal, so you can see how it would ha
 ## In plain terms
 
 :::plain[In plain terms]
-A backtest feeds a trading rule through past prices, in the same order the market saw them, and records the trades it would have made. It is a rehearsal with no real money at risk. Done honestly it shows whether a rule has anything to it; done carelessly it flatters the rule, because it is easy to peek at the future without meaning to.
+A [[backtest]] feeds a trading rule through past prices, in the same order the market saw them, and records the trades it would have made. It is a rehearsal with no real money at risk. Done honestly it shows whether a rule has anything to it; done carelessly it flatters the rule, because it is easy to peek at the future without meaning to.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ A simple rule buys when a 10-day average crosses above a 30-day average and sell
 
 ## Where you meet it
 
-You meet backtesting in every quant desk and in tools like QuantConnect, Backtrader and Zipline. A backtest shares machinery with a live system: it replays a recorded market data feed through the same signal and order logic. The pitfalls have names, [[look-ahead bias]], [[survivorship bias]] and [[overfitting]], and avoiding them is most of the work of making a backtest mean anything.
+You meet backtesting in every quant desk and in tools like QuantConnect, Backtrader and Zipline. A backtest shares machinery with a live system: it replays a recorded [[market data feed]] through the same signal and order logic. The pitfalls have names, [[look-ahead bias]], [[survivorship bias]] and [[overfitting]], and avoiding them is most of the work of making a backtest mean anything.
 
 ## Related terms
 

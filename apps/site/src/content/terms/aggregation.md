@@ -16,11 +16,11 @@ A system cannot chart every request, so it groups them. Aggregation takes the ra
 
 ## A concrete example
 
-An HTTP server emits a counter that only ever rises. At 12:00 it reads 1,000,000 and at 12:01 it reads 1,060,000. The aggregation takes the difference, 60,000, divides by 60 seconds, and reports 1,000 requests per second. In the same window it builds a [[histogram]] of latencies and reads off the 99th [[percentile]], 240 ms. Both numbers come from the same 60,000 events, reduced to a chart a human can scan.
+An [[HTTP]] server emits a counter that only ever rises. At 12:00 it reads 1,000,000 and at 12:01 it reads 1,060,000. The aggregation takes the difference, 60,000, divides by 60 seconds, and reports 1,000 requests per second. In the same window it builds a [[histogram]] of latencies and reads off the 99th [[percentile]], 240 ms. Both numbers come from the same 60,000 events, reduced to a chart a human can scan.
 
 ## Where you meet it
 
-You meet aggregation in every metrics system: Prometheus, Graphite, Datadog, and CloudWatch all aggregate raw events into time series, then chart them. A dashboard panel asking for "p99 latency over 5 minutes" is running this step. Logs aggregate too, into counts by status code, and billing aggregates usage into a monthly total. The trade-off is [[cardinality]]: aggregate on too many dimensions and the store grows without bound.
+You meet aggregation in every metrics system: Prometheus, Graphite, Datadog, and CloudWatch all aggregate raw events into time series, then chart them. A dashboard panel asking for "p99 latency over 5 minutes" is running this step. Logs aggregate too, into counts by [[status code]], and billing aggregates usage into a monthly total. The trade-off is [[cardinality]]: aggregate on too many dimensions and the store grows without bound.
 
 ## Related terms
 

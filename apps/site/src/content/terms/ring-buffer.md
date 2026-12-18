@@ -10,7 +10,7 @@ A fixed circular queue of slots, often used to pass data between two threads wit
 ## In plain terms
 
 :::plain[In plain terms]
-A ring buffer is a queue of fixed size whose ends wrap around: when the writer reaches the last slot it starts again at the first. Two indices, one for reads and one for writes, mark the position. Because the size is fixed and the indices only move forward and wrap, a single producer and a single consumer can share it without a lock, each owning one index.
+A [[ring buffer]] is a queue of fixed size whose ends wrap around: when the writer reaches the last slot it starts again at the first. Two indices, one for reads and one for writes, mark the position. Because the size is fixed and the indices only move forward and wrap, a single producer and a single consumer can share it without a lock, each owning one index.
 :::
 
 ## A concrete example
@@ -19,7 +19,7 @@ A ring of 1,024 slots passes network packets from a receiver thread to a process
 
 ## Where you meet it
 
-You meet ring buffers in audio and networking drivers, in the LMAX Disruptor for low-latency trading, in Linux's io_uring and [[perf|perf]] buffers, and in log libraries such as log4j2. They also sit inside lock-free queues and metrics collectors that aggregate over a fixed window.
+You meet ring buffers in audio and networking drivers, in the LMAX [[Disruptor]] for low-latency trading, in Linux's io_uring and [[perf|perf]] buffers, and in log libraries such as log4j2. They also sit inside [[lock-free]] queues and metrics collectors that aggregate over a fixed window.
 
 ## Related terms
 

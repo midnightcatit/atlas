@@ -10,7 +10,7 @@ The written steps for a known situation, such as how to roll back or fail over, 
 ## In plain terms
 
 :::plain[In plain terms]
-A runbook is a written procedure for a known situation: an alert fired, and here are the steps to check and fix it. It turns knowledge that lives in one engineer's head into a document the whole on-call rotation can follow. A good runbook says what the alert means, what to check, what to do, and when to escalate, so a tired responder at 03:00 does not have to improvise.
+A [[runbook]] is a written procedure for a known situation: an alert fired, and here are the steps to check and fix it. It turns knowledge that lives in one engineer's head into a document the whole on-call rotation can follow. A good runbook says what the alert means, what to check, what to do, and when to escalate, so a tired responder at 03:00 does not have to improvise.
 :::
 
 ## A concrete example

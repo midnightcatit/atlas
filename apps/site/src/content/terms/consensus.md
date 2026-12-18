@@ -20,7 +20,7 @@ A cluster of five servers can lose two and keep working, because a majority of t
 
 ## Where you meet it
 
-You meet consensus behind etcd, ZooKeeper and Consul, the small reliable stores that hold a cluster's configuration and locks. Raft and Paxos are the two best-known algorithms, and a replicated log built on either is the backbone of a distributed database. Every time a system elects a leader, or agrees on which of two versions is newer, it is running some form of this, and the quorum is the price it pays for safety.
+You meet consensus behind etcd, ZooKeeper and Consul, the small reliable stores that hold a cluster's configuration and locks. [[Raft]] and Paxos are the two best-known algorithms, and a [[replicated log]] built on either is the backbone of a distributed database. Every time a system elects a leader, or agrees on which of two versions is newer, it is running some form of this, and the quorum is the price it pays for safety.
 
 ## Related terms
 

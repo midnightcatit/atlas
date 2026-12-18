@@ -11,7 +11,7 @@ A delivery guarantee that a message arrives one or more times, with duplicates p
 ## In plain terms
 
 :::plain[In plain terms]
-At-least-once delivery means the system will never silently drop a message, but it may deliver one twice. If the sender does not hear an acknowledgement in time it sends again, and the first copy may simply have been slow rather than lost. The receiver therefore has to tolerate repeats. It is the usual default because losing a message is usually worse than repeating one.
+[[At-least-once]] delivery means the system will never silently drop a message, but it may deliver one twice. If the sender does not hear an acknowledgement in time it sends again, and the first copy may simply have been slow rather than lost. The receiver therefore has to tolerate repeats. It is the usual default because losing a message is usually worse than repeating one.
 :::
 
 ## A concrete example

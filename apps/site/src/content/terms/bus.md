@@ -20,7 +20,7 @@ A 64-bit wide bus running at 100 MHz moves eight bytes every cycle, so about 800
 
 ## Where you meet it
 
-You meet a bus whenever hardware talks to hardware: the memory bus between the processor and RAM, PCIe slots for cards and drives, and smaller buses like I2C and SPI on a circuit board. Devices often move bulk data by [[dma]], letting the bus controller copy straight to memory, then raise an [[interrupt]] when done so the processor does not have to watch. A register on a device is reached through [[memory-mapped i/o]], so writing to an address is writing to the device.
+You meet a bus whenever hardware talks to hardware: the memory bus between the processor and RAM, [[PCIe]] slots for cards and drives, and smaller buses like I2C and SPI on a circuit board. Devices often move bulk data by [[dma]], letting the bus controller copy straight to memory, then raise an [[interrupt]] when done so the processor does not have to watch. A register on a device is reached through [[memory-mapped i/o]], so writing to an address is writing to the device.
 
 ## Related terms
 

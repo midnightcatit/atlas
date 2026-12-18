@@ -11,7 +11,7 @@ The United States global positioning system, a [[constellation]] of satellites t
 ## In plain terms
 
 :::plain[In plain terms]
-GPS is the American satellite navigation system: a set of satellites broadcasting very precise time. A receiver measures how long each satellite's signal took to arrive, which gives its distance, and combines distances to several satellites to work out both where it is and what time it is. It never sends anything back, so a receiver only listens.
+[[GPS]] is the American satellite navigation system: a set of satellites broadcasting very precise time. A receiver measures how long each satellite's signal took to arrive, which gives its distance, and combines distances to several satellites to work out both where it is and what time it is. It never sends anything back, so a receiver only listens.
 :::
 
 ## A concrete example

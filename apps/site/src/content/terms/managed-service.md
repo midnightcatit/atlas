@@ -10,12 +10,12 @@ A piece of infrastructure someone else runs for you, reached over the network, p
 ## In plain terms
 
 :::plain[In plain terms]
-A managed service is a piece of infrastructure someone else runs for you. You reach it over the network and pay for what you use, and you never patch its servers, replace its disks, or take its backups, because the provider does. You trade some control and some money for the time and the expertise you do not have to spend operating it.
+A [[managed service]] is a piece of infrastructure someone else runs for you. You reach it over the network and pay for what you use, and you never patch its servers, replace its disks, or take its backups, because the provider does. You trade some control and some money for the time and the expertise you do not have to spend operating it.
 :::
 
 ## A concrete example
 
-A managed relational database gives you a connection string and handles backups, patching, and failover to a standby in another [[availability zone]] when the primary dies. Running the same database yourself means choosing machines, tuning the disk, setting up replication, and being paged at night when it fills up. The managed version costs more per month and offers fewer knobs, and for most teams the trade is clearly worth it.
+A managed [[relational database]] gives you a connection string and handles backups, patching, and failover to a standby in another [[availability zone]] when the primary dies. Running the same database yourself means choosing machines, tuning the disk, setting up replication, and being paged at night when it fills up. The managed version costs more per month and offers fewer knobs, and for most teams the trade is clearly worth it.
 
 ## Where you meet it
 

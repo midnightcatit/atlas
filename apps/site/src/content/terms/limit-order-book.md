@@ -10,7 +10,7 @@ Two sorted lists of resting orders, buys and sells, with a rule for who fills fi
 ## In plain terms
 
 :::plain[In plain terms]
-The limit order book is two sorted lists of resting orders, the buys and the sells, with a rule for who fills first when they meet. The highest buy and the lowest sell face each other across the spread, and a new order that crosses takes the best available price on the other side. It is the running record of everyone who is willing to trade and at what price.
+The [[limit order book]] is two sorted lists of resting orders, the buys and the sells, with a rule for who fills first when they meet. The highest buy and the lowest sell face each other across the spread, and a new order that crosses takes the best available price on the other side. It is the running record of everyone who is willing to trade and at what price.
 :::
 
 ## A concrete example
@@ -19,7 +19,7 @@ The best bid might be 99.99 and the best ask 100.01, a spread of two cents. A ma
 
 ## Where you meet it
 
-You meet the order book in every exchange, on the screen of a trading app as the ladder of bids and asks, and in the feed handler of a trading system that rebuilds it from a [[market data feed]] message by message. A [[matching engine]] keeps the book and pairs incoming orders, and its rules, price first and then arrival time, decide the outcome of every trade. The book is the market's memory of who wants what, and the study of it is [[market microstructure]].
+You meet the order book in every exchange, on the screen of a trading app as the ladder of bids and asks, and in the [[feed handler]] of a trading system that rebuilds it from a [[market data feed]] message by message. A [[matching engine]] keeps the book and pairs incoming orders, and its rules, price first and then arrival time, decide the outcome of every trade. The book is the market's memory of who wants what, and the study of it is [[market microstructure]].
 
 ## Related terms
 

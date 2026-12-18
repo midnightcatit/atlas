@@ -10,7 +10,7 @@ A buffer that holds work for later, so a producer can hand off a job without wai
 ## In plain terms
 
 :::plain[In plain terms]
-A message queue is a buffer that holds work for later. A producer hands off a job and moves on without waiting for it to be done; a consumer takes items from the queue at its own pace. The queue absorbs the difference between how fast work arrives and how fast it is processed, so a sudden burst does not force the producer to slow down.
+A [[message queue]] is a buffer that holds work for later. A producer hands off a job and moves on without waiting for it to be done; a consumer takes items from the queue at its own pace. The queue absorbs the difference between how fast work arrives and how fast it is processed, so a sudden burst does not force the producer to slow down.
 :::
 
 ## A concrete example

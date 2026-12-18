@@ -5,7 +5,7 @@ related: [hash table, hash function, collision, load factor]
 last_reviewed: 2026-12-18
 ---
 
-One slot of a hash table. A bucket can hold a single entry or a short chain when two keys hash to it.
+One slot of a [[hash table]]. A bucket can hold a single entry or a short chain when two keys hash to it.
 
 ## In plain terms
 
@@ -19,7 +19,7 @@ A table with 1,024 buckets holding 700 keys has a [[load factor]] of about 0.68.
 
 ## Where you meet it
 
-You meet buckets in the [[hash table]] behind every language's dictionary and `map`: Python's `dict`, Java's `HashMap`, Go's `map`, and the hash index inside a database. A [[hash function]] decides the bucket, and the bucket decides how long a lookup takes in the worst case. The same idea appears in a Bloom filter, where each bucket is a single bit rather than a chain.
+You meet buckets in the [[hash table]] behind every language's dictionary and `map`: Python's `dict`, Java's `HashMap`, Go's `map`, and the hash index inside a database. A [[hash function]] decides the bucket, and the bucket decides how long a lookup takes in the worst case. The same idea appears in a [[Bloom filter]], where each bucket is a single bit rather than a chain.
 
 ## Related terms
 

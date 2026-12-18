@@ -11,12 +11,12 @@ Non-uniform memory access: on a multi-socket machine, memory attached to one CPU
 ## In plain terms
 
 :::plain[In plain terms]
-On a big server with two or more processor sockets, each socket has memory attached directly to it. A core reads its own memory quickly, but reaching the other socket's memory must cross a link between the chips, which takes longer. NUMA names that uneven cost: the time to reach memory depends on where the data sits relative to the core reading it.
+On a big server with two or more processor sockets, each socket has memory attached directly to it. A core reads its own memory quickly, but reaching the other socket's memory must cross a link between the chips, which takes longer. [[NUMA]] names that uneven cost: the time to reach memory depends on where the data sits relative to the core reading it.
 :::
 
 ## A concrete example
 
-A two-socket server where local memory has about 80 nanoseconds of latency and remote memory about 130 nanoseconds, a gap of roughly 60 percent. A program that runs one thread per socket and keeps each thread's data on its own socket runs near the local number. A program where every thread touches one shared array on socket 0 makes the socket 1 threads pay the remote price on every access, and throughput can fall by a third or more.
+A two-socket server where [[local memory]] has about 80 nanoseconds of latency and [[remote memory]] about 130 nanoseconds, a gap of roughly 60 percent. A program that runs one thread per socket and keeps each thread's data on its own socket runs near the local number. A program where every thread touches one shared array on socket 0 makes the socket 1 threads pay the remote price on every access, and throughput can fall by a third or more.
 
 ## Where you meet it
 

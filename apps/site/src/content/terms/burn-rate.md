@@ -6,7 +6,7 @@ related: [error budget, slo, alert, sla]
 last_reviewed: 2026-12-18
 ---
 
-How fast the error budget is being spent, one meaning a steady pace and ten meaning ten times the allowed rate.
+How fast the [[error budget]] is being spent, one meaning a steady pace and ten meaning ten times the allowed rate.
 
 ## In plain terms
 

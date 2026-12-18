@@ -19,7 +19,7 @@ A token has three parts separated by dots: a header naming the algorithm, a payl
 
 ## Where you meet it
 
-You meet tokens like this in web authentication, single sign-on, and [[oauth|OAuth]] flows, where a service proves a prior login by presenting a token rather than a password on every call. They are convenient because the server keeps no session state, only the key needed to verify, which suits a fleet of servers behind a load balancer. The usual cautions apply: keep the lifetime short, treat the token as readable, and never put a secret in a payload anybody can decode.
+You meet tokens like this in web authentication, single sign-on, and [[oauth|OAuth]] flows, where a service proves a prior login by presenting a token rather than a password on every call. They are convenient because the server keeps no session state, only the key needed to verify, which suits a fleet of servers behind a [[load balancer]]. The usual cautions apply: keep the lifetime short, treat the token as readable, and never put a secret in a payload anybody can decode.
 
 ## Related terms
 

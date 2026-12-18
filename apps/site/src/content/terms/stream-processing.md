@@ -11,7 +11,7 @@ Computing over a stream as it arrives, such as a windowed count or a join, inste
 ## In plain terms
 
 :::plain[In plain terms]
-Stream processing computes over data as it arrives, one event at a time, rather than reading a stored pile of it later. The work is described as operations on the stream: count events per minute, join each event to a lookup table, or alert when a value crosses a line. Because the result is produced continuously, it can drive live dashboards, fraud checks or alerts within milliseconds of the event.
+[[Stream processing]] computes over data as it arrives, one event at a time, rather than reading a stored pile of it later. The work is described as operations on the stream: count events per minute, join each event to a lookup table, or alert when a value crosses a line. Because the result is produced continuously, it can drive live dashboards, fraud checks or alerts within milliseconds of the event.
 :::
 
 ## A concrete example

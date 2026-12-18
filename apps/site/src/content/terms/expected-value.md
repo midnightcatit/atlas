@@ -6,12 +6,12 @@ related: [random variable, variance, law of large numbers, martingale]
 last_reviewed: 2026-12-18
 ---
 
-The probability-weighted average of a random variable: the number a long run of draws settles toward.
+The probability-weighted average of a [[random variable]]: the number a long run of draws settles toward.
 
 ## In plain terms
 
 :::plain[In plain terms]
-The expected value is the average you would get over the long run, with each outcome counted in proportion to how likely it is. You multiply each possible result by its probability and add them up. It is not the most likely single result; it is the centre the average of many draws moves toward, which can be quite different from any one draw.
+The [[expected value]] is the average you would get over the long run, with each outcome counted in proportion to how likely it is. You multiply each possible result by its probability and add them up. It is not the most likely single result; it is the centre the average of many draws moves toward, which can be quite different from any one draw.
 :::
 
 ## A concrete example

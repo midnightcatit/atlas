@@ -6,7 +6,7 @@ related: [tlb, page, tlb reach, madvise]
 last_reviewed: 2026-12-18
 ---
 
-A much larger page, such as 2 MiB or 1 GiB, that lets one TLB entry cover far more memory.
+A much larger page, such as 2 MiB or 1 GiB, that lets one [[TLB]] entry cover far more memory.
 
 ## In plain terms
 

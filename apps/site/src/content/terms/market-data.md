@@ -6,7 +6,7 @@ related: [market data feed, feed handler, limit order book, itch]
 last_reviewed: 2026-12-18
 ---
 
-The stream of quotes and trades an exchange publishes, which a feed handler decodes into an order book.
+The stream of quotes and trades an exchange publishes, which a [[feed handler]] decodes into an order book.
 
 ## In plain terms
 

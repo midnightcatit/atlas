@@ -20,7 +20,7 @@ A file is an abstraction. The call `read(fd, buf, n)` returns up to n bytes whet
 
 ## Where you meet it
 
-You meet abstractions everywhere once you look. A [[hash table]] hides its collision handling behind `get` and `put`, a network [[socket]] hides retransmissions behind `send`, and a database hides its storage engine behind SQL. Each one is a name over a machine. The craft of design is choosing the seam, the boundary where the details are hidden, so that a change stays on one side of it.
+You meet abstractions everywhere once you look. A [[hash table]] hides its collision handling behind `get` and `put`, a network [[socket]] hides retransmissions behind `send`, and a database hides its storage engine behind [[SQL]]. Each one is a name over a machine. The craft of design is choosing the seam, the boundary where the details are hidden, so that a change stays on one side of it.
 
 ## Related terms
 

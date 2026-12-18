@@ -11,7 +11,7 @@ Application binary interface: the calling convention and data layout that let se
 ## In plain terms
 
 :::plain[In plain terms]
-An ABI is the set of rules two pieces of compiled code agree on so they can call each other without either seeing the other's source. It says which registers carry which argument, how a return value comes back, how a struct is laid out in memory, and how names are spelled in the final file. Change a rule and code compiled weeks apart no longer links or, worse, runs and reads the wrong bytes.
+An [[ABI]] is the set of rules two pieces of compiled code agree on so they can call each other without either seeing the other's source. It says which registers carry which argument, how a return value comes back, how a struct is laid out in memory, and how names are spelled in the final file. Change a rule and code compiled weeks apart no longer links or, worse, runs and reads the wrong bytes.
 :::
 
 ## A concrete example

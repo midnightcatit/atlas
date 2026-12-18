@@ -16,7 +16,7 @@ Execute is the stage of a processor pipeline where the instruction is actually c
 
 ## A concrete example
 
-In a classic five-stage pipeline, an instruction moves through fetch, decode, execute, memory and write-back. In the execute stage the arithmetic unit adds two registers or compares them, and for a load it computes the address by adding a base register to the offset from the instruction. The next stage then reads memory at that address. Because stages overlap, five instructions can be in flight at once, one per stage.
+In a classic five-stage pipeline, an instruction moves through fetch, decode, execute, memory and [[write-back]]. In the execute stage the arithmetic unit adds two registers or compares them, and for a load it computes the address by adding a base register to the offset from the instruction. The next stage then reads memory at that address. Because stages overlap, five instructions can be in flight at once, one per stage.
 
 ## Where you meet it
 

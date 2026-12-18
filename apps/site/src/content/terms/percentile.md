@@ -20,7 +20,7 @@ Of 1,000 requests, 990 finish in under 60 milliseconds and 10 take 400 milliseco
 
 ## Where you meet it
 
-Percentiles are the normal way to report latency: p50, p95, p99, p99.9. You meet them in monitoring tools such as Prometheus, Datadog and Grafana, in load-testing tools like wrk and k6, and in service level objectives written as "99.9 percent of requests under 300 milliseconds". Cloud providers and payment APIs publish percentiles rather than averages.
+[[Percentiles]] are the normal way to report latency: p50, p95, p99, p99.9. You meet them in monitoring tools such as Prometheus, Datadog and Grafana, in load-testing tools like wrk and k6, and in service level objectives written as "99.9 percent of requests under 300 milliseconds". Cloud providers and payment APIs publish percentiles rather than averages.
 
 ## Related terms
 

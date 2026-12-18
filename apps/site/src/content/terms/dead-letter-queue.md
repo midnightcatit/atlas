@@ -11,7 +11,7 @@ A side queue for messages a consumer could not process, kept out of the way so o
 ## In plain terms
 
 :::plain[In plain terms]
-A dead letter queue is a side queue for messages a consumer could not handle. Rather than retrying the same bad message forever and blocking everything behind it, the consumer gives up after a few tries and sets it aside. The main queue keeps moving, and the set-aside messages wait in one place for a person to look at them.
+A [[dead letter queue]] is a side queue for messages a consumer could not handle. Rather than retrying the same bad message forever and blocking everything behind it, the consumer gives up after a few tries and sets it aside. The main queue keeps moving, and the set-aside messages wait in one place for a person to look at them.
 :::
 
 ## A concrete example

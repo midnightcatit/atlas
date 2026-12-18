@@ -6,12 +6,12 @@ related: [standard deviation, expected value, random variable, distribution]
 last_reviewed: 2026-12-18
 ---
 
-How far the draws of a random variable spread around their mean, on average, squared.
+How far the draws of a [[random variable]] spread around their mean, on average, squared.
 
 ## In plain terms
 
 :::plain[In plain terms]
-Variance measures how spread out the values of something are. It is the average of the squared distance of each value from the mean. Squaring makes every difference positive, so values above and below the mean both count, but it also puts variance in squared units. That is why its square root, the standard deviation, is often easier to read. A large variance means the values scatter widely.
+Variance measures how spread out the values of something are. It is the average of the squared distance of each value from the mean. Squaring makes every difference positive, so values above and below the mean both count, but it also puts variance in squared units. That is why its square root, the [[standard deviation]], is often easier to read. A large variance means the values scatter widely.
 :::
 
 ## A concrete example

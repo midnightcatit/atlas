@@ -11,12 +11,12 @@ A service level objective: a target or range for an indicator, such as 99.9 perc
 ## In plain terms
 
 :::plain[In plain terms]
-A service level objective is an internal target for how well a service should perform, written against a measurable indicator. An example is "99.9 percent of requests succeed in under 300 milliseconds over a rolling 30 days". The SLO is the goal the team holds itself to; the indicator is the measurement, and the [[sla|SLA]] is the promise to customers, usually looser than the SLO so there is room.
+A service level objective is an internal target for how well a service should perform, written against a measurable indicator. An example is "99.9 percent of requests succeed in under 300 milliseconds over a rolling 30 days". The [[SLO]] is the goal the team holds itself to; the indicator is the measurement, and the [[sla|SLA]] is the promise to customers, usually looser than the SLO so there is room.
 :::
 
 ## A concrete example
 
-A team sets an SLO of 99.9 percent availability over 30 days. That allows about 43 minutes of downtime a month, the error budget. If the service is down for 30 minutes in the first week, most of the budget is spent and the team slows feature work until reliability improves. The number turns a vague wish into a decision.
+A team sets an SLO of 99.9 percent availability over 30 days. That allows about 43 minutes of downtime a month, the [[error budget]]. If the service is down for 30 minutes in the first week, most of the budget is spent and the team slows feature work until reliability improves. The number turns a vague wish into a decision.
 
 ## Where you meet it
 

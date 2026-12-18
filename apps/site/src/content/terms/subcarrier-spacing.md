@@ -6,12 +6,12 @@ related: [ofdm, subcarrier, frequency, bandwidth]
 last_reviewed: 2026-12-18
 ---
 
-The frequency gap between OFDM subcarriers, from 15 kHz up to 240 kHz in 5G.
+The frequency gap between [[OFDM]] subcarriers, from 15 kHz up to 240 kHz in 5G.
 
 ## In plain terms
 
 :::plain[In plain terms]
-OFDM splits a wide channel into many narrow subcarriers sitting side by side. The subcarrier spacing is the frequency gap between one and the next. A wider gap makes each symbol shorter in time, which handles fast movement and echoes better, but it also needs more bandwidth for the same amount of data. 5G lets the spacing change to fit the situation.
+OFDM splits a wide channel into many narrow subcarriers sitting side by side. The [[subcarrier spacing]] is the frequency gap between one and the next. A wider gap makes each symbol shorter in time, which handles fast movement and echoes better, but it also needs more bandwidth for the same amount of data. 5G lets the spacing change to fit the situation.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ OFDM splits a wide channel into many narrow subcarriers sitting side by side. Th
 
 ## Where you meet it
 
-You meet subcarrier spacing in the 5G NR specification, in the numerology a phone and tower negotiate, and in the design of any OFDM system such as Wi-Fi and LTE. It is one of the knobs behind the term numerology in 5G, and it fixes the symbol length and the cyclic prefix length.
+You meet subcarrier spacing in the 5G NR specification, in the [[numerology]] a phone and tower negotiate, and in the design of any OFDM system such as Wi-Fi and LTE. It is one of the knobs behind the term numerology in 5G, and it fixes the symbol length and the cyclic prefix length.
 
 ## Related terms
 

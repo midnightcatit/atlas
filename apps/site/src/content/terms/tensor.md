@@ -19,7 +19,7 @@ A batch of 32 images, each 224 by 224 pixels with 3 colour channels, is a tensor
 
 ## Where you meet it
 
-You meet tensors in every machine-learning framework: PyTorch, TensorFlow, JAX, and NumPy's arrays, which are the same idea. They run on hardware built for tensor math, and a GPU or TPU is chosen because it does many tensor operations at once. A tensor core in an NVIDIA GPU is a unit that multiplies small matrices in one step.
+You meet tensors in every machine-learning framework: PyTorch, TensorFlow, JAX, and NumPy's arrays, which are the same idea. They run on hardware built for tensor math, and a [[GPU]] or [[TPU]] is chosen because it does many tensor operations at once. A tensor core in an NVIDIA GPU is a unit that multiplies small matrices in one step.
 
 ## Related terms
 

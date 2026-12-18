@@ -20,7 +20,7 @@ Two replicas of a database are cut off from each other. A client writes to the f
 
 ## Where you meet it
 
-You meet CAP when people label a store "AP" or "CP": Cassandra and Dynamo lean available, while HBase and a consensus store like etcd lean consistent. The related PACELC rule extends it, noting that even without a partition you still trade latency against consistency, since a consistent read may have to wait for a round trip. The theorem is a design compass, not a law that decides the whole system.
+You meet CAP when people label a store "AP" or "CP": Cassandra and Dynamo lean available, while HBase and a consensus store like etcd lean consistent. The related [[PACELC]] rule extends it, noting that even without a partition you still trade latency against consistency, since a consistent read may have to wait for a round trip. The theorem is a design compass, not a law that decides the whole system.
 
 ## Related terms
 

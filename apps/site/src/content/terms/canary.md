@@ -19,7 +19,7 @@ Send 1 percent of traffic to the new version for ten minutes. On a service handl
 
 ## Where you meet it
 
-You meet canaries in progressive delivery tools like Argo Rollouts and Flagger, in a service mesh or ingress that can weight traffic between two backends, and behind a [[feature flag]] that gates the new path for a chosen share of users. It pairs naturally with good metrics: a canary without a signal to watch is just a slow deploy. It is the gradual cousin of [[blue-green]], which flips everything at once.
+You meet canaries in progressive delivery tools like Argo Rollouts and Flagger, in a [[service mesh]] or [[ingress]] that can weight traffic between two backends, and behind a [[feature flag]] that gates the new path for a chosen share of users. It pairs naturally with good metrics: a canary without a signal to watch is just a slow deploy. It is the gradual cousin of [[blue-green]], which flips everything at once.
 
 ## Related terms
 

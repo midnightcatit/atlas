@@ -10,7 +10,7 @@ A blameless account of an incident: what happened, the impact, the timeline, and
 ## In plain terms
 
 :::plain[In plain terms]
-A postmortem is the write-up a team produces after an incident, once the fire is out. It records what broke, what users saw, a timeline of what the responders did, and the changes that should stop it happening again. Blameless means it describes the system and the decisions, not the person, so people report honestly instead of hiding mistakes.
+A [[postmortem]] is the write-up a team produces after an incident, once the fire is out. It records what broke, what users saw, a timeline of what the responders did, and the changes that should stop it happening again. Blameless means it describes the system and the decisions, not the person, so people report honestly instead of hiding mistakes.
 :::
 
 ## A concrete example

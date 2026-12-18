@@ -16,7 +16,7 @@ An operation is idempotent when running it once and running it several times lea
 
 ## A concrete example
 
-In HTTP, a `GET`, a `DELETE` and a `PUT` are meant to be idempotent, so a client can safely retry them, while a `POST` is not and may create a second record if repeated. A message handler that says "set the order status to shipped" is safe to run twice, but "append a line to the ledger" is not. When an operation cannot be made naturally safe, a unique [[idempotency key]] carried on each request makes a repeat recognisable.
+In [[HTTP]], a `GET`, a `DELETE` and a `PUT` are meant to be idempotent, so a client can safely retry them, while a `POST` is not and may create a second record if repeated. A message handler that says "set the order status to shipped" is safe to run twice, but "append a line to the ledger" is not. When an operation cannot be made naturally safe, a unique [[idempotency key]] carried on each request makes a repeat recognisable.
 
 ## Where you meet it
 

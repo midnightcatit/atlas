@@ -6,7 +6,7 @@ related: [enodeb, gnodeb, base station, resource block]
 last_reviewed: 2026-12-18
 ---
 
-Moving a phone from one base station to another while keeping its session alive, which costs a brief interruption.
+Moving a phone from one [[base station]] to another while keeping its session alive, which costs a brief interruption.
 
 ## In plain terms
 

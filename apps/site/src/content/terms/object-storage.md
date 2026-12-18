@@ -10,12 +10,12 @@ A store for whole blobs of data addressed by key, such as S3 or GCS. Simple and 
 ## In plain terms
 
 :::plain[In plain terms]
-Object storage keeps each item as one whole blob, named by a key that looks like a file path, and returns the entire blob when asked. There is no way to change a few bytes in the middle; you replace the whole object. That simplicity is what makes it cheap and almost impossible to outgrow, which is why it is the default place to keep photos, videos, backups and logs.
+[[Object storage]] keeps each item as one whole blob, named by a key that looks like a file path, and returns the entire blob when asked. There is no way to change a few bytes in the middle; you replace the whole object. That simplicity is what makes it cheap and almost impossible to outgrow, which is why it is the default place to keep photos, videos, backups and logs.
 :::
 
 ## A concrete example
 
-A photo app stores each upload under a key such as users/4821/photo-9f3a.jpg. The object holds the image bytes plus metadata like its content type. Reading it is one GET that returns the whole file; changing it means a PUT of the whole file again. Listing a prefix such as users/4821/ returns that user's photos, but listing the whole bucket to count or search is slow and billed per request, which is why a search index sits beside the objects.
+A photo app stores each upload under a key such as users/4821/photo-9f3a.jpg. The object holds the image bytes plus metadata like its content type. Reading it is one GET that returns the whole file; changing it means a PUT of the whole file again. Listing a prefix such as users/4821/ returns that user's photos, but listing the whole bucket to count or search is slow and billed per request, which is why a [[search index]] sits beside the objects.
 
 ## Where you meet it
 

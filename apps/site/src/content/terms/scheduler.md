@@ -16,7 +16,7 @@ The scheduler is the part of the operating system that chooses which thread or p
 
 ## A concrete example
 
-A four-core laptop with 200 runnable threads has about 50 waiting per core. On a desktop the scheduler gives each a time slice of a few milliseconds and picks the next by priority and fairness, so no thread starves. On a server, a thread that blocks on I/O is taken off the CPU and a waiting one runs at once, keeping the core busy. The switch itself is a context switch, a few microseconds.
+A four-core laptop with 200 runnable threads has about 50 waiting per core. On a desktop the scheduler gives each a time slice of a few milliseconds and picks the next by priority and fairness, so no thread starves. On a server, a thread that blocks on I/O is taken off the CPU and a waiting one runs at once, keeping the core busy. The switch itself is a [[context switch]], a few microseconds.
 
 ## Where you meet it
 

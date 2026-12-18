@@ -11,7 +11,7 @@ The layer that runs several virtual machines on one physical machine and keeps t
 ## In plain terms
 
 :::plain[In plain terms]
-A hypervisor runs several virtual machines on one physical machine and keeps them separate. It gives each virtual machine a share of the processor, a slice of memory, and pretend versions of the devices, so a guest operating system believes it has a machine to itself. One guest cannot see another's memory or files, which is what makes many tenants on one box safe.
+A [[hypervisor]] runs several virtual machines on one physical machine and keeps them separate. It gives each [[virtual machine]] a share of the processor, a slice of memory, and pretend versions of the devices, so a guest operating system believes it has a machine to itself. One guest cannot see another's memory or files, which is what makes many tenants on one box safe.
 :::
 
 ## A concrete example

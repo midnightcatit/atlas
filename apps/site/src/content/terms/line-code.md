@@ -16,11 +16,11 @@ On a wire, bits have to be sent as a pattern of voltages or pulses of light, and
 
 ## A concrete example
 
-A [[line code]] like 8b/10b maps each eight bits to ten, adding enough transitions to keep the receiver's clock locked and balancing the count of ones and zeros so the average voltage stays centred. [[manchester encoding|Manchester encoding]] goes further and puts a transition inside every single bit, which is simple and robust but doubles the rate. Faster links move to codes like 64b/66b, which add fewer extra bits because the signalling has improved.
+A [[line code]] like [[8b/10b]] maps each eight bits to ten, adding enough transitions to keep the receiver's clock locked and balancing the count of ones and zeros so the average voltage stays centred. [[manchester encoding|Manchester encoding]] goes further and puts a transition inside every single bit, which is simple and robust but doubles the rate. Faster links move to codes like 64b/66b, which add fewer extra bits because the signalling has improved.
 
 ## Where you meet it
 
-You meet line codes at the bottom of every wired link: in Ethernet, USB, PCIe and fibre, where the physical layer has to be self-clocking so a receiver with no separate clock wire can still find the bit boundaries. It sits just above the [[clock recovery]] that the pattern makes possible, and just below the frames the link carries. When a link fails at the physical layer, the line code and its transitions are often where the trouble lies.
+You meet line codes at the bottom of every wired link: in Ethernet, USB, [[PCIe]] and fibre, where the physical layer has to be self-clocking so a receiver with no separate clock wire can still find the bit boundaries. It sits just above the [[clock recovery]] that the pattern makes possible, and just below the frames the link carries. When a link fails at the physical layer, the line code and its transitions are often where the trouble lies.
 
 ## Related terms
 

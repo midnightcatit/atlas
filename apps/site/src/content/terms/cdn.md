@@ -10,7 +10,7 @@ A content delivery network: copies of your static data cached on servers near th
 ## In plain terms
 
 :::plain[In plain terms]
-A CDN keeps copies of your files on many servers spread around the world and serves each user from the one nearest them. Instead of a request travelling across an ocean to your own server, it goes a short distance to a nearby edge. Your origin then sees only the traffic the edges cannot answer, and pages load faster because the data has less distance to cover.
+A [[CDN]] keeps copies of your files on many servers spread around the world and serves each user from the one nearest them. Instead of a request travelling across an ocean to your own server, it goes a short distance to a nearby edge. Your origin then sees only the traffic the edges cannot answer, and pages load faster because the data has less distance to cover.
 :::
 
 ## A concrete example

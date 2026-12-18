@@ -16,11 +16,11 @@ A satellite broadcasts a timing signal. The coarse part of it tells you roughly 
 
 ## A concrete example
 
-The GPS L1 signal has a wavelength of about 19 centimetres. A receiver that measures the phase to one hundredth of a wavelength resolves it to about 1.9 millimetres, far finer than the metre-level range from the code. The hard part is the unknown whole number of cycles, the integer ambiguity, which the code resolves to within half a cycle. With that fixed, a technique called [[RTK]] holds a position to about 1 to 2 centimetres.
+The [[GPS]] L1 signal has a wavelength of about 19 centimetres. A receiver that measures the phase to one hundredth of a wavelength resolves it to about 1.9 millimetres, far finer than the metre-level range from the code. The hard part is the unknown whole number of cycles, the integer ambiguity, which the code resolves to within half a cycle. With that fixed, a technique called [[RTK]] holds a position to about 1 to 2 centimetres.
 
 ## Where you meet it
 
-You meet carrier phase in precision GPS: surveying equipment, RTK base stations, precision agriculture, and the guidance of autonomous machines. It is the step that separates a phone's few-metre fix from a surveyor's centimetre fix. The math rests on the [[carrier wave]] the satellite sends, the same pure tone every GPS receiver listens for, and on a reference station that shares its own measured phase so the unknown parts cancel.
+You meet [[carrier phase]] in precision GPS: surveying equipment, RTK base stations, precision agriculture, and the guidance of autonomous machines. It is the step that separates a phone's few-metre fix from a surveyor's centimetre fix. The math rests on the [[carrier wave]] the satellite sends, the same pure tone every GPS receiver listens for, and on a reference station that shares its own measured phase so the unknown parts cancel.
 
 ## Related terms
 

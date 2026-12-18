@@ -20,7 +20,7 @@ FM radio sits around 88 to 108 MHz, Wi-Fi and Bluetooth share the 2.4 GHz band, 
 
 ## Where you meet it
 
-You meet the spectrum in every wireless technology: Wi-Fi, Bluetooth, cellular, GPS, radio and TV. Regulators such as the FCC in the US and Ofcom in the UK assign the bands, and auctions for 5G spectrum raise billions. A phone's radio is built for the exact bands its carrier owns.
+You meet the spectrum in every wireless technology: Wi-Fi, Bluetooth, cellular, [[GPS]], radio and TV. Regulators such as the FCC in the US and Ofcom in the UK assign the bands, and auctions for 5G spectrum raise billions. A phone's radio is built for the exact bands its carrier owns.
 
 ## Related terms
 

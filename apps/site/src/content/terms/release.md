@@ -20,7 +20,7 @@ A producer builds a message in a buffer, then does a release store of a pointer 
 
 ## Where you meet it
 
-You meet release in the atomic types of C++, Rust and Go, where the memory order is an explicit argument such as store(value, release), and in the assembly of lock-free queues and reference counts. It does not appear in source that uses plain mutexes, because the lock already provides the same ordering.
+You meet release in the atomic types of C++, Rust and Go, where the memory order is an explicit argument such as store(value, release), and in the assembly of [[lock-free]] queues and reference counts. It does not appear in source that uses plain mutexes, because the lock already provides the same ordering.
 
 ## Related terms
 

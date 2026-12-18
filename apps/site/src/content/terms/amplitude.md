@@ -16,7 +16,7 @@ Amplitude is the height of a wave, how far it swings above and below its resting
 
 ## A concrete example
 
-A sine wave with a 1 volt peak swings from +1 V to -1 V, so its peak-to-peak value is 2 V and its root-mean-square value is about 0.71 V. Doubling the amplitude to 2 V multiplies the power by four, which is the same as adding 6 dB. Radio power is usually quoted in [[dBm]], where 0 dBm is 1 milliwatt: a Wi-Fi access point might transmit at 20 dBm, or 100 milliwatts, and a phone's received signal can be 70 dB weaker and still work.
+A sine wave with a 1 volt peak swings from +1 V to -1 V, so its peak-to-peak value is 2 V and its root-mean-square value is about 0.71 V. Doubling the amplitude to 2 V multiplies the power by four, which is the same as adding 6 dB. Radio power is usually quoted in [[dBm]], where 0 dBm is 1 milliwatt: a Wi-Fi [[access point]] might transmit at 20 dBm, or 100 milliwatts, and a phone's received signal can be 70 dB weaker and still work.
 
 ## Where you meet it
 

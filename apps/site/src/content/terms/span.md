@@ -15,7 +15,7 @@ A span is one unit of work recorded during a request: the time it started, how l
 
 ## A concrete example
 
-A checkout request that takes 250 milliseconds produces a trace: the root span is the HTTP handler at 250 ms, with a child database span at 180 ms and a child payment-service span at 60 ms. Reading the tree shows the database call dominates, so that is where to look. Each span carries tags such as the SQL statement and the service name. The trace is assembled from spans that share an ID.
+A checkout request that takes 250 milliseconds produces a trace: the root span is the [[HTTP]] handler at 250 ms, with a child database span at 180 ms and a child payment-service span at 60 ms. Reading the tree shows the database call dominates, so that is where to look. Each span carries tags such as the [[SQL]] statement and the service name. The trace is assembled from spans that share an ID.
 
 ## Where you meet it
 

@@ -10,7 +10,7 @@ A log the database appends a change to and flushes before the page itself change
 ## In plain terms
 
 :::plain[In plain terms]
-A write-ahead log is a record of changes a database writes and flushes before it changes the actual data pages on disk. If the machine crashes after the log entry is safe but before the page is written, the database replays the log on restart and reaches the right state. It is the trick that makes a fast in-memory or page cache safe, by ensuring nothing is lost as long as the log survived.
+A [[write-ahead log]] is a record of changes a database writes and flushes before it changes the actual data pages on disk. If the machine crashes after the log entry is safe but before the page is written, the database replays the log on restart and reaches the right state. It is the trick that makes a fast in-memory or [[page cache]] safe, by ensuring nothing is lost as long as the log survived.
 :::
 
 ## A concrete example

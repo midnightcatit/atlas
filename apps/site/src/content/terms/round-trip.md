@@ -11,7 +11,7 @@ The full path from sending an order to receiving its result, the sum of every st
 ## In plain terms
 
 :::plain[In plain terms]
-A round trip is the complete journey of an order: out from the strategy, through the network to the exchange, into the matching engine, back out, and home again as a confirmation. Its time is the sum of every stage, so the slowest stage dominates. In trading the round trip is the number a participant cares about, because it decides how far the market can move before the order lands.
+A round trip is the complete journey of an order: out from the strategy, through the network to the exchange, into the [[matching engine]], back out, and home again as a confirmation. Its time is the sum of every stage, so the slowest stage dominates. In trading the round trip is the number a participant cares about, because it decides how far the market can move before the order lands.
 :::
 
 ## A concrete example

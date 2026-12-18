@@ -16,7 +16,7 @@ Spreading a signal over a much wider band than its data needs, so narrow interfe
 
 ## A concrete example
 
-Bluetooth's data needs about 1 MHz, but it hops among 79 channels in the 2.4 GHz band 1,600 times a second, a form of spread spectrum. If one channel is busy, the loss is brief because the next hop is elsewhere. GPS spreads its signal across more than 20 MHz while sending only about 50 bits a second, which is why a tiny signal from a satellite can still be recovered through noise and jamming.
+Bluetooth's data needs about 1 MHz, but it hops among 79 channels in the 2.4 GHz band 1,600 times a second, a form of spread spectrum. If one channel is busy, the loss is brief because the next hop is elsewhere. [[GPS]] spreads its signal across more than 20 MHz while sending only about 50 bits a second, which is why a tiny signal from a satellite can still be recovered through noise and jamming.
 
 ## Where you meet it
 

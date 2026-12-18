@@ -19,7 +19,7 @@ On Linux the file is usually an ELF; on Windows it is a PE. Running `ldd hello` 
 
 ## Where you meet it
 
-You meet executables every time you run a program, and in the details of a build: the [[linker]] writes one, `file` and `objdump` inspect it, and a loader in the kernel or the runtime maps it into memory. The instructions inside target a particular [[instruction set]], so an executable built for one kind of processor will not run on another without a rebuild or a translation layer.
+You meet executables every time you run a program, and in the details of a build: the [[linker]] writes one, `file` and `objdump` inspect it, and a [[loader]] in the kernel or the runtime maps it into memory. The instructions inside target a particular [[instruction set]], so an executable built for one kind of processor will not run on another without a rebuild or a translation layer.
 
 ## Related terms
 

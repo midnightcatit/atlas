@@ -11,7 +11,7 @@ The square root of the variance, in the same units as the data.
 ## In plain terms
 
 :::plain[In plain terms]
-Standard deviation measures how far the values of a set typically sit from their average. It is the square root of the variance, which brings it back into the same units as the data: if returns are in percent, the standard deviation is in percent too. A small number means the values cluster near the mean; a large one means they are spread out. In finance it is the common measure of volatility.
+[[Standard deviation]] measures how far the values of a set typically sit from their average. It is the square root of the variance, which brings it back into the same units as the data: if returns are in percent, the standard deviation is in percent too. A small number means the values cluster near the mean; a large one means they are spread out. In finance it is the common measure of [[volatility]].
 :::
 
 ## A concrete example

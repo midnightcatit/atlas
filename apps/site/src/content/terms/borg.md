@@ -10,7 +10,7 @@ A cluster scheduler that places jobs across a fleet of machines, shares each mac
 ## In plain terms
 
 :::plain[In plain terms]
-Borg is the scheduler that Google built to run its work across a fleet of data-centre machines. A job asks for resources, and Borg finds room, packs jobs onto the same machines to keep them busy, restarts the ones that fail, and keeps each team within its share of the fleet. Instead of one program per machine, a whole cluster is treated as one pool to fill.
+[[Borg]] is the scheduler that Google built to run its work across a fleet of data-centre machines. A job asks for resources, and Borg finds room, packs jobs onto the same machines to keep them busy, restarts the ones that fail, and keeps each team within its share of the fleet. Instead of one program per machine, a whole cluster is treated as one pool to fill.
 :::
 
 ## A concrete example

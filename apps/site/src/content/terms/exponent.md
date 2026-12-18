@@ -10,7 +10,7 @@ The field that sets the power of two a floating-point number is scaled by, store
 ## In plain terms
 
 :::plain[In plain terms]
-A floating-point number is written as a sign, a fraction, and an exponent. The value is the fraction times two raised to the exponent, so the exponent sets the scale: the same fraction can mean a tiny number or an enormous one depending on it. It is stored with a bias, added before saving, so its bits come out unsigned, and a couple of values are reserved for zero, infinity, and the not-a-number marker.
+A floating-point number is written as a sign, a fraction, and an [[exponent]]. The value is the fraction times two raised to the exponent, so the exponent sets the scale: the same fraction can mean a tiny number or an enormous one depending on it. It is stored with a bias, added before saving, so its bits come out unsigned, and a couple of values are reserved for zero, infinity, and the not-a-number marker.
 :::
 
 ## A concrete example

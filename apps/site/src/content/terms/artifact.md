@@ -10,7 +10,7 @@ The output of a build, such as a binary, a package, or a bundle of files, that i
 ## In plain terms
 
 :::plain[In plain terms]
-An artifact is the thing a build produces and later ships: a compiled binary, a packaged library, a container image, or a zip of static files. It is the unit that moves from the build system to a server, a registry, or a user's machine. Because the artifact is a finished file, the same one can be copied to every server, so what ran in testing is exactly what runs in production.
+An artifact is the thing a build produces and later ships: a compiled binary, a packaged library, a [[container image]], or a zip of static files. It is the unit that moves from the build system to a server, a registry, or a user's machine. Because the artifact is a finished file, the same one can be copied to every server, so what ran in testing is exactly what runs in production.
 :::
 
 ## A concrete example

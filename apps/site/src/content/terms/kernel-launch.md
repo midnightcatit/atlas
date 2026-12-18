@@ -6,7 +6,7 @@ related: [device kernel, gpu, batching, throughput]
 last_reviewed: 2026-12-18
 ---
 
-The round trip that hands work to a GPU and starts it, costing microseconds before any compute happens.
+The round trip that hands work to a [[GPU]] and starts it, costing microseconds before any compute happens.
 
 ## In plain terms
 

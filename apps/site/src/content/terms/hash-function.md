@@ -6,7 +6,7 @@ related: [hash table, bucket, collision, load factor]
 last_reviewed: 2026-12-18
 ---
 
-A function that turns a key into a number, used to pick a slot in a hash table. The same key always gives the same number.
+A function that turns a key into a number, used to pick a slot in a [[hash table]]. The same key always gives the same number.
 
 ## In plain terms
 
@@ -20,7 +20,7 @@ A simple function like FNV-1a turns the word "hello" into a fixed 32-bit value, 
 
 ## Where you meet it
 
-You meet hash functions in every dictionary and `map` in every language, in the [[hash function]] behind a cache key, and in a Bloom filter that tests membership with a few bits per item. Content-addressed storage names a file by the hash of its bytes, so identical files share one name. The same idea appears in cryptography, where the hash must be one-way as well as spread out, and a small change in the input must change the output completely.
+You meet hash functions in every dictionary and `map` in every language, in the [[hash function]] behind a cache key, and in a [[Bloom filter]] that tests membership with a few bits per item. Content-addressed storage names a file by the hash of its bytes, so identical files share one name. The same idea appears in cryptography, where the hash must be one-way as well as spread out, and a small change in the input must change the output completely.
 
 ## Related terms
 

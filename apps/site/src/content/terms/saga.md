@@ -10,7 +10,7 @@ A long transaction split into local steps, each with a compensating action, so a
 ## In plain terms
 
 :::plain[In plain terms]
-A saga handles a long business process that spans several services, where a single database transaction is impossible. It breaks the work into local steps, each committing in its own service. If a later step fails, the saga runs compensating actions to undo the steps already done: a refund cancelling a charge, a release cancelling a reservation. The process ends either completed or rolled back, with no one giant transaction.
+A [[saga]] handles a long business process that spans several services, where a single database transaction is impossible. It breaks the work into local steps, each committing in its own service. If a later step fails, the saga runs compensating actions to undo the steps already done: a refund cancelling a charge, a release cancelling a reservation. The process ends either completed or rolled back, with no one giant transaction.
 :::
 
 ## A concrete example

@@ -13,7 +13,7 @@ An atomic protocol across several nodes: a coordinator asks all to prepare, then
 ## In plain terms
 
 :::plain[In plain terms]
-Two-phase commit makes a change across several databases happen either everywhere or nowhere. A coordinator asks every participant to prepare, meaning vote whether it can commit and lock the resources. If all vote yes, the coordinator tells them all to commit; if any votes no, it tells them all to abort. The two phases are the vote and the decision, and they give atomicity across systems that each have their own transaction.
+[[Two-phase commit]] makes a change across several databases happen either everywhere or nowhere. A coordinator asks every participant to prepare, meaning vote whether it can commit and lock the resources. If all vote yes, the coordinator tells them all to commit; if any votes no, it tells them all to abort. The two phases are the vote and the decision, and they give atomicity across systems that each have their own transaction.
 :::
 
 ## A concrete example

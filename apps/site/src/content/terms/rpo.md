@@ -11,7 +11,7 @@ Recovery point objective: how much data you may lose, measured as the age of the
 ## In plain terms
 
 :::plain[In plain terms]
-RPO, the recovery point objective, answers "how much data can we afford to lose?". It is measured as time: if the newest restorable copy is one hour old, the RPO is one hour, because an outage now could lose up to an hour of writes. It is a decision about the business, not a property of the technology, and it sets how often data must be copied somewhere safe.
+[[RPO]], the recovery point objective, answers "how much data can we afford to lose?". It is measured as time: if the newest restorable copy is one hour old, the RPO is one hour, because an outage now could lose up to an hour of writes. It is a decision about the business, not a property of the technology, and it sets how often data must be copied somewhere safe.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ A payments database with an RPO of 5 minutes must ship changes to a replica at l
 
 ## Where you meet it
 
-You meet RPO in every disaster recovery plan, in cloud backup services such as AWS Backup and Azure Site Recovery, and in database replication settings where you choose synchronous or asynchronous. It sits beside RTO in the pair of numbers a plan is written around.
+You meet RPO in every [[disaster recovery]] plan, in cloud backup services such as AWS Backup and Azure Site Recovery, and in database replication settings where you choose synchronous or asynchronous. It sits beside [[RTO]] in the pair of numbers a plan is written around.
 
 ## Related terms
 

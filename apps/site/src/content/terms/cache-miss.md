@@ -16,7 +16,7 @@ A cache miss is a read the cache cannot answer, so the processor has to go furth
 
 ## A concrete example
 
-On a typical core an L1 hit costs about 4 cycles, an L2 hit about 12, a shared L3 about 40, and a trip to main memory about 200 cycles. In a loop over an array of 16 million integers, each 64-byte cache line carries 16 integers, so the loop misses once every 16 accesses and mostly streams. Read the same array while striding a full line at a time and every access misses, and the same loop runs several times slower for no change in the arithmetic.
+On a typical core an L1 hit costs about 4 cycles, an L2 hit about 12, a shared L3 about 40, and a trip to main memory about 200 cycles. In a loop over an array of 16 million integers, each 64-byte [[cache line]] carries 16 integers, so the loop misses once every 16 accesses and mostly streams. Read the same array while striding a full line at a time and every access misses, and the same loop runs several times slower for no change in the arithmetic.
 
 ## Where you meet it
 

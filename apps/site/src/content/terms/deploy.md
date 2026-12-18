@@ -16,7 +16,7 @@ Deploying is taking a built version and putting it where it runs for real: copyi
 
 ## A concrete example
 
-A pipeline builds a container image, tags it with the commit hash, and pushes it to a registry. The deploy step pulls that exact image onto the servers and starts new copies, then shifts traffic over. A canary holds 1 percent of traffic on the new version while the rest stays on the old, and if the error rate rises the deploy is rolled back to the previous image, which was never thrown away, in seconds rather than minutes.
+A pipeline builds a [[container image]], tags it with the commit hash, and pushes it to a registry. The deploy step pulls that exact image onto the servers and starts new copies, then shifts traffic over. A canary holds 1 percent of traffic on the new version while the rest stays on the old, and if the error rate rises the deploy is rolled back to the previous image, which was never thrown away, in seconds rather than minutes.
 
 ## Where you meet it
 

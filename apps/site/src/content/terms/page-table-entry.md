@@ -5,7 +5,7 @@ related: [page table, page, tlb, mmu]
 last_reviewed: 2026-12-18
 ---
 
-One row of the page table: the physical frame for a virtual page, with its permission and status bits.
+One row of the [[page table]]: the physical frame for a virtual page, with its permission and status bits.
 
 ## In plain terms
 
@@ -19,7 +19,7 @@ On a typical x86-64 machine with 4 KB pages, an entry is 64 bits. About 40 of th
 
 ## Where you meet it
 
-You meet it in the memory management unit and in the TLB that caches entries, and you see its effects in pmap on macOS, in /proc/<pid>/pagemap on Linux, and in kernel traces of page faults. Every process has its own page table, and the cr3 register on x86 holds the address of the current one.
+You meet it in the memory management unit and in the [[TLB]] that caches entries, and you see its effects in pmap on macOS, in /proc/<pid>/pagemap on Linux, and in kernel traces of page faults. Every process has its own page table, and the cr3 register on x86 holds the address of the current one.
 
 ## Related terms
 

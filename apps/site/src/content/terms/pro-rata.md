@@ -11,12 +11,12 @@ A matching rule that splits a fill at a price across resting orders in proportio
 ## In plain terms
 
 :::plain[In plain terms]
-Pro-rata is a matching rule used in some futures and options markets. When an incoming order hits a price level, it does not fill the oldest order first. Instead it fills every resting order at that level in proportion to its size, so a large order gets a larger share than a small one. This rewards size rather than speed.
+[[Pro-rata]] is a matching rule used in some futures and options markets. When an incoming order hits a price level, it does not fill the oldest order first. Instead it fills every resting order at that level in proportion to its size, so a large order gets a larger share than a small one. This rewards size rather than speed.
 :::
 
 ## A concrete example
 
-Two resting orders sit at the same price: 300 contracts from one trader and 100 from another. An incoming order for 200 contracts fills pro-rata, so the 300-order gets 75 percent of the fill, 150 contracts, and the 100-order gets 25 percent, 50 contracts. Under price-time priority whichever of the two was earlier would have taken all 200. Some markets use pro-rata with a small priority for the first order at the level.
+Two resting orders sit at the same price: 300 contracts from one trader and 100 from another. An incoming order for 200 contracts fills pro-rata, so the 300-order gets 75 percent of the fill, 150 contracts, and the 100-order gets 25 percent, 50 contracts. Under [[price-time priority]] whichever of the two was earlier would have taken all 200. Some markets use pro-rata with a small priority for the first order at the level.
 
 ## Where you meet it
 

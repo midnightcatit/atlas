@@ -15,11 +15,11 @@ A schema is the declared shape of a database. It names the tables, the columns i
 
 ## A concrete example
 
-A users table has columns id, an integer and the primary key; email, text, unique and not null; and created_at, a timestamp with a default of now. Inserting a row with a duplicate email, or with no email, is rejected by the database. Adding a column such as display_name later is a schema change every writer must survive, which is why teams treat migrations carefully.
+A users table has columns id, an integer and the [[primary key]]; email, text, unique and not null; and created_at, a timestamp with a default of now. Inserting a row with a duplicate email, or with no email, is rejected by the database. Adding a column such as display_name later is a schema change every writer must survive, which is why teams treat migrations carefully.
 
 ## Where you meet it
 
-You meet schemas in every relational database: PostgreSQL, MySQL, SQL Server. Document stores are often flexible but still define a schema in code with tools such as Mongoose or Zod. Data pipelines keep a schema registry so producers and consumers agree on each message's shape, and the schema is what a query planner uses to choose an execution plan.
+You meet schemas in every [[relational database]]: PostgreSQL, MySQL, [[SQL]] Server. Document stores are often flexible but still define a schema in code with tools such as Mongoose or Zod. Data pipelines keep a schema registry so producers and consumers agree on each message's shape, and the schema is what a query planner uses to choose an execution plan.
 
 ## Related terms
 

@@ -16,7 +16,7 @@ Gain is how much a stage multiplies a signal. An amplifier with a gain of 20 dec
 
 ## A concrete example
 
-An antenna might have a gain of 6 decibels, meaning it focuses power in a direction rather than radiating equally. Two amplifiers in a row, each 10 decibels, give 20 decibels of gain between them, a factor of a hundred, because 10 plus 10 is 20 on this scale. A cable that loses 3 decibels halves the power on the way out. The whole chain is worked out by walking along and adding the gains and the losses.
+An [[antenna]] might have a gain of 6 decibels, meaning it focuses power in a direction rather than radiating equally. Two amplifiers in a row, each 10 decibels, give 20 decibels of gain between them, a factor of a hundred, because 10 plus 10 is 20 on this scale. A cable that loses 3 decibels halves the power on the way out. The whole chain is worked out by walking along and adding the gains and the losses.
 
 ## Where you meet it
 

@@ -20,7 +20,7 @@ Two branches both edited the same config file. Merging one into the other combin
 
 ## Where you meet it
 
-You meet merges in every version control workflow, most visibly when a pull request is accepted and its branch is joined into the main line. The alternative is a [[rebase]], which rewrites your commits on top of the other branch for a straighter history, at the cost of changing their identity. Either way the goal is the same, to bring two lines of work back into one without losing what either did.
+You meet merges in every [[version control]] workflow, most visibly when a pull request is accepted and its branch is joined into the main line. The alternative is a [[rebase]], which rewrites your commits on top of the other branch for a straighter history, at the cost of changing their identity. Either way the goal is the same, to bring two lines of work back into one without losing what either did.
 
 ## Related terms
 

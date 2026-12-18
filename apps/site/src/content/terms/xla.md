@@ -12,7 +12,7 @@ The compiler behind JAX and parts of TensorFlow: it lowers a model graph, optimi
 ## In plain terms
 
 :::plain[In plain terms]
-XLA is a compiler for machine-learning computations. A framework hands it a graph of tensor operations, and XLA lowers that graph to an intermediate form, optimizes it, and emits a program for the target device, whether a CPU, GPU or TPU. It can fuse many small operations into one kernel, so the work runs with less overhead and less traffic to memory.
+[[XLA]] is a compiler for machine-learning computations. A framework hands it a graph of tensor operations, and XLA lowers that graph to an intermediate form, optimizes it, and emits a program for the target device, whether a CPU, [[GPU]] or [[TPU]]. It can fuse many small operations into one kernel, so the work runs with less overhead and less traffic to memory.
 :::
 
 ## A concrete example
@@ -21,7 +21,7 @@ A model does an add, then a multiply, then a relu, each as a separate operation 
 
 ## Where you meet it
 
-You meet XLA behind JAX, which compiles through it by default, behind TensorFlow's XLA option, and on the XLA path in PyTorch. It targets CPUs, NVIDIA GPUs through a plugin, and Google TPUs. Its intermediate representation is called HLO, and errors from JAX often name an HLO operation.
+You meet XLA behind JAX, which compiles through it by default, behind TensorFlow's XLA option, and on the XLA path in PyTorch. It targets CPUs, NVIDIA GPUs through a plugin, and Google TPUs. Its [[intermediate representation]] is called [[HLO]], and errors from JAX often name an HLO operation.
 
 ## Related terms
 

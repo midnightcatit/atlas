@@ -16,7 +16,7 @@ Duplex is how a link carries traffic in both directions. Half-duplex means only 
 
 ## A concrete example
 
-A Wi-Fi channel is half-duplex: every station, including the access point, competes for the same slice of spectrum and waits its turn, which is why a busy network slows down as more devices join. A wired phone call is full-duplex, and an Ethernet link is too, since a modern cable has separate pairs for sending and receiving. Cellular splits the two directions by frequency in one mode and by time slots in another, which is the difference between FDD and TDD.
+A Wi-Fi channel is half-duplex: every station, including the [[access point]], competes for the same slice of spectrum and waits its turn, which is why a busy network slows down as more devices join. A wired phone call is full-duplex, and an Ethernet link is too, since a modern cable has separate pairs for sending and receiving. Cellular splits the two directions by frequency in one mode and by time slots in another, which is the difference between FDD and TDD.
 
 ## Where you meet it
 

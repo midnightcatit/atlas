@@ -11,7 +11,7 @@ last_reviewed: 2026-12-18
 ## In plain terms
 
 :::plain[In plain terms]
-The instruction set architecture is the contract a processor offers to the software that runs on it. It lists the instructions, the registers, the memory model, and how the machine behaves, without saying how any of it is built inside. Two processors of very different designs can share one contract, so the same program runs on both, which is what lets a compiler target a family rather than a single chip.
+The instruction set architecture is the contract a processor offers to the software that runs on it. It lists the instructions, the registers, the [[memory model]], and how the machine behaves, without saying how any of it is built inside. Two processors of very different designs can share one contract, so the same program runs on both, which is what lets a compiler target a family rather than a single chip.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ The x86-64 contract says a 64-bit machine has registers named `rax`, `rbx` and s
 
 ## Where you meet it
 
-You meet the ISA at the boundary between software and hardware: the [[instruction set|instruction set]] a compiler targets, the manual a chip publishes, and the reason a binary built for one [[ISA]] does not run on another. Above it sits the [[abi]], the calling convention and data layout that let separately compiled pieces link, and below it sit the microarchitecture choices, reduced or complex, that the contract deliberately leaves open. The contract is stable for decades even as the chips under it change every year.
+You meet the [[ISA]] at the boundary between software and hardware: the [[instruction set|instruction set]] a compiler targets, the manual a chip publishes, and the reason a binary built for one [[ISA]] does not run on another. Above it sits the [[abi]], the calling convention and data layout that let separately compiled pieces link, and below it sit the microarchitecture choices, reduced or complex, that the contract deliberately leaves open. The contract is stable for decades even as the chips under it change every year.
 
 ## Related terms
 
