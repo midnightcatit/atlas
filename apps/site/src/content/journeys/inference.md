@@ -7,7 +7,7 @@ references:
   - NVIDIA and vLLM documentation, for prefill, decode, and batching
 ---
 
-A user sends a prompt and the model streams the answer back, a token at a time. The journey is short on the surface and deep underneath: a gateway, a retrieval step, and then a GPU that spends almost all of the time in two phases, reading the prompt and then writing the answer. It is the least like the other journeys, because the bottleneck is a piece of hardware you rent by the second.
+A user sends a prompt and the model streams the answer back, a token at a time. The journey is short on the surface and deep underneath: a gateway, a retrieval step, and then a [[GPU]] that spends almost all of the time in two phases, reading the prompt and then writing the answer. It is the least like the other journeys, because the bottleneck is a piece of hardware you rent by the second.
 
 :::plain[In plain terms]
 A language model does not answer all at once. It reads your whole prompt, which is one heavy pass, then it produces the answer one token at a time, each token a separate pass over the model. The first token is slow and the rest are quicker but numerous, so the shape of the wait is a pause, then a steady stream. Everything else in the journey exists to keep a very expensive chip busy.
@@ -38,7 +38,7 @@ The GPU bars are so much longer than everything else that they set the whole exp
 ## What the services really are
 
 - **The gateway and the router.** An [[api gateway]] authenticates and rate limits, and a router sends the request to a cluster with free capacity, the same load-balancing idea as the SaaS journey, aimed at expensive workers.
-- **The vector store.** A [[vector store]] is a database that finds the nearest vectors to a query, so the model can be handed the paragraphs most likely to be relevant. That is [[retrieval augmented generation]], and underneath it is a similarity search over arrays, which is module 21's SIMD and cache work, not a language model.
+- **The [[vector store]].** A [[vector store]] is a database that finds the nearest vectors to a query, so the model can be handed the paragraphs most likely to be relevant. That is [[retrieval augmented generation]], and underneath it is a similarity search over arrays, which is module 21's [[SIMD]] and cache work, not a language model.
 - **The GPU.** A [[gpu]] is thousands of simple cores built for the same operation over a lot of data at once, which is what matrix multiply is. It is module 25, and it is the reason a model can run at all.
 - **Batching.** The scheduler runs several requests through the model at once, so the expensive chip is never idle. It is the same throughput-for-latency trade as a pipeline in module 11, applied to a batch of users.
 

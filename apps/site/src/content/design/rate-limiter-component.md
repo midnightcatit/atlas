@@ -7,7 +7,7 @@ references:
   - Envoy rate limit documentation, envoyproxy.io
 ---
 
-A rate limiter caps how many requests a client may make in a window. It counts them against a rule and returns 429 too many requests when the budget is spent, so one caller cannot take down a shared system or abuse an API.
+A [[rate limiter]] caps how many requests a client may make in a window. It counts them against a rule and returns 429 too many requests when the budget is spent, so one caller cannot take down a shared system or abuse an API.
 
 :::plain[In plain terms]
 A rate limiter gives each caller a budget of requests per window. Ask for more than the budget and you get a 429, so no single caller can flood the system.
@@ -49,7 +49,7 @@ EXPIRE rl:{client}:{minute} 60
 
 1. A request arrives with a client key.
 2. The limiter reads the counter for that key.
-3. It refills tokens by the elapsed time, for a token bucket.
+3. It refills tokens by the elapsed time, for a [[token bucket]].
 4. If a token is available it decrements and allows the request.
 5. Otherwise it returns 429 with a retry hint.
 

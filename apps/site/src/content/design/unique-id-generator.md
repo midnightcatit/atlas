@@ -45,7 +45,7 @@ id = (timestamp_ms << 22) | (node_id << 12) | sequence
 GET /v1/nodes/{node_id}   # lease a node id at startup
 ```
 
-The caller gets a 64-bit integer. The node id is leased once at boot from a small coordination service, so two nodes never share one.
+The caller gets a 64-bit integer. The node id is leased once at boot from a small [[coordination service]], so two nodes never share one.
 
 ## High-level design
 
@@ -61,7 +61,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The shape is a id service in miniature: a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from an NTP correction or a leap, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp. Where a central counter is acceptable, Redis `INCR` or a database sequence is the simpler alternative.
+The shape is a [[id service]] in miniature: a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from an NTP correction or a leap, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp. Where a central counter is acceptable, [[Redis]] `INCR` or a database sequence is the simpler alternative.
 
 ## Check yourself
 

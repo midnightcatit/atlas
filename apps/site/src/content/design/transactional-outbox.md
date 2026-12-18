@@ -9,7 +9,7 @@ references:
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
 ---
 
-The outbox pattern writes a state change and the event to publish in one local transaction, then publishes the event from the outbox. It closes the gap where a service writes its database and then crashes before telling anyone.
+The [[outbox]] pattern writes a state change and the event to publish in one local transaction, then publishes the event from the outbox. It closes the gap where a service writes its database and then crashes before telling anyone.
 
 :::plain[In plain terms]
 In plain terms, the [[outbox]] pattern writes the state change and the event to send in one local transaction, then publishes the event, so neither is lost.
@@ -31,7 +31,7 @@ In plain terms, the [[outbox]] pattern writes the state change and the event to 
 
 The service writes the business rows and the event row in one database transaction. A relay then reads the unpublished rows, publishes them to the broker, and marks them sent. Because the event is stored before it is published, a crash between the two loses nothing.
 
-The relay is at-least-once, so a consumer dedupes on the event id.
+The relay is [[at-least-once]], so a consumer dedupes on the event id.
 
 ## Deep dives
 
@@ -41,10 +41,10 @@ Three rungs, from what to know to what actually bites in production.
 
 Publishing to the broker and writing the database as two steps is the bug: a crash between them loses the event, or sends one with no state change. The outbox makes the database the source of truth and the publish a retryable follow-up.
 
-A change-data-capture reader can tail the outbox, or the write-ahead log, instead of polling, which removes the poll latency and the extra query load.
+A change-data-capture reader can tail the outbox, or the [[write-ahead log]], instead of polling, which removes the poll latency and the extra query load.
 
 ## Check yourself
 
 :::check[Why does the outbox make the database the source of truth?]
-Publishing to the broker and writing the database as two steps loses the event or sends one with no state change. Writing the event in the same transaction and publishing from it makes the publish a retryable follow-up, tailed by change data capture rather than polled.
+Publishing to the broker and writing the database as two steps loses the event or sends one with no state change. Writing the event in the same transaction and publishing from it makes the publish a retryable follow-up, tailed by [[change data capture]] rather than polled.
 :::

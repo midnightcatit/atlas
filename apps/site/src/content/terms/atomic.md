@@ -19,7 +19,7 @@ An atomic operation is one that cannot be interrupted. If two threads both add o
 
 ## The idea, more precisely
 
-Atomicity means no observer sees a partial result. Hardware provides it through instructions that lock the memory bus or the cache line for the duration of a read-modify-write, such as a locked add or a [[compare-and-swap]]. The C, C++ and Rust memory models let you choose an ordering for each atomic: relaxed, which guarantees only the indivisibility, acquire and release, which also order other memory operations, and sequentially consistent, which makes all threads agree on one global order. The indivisibility alone is not enough to build correct data structures; the ordering is what makes a value published by one thread visible to another in the right order.
+Atomicity means no observer sees a partial result. Hardware provides it through instructions that lock the memory bus or the [[cache line]] for the duration of a read-modify-write, such as a locked add or a [[compare-and-swap]]. The C, C++ and Rust memory models let you choose an ordering for each atomic: relaxed, which guarantees only the indivisibility, acquire and release, which also order other memory operations, and sequentially consistent, which makes all threads agree on one global order. The indivisibility alone is not enough to build correct data structures; the ordering is what makes a value published by one thread visible to another in the right order.
 
 ## A concrete example
 
@@ -27,7 +27,7 @@ A shared counter incremented by eight threads, one million times each, should en
 
 ## Where you meet it
 
-You meet atomics in the reference count of every shared smart pointer, in the sequence counters of a lock-free queue, and in any language's atomic types: `std::atomic` in C++, `AtomicInteger` in Java, the `atomic` package in Go, `AtomicUsize` in Rust. Databases and storage engines use atomic operations to update metadata without a lock. Operating systems use them for per-CPU counters and for lock-free reads of configuration. A `fetch_add` in a hot path is the hardware's atomics doing a lock's work.
+You meet atomics in the [[reference count]] of every shared smart pointer, in the sequence counters of a [[lock-free]] queue, and in any language's atomic types: `std::atomic` in C++, `AtomicInteger` in Java, the `atomic` package in Go, `AtomicUsize` in Rust. Databases and storage engines use atomic operations to update metadata without a lock. Operating systems use them for per-CPU counters and for lock-free reads of configuration. A `fetch_add` in a hot path is the hardware's atomics doing a lock's work.
 
 ## What people get wrong
 
@@ -35,7 +35,7 @@ Atomic is not the same as [[lock-free]], and not the same as thread-safe. An ato
 
 ## The first principle
 
-Atomic operations exist because concurrency needs a foundation that does not itself depend on concurrency. If every synchronization primitive were built from ordinary reads and writes, no correct primitive could ever be built, because interleaving would always be possible. So the hardware offers a small set of indivisible operations, and everything else, locks, queues, reference counts, is built on top of them. A concurrent system needs at least one primitive the hardware guarantees cannot be split.
+Atomic operations exist because concurrency needs a foundation that does not itself depend on concurrency. If every synchronization primitive were built from ordinary reads and writes, no correct primitive could ever be built, because [[interleaving]] would always be possible. So the hardware offers a small set of indivisible operations, and everything else, locks, queues, reference counts, is built on top of them. A concurrent system needs at least one primitive the hardware guarantees cannot be split.
 
 ## Related terms
 

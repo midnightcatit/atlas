@@ -24,7 +24,7 @@ Someone broadcasts live, and thousands watch seconds behind. The video arrives a
 - Adapt to each viewer's network, like on-demand video.
 - Handle a sudden spike in viewers, such as a popular stream.
 
-Below the line: chat, moderation, and recording the stream for replay. The stream is ephemeral; latency and fan-out are the constraints. A few seconds of delay is acceptable; a stall or a large drift is not.
+Below the line: chat, moderation, and recording the stream for replay. The stream is ephemeral; latency and [[fan-out]] are the constraints. A few seconds of delay is acceptable; a stall or a large drift is not.
 
 ## Core entities
 

@@ -9,7 +9,7 @@ references:
   - Alex Xu, System Design Interview, 2020, chapter 4
 ---
 
-A rate limit caps how many requests a caller may make in a window, so one caller cannot take more than their share and the system is protected. It is a small pattern with every hard part of a distributed system inside it.
+A [[rate limit]] caps how many requests a caller may make in a window, so one caller cannot take more than their share and the system is protected. It is a small pattern with every hard part of a distributed system inside it.
 
 :::plain[In plain terms]
 In plain terms, a [[rate limit]] caps how many requests a caller may make in a window, so one caller cannot take more than their share.
@@ -31,7 +31,7 @@ In plain terms, a [[rate limit]] caps how many requests a caller may make in a w
 
 The limiter sits in front of the handler. It builds the key from the caller and the route, checks the bucket in a shared store, and either lets the request through with a remaining count or returns 429 with a retry hint.
 
-The count lives in one shared store, so adding servers does not add allowance. A token bucket refills at a fixed rate and lets a quiet caller spend a small burst.
+The count lives in one shared store, so adding servers does not add allowance. A [[token bucket]] refills at a fixed rate and lets a quiet caller spend a small burst.
 
 ## Deep dives
 

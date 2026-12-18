@@ -9,12 +9,12 @@ references:
 last_reviewed: 2026-12-18
 ---
 
-When a flip-flop samples an input right at its edge, its output can hang between 0 and 1 for a moment before settling.
+When a [[flip-flop]] samples an input right at its edge, its output can hang between 0 and 1 for a moment before settling.
 
 ## In plain terms
 
 :::plain[In plain terms]
-A flip-flop is meant to decide: is this bit a 0 or a 1? But if the input changes at the very instant of the clock edge, the flop can be caught mid-decision. Its output then balances for a short, unpredictable time between a clean 0 and a clean 1, like a coin landing on its edge, before it falls to one side. That wobble is metastability, and if the circuit reads the output before it settles, it can read nonsense.
+A flip-flop is meant to decide: is this bit a 0 or a 1? But if the input changes at the very instant of the clock edge, the flop can be caught mid-decision. Its output then balances for a short, unpredictable time between a clean 0 and a clean 1, like a coin landing on its edge, before it falls to one side. That wobble is [[metastability]], and if the circuit reads the output before it settles, it can read nonsense.
 :::
 
 ## The idea, more precisely
@@ -23,7 +23,7 @@ Metastability is a physical property of any bistable element, not a defect. The 
 
 ## A concrete example
 
-A flip-flop with a 20 ps setup window is fed a signal from another clock domain that toggles freely. The chance a given edge lands inside that 20 ps window is roughly 20 ps divided by the source period; at 100 MHz that is about 0.2 percent per edge. If the flop is given a full destination period to resolve before the next stage samples it, the chance it is still unsettled a nanosecond later is tiny, and a two-flop synchronizer often reaches an MTBF of thousands of years. That MTBF is the number a designer tracks, and it grows exponentially with the settle time granted.
+A flip-flop with a 20 ps setup window is fed a signal from another [[clock domain]] that toggles freely. The chance a given edge lands inside that 20 ps window is roughly 20 ps divided by the source period; at 100 MHz that is about 0.2 percent per edge. If the flop is given a full destination period to resolve before the next stage samples it, the chance it is still unsettled a nanosecond later is tiny, and a two-flop synchronizer often reaches an MTBF of thousands of years. That MTBF is the number a designer tracks, and it grows exponentially with the settle time granted.
 
 ## Where you meet it
 

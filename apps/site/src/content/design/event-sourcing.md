@@ -9,7 +9,7 @@ references:
   - Greg Young, "CQRS and Event Sourcing", 2010
 ---
 
-Event sourcing persists state as an append-only sequence of events, and derives the current state by replaying them. The events are the truth; the current row is just one reading of them. That changes what you store, what you can rebuild, and what you may never edit.
+[[Event sourcing]] persists state as an append-only sequence of events, and derives the current state by replaying them. The events are the truth; the current row is just one reading of them. That changes what you store, what you can rebuild, and what you may never edit.
 
 :::plain[In plain terms]
 In plain terms, event sourcing stores the sequence of changes, not just the current value, and rebuilds the current state by replaying them.

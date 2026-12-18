@@ -8,17 +8,17 @@ references:
   - O'Hara, Market Microstructure Theory, Blackwell, 1995
 ---
 
-You will build the core of an exchange: a limit order book that accepts buy and sell orders, matches the ones that cross under price-time priority, and writes a trade tape. It handles limit orders, market orders, partial fills, and cancels, and it keeps the book uncrossed at all times.
+You will build the core of an exchange: a [[limit order book]] that accepts buy and sell orders, matches the ones that cross under [[price-time priority]], and writes a trade tape. It handles limit orders, market orders, partial fills, and cancels, and it keeps the book uncrossed at all times.
 
 It is worth building because the order book is the data structure the whole trading business reads, and its rules are the reason a quote means what it does. Every quote you see on a screen is the top of one of these books, and every trade is a match this code would have produced.
 
 :::plain[In plain terms]
-A matching engine keeps two sorted lists of waiting orders, buys and sells. A new order checks the best price on the other side. If it crosses, the two orders trade and a record of the trade is appended. If it does not cross, the order joins its list and waits. Better prices go first, and at the same price the order that arrived earlier goes first.
+A [[matching engine]] keeps two sorted lists of waiting orders, buys and sells. A new order checks the best price on the other side. If it crosses, the two orders trade and a record of the trade is appended. If it does not cross, the order joins its list and waits. Better prices go first, and at the same price the order that arrived earlier goes first.
 :::
 
 ## Step 1: Define orders, trades, and prices
 
-Use integer prices, counted in the venue's smallest tick. Floating point is banned from this path, because two machines must produce the same trades from the same input, and floating point will not promise that.
+Use integer prices, counted in the venue's smallest tick. [[Floating point]] is banned from this path, because two machines must produce the same trades from the same input, and floating point will not promise that.
 
 ```cpp
 #include <cstdint>
@@ -105,7 +105,7 @@ Two rules are doing the work here. The trade price is `level_price`, the maker's
 
 :::figure[fifo-vs-prorata]
 
-Some venues use [[pro-rata]] instead, splitting a fill across the resting orders at a level in proportion to their size. FIFO rewards being early; pro-rata rewards being large. The loop above is FIFO, and swapping in a pro-rata split is a change to the inner loop only, which is the point of keeping the rules in one place.
+Some venues use [[pro-rata]] instead, splitting a fill across the resting orders at a level in proportion to their size. [[FIFO]] rewards being early; pro-rata rewards being large. The loop above is FIFO, and swapping in a pro-rata split is a change to the inner loop only, which is the point of keeping the rules in one place.
 
 ## Step 4: Add an order
 
@@ -167,7 +167,7 @@ The invariant to protect is that the book is never crossed: after every operatio
 
 ## Step 7: The trade tape and sequence numbers
 
-Every fill appends a [[trade lifecycle]] record with a monotonic sequence number. The tape is the audit trail and the thing a downstream system replays. Keep it append-only and never renumber it.
+Every fill appends a [[trade lifecycle]] record with a monotonic [[sequence number]]. The tape is the audit trail and the thing a downstream system replays. Keep it append-only and never renumber it.
 
 ## Step 8: Determinism
 
@@ -194,4 +194,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 29 for the [[limit order book]] and [[market microstructure]], the spread, depth, and adverse selection; and module 30 for [[matching engine]] internals, the FIFO and pro-rata rules, auctions, and the [[fix]] and [[itch]] protocols that carry orders and market data on the wire.
+Read module 29 for the [[limit order book]] and [[market microstructure]], the spread, depth, and [[adverse selection]]; and module 30 for [[matching engine]] internals, the FIFO and pro-rata rules, auctions, and the [[fix]] and [[itch]] protocols that carry orders and market data on the wire.

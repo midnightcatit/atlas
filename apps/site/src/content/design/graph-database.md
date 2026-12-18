@@ -7,7 +7,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-A graph database stores nodes and the edges between them, and it answers a traversal directly. Start at a node, follow its edges, and reach the neighbours, each hop a stored pointer rather than a join. That is the shape of a question like friends-of-friends or a fraud ring, where the relationships are the point.
+A [[graph database]] stores nodes and the edges between them, and it answers a traversal directly. Start at a node, follow its edges, and reach the neighbours, each hop a stored pointer rather than a join. That is the shape of a question like friends-of-friends or a fraud ring, where the relationships are the point.
 
 :::plain[In plain terms]
 A graph database keeps things and the links between them. To answer "who is connected to this one", it follows the links from thing to thing, instead of searching a whole table for each step.
@@ -31,7 +31,7 @@ A graph database keeps things and the links between them. To answer "who is conn
 
 - **Node:** an entity with properties.
 - **Edge:** a typed, directed link between two nodes.
-- **Adjacency list:** the edges attached to one node.
+- **[[Adjacency list]]:** the edges attached to one node.
 - **Property:** a field on a node or an edge.
 - **Traversal:** the walk from a start node over edges.
 
@@ -60,7 +60,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The pointer is the design: a relationship is stored on the node, so a hop is a lookup, not a probe into a global index, and the cost tracks the edges you touch. That makes a few hops cheap and a join-heavy SQL plan expensive, because each SQL hop scans a growing table. The cost is sharding: a graph does not split cleanly, so either replicate the whole graph on every node and scale reads, or partition by node and pay a network hop per crossing. Watch a supernode whose edge list is huge, and cap the traversal depth.
+The pointer is the design: a relationship is stored on the node, so a hop is a lookup, not a probe into a global index, and the cost tracks the edges you touch. That makes a few hops cheap and a join-heavy [[SQL]] plan expensive, because each SQL hop scans a growing table. The cost is sharding: a graph does not split cleanly, so either replicate the whole graph on every node and scale reads, or partition by node and pay a network hop per crossing. Watch a supernode whose edge list is huge, and cap the traversal depth.
 
 ## Check yourself
 

@@ -9,12 +9,12 @@ references:
 last_reviewed: 2026-12-18
 ---
 
-How long before the clock edge the input must be steady for a flip-flop to read it correctly.
+How long before the clock edge the input must be steady for a [[flip-flop]] to read it correctly.
 
 ## In plain terms
 
 :::plain[In plain terms]
-A flip-flop does not read its input in zero time. It needs the value sitting there, unchanged, for a small stretch just before the clock edge arrives. Setup time is that stretch. If the signal is still moving when the edge comes, the flop may catch a value that is neither the old one nor the new one, and the circuit gets garbage. It is the moment a camera needs the scene to hold still before the shutter clicks.
+A flip-flop does not read its input in zero time. It needs the value sitting there, unchanged, for a small stretch just before the clock edge arrives. [[Setup time]] is that stretch. If the signal is still moving when the edge comes, the flop may catch a value that is neither the old one nor the new one, and the circuit gets garbage. It is the moment a camera needs the scene to hold still before the shutter clicks.
 :::
 
 ## The idea, more precisely

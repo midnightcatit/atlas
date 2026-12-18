@@ -10,7 +10,7 @@ references:
   - IETF, RFC 9309, Robots Exclusion Protocol, 2022
 ---
 
-A price tracker watches many product pages and alerts users on price drops. It is a crawl with a per-user subscription: fetch each tracked page on a schedule, extract the price, compare it to the last seen value, and notify the subscribers when it falls. The design is a large, polite crawl plus a fan-out of alerts.
+A price tracker watches many product pages and alerts users on price drops. It is a crawl with a per-user subscription: fetch each tracked page on a schedule, extract the price, compare it to the last seen value, and notify the subscribers when it falls. The design is a large, polite crawl plus a [[fan-out]] of alerts.
 
 :::plain[In plain terms]
 You ask a site to tell you when an item gets cheaper. The system checks the product page on a schedule, remembers the last price, and when the price drops it tells everyone watching that item. The work is checking millions of pages without hammering any one store.
@@ -48,7 +48,7 @@ The track call registers a product and a target price. The history read returns 
 
 ## High-level design
 
-1. Tracked urls enter a scheduling queue with a per-retailer rate limit.
+1. Tracked urls enter a scheduling queue with a per-retailer [[rate limit]].
 2. Fetchers pull each page politely and store the html in an [[object storage]].
 3. An extractor parses the price and appends a price point.
 4. A comparison checks the new price against the last and each watcher's target.

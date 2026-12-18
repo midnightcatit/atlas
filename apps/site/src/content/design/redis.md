@@ -7,7 +7,7 @@ references:
   - Alex Xu, System Design Interview, 2020
 ---
 
-Redis is an in-memory data structure server. It answers one command at a time from RAM, which is why a read is microseconds, and it adds durability and replication on top of that single fast path. It is the counter store behind a rate limiter, the timeline behind a feed, and the cache in front of a database.
+[[Redis]] is an in-memory data structure server. It answers one command at a time from RAM, which is why a read is microseconds, and it adds durability and replication on top of that single fast path. It is the counter store behind a [[rate limiter]], the timeline behind a feed, and the cache in front of a database.
 
 :::plain[In plain terms]
 Redis keeps data in memory and answers commands from there, so a read is fast. It is more than a cache: it has lists, sets, and sorted sets, and it can save to disk and copy itself to another machine.
@@ -43,7 +43,7 @@ ZADD  feed:42 1733212860 p1  # a sorted set by score
 EXPIRE session:42 3600       # a TTL, in seconds
 ```
 
-The client multiplexes commands over one connection, and pipelining or a Lua script reduces round trips. A read-modify-write is one command or one script, never three calls the server can interleave.
+The client multiplexes commands over one connection, and [[pipelining]] or a Lua script reduces round trips. A read-modify-write is one command or one script, never three calls the server can interleave.
 
 ## High-level design
 

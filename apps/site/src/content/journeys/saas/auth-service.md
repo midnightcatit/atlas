@@ -28,7 +28,7 @@ GET  /.well-known/jwks   the public keys, so any service can verify a token
 POST /logout             revoke the session
 ```
 
-A signed [[jwt]] is the common answer for the cheap check. The token carries the user id, the tenant, and the expiry, signed by the auth service. Any server can verify the signature with the public key and read the claims with no call back to auth. That is the whole reason it is used: verification is local and a few microseconds of hashing.
+A signed [[jwt]] is the common answer for the cheap check. The token carries the user id, the tenant, and the expiry, signed by the auth service. Any server can verify the signature with the [[public key]] and read the claims with no call back to auth. That is the whole reason it is used: verification is local and a few microseconds of hashing.
 
 ## The data model
 

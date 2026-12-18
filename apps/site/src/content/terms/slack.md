@@ -27,7 +27,7 @@ Suppose a path through a multiplier has a launch delay of 40 ps, logic delay of 
 
 ## Where you meet it
 
-Slack is the language of timing reports from Synopsys PrimeTime, Cadence Tempus and the place-and-route tools, and every chip project lives or dies on its worst negative slack. When an overclocker pushes a CPU past its rated speed, they are trading away slack until the chip fails, and the failure is a setup path with negative slack. In an FPGA flow the timing report is the first thing you read after synthesis, and a design that misses timing runs at a lower clock or not at all.
+Slack is the language of timing reports from Synopsys PrimeTime, Cadence Tempus and the place-and-route tools, and every chip project lives or dies on its worst negative slack. When an overclocker pushes a CPU past its rated speed, they are trading away slack until the chip fails, and the failure is a setup path with negative slack. In an [[FPGA]] flow the timing report is the first thing you read after synthesis, and a design that misses timing runs at a lower clock or not at all.
 
 ## What people get wrong
 

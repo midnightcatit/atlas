@@ -52,7 +52,7 @@ The catalog read is cached; the cart write is small; the checkout is a transacti
 
 1. The catalog is indexed in a [[search index]] and served from a [[cdn]] and cache.
 2. The cart is a small per-user record in a [[key-value store]].
-3. Checkout reserves stock with an idempotency key of its own, so a retry does not decrement the inventory twice.
+3. Checkout reserves stock with an [[idempotency key]] of its own, so a retry does not decrement the inventory twice.
 4. Payment is taken with an idempotency key, so a retry does not double-charge.
 5. The order is written, and the cart is cleared, in one step.
 

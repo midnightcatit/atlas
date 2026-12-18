@@ -9,12 +9,12 @@ references:
 last_reviewed: 2026-12-18
 ---
 
-A multiplexer: a selector that forwards one of several inputs, chosen by some select bits.
+A [[multiplexer]]: a selector that forwards one of several inputs, chosen by some select bits.
 
 ## In plain terms
 
 :::plain[In plain terms]
-A mux is a switch with several inputs and one output. Select lines tell it which input to connect to the output. Give it two data inputs and one select bit and it forwards A when the select is 0 and B when it is 1, like a railroad switch sending a train down one of two tracks. Widen the select and it picks among four, eight, or more inputs.
+A [[mux]] is a switch with several inputs and one output. Select lines tell it which input to connect to the output. Give it two data inputs and one select bit and it forwards A when the select is 0 and B when it is 1, like a railroad switch sending a train down one of two tracks. Widen the select and it picks among four, eight, or more inputs.
 :::
 
 ## The idea, more precisely
@@ -23,11 +23,11 @@ A mux is built from AND and OR gates: each input is ANDed with a signal that is 
 
 ## A concrete example
 
-A 32-bit ALU that must choose between add, subtract, AND and OR results uses a 4-to-1 mux on each of its 32 output bits, so 32 muxes driven by the opcode. Each mux is a handful of gates, so the selection costs a small but real slice of the critical path, maybe 20 to 30 ps on a modern process. A CPU uses muxes everywhere: to pick the next program counter between sequential, branch and jump, to forward a result between pipeline stages, and to select the source register for each operand.
+A 32-bit ALU that must choose between add, subtract, AND and OR results uses a 4-to-1 mux on each of its 32 output bits, so 32 muxes driven by the [[opcode]]. Each mux is a handful of gates, so the selection costs a small but real slice of the critical path, maybe 20 to 30 ps on a modern process. A CPU uses muxes everywhere: to pick the next program counter between sequential, branch and jump, to forward a result between pipeline stages, and to select the source register for each operand.
 
 ## Where you meet it
 
-You meet the mux in every processor datapath, where it decides which value goes where, and in an FPGA, where a lookup table is essentially a small mux tree that can implement any function of its inputs. In networking, a multiplexer combines several streams onto one shared link. In software the idea appears as a branch-free select: an expression that picks between two values without a conditional jump, which a compiler turns into a conditional move.
+You meet the mux in every processor datapath, where it decides which value goes where, and in an [[FPGA]], where a lookup table is essentially a small mux tree that can implement any function of its inputs. In networking, a multiplexer combines several streams onto one shared link. In software the idea appears as a branch-free select: an expression that picks between two values without a conditional jump, which a compiler turns into a conditional move.
 
 ## What people get wrong
 

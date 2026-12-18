@@ -58,10 +58,10 @@ The write returns the code; the read is the redirect. A `302` is used, not a `30
 ## High-level design
 
 1. The client posts a long url to the write service.
-2. The service mints a code from a id service counter or a random token and stores the mapping.
+2. The service mints a code from a [[id service]] counter or a random token and stores the mapping.
 3. It returns the short url.
 4. On a redirect, the edge looks the code up in a [[redis]] cache first.
-5. A cache miss falls through to the key-value store, and the result is cached with a long time to live.
+5. A cache miss falls through to the [[key-value store]], and the result is cached with a long time to live.
 
 ## Deep dives
 

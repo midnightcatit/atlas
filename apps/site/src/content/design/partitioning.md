@@ -9,7 +9,7 @@ references:
   - MongoDB documentation, "Sharding"
 ---
 
-Partitioning splits the data across many nodes so the working set is not bounded by one machine. The whole design turns on the key: the key decides where every row lands, which writes stay together, and which queries can avoid a fan-out.
+Partitioning splits the data across many nodes so the working set is not bounded by one machine. The whole design turns on the key: the key decides where every row lands, which writes stay together, and which queries can avoid a [[fan-out]].
 
 :::plain[In plain terms]
 In plain terms, [[partition|partitioning]] splits the data across machines by a key, so no single machine holds it all. The key decides where every row lands and which reads stay local.
@@ -40,7 +40,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-A timestamp makes a poor key under range partitioning, because a monotonically increasing value lands every new write at the end of one range while the rest sit idle; a hash of it can still spread those values. Choose a high-cardinality key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
+A timestamp makes a poor key under range partitioning, because a monotonically increasing value lands every new write at the end of one range while the rest sit idle; a hash of it can still spread those values. Choose a high-[[cardinality]] key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
 
 Where queries do not fit the key, keep a secondary index or a denormalised copy shaped for that query, and accept that it lags.
 

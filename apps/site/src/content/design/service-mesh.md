@@ -7,7 +7,7 @@ references:
   - Envoy documentation, envoyproxy.io
 ---
 
-A service mesh puts a small proxy next to every service and routes all service-to-service traffic through the proxies. That gives one place to encrypt calls, retry a failure, set a timeout, and collect latency, without changing the code of any service.
+A [[service mesh]] puts a small proxy next to every service and routes all service-to-service traffic through the proxies. That gives one place to encrypt calls, retry a failure, set a timeout, and collect latency, without changing the code of any service.
 
 :::plain[In plain terms]
 A service mesh puts a helper next to each service that every call passes through. In one place it adds encryption, retries, timeouts, and measurement, so each team does not build them again.
@@ -30,9 +30,9 @@ A service mesh puts a helper next to each service that every call passes through
 ## Core entities
 
 - **Sidecar:** the proxy beside a service.
-- **Data plane:** the set of proxies.
-- **Control plane:** the part that pushes config.
-- **mTLS:** mutual TLS between proxies.
+- **[[Data plane]]:** the set of proxies.
+- **[[Control plane]]:** the part that pushes config.
+- **[[mTLS]]:** mutual [[TLS]] between proxies.
 - **Policy:** a rule, like a retry budget.
 
 ## API

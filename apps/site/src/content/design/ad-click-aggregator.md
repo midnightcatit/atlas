@@ -49,7 +49,7 @@ The click write appends to the stream. The client supplies `event_id`, so a retr
 
 ## High-level design
 
-1. A click is written to a distributed log keyed by ad id and a bucket, so a hot ad spreads across partitions and its per-bucket counts merge later.
+1. A click is written to a [[distributed log]] keyed by ad id and a bucket, so a hot ad spreads across partitions and its per-bucket counts merge later.
 2. A [[stream processing]] job consumes the log and counts clicks per window.
 3. Counts are written to a [[data warehouse]] for fast reporting.
 4. The raw events are stored too, so a count can be recomputed.

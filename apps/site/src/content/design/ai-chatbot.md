@@ -21,7 +21,7 @@ You type a message, and the bot answers a word at a time, so you see it appear i
 - Take a user message and return a model reply.
 - Stream the reply token by token as it is generated.
 - Keep conversation state, so the next turn has context.
-- Rate limit per user and per key.
+- [[Rate limit]] per user and per key.
 - Handle a slow or failing model backend.
 
 Below the line: retrieval over a knowledge base, tools, and moderation. The model call is the bottleneck, so the design is a queue and a stream, not a fast request. A reply that starts in a second is fine; one that waits for the whole answer is not.

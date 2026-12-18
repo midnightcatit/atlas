@@ -7,7 +7,7 @@ references:
   - Amazon SageMaker Feature Store documentation, docs.aws.amazon.com
 ---
 
-A feature store is a shared, versioned place to keep the inputs a model uses. One feature, orders in the last 7 days, is computed once, stored, and read both when the model trains and when it serves, so the two sides see the same value.
+A [[feature store]] is a shared, versioned place to keep the inputs a model uses. One feature, orders in the last 7 days, is computed once, stored, and read both when the model trains and when it serves, so the two sides see the same value.
 
 :::plain[In plain terms]
 A feature store keeps the facts a model is fed, in one shared place, so the value used to train the model and the value used to run it are the same. It stops the model from seeing one thing in training and another in production.

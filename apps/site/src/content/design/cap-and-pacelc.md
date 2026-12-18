@@ -9,7 +9,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 9
 ---
 
-CAP says that when the network splits, a system keeps consistency or availability, not both. PACELC adds the quieter half: even with no split, a system still trades latency against consistency. Together they are the frame for every distributed store choice.
+CAP says that when the network splits, a system keeps consistency or availability, not both. [[PACELC]] adds the quieter half: even with no split, a system still trades latency against consistency. Together they are the frame for every distributed store choice.
 
 :::plain[In plain terms]
 In plain terms, the [[cap theorem]] says a split network forces a choice between consistency and availability, and [[pacelc]] adds that with no split you still trade latency against consistency.

@@ -6,7 +6,7 @@ references:
   - Orca, continuous batching for transformer serving
 ---
 
-The GPU is where the model runs, and serving it well is a scheduling problem. A single request rarely fills the chip, so the server runs many at once, and the whole game is keeping the expensive hardware busy without making any one user wait too long. It is the throughput-for-latency trade of a pipeline, applied to a chip that costs more than a house.
+The [[GPU]] is where the model runs, and serving it well is a scheduling problem. A single request rarely fills the chip, so the server runs many at once, and the whole game is keeping the expensive hardware busy without making any one user wait too long. It is the throughput-for-latency trade of a pipeline, applied to a chip that costs more than a house.
 
 :::plain[In plain terms]
 A GPU is built to do the same operation on a lot of data at once, so it is wasteful to run one request on it. A model server runs many requests together, in a batch, so the chip is never idle. The cost is that adding a request to the batch can make the others wait a little, so the server is always balancing how full to keep the chip against how long any one person waits.
@@ -28,19 +28,19 @@ POST /generate   { prompt, max_tokens, stream: true }
 -> stream of tokens
 ```
 
-Behind it, the server maintains a **batch** of in-flight sequences and a **KV cache** holding each one's attention state, the memory that makes decode cheap. The scheduling decision is how many sequences to run together and how to fit their caches in the limited GPU memory.
+Behind it, the server maintains a **batch** of in-flight sequences and a **[[KV cache]]** holding each one's attention state, the memory that makes decode cheap. The scheduling decision is how many sequences to run together and how to fit their caches in the limited GPU memory.
 
 ## Continuous batching
 
 The old way was static batching: wait for a full batch, run it to completion, then start the next. It keeps the chip busy but makes short requests wait for long ones. **Continuous batching** keeps the batch full by adding a new sequence as soon as one finishes, token by token, so the chip stays busy and no request waits on an unrelated one. It is the single biggest serving optimization.
 
-**PagedAttention** is the companion idea: the KV cache is stored in fixed-size pages with a table, the same idea as virtual memory in module 13, so memory is not wasted on padding and sequences can grow without guessing their length.
+**PagedAttention** is the companion idea: the KV cache is stored in fixed-size pages with a table, the same idea as [[virtual memory]] in module 13, so memory is not wasted on padding and sequences can grow without guessing their length.
 
 ## Failure modes
 
 - **Memory pressure.** The KV cache is the scarce resource; too many long sequences and the server must preempt, which stalls a request.
-- **Head-of-line blocking.** One very long request in a batch slows the rest; preemption and a length cap are the fixes.
-- **Cold start.** Loading a model into GPU memory takes seconds, which is why a warm pool and a gradual rollout matter.
+- **[[Head-of-line blocking]].** One very long request in a batch slows the rest; preemption and a length cap are the fixes.
+- **[[Cold start]].** Loading a model into GPU memory takes seconds, which is why a warm pool and a gradual rollout matter.
 
 ## Where the time goes
 

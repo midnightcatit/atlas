@@ -25,10 +25,10 @@ There are three, and the difference is everything:
 | Guarantee | Meaning | Cost |
 |-----------|---------|------|
 | at most once | a job may be lost | fast, and wrong |
-| at least once | a job may run twice | the usual choice, needs idempotency |
+| at least once | a job may run twice | the usual choice, needs [[idempotency]] |
 | exactly once | neither, in theory | hard, and usually a lie in a distributed system |
 
-The practical answer is **at-least-once delivery with idempotent work**. The worker must be safe to run twice, which means the effect of a job is the same whether it runs once or five times: an upsert, not an increment, or a dedupe key.
+The practical answer is **[[at-least-once]] delivery with idempotent work**. The worker must be safe to run twice, which means the effect of a job is the same whether it runs once or five times: an upsert, not an increment, or a dedupe key.
 
 ## The API
 
@@ -51,7 +51,7 @@ Kafka is the log-shaped relative: messages are kept for a window, many consumers
 
 - **Poison messages.** A job that always throws blocks the queue unless it is moved aside. The dead-letter queue is the answer.
 - **Ordering.** Most queues do not guarantee order across partitions, so a job that depends on the previous one needs a key or a single partition.
-- **Backlog.** If workers cannot keep up, the queue grows and jobs run late. The fix is autoscaling the worker pool on queue depth.
+- **Backlog.** If workers cannot keep up, the queue grows and jobs run late. The fix is [[autoscaling]] the worker pool on queue depth.
 
 ## Where the time goes
 

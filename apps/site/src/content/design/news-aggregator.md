@@ -48,7 +48,7 @@ The read returns stories, not articles. A story carries the count of sources tha
 ## High-level design
 
 1. Ingest workers pull each source's feed and fetch new articles.
-2. Articles are stored and published to a distributed log.
+2. Articles are stored and published to a [[distributed log]].
 3. A [[stream processing]] job extracts features and clusters articles into stories.
 4. Stories are indexed in a [[search index]] for topic and text queries.
 5. A read ranks stories for the reader by topic match and recency.
@@ -59,7 +59,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Dedupe is the design. Exact url matching catches little, because outlets rewrite headlines; the useful signals are the body text, the entities, and the publish window. Articles are hashed and clustered by similarity, and a story is the cluster, so the reader sees one entry with a source count. Clustering runs on a stream, so a breaking story merges as articles arrive rather than in a nightly batch. The failure that bites is the breaking story: every source publishes within minutes, the ingest spikes, and naive dedupe shows the same event twenty times. A sliding window on the cluster and a similarity threshold keep the flood to one story, and the stream absorbs the burst.
+Dedupe is the design. Exact url matching catches little, because outlets rewrite headlines; the useful signals are the body text, the entities, and the publish window. Articles are hashed and clustered by similarity, and a story is the cluster, so the reader sees one entry with a source count. Clustering runs on a stream, so a breaking story merges as articles arrive rather than in a nightly batch. The failure that bites is the breaking story: every source publishes within minutes, the ingest spikes, and naive dedupe shows the same event twenty times. A [[sliding window]] on the cluster and a similarity threshold keep the flood to one story, and the stream absorbs the burst.
 
 ## Check yourself
 

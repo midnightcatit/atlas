@@ -9,7 +9,7 @@ references:
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
 ---
 
-A saga runs a long business process as a sequence of local steps, one per service, with a compensating action for each. It replaces one global lock with a series of small commits that can be undone, which is how a multi-service transaction works without a distributed lock.
+A [[saga]] runs a long business process as a sequence of local steps, one per service, with a compensating action for each. It replaces one global lock with a series of small commits that can be undone, which is how a multi-service transaction works without a [[distributed lock]].
 
 :::plain[In plain terms]
 In plain terms, a [[saga]] runs a long multi-service process as a series of local steps, each with a compensating action that undoes it.

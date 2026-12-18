@@ -10,7 +10,7 @@ references:
   - Alibaba, "11.11 Shopping Festival", 2020
 ---
 
-A flash sale sells limited stock to a stampede without overselling. A small quantity goes on sale at a known instant, and a crowd far larger than the stock arrives at once. The design decides the winners exactly, so it holds stock in memory and decrements it atomically, and sheds the traffic it cannot serve.
+A flash sale sells limited stock to a stampede without [[overselling]]. A small quantity goes on sale at a known instant, and a crowd far larger than the stock arrives at once. The design decides the winners exactly, so it holds stock in memory and decrements it atomically, and sheds the traffic it cannot serve.
 
 :::plain[In plain terms]
 A store puts a hundred phones on sale at noon, and a million people click at once. Only a hundred can win, and no phone may be sold twice. The system counts down the stock in fast memory and turns most of the crowd away with a clear message, instead of letting every request reach the slow database.

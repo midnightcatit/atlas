@@ -24,7 +24,7 @@ In plain terms, read replicas are [[follower|followers]] that copy the primary a
 ## Core entities
 
 - **Primary:** the node that takes every write.
-- **Read replica:** a follower that serves reads and lags.
+- **[[Read replica]]:** a follower that serves reads and lags.
 - **Lag:** how far a replica is behind the primary.
 - **Routing rule:** the rule that sends a read to a replica or the primary.
 

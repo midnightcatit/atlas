@@ -27,7 +27,7 @@ A typical Intel core has a 32 KB L1 load in about 4 cycles, a 256 KB to 1 MB L2 
 
 ## Where you meet it
 
-You meet caches in the spec sheet of every CPU and in the profiler every time a hot loop is memory-bound. The idea is everywhere once you look: the operating system's [[page cache]] keeps recently read file data, a CDN keeps copies of content near the user, a database keeps a buffer pool of hot pages, and Redis is a cache in front of a slower store. The names differ but the shape is identical: a small fast copy of a larger slow thing.
+You meet caches in the spec sheet of every CPU and in the profiler every time a hot loop is memory-bound. The idea is everywhere once you look: the operating system's [[page cache]] keeps recently read file data, a [[CDN]] keeps copies of content near the user, a database keeps a buffer pool of hot pages, and [[Redis]] is a cache in front of a slower store. The names differ but the shape is identical: a small fast copy of a larger slow thing.
 
 ## What people get wrong
 

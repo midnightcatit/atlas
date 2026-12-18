@@ -7,7 +7,7 @@ references:
   - Chris Richardson, Microservices Patterns, Manning, 2018
 ---
 
-A message queue is a buffer between a producer and a consumer. The producer sends a message and returns; a worker pulls it later and processes it. That decoupling smooths a burst, adds a retry, and lets the two sides scale and fail apart.
+A [[message queue]] is a buffer between a producer and a consumer. The producer sends a message and returns; a worker pulls it later and processes it. That decoupling smooths a burst, adds a retry, and lets the two sides scale and fail apart.
 
 :::plain[In plain terms]
 A queue holds messages until a worker is free, so the sender never waits. One message goes to one worker, which is different from a log where many readers share the stream.
@@ -18,7 +18,7 @@ A queue holds messages until a worker is free, so the sender never waits. One me
 ### Above the line
 
 - Hand a message to a worker without the producer waiting.
-- Deliver at-least-once, and let a failed message be retried.
+- Deliver [[at-least-once]], and let a failed message be retried.
 - Park a message that keeps failing so it stops blocking the queue.
 
 ### Below the line
@@ -67,5 +67,5 @@ The queue pushes failure to the edges. Delivery is at-least-once, so a handler m
 ## Check yourself
 
 :::check[Why must a message handler be idempotent?]
-Delivery is at-least-once, so a crash after the effect but before the ack means the message comes back. Idempotency makes the repeat safe, the visibility timeout is sized above the worst-case handler time, and a poison message goes to the dead letter queue.
+Delivery is at-least-once, so a crash after the effect but before the ack means the message comes back. [[Idempotency]] makes the repeat safe, the visibility timeout is sized above the worst-case handler time, and a poison message goes to the [[dead letter queue]].
 :::

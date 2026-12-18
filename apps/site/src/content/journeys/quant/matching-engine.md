@@ -6,7 +6,7 @@ references:
   - Nasdaq and CME protocol documentation
 ---
 
-The matching engine is the heart of an exchange, and the component every trading system is ultimately talking to. It holds the order book, and its one job is to take an incoming order, find the resting orders it can trade against, and produce trades, in strict price and time priority, at a speed that other people are measuring in nanoseconds.
+The [[matching engine]] is the heart of an exchange, and the component every trading system is ultimately talking to. It holds the order book, and its one job is to take an incoming order, find the resting orders it can trade against, and produce trades, in strict price and time priority, at a speed that other people are measuring in nanoseconds.
 
 :::plain[In plain terms]
 The order book is a list of everyone who wants to buy and everyone who wants to sell, at what price. The matching engine is the rule that decides who trades with whom. The rule is simple (best price first, and if prices tie, whoever got there first) and the whole machine is built to apply it fast and in the same order for everyone.
@@ -45,12 +45,12 @@ The engine also publishes a **market data** stream of every change, so participa
 
 ## Determinism is the design
 
-The engine must produce the same sequence of trades on every replica, or two copies of the book diverge and trades are wrong. That is why the design is a **sequencer** feeding a deterministic state machine: one total order of inputs, and the same output everywhere. It is the concurrency model of module 16, applied under a hard latency budget.
+The engine must produce the same sequence of trades on every replica, or two copies of the book diverge and trades are wrong. That is why the design is a **[[sequencer]]** feeding a deterministic state machine: one total order of inputs, and the same output everywhere. It is the concurrency model of module 16, applied under a hard latency budget.
 
 ## The data structures
 
 - A **sorted price level** array or tree, indexed by price, with the top updated in place.
-- A **doubly linked list** per level, so cancel is O(1) from a stored pointer.
+- A **doubly [[linked list]]** per level, so cancel is O(1) from a stored pointer.
 - An **id map**, so a cancel by order id finds its node directly.
 
 The whole book is kept in cache, allocation is done up front, and a hot path does no allocation, no lock, and no branch it cannot predict. Modules 12, 21, and 23 are the reason.

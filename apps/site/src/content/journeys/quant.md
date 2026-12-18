@@ -27,19 +27,19 @@ The lit rungs are all low. A trading system lives in the silicon, the core, the 
 
 :::figure[sequence]
 
-Every step is a few hundred nanoseconds, and the largest is the exchange round trip, which is physics and the matching engine, not your code. The first two steps are the ones the software controls most: getting the packet out of the network card without a kernel copy, and keeping the ring the card writes into free of locks. A [[kernel bypass]] and a lock-free [[ring buffer]] are modules 19 and 23 in production form.
+Every step is a few hundred nanoseconds, and the largest is the exchange round trip, which is physics and the [[matching engine]], not your code. The first two steps are the ones the software controls most: getting the packet out of the network card without a kernel copy, and keeping the ring the card writes into free of locks. A [[kernel bypass]] and a [[lock-free]] [[ring buffer]] are modules 19 and 23 in production form.
 
 ## Where the time goes
 
 :::figure[latency]
 
-On a log scale the exchange round trip is the long bar, and it is the one you cannot remove, only attack with colocation and a shorter cable. Everything you can control lives in the two short bars, and the discipline is to keep them short: no allocation on the path, no lock, no branch you cannot predict, and the working set pinned in cache.
+On a log scale the exchange round trip is the long bar, and it is the one you cannot remove, only attack with [[colocation]] and a shorter cable. Everything you can control lives in the two short bars, and the discipline is to keep them short: no allocation on the path, no lock, no branch you cannot predict, and the working set pinned in cache.
 
 ## The two paths
 
 The **hot path** is the sequence above: a tick in, an order out, in microseconds, on hardware pinned and dedicated to the job. It is modules 19, 22, 23, and 24 stacked into one process, and it is why the low-latency track exists.
 
-The **research path** is the opposite. Tick and quote history is far too large to hold in memory and too valuable to lose, so it lives in [[object storage]] as compressed columnar files. A [[warehouse]] reads those files and turns them into the features a model wants; a backtest replays history against the strategy to see whether it would have made money; and only then is the result written into the hot path, as code, and deployed. The research path runs in seconds or minutes; the hot path it produces runs in microseconds.
+The **research path** is the opposite. Tick and quote history is far too large to hold in memory and too valuable to lose, so it lives in [[object storage]] as compressed columnar files. A [[warehouse]] reads those files and turns them into the features a model wants; a [[backtest]] replays history against the strategy to see whether it would have made money; and only then is the result written into the hot path, as code, and deployed. The research path runs in seconds or minutes; the hot path it produces runs in microseconds.
 
 ## What the services really are
 
@@ -56,4 +56,4 @@ None of this is on the hot path, and that is the point. The systems that keep th
 - **The exchange is the floor.** Colocation, a shorter path, and a faster matching engine are the only ways under the round trip. Everything else is your own overhead.
 - **No allocation, no locks, no surprises.** The hot path is written so that the worst case is close to the average, which is what a tail-latency number measures.
 - **Two clocks, two cultures.** The research path optimizes throughput and correctness over months of data; the hot path optimizes the ninety-ninth percentile over microseconds. Mixing them up is how a backtest becomes a surprise in production.
-- **Determinism is a feature.** Fixed point and integer arithmetic, from module 09, mean two machines produce the same bits, which a latency-critical system needs and a floating-point one does not give for free.
+- **Determinism is a feature.** [[Fixed point]] and integer arithmetic, from module 09, mean two machines produce the same bits, which a latency-critical system needs and a floating-point one does not give for free.

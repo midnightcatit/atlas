@@ -31,7 +31,7 @@ In plain terms, [[backpressure]] lets a slow [[consumer]] tell a fast [[producer
 
 The signal can be a bounded queue that blocks when full, a credit count the consumer grants the producer, or a pull model where the consumer asks for work. Each makes the producer wait for room instead of pushing into an unbounded buffer.
 
-Dropping when full is different: it returns at once and does not slow the producer, so it is load shedding, not backpressure. Backpressure is the case where the producer waits.
+Dropping when full is different: it returns at once and does not slow the producer, so it is [[load shedding]], not backpressure. Backpressure is the case where the producer waits.
 
 ## Deep dives
 

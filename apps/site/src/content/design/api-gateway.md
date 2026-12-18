@@ -7,7 +7,7 @@ references:
   - Chris Richardson, Microservices Patterns, Manning, 2018
 ---
 
-An API gateway is the single entry point in front of a set of services. A request arrives, the gateway decides which service handles it, checks that the caller is allowed, and forwards it. Every service behind it can then assume the token was checked and the route decided.
+An [[API gateway]] is the single entry point in front of a set of services. A request arrives, the gateway decides which service handles it, checks that the caller is allowed, and forwards it. Every service behind it can then assume the token was checked and the route decided.
 
 :::plain[In plain terms]
 One door in front of many services. The gateway reads each request, works out which service should handle it, checks the caller is allowed, and passes it on, so no service repeats that work.
@@ -23,7 +23,7 @@ One door in front of many services. The gateway reads each request, works out wh
 
 ### Below the line
 
-- Terminate TLS and validate requests.
+- Terminate [[TLS]] and validate requests.
 - Compose several services into one response.
 - Roll out a new version to a slice of traffic.
 

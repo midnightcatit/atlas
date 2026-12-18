@@ -10,7 +10,7 @@ references:
 The database is where the click becomes durable state. The service asks for a row and writes a new one, and the database turns those requests into index lookups, pages in memory, and eventually a record on a disk. The disk is slower than every layer above it, so the whole design is about not going there more than necessary.
 
 :::plain[In plain terms]
-A row is one record. A page is the block the database reads and writes at a time. An index is a sorted shortcut that finds the row without scanning the table. The disk is the slow part, and the page cache is the reason most reads do not reach it.
+A row is one record. A page is the block the database reads and writes at a time. An index is a sorted shortcut that finds the row without scanning the table. The disk is the slow part, and the [[page cache]] is the reason most reads do not reach it.
 :::
 
 ## The row
@@ -23,13 +23,13 @@ The row is also the unit the transaction protects. If the order insert and the s
 
 The database does not read one row from disk. It reads a page, a fixed-size block that holds many rows, because the device and the memory system work in blocks. A page already in memory is a buffer pool hit and costs a memory access. A page not in memory is a read from storage, and that is the slow path.
 
-The page is the same idea as the cache line and the virtual memory page, one level up. The database manages its own cache of pages, and the operating system manages another underneath. A read that misses both goes to the device.
+The page is the same idea as the [[cache line]] and the [[virtual memory]] page, one level up. The database manages its own cache of pages, and the operating system manages another underneath. A read that misses both goes to the device.
 
 ## The index
 
 An index is a sorted structure that maps a key to the rows that hold it. Without one, finding one order among a million is a scan of every page. With one, the database walks a tree a few levels deep and reads only the pages it needs.
 
-The index is not free. Every insert and update has to maintain it, so a table with many indexes writes more slowly. The right index is the one the query plan actually uses, not the one that looks useful. Module 43's `EXPLAIN` is how you check.
+The index is not free. Every insert and update has to maintain it, so a table with many indexes writes more slowly. The right index is the one the [[query plan]] actually uses, not the one that looks useful. Module 43's `EXPLAIN` is how you check.
 
 ## The disk underneath
 

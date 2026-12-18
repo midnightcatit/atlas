@@ -7,7 +7,7 @@ references:
   - etcd concurrency documentation, etcd.io
 ---
 
-A distributed lock lets one worker own a critical section across many machines, so two workers never run the same job at once. The lock is granted as a lease, with a token, and the resource that is guarded can tell a stale holder from the current one.
+A [[distributed lock]] lets one worker own a critical section across many machines, so two workers never run the same job at once. The lock is granted as a lease, with a token, and the resource that is guarded can tell a stale holder from the current one.
 
 :::plain[In plain terms]
 A distributed lock is a way for many machines to agree that only one of them may do something right now. It is a lease with an expiry, so a machine that dies does not hold it forever.
@@ -60,7 +60,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The lease plus the fencing token is the design, and the pause is what it defends against. A worker can freeze for a garbage-collection pause or a network stall, lose the lease, and then wake and act late, so the lock alone is not enough. Each grant increments the token, and the guarded resource refuses any write below the highest token it has seen, which turns a late holder into a rejected write. The granting service must sit on a consensus store, so a lock on a plain cache cannot promise this. A lock without fencing is a hope, not a guarantee.
+The lease plus the [[fencing token]] is the design, and the pause is what it defends against. A worker can freeze for a garbage-collection pause or a network stall, lose the lease, and then wake and act late, so the lock alone is not enough. Each grant increments the token, and the guarded resource refuses any write below the highest token it has seen, which turns a late holder into a rejected write. The granting service must sit on a consensus store, so a lock on a plain cache cannot promise this. A lock without fencing is a hope, not a guarantee.
 
 ## Check yourself
 

@@ -9,7 +9,7 @@ references:
   - Chris Richardson, "Bulkhead", microservices.io
 ---
 
-A bulkhead isolates pools of resources, so one failing workload cannot exhaust the rest. The name comes from a ship: a flooded compartment does not sink the vessel. In software it is a separate pool of threads or connections per workload.
+A [[bulkhead]] isolates pools of resources, so one failing workload cannot exhaust the rest. The name comes from a ship: a flooded compartment does not sink the vessel. In software it is a separate pool of threads or connections per workload.
 
 :::plain[In plain terms]
 In plain terms, a bulkhead gives each workload its own pool of threads or connections, so one failing workload cannot exhaust the rest.

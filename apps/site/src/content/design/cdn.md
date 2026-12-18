@@ -7,7 +7,7 @@ references:
   - Alex Xu, System Design Interview, 2020
 ---
 
-A CDN is a network of cache servers placed around the world. A request for an asset is answered by a server near the user instead of one far away, which cuts latency and takes most of the load off the origin, because most requests never reach it.
+A [[CDN]] is a network of cache servers placed around the world. A request for an asset is answered by a server near the user instead of one far away, which cuts latency and takes most of the load off the origin, because most requests never reach it.
 
 :::plain[In plain terms]
 A CDN keeps copies of your files on servers in many cities, so a visitor downloads from a machine close to them instead of one across the world. Faster for the visitor, and much less work for your own server.
@@ -25,7 +25,7 @@ A CDN keeps copies of your files on servers in many cities, so a visitor downloa
 
 - Invalidate or version an asset on change.
 - Scale to a global audience.
-- Terminate TLS and absorb attacks at the edge.
+- Terminate [[TLS]] and absorb attacks at the edge.
 
 ## Core entities
 
@@ -37,7 +37,7 @@ A CDN keeps copies of your files on servers in many cities, so a visitor downloa
 
 ## API
 
-The interface is the same HTTP request as before, with cache headers that tell the edge what to do.
+The interface is the same [[HTTP]] request as before, with cache headers that tell the edge what to do.
 
 ```text
 GET /app.abc123.js       # versioned URL, cache forever

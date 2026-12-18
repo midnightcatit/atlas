@@ -7,7 +7,7 @@ references:
   - Google Cloud Secret Manager documentation, cloud.google.com/secret-manager/docs
 ---
 
-A secret manager keeps passwords, API keys, and certificates out of code and config files. The application asks for the secret at runtime, the manager authenticates the caller, returns it, and records who read it.
+A [[secret manager]] keeps passwords, API keys, and certificates out of code and config files. The application asks for the secret at runtime, the manager authenticates the caller, returns it, and records who read it.
 
 :::plain[In plain terms]
 A secret manager is a safe for passwords and keys. Programs ask for the secret when they start, instead of having it written into the code, and every read is written down.

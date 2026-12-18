@@ -10,7 +10,7 @@ references:
   - Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy, Site Reliability Engineering, O'Reilly, 2016
 ---
 
-A rate limiter is the smallest distributed system that still has every hard part in it. Hold a caller to a budget over a window, and three problems arrive at once: the counter has to be shared across every server, the servers do not agree on the time, and the check sits on the request path where a network hop is the one cost you cannot hide.
+A [[rate limiter]] is the smallest distributed system that still has every hard part in it. Hold a caller to a budget over a window, and three problems arrive at once: the counter has to be shared across every server, the servers do not agree on the time, and the check sits on the request path where a network hop is the one cost you cannot hide.
 
 :::plain[In plain terms]
 A rate limiter answers one question for each request: has this caller used up their allowance for now? The count has to be one shared number across every server, and that shared count is the thing to design around.
@@ -28,7 +28,7 @@ A rate limiter answers one question for each request: has this caller used up th
 
 - Different limits per route and per tier, so a free account gets less than a paid one.
 - A small burst allowance for a client that has been quiet.
-- A kill switch, so an operator can turn the limit off without a deploy.
+- A [[kill switch]], so an operator can turn the limit off without a deploy.
 
 ## Core entities
 

@@ -9,7 +9,7 @@ references:
   - Amazon Web Services, "Multi-Region Fundamentals", aws.amazon.com
 ---
 
-Multi-region runs data and compute in several regions, so a reader is served from nearby and a whole region can fail without taking the product down. The price is the distance between the regions, which shows up as write latency and as consistency choices.
+[[Multi-region]] runs data and compute in several regions, so a reader is served from nearby and a whole region can fail without taking the product down. The price is the distance between the regions, which shows up as write latency and as consistency choices.
 
 :::plain[In plain terms]
 In plain terms, multi-region runs data and compute in several regions, so readers are close and a region loss is survivable.

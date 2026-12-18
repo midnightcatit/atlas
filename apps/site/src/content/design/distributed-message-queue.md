@@ -10,7 +10,7 @@ references:
   - Amazon, "Amazon SQS", AWS Documentation, 2024
 ---
 
-A distributed message queue stores an ordered, durable stream of records that many consumers read independently. It is the buffer that lets a producer and a consumer move at different speeds, and it is where the guarantees live: how many times a message is delivered, in what order, and what happens when a consumer dies mid-read.
+A distributed [[message queue]] stores an ordered, durable stream of records that many consumers read independently. It is the buffer that lets a producer and a consumer move at different speeds, and it is where the guarantees live: how many times a message is delivered, in what order, and what happens when a consumer dies mid-read.
 
 :::plain[In plain terms]
 A queue lets one service hand work to another without waiting. The producer appends messages to a log; consumers read them at their own pace and remember where they got to. Because the log is on disk and split into parts, it survives crashes, holds a burst, and lets many readers share the same stream.
@@ -24,7 +24,7 @@ A queue lets one service hand work to another without waiting. The producer appe
 - Replay from any offset still inside the retention window, so a consumer can reprocess.
 - Retain records for a configured time or size.
 
-Below the line: exactly-once delivery, transactions across partitions, and a schema registry. Delivery is at-least-once by default, so the consumer is responsible for deduplication. Order is per partition, not global.
+Below the line: [[exactly-once]] delivery, transactions across partitions, and a schema registry. Delivery is [[at-least-once]] by default, so the consumer is responsible for deduplication. Order is per partition, not global.
 
 ## Core entities
 
@@ -32,7 +32,7 @@ Below the line: exactly-once delivery, transactions across partitions, and a sch
 - **Partition:** an ordered append-only log, the unit of ordering and scale.
 - **Record:** a message with a key, a value, and an offset.
 - **Offset:** the position of a record in a partition, the reader's cursor.
-- **Consumer group:** a set of readers that share the partitions of a topic.
+- **[[Consumer group]]:** a set of readers that share the partitions of a topic.
 
 ## API
 
