@@ -1,5 +1,6 @@
 import { designs, journeys, type PlacedModule } from '@m2m/curriculum';
-import { loadDesign, loadDoc, loadJourney, type Quiz } from '$lib/content';
+import { loadDoc, loadJourney, type Quiz } from '$lib/content';
+import { loadDesign } from '$lib/design';
 
 /**
  * The index of self-check questions behind the review page, built from the
@@ -112,9 +113,11 @@ function quizzesIn(
 /**
  * Walk the given modules, then every journey and design, and return the whole
  * index of self-check questions. `modules` is the reader's visible set, so the
- * caller decides what is in scope.
+ * caller decides what is in scope. It is async because a design's body is loaded
+ * on its own, one lazy import per design; the module and journey reads stay
+ * synchronous, so only the design walk waits.
  */
-export function buildReviewIndex(modules: readonly PlacedModule[]): ReviewCheck[] {
+export async function buildReviewIndex(modules: readonly PlacedModule[]): Promise<ReviewCheck[]> {
 	const index: ReviewCheck[] = [];
 	const seen = new Set<string>();
 
@@ -145,7 +148,7 @@ export function buildReviewIndex(modules: readonly PlacedModule[]): ReviewCheck[
 	}
 
 	for (const design of designs) {
-		const doc = loadDesign(design.slug);
+		const doc = await loadDesign(design.slug);
 		if (!doc) continue;
 		const label = `Design · ${design.title}`;
 		const href = `/design/${design.slug}`;

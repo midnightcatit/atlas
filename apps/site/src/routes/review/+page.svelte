@@ -7,18 +7,30 @@
 	type Check = ReviewCheck;
 
 	// Built on the client from the modules the reader may see, so the private
-	// pages' questions are absent rather than merely hidden.
-	const index = $derived(buildReviewIndex(visibleModules(session.allowed)));
+	// pages' questions are absent rather than merely hidden. It is async because a
+	// design's body is loaded on its own; the index fills in once the reads settle.
 	const STARTER = 10;
 	const DAY_MS = 24 * 60 * 60 * 1000;
 	const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 	const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+	let index = $state<ReviewCheck[]>([]);
 	let schedule = $state<ReviewState>({});
 	let now = $state(0);
 	let loaded = $state(false);
 	let trackFilter = $state('all');
 	let lastMessage = $state('');
+
+	$effect(() => {
+		const mods = visibleModules(session.allowed);
+		let live = true;
+		buildReviewIndex(mods).then((items) => {
+			if (live) index = items;
+		});
+		return () => {
+			live = false;
+		};
+	});
 
 	$effect(() => {
 		schedule = load();
