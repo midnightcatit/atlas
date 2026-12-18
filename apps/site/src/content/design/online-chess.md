@@ -29,7 +29,7 @@ Below the line: ratings, chat, and spectating. The game is small and turn-based,
 ## Core entities
 
 - **Game:** one match, with two players and a position.
-- **Move:** a legal change to the position, with a sequence number.
+- **Move:** a legal change to the position, with a [[sequence number]].
 - **Position:** the board state, derived from the move list.
 - **Clock:** the remaining time per player, advanced by the server.
 

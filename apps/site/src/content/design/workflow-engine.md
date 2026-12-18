@@ -7,7 +7,7 @@ references:
   - Chris Richardson, Microservices Patterns, Manning, 2018
 ---
 
-A durable workflow engine runs a long, multi-step process as ordinary code and records every step, so a crash resumes the process instead of restarting it. An order that ships in three days, a payment that settles, a signup that waits for a human, all read as a sequence.
+A durable [[workflow engine]] runs a long, multi-step process as ordinary code and records every step, so a crash resumes the process instead of restarting it. An order that ships in three days, a payment that settles, a signup that waits for a human, all read as a sequence.
 
 :::plain[In plain terms]
 A workflow engine runs a long process step by step and writes down each step. If the machine dies, it reads its notes and carries on from where it stopped, instead of starting the whole process again.

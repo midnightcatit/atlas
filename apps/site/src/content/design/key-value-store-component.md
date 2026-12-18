@@ -7,7 +7,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-A key-value store maps a key to an opaque value and nothing else. No schema, no joins, no query language: you put a value under a key and get it back. That simplicity is what lets it shard across hundreds of nodes and answer in under a millisecond.
+A [[key-value store]] maps a key to an opaque value and nothing else. No schema, no joins, no query language: you put a value under a key and get it back. That simplicity is what lets it shard across hundreds of nodes and answer in under a millisecond.
 
 :::plain[In plain terms]
 Put a value under a name and get it back later, fast. There is no table, no join, and no rule about what the value looks like, which is what makes it easy to spread across many machines.

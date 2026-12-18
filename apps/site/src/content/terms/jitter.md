@@ -19,7 +19,7 @@ Jitter is how much the timing wobbles. If a task is supposed to run every 10 mil
 
 ## The idea, more precisely
 
-Jitter is the spread of a set of timings around their intended value, usually stated as a standard deviation or a peak-to-peak range. It is a property of the distribution, not the mean, so a system can be fast on average and still have terrible jitter. In a clock, jitter is the deviation of each edge from where it should be, caused by power-supply noise, thermal drift and the phase-locked loop. In a network, it is the variation in packet delay, which matters most to real-time traffic: a voice call fails when packets arrive out of step even if they all arrive. In a scheduler, it is how far a periodic wake-up drifts.
+Jitter is the spread of a set of timings around their intended value, usually stated as a [[standard deviation]] or a peak-to-peak range. It is a property of the distribution, not the mean, so a system can be fast on average and still have terrible jitter. In a clock, jitter is the deviation of each edge from where it should be, caused by power-supply noise, thermal drift and the phase-locked loop. In a network, it is the variation in packet delay, which matters most to real-time traffic: a voice call fails when packets arrive out of step even if they all arrive. In a scheduler, it is how far a periodic wake-up drifts.
 
 ## A concrete example
 
@@ -27,7 +27,7 @@ A trading system schedules a task every 100 microseconds. With an idle machine i
 
 ## Where you meet it
 
-You meet jitter in every timing specification: oscillators quote phase jitter in picoseconds, network paths quote packet delay variation, and audio systems quote clock jitter because it shows up as noise. Real-time systems care about it most: an audio interface, a robot controller or a market data feed fails on jitter, not average speed. In distributed systems it is why two machines' clocks drift apart and why protocols use a monotonic source rather than trusting wall time.
+You meet jitter in every timing specification: oscillators quote phase jitter in picoseconds, network paths quote packet delay variation, and audio systems quote clock jitter because it shows up as noise. Real-time systems care about it most: an audio interface, a robot controller or a [[market data feed]] fails on jitter, not average speed. In distributed systems it is why two machines' clocks drift apart and why protocols use a monotonic source rather than trusting wall time.
 
 ## What people get wrong
 

@@ -16,7 +16,7 @@ Every request re-reads its prompt from the start, even if the start is identical
 ## The job
 
 - **Reuse the prefix.** Detect a shared prefix and skip its prefill.
-- **Keep the state.** Hold the attention state (the [[kv cache]]) for the cached prefix, in GPU memory, keyed by the exact tokens.
+- **Keep the state.** Hold the attention state (the [[kv cache]]) for the cached prefix, in [[GPU]] memory, keyed by the exact tokens.
 - **Evict well.** GPU memory is the scarce resource, so the cache needs a policy, and a hit is worth far more than a general cache hit.
 
 ## The API
@@ -29,9 +29,9 @@ The cache key is the exact token sequence of the prefix, not the string. This is
 
 ## The data model
 
-- **Prefix blocks.** The [[kv cache]] is stored in fixed-size blocks with a table, the same paging idea as virtual memory in module 13, so blocks can be shared between requests that share a prefix.
+- **Prefix blocks.** The [[kv cache]] is stored in fixed-size blocks with a table, the same paging idea as [[virtual memory]] in module 13, so blocks can be shared between requests that share a prefix.
 - **Reference counts.** A shared block is kept while any request holds it, and freed when the last one finishes.
-- **A cache index.** A map from a token-prefix hash to the blocks, with an LRU eviction at the block level.
+- **A cache index.** A map from a token-prefix hash to the blocks, with an [[LRU]] eviction at the block level.
 
 ## Scaling and the hard part
 

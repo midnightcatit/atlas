@@ -7,7 +7,7 @@ references:
   - Alex Xu, System Design Interview, 2020
 ---
 
-A notification gateway takes an event, your order shipped, and delivers it over push, email, SMS, or in-app. It is not the sender of last resort: it hands each message to a provider, APNs or Twilio, and tracks whether it arrived.
+A [[notification gateway]] takes an event, your order shipped, and delivers it over push, email, SMS, or in-app. It is not the sender of last resort: it hands each message to a provider, APNs or Twilio, and tracks whether it arrived.
 
 :::plain[In plain terms]
 A notification gateway sends your message out through the channels a user chose, like a phone push or an email. It hands each one to a delivery service, watches for the receipt, and retries if it fails.
@@ -24,7 +24,7 @@ A notification gateway sends your message out through the channels a user chose,
 ### Below the line
 
 - Retry a failed send with backoff.
-- Smooth a provider's rate limit.
+- Smooth a provider's [[rate limit]].
 - Fall back when a channel is not delivered.
 
 ## Core entities
@@ -33,7 +33,7 @@ A notification gateway sends your message out through the channels a user chose,
 - **Channel:** push, email, SMS, or in-app.
 - **Provider:** the service that delivers, APNs or Twilio.
 - **Receipt:** the provider's accepted or failed answer.
-- **Idempotency key:** the value that stops a double send.
+- **[[Idempotency key]]:** the value that stops a double send.
 
 ## API
 
@@ -58,7 +58,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Fan-out to a queue per channel is the design, so a slow SMS provider never delays a push, and each channel retries on its own. Dedupe is essential, because a retry after a timeout can deliver twice, so carry an idempotency key the provider honors or keep a dedupe window. The parts that bite are the provider rate limit, which you smooth and queue rather than burst, and the channel you cannot see: a push the device never receives looks like success, so track the receipt and fall back to email when push is not delivered.
+[[Fan-out]] to a queue per channel is the design, so a slow SMS provider never delays a push, and each channel retries on its own. Dedupe is essential, because a retry after a timeout can deliver twice, so carry an idempotency key the provider honors or keep a dedupe window. The parts that bite are the provider rate limit, which you smooth and queue rather than burst, and the channel you cannot see: a push the device never receives looks like success, so track the receipt and fall back to email when push is not delivered.
 
 ## Check yourself
 

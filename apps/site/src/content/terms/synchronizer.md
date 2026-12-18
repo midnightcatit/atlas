@@ -14,7 +14,7 @@ Two or more flip-flops in a row that give an outside signal time to settle befor
 ## In plain terms
 
 :::plain[In plain terms]
-When a signal comes from a part of the chip running on a different clock, you cannot trust the value the first flip-flop catches, because it might land mid-change and wobble. So you put a second flip-flop behind the first and give the wobble a whole clock period to fall to a clean 0 or 1 before anything else reads it. That two-flop chain is a synchronizer: it does not stop the wobble, it waits it out.
+When a signal comes from a part of the chip running on a different clock, you cannot trust the value the first [[flip-flop]] catches, because it might land mid-change and wobble. So you put a second flip-flop behind the first and give the wobble a whole clock period to fall to a clean 0 or 1 before anything else reads it. That two-flop chain is a [[synchronizer]]: it does not stop the wobble, it waits it out.
 :::
 
 ## The idea, more precisely
@@ -23,11 +23,11 @@ A basic two-flop synchronizer takes the asynchronous input into the first [[flip
 
 ## A concrete example
 
-A 100 MHz control signal is received by a 200 MHz domain through a two-flop synchronizer. The input is delayed by two destination clocks of 5 ns each, so 10 ns of added latency. If the flop resolves well under 5 ns, as it almost always does, the handoff is clean, and a designer computes an MTBF for the chain, often thousands of years. If one stage is not enough, a third flop multiplies the MTBF by a large factor at the cost of one more 5 ns period. For wider data the pattern is a handshake or a small asynchronous FIFO, not a bank of synchronizers.
+A 100 MHz control signal is received by a 200 MHz domain through a two-flop synchronizer. The input is delayed by two destination clocks of 5 ns each, so 10 ns of added latency. If the flop resolves well under 5 ns, as it almost always does, the handoff is clean, and a designer computes an MTBF for the chain, often thousands of years. If one stage is not enough, a third flop multiplies the MTBF by a large factor at the cost of one more 5 ns period. For wider data the pattern is a handshake or a small asynchronous [[FIFO]], not a bank of synchronizers.
 
 ## Where you meet it
 
-Every chip that talks to the outside world has synchronizers at its edges: a button press arriving at a pin, a network receive line, a signal from a second chip on the board. A USB controller synchronizes the link clock into the core; an Ethernet MAC synchronizes the recovered wire clock into the system clock. You meet the tooling too: CDC lint tools from Synopsys and Cadence flag every signal that crosses a clock domain without one, because a missed synchronizer is a bug that appears only in the field.
+Every chip that talks to the outside world has synchronizers at its edges: a button press arriving at a pin, a network receive line, a signal from a second chip on the board. A USB controller synchronizes the link clock into the core; an Ethernet MAC synchronizes the recovered wire clock into the system clock. You meet the tooling too: CDC lint tools from Synopsys and Cadence flag every signal that crosses a [[clock domain]] without one, because a missed synchronizer is a bug that appears only in the field.
 
 ## What people get wrong
 

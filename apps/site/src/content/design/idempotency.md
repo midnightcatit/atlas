@@ -9,7 +9,7 @@ references:
   - IETF, RFC 9110, HTTP Semantics, 2022
 ---
 
-An idempotent operation leaves the same state however many times it runs, even when the response differs: a second delete can report that the resource is already gone and still leave the store unchanged. Retries are normal, because a network timeout leaves the outcome unknown, and without idempotency every retry risks doing the work twice.
+An idempotent operation leaves the same state however many times it runs, even when the response differs: a second delete can report that the resource is already gone and still leave the store unchanged. Retries are normal, because a network timeout leaves the outcome unknown, and without [[idempotency]] every retry risks doing the work twice.
 
 :::plain[In plain terms]
 In plain terms, an [[idempotent]] operation leaves the same state however many times it runs, so a retry after an unknown outcome is safe.
@@ -23,7 +23,7 @@ In plain terms, an [[idempotent]] operation leaves the same state however many t
 
 ## Core entities
 
-- **Idempotency key:** the caller's id for one logical request.
+- **[[Idempotency key]]:** the caller's id for one logical request.
 - **Stored result:** the outcome kept against that key.
 - **Unique constraint:** what stops a second write with the same key.
 

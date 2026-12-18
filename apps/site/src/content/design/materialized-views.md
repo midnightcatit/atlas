@@ -9,7 +9,7 @@ references:
   - Microsoft, "Cloud Design Patterns", learn.microsoft.com/azure/architecture/patterns
 ---
 
-A materialized view stores the result of an expensive query, so a read returns a precomputed answer instead of running the query. It trades write cost and a little staleness for cheap reads, which is a good trade when the same heavy query runs often.
+A [[materialized view]] stores the result of an expensive query, so a read returns a precomputed answer instead of running the query. It trades write cost and a little staleness for cheap reads, which is a good trade when the same heavy query runs often.
 
 :::plain[In plain terms]
 In plain terms, a materialized view stores the result of an expensive query ahead of time, so a read returns a precomputed answer.

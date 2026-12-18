@@ -49,7 +49,7 @@ The increment names the counter and the amount. The read returns the summed tota
 
 ## High-level design
 
-1. An increment picks a shard, round-robin or by hash of the actor, so writes spread.
+1. An increment picks a shard, [[round-robin]] or by hash of the actor, so writes spread.
 2. The shard applies the delta in memory or in its own row.
 3. Shards are replicated, so a node loss keeps the partial counts.
 4. A read sums the shards, either on demand or from a cached aggregate.

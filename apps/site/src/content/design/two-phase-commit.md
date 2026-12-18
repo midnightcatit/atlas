@@ -9,7 +9,7 @@ references:
   - X/Open, "Distributed Transaction Processing: The XA Specification", 1991
 ---
 
-Two-phase commit commits across several nodes atomically, with a prepare phase and a commit phase. It is the classic way to make several participants agree on one outcome, and it is also the classic way to block a cluster when the coordinator dies.
+[[Two-phase commit]] commits across several nodes atomically, with a prepare phase and a commit phase. It is the classic way to make several participants agree on one outcome, and it is also the classic way to block a cluster when the coordinator dies.
 
 :::plain[In plain terms]
 In plain terms, [[two-phase commit]] makes several nodes commit or abort together, with a prepare phase and a commit phase, at the cost of blocking on failure.
@@ -42,7 +42,7 @@ Three rungs, from what to know to what actually bites in production.
 
 The design assumes the coordinator never dies, which is exactly the case it must survive. A coordinator that crashes can recover and use its durable decision to notify the prepared participants, so blocking lasts only until the decision is available again.
 
-Permanent coordinator loss is the real hazard: with no record of the decision, the prepared participants block indefinitely. This is why 2PC is common inside one database, where the coordinator is recovered, and rare across services, where a saga or a consensus group is preferred.
+Permanent coordinator loss is the real hazard: with no record of the decision, the prepared participants block indefinitely. This is why 2PC is common inside one database, where the coordinator is recovered, and rare across services, where a [[saga]] or a consensus group is preferred.
 
 ## Check yourself
 

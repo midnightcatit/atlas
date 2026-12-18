@@ -14,7 +14,7 @@ How long a gate takes to change its output after its input changes.
 ## In plain terms
 
 :::plain[In plain terms]
-A logic gate is not instant. When its input flips, the output follows after a small delay, because the transistors have to charge or discharge the capacitance on the wire. That delay is the propagation delay, usually tens of picoseconds. It is the fundamental unit of time in digital logic: sum it along the gates a signal passes through and you get how long the whole path takes, which is what the [[clock]] period must cover.
+A logic gate is not instant. When its input flips, the output follows after a small delay, because the transistors have to charge or discharge the capacitance on the wire. That delay is the [[propagation delay]], usually tens of picoseconds. It is the fundamental unit of time in digital logic: sum it along the gates a signal passes through and you get how long the whole path takes, which is what the [[clock]] period must cover.
 :::
 
 ## The idea, more precisely

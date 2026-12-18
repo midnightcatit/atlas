@@ -9,7 +9,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 1
 ---
 
-A cache holds a copy of hot data closer to the reader, so a repeated read skips the slow store. The strategy is the answer to two questions: who fills the cache, and when the store is written. Those two choices cover cache-aside, read-through, write-through, and write-behind.
+A cache holds a copy of hot data closer to the reader, so a repeated read skips the slow store. The strategy is the answer to two questions: who fills the cache, and when the store is written. Those two choices cover [[cache-aside]], [[read-through]], [[write-through]], and [[write-behind]].
 
 :::plain[In plain terms]
 In plain terms, a cache holds a copy of hot data closer to the reader. The strategy is who fills it and when the store is written.

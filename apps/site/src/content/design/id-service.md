@@ -7,7 +7,7 @@ references:
   - Alex Xu, System Design Interview, 2020
 ---
 
-A distributed ID service mints identifiers that no other node will mint, without a central round trip for each one. The ids are roughly ordered in time, so they work as primary keys in a database that is spread across many writers.
+A distributed [[ID service]] mints identifiers that no other node will mint, without a central round trip for each one. The ids are roughly ordered in time, so they work as primary keys in a database that is spread across many writers.
 
 :::plain[In plain terms]
 A distributed ID service hands out unique numbers to many machines at once, so a database with many writers never makes the same id twice, and the ids still sort by time.
@@ -58,7 +58,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Time order is the design, and it is why a Snowflake id beats a UUID as a database key: an ordered key keeps inserts at the end of the index, while a random key writes to pages at random and fragments it. Pack a timestamp, a node id, and a counter, so a node mints ids without asking anyone and two nodes cannot collide. The clock is the weak point: a backwards step makes a node reissue ids, so refuse or wait until the time catches up. And avoid the one shared counter that the whole design was meant to remove.
+Time order is the design, and it is why a Snowflake id beats a [[UUID]] as a database key: an ordered key keeps inserts at the end of the index, while a random key writes to pages at random and fragments it. Pack a timestamp, a node id, and a counter, so a node mints ids without asking anyone and two nodes cannot collide. The clock is the weak point: a backwards step makes a node reissue ids, so refuse or wait until the time catches up. And avoid the one shared counter that the whole design was meant to remove.
 
 ## Check yourself
 

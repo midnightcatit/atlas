@@ -7,7 +7,7 @@ references:
   - Chris Richardson, Microservices Patterns, Manning, 2018
 ---
 
-Change data capture turns the log a database already writes into a stream of change events. A connector tails that log in commit order and publishes each insert, update, and delete, so a search index or a cache updates from the event instead of a second write in the application.
+[[Change data capture]] turns the log a database already writes into a stream of change events. A connector tails that log in commit order and publishes each insert, update, and delete, so a [[search index]] or a cache updates from the event instead of a second write in the application.
 
 :::plain[In plain terms]
 The database already records every change so it can recover from a crash. Change data capture reads that record and turns each change into an event other systems can follow, so nothing has to be written twice.
@@ -30,7 +30,7 @@ The database already records every change so it can recover from a crash. Change
 ## Core entities
 
 - **Change event:** one insert, update, or delete.
-- **Log:** the database's ordered write-ahead log.
+- **Log:** the database's ordered [[write-ahead log]].
 - **Connector:** the process that tails the log.
 - **Snapshot:** the initial consistent copy of the table.
 - **Tombstone:** the event that marks a delete.

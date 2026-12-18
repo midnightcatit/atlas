@@ -7,7 +7,7 @@ references:
   - Google SRE Book, sre.google
 ---
 
-A time-series database stores numbers with a timestamp, one sample after another, and answers a question like the average CPU over the last hour. Metrics arrive as a steady append-only stream, which is a different shape from the rows a table store is built for.
+A [[time-series database]] stores numbers with a timestamp, one sample after another, and answers a question like the average CPU over the last hour. Metrics arrive as a steady append-only stream, which is a different shape from the rows a table store is built for.
 
 :::plain[In plain terms]
 A time-series database keeps readings over time and answers how a number moved over a window. It is made for the flood of little samples that monitoring produces, not for transactions.
@@ -25,7 +25,7 @@ A time-series database keeps readings over time and answers how a number moved o
 
 - Compress time-ordered samples hard.
 - Roll up old data to save space.
-- Bound cardinality so the index survives.
+- Bound [[cardinality]] so the index survives.
 
 ## Core entities
 

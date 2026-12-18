@@ -9,7 +9,7 @@ references:
   - Leslie Lamport, "The Part-Time Parliament", 1998
 ---
 
-Leader election picks one node to coordinate the rest, and failure detection notices when it stops. Both have to work while the network lies: a node that is slow can look dead, and a node that is dead can look alive.
+[[Leader election]] picks one node to coordinate the rest, and failure detection notices when it stops. Both have to work while the network lies: a node that is slow can look dead, and a node that is dead can look alive.
 
 :::plain[In plain terms]
 In plain terms, leader election picks one node to coordinate the rest, and a [[heartbeat]] plus a timeout notices when it stops.

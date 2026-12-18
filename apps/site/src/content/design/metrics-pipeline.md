@@ -11,7 +11,7 @@ references:
   - Brendan Gregg, Systems Performance, second edition, 2020
 ---
 
-A metrics monitoring system takes a firehose of numbers and turns it into answers. The samples arrive fast, millions a second, and each is tiny: a name, a few labels, a value, a time. The questions are over windows and percentiles, such as the ninety-ninth percentile latency of an endpoint over the last five minutes.
+A metrics monitoring system takes a firehose of numbers and turns it into answers. The samples arrive fast, millions a second, and each is tiny: a name, a few labels, a value, a time. The questions are over windows and [[percentiles]], such as the ninety-ninth percentile latency of an endpoint over the last five minutes.
 
 :::plain[In plain terms]
 Machines report numbers, like requests per second or memory used, over and over. The system stores billions of these and answers questions like "what is the worst-case latency right now". It keeps the recent window hot, rolls old data into coarser summaries, and never lets one query scan all history.
@@ -23,7 +23,7 @@ Machines report numbers, like requests per second or memory used, over and over.
 - Answer range queries and rollups over a window, including percentiles.
 - Alert when a value crosses a threshold for a duration.
 - Keep the recent window hot and the history queryable at lower resolution.
-- Bound cardinality so one noisy label cannot sink the system.
+- Bound [[cardinality]] so one noisy label cannot sink the system.
 
 Below the line: downsampling, retention tiers, and query federation. Writes are append-only and never updated; reads are range scans and aggregations. The failure that matters is ingest falling behind, not a lost single sample.
 
@@ -53,8 +53,8 @@ Ingest is a stream of small writes; a histogram records a counter per latency bu
 ## High-level design
 
 1. Agents on each host push samples, or the collector scrapes an endpoint on a timer.
-2. Samples land in a distributed log partitioned by series, which absorbs the burst.
-3. A [[stream processing]] job consumes the log, applies rollups, and writes chunks to a time-series database.
+2. Samples land in a [[distributed log]] partitioned by series, which absorbs the burst.
+3. A [[stream processing]] job consumes the log, applies rollups, and writes chunks to a [[time-series database]].
 4. Recent chunks stay hot; older chunks are compacted into coarser rollups.
 5. A query service fans out to the shards holding the range, merges, and evaluates the expression.
 

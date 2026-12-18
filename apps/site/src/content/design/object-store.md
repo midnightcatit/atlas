@@ -10,7 +10,7 @@ references:
   - Cloudflare, "R2 Storage", 2024
 ---
 
-An object store keeps immutable blobs under a key, durable and cheap, with no database in the path. Files, images, and video are far too large and too numerous for a relational store, and they are written once and read many times, so the design is a flat namespace of keys mapped to chunks spread across many disks.
+An [[object store]] keeps immutable blobs under a key, durable and cheap, with no database in the path. Files, images, and video are far too large and too numerous for a relational store, and they are written once and read many times, so the design is a flat namespace of keys mapped to chunks spread across many disks.
 
 :::plain[In plain terms]
 An object store is a place to put files and get them back by name. The files are big and there are billions of them, so no single machine holds them. The store chops each file into pieces, spreads the pieces across many disks, and keeps a small map of which pieces make up which file. A file never changes once written.
@@ -24,7 +24,7 @@ An object store is a place to put files and get them back by name. The files are
 - Cheap storage and cheap reads; no per-object server to run.
 - Immutable objects: a write replaces, never edits in place.
 
-Below the line: versioning, lifecycle rules, and multi-region replication. There is no rename and no partial update; those are the application's job. Consistency is strong for a new key and eventual for overwrites in some designs.
+Below the line: versioning, lifecycle rules, and [[multi-region]] replication. There is no rename and no partial update; those are the application's job. Consistency is strong for a new key and eventual for overwrites in some designs.
 
 ## Core entities
 
@@ -49,7 +49,7 @@ ETag: "9b2cf0..."
 Content-Length: 10485760
 ```
 
-The `PUT` is idempotent by key: sending the same bytes again leaves the same one object under that key, while a different body replaces it. The `GET` streams bytes and an ETag, which a client uses to cache and to check for a change.
+The `PUT` is idempotent by key: sending the same bytes again leaves the same one object under that key, while a different body replaces it. The `GET` streams bytes and an [[ETag]], which a client uses to cache and to check for a change.
 
 ## High-level design
 

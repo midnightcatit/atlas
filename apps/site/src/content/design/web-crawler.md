@@ -30,7 +30,7 @@ Below the line: content dedupe, canonicalization, and a politeness budget per ho
 
 - **URL:** a normalized address, the unit of the frontier.
 - **Frontier:** the queue of urls to fetch, prioritized, deduped, larger than memory.
-- **Fetcher:** a worker that performs one HTTP request under a per-host budget.
+- **Fetcher:** a worker that performs one [[HTTP]] request under a per-host budget.
 - **Document:** the fetched page and its content hash, stored durably.
 - **Link:** an edge from a page to a url, discovered by parsing.
 
@@ -64,7 +64,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The frontier is a queue too large for memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget. Seen urls live in a compact set, a partitioned hash set or a Bloom filter, checked before a url is enqueued; a false positive only skips a page, and a scheduled re-crawl enters through a separate revisit path that bypasses the seen check. Pages go to an [[object storage]], and re-crawl priority comes from an observed change rate, the share of past fetches that found a change. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop becomes a storm.
+The frontier is a queue too large for memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget. Seen urls live in a compact set, a partitioned hash set or a [[Bloom filter]], checked before a url is enqueued; a false positive only skips a page, and a scheduled re-crawl enters through a separate revisit path that bypasses the seen check. Pages go to an [[object storage]], and re-crawl priority comes from an observed change rate, the share of past fetches that found a change. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop becomes a storm.
 
 ## Check yourself
 

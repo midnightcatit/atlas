@@ -14,7 +14,7 @@ The fixed-size block of memory a cache moves and tracks, typically 64 bytes.
 ## In plain terms
 
 :::plain[In plain terms]
-A cache does not work in single bytes; it moves memory in fixed blocks, usually 64 bytes at a time. That block is the cache line, and it is the smallest unit the cache can load, mark as present, or evict. Ask for one byte and you get the whole line, so the nearby values come along for free. It is why reading an array in order is fast: one miss brings a whole line of useful data and the next several reads hit.
+A cache does not work in single bytes; it moves memory in fixed blocks, usually 64 bytes at a time. That block is the [[cache line]], and it is the smallest unit the cache can load, mark as present, or evict. Ask for one byte and you get the whole line, so the nearby values come along for free. It is why reading an array in order is fast: one miss brings a whole line of useful data and the next several reads hit.
 :::
 
 ## The idea, more precisely
@@ -27,7 +27,7 @@ A 64-byte line holds sixteen 32-bit integers, eight 64-bit pointers, or two 64-b
 
 ## Where you meet it
 
-You meet the cache line whenever you hear 64 bytes in a performance talk, whenever a struct is padded to avoid straddling a line, and whenever a profiler reports false sharing between two threads. A ring buffer aligns its slots to line boundaries so a producer and consumer on separate cores touch separate lines. A hash table pads its buckets to avoid two hot keys sharing a line. Intel, AMD and ARM cores all read 64-byte lines and the coherence protocol works at that granularity.
+You meet the cache line whenever you hear 64 bytes in a performance talk, whenever a struct is padded to avoid straddling a line, and whenever a profiler reports false sharing between two threads. A [[ring buffer]] aligns its slots to line boundaries so a producer and consumer on separate cores touch separate lines. A [[hash table]] pads its buckets to avoid two hot keys sharing a line. Intel, AMD and ARM cores all read 64-byte lines and the coherence protocol works at that granularity.
 
 ## What people get wrong
 

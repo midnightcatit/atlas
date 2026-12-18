@@ -10,7 +10,7 @@ references:
   - Twitter Engineering, "Timelines at Scale", 2013
 ---
 
-A news feed looks like a list and is really a fan-out problem. One post must appear in the feed of every follower. The read is easy: a list, newest first. The write is the design, because an account with millions of followers turns one post into millions of feed writes, while most readers are offline.
+A news feed looks like a list and is really a [[fan-out]] problem. One post must appear in the feed of every follower. The read is easy: a list, newest first. The write is the design, because an account with millions of followers turns one post into millions of feed writes, while most readers are offline.
 
 :::plain[In plain terms]
 A feed is built one of two ways. Push: when someone posts, copy it into every follower's feed, so the read is just reading a list. Pull: store the post once and merge followees' recent posts when the reader opens the app. Push makes reads cheap and writes expensive; pull is the reverse. Real feeds do both.

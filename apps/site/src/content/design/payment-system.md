@@ -32,8 +32,8 @@ Below the line: multi-currency, refunds, and dispute handling. The numbers are s
 - **Account:** a balance holder, one row per account per currency.
 - **Ledger entry:** one side of a movement, `(account, amount, direction)`, append-only.
 - **Transaction:** a group of entries that must balance, the unit of atomicity.
-- **Idempotency key:** the caller's unique id for a request, stored with the outcome.
-- **Outbox event:** the state change and the event to publish, written in one local transaction.
+- **[[Idempotency key]]:** the caller's unique id for a request, stored with the outcome.
+- **[[Outbox]] event:** the state change and the event to publish, written in one local transaction.
 
 ## API
 

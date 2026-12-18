@@ -27,7 +27,7 @@ A 3 GHz CPU has a period of about 333 ps. Suppose the longest gate chain between
 
 ## Where you meet it
 
-Every processor is named by its clock: a 3.5 GHz Ryzen, a 3.2 GHz Apple M-series core, a 2.4 GHz Xeon. The rate is in the spec sheet, but not the whole story, since a core can finish more than one instruction per tick ([[ipc]]). The clock is everywhere else too: DDR5 memory has its own, PCIe has a reference, and an Ethernet PHY recovers one from the wire. When two such domains exchange data, a [[synchronizer]] bridges them.
+Every processor is named by its clock: a 3.5 GHz Ryzen, a 3.2 GHz Apple M-series core, a 2.4 GHz Xeon. The rate is in the spec sheet, but not the whole story, since a core can finish more than one instruction per tick ([[ipc]]). The clock is everywhere else too: DDR5 memory has its own, [[PCIe]] has a reference, and an Ethernet [[PHY]] recovers one from the wire. When two such domains exchange data, a [[synchronizer]] bridges them.
 
 ## What people get wrong
 

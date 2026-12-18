@@ -9,7 +9,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 1
 ---
 
-Failover moves the work to a standby when the primary fails; disaster recovery is the plan for losing a whole site. Both come down to two numbers: how much data you may lose (RPO) and how long you may be down (RTO).
+Failover moves the work to a standby when the primary fails; [[disaster recovery]] is the plan for losing a whole site. Both come down to two numbers: how much data you may lose ([[RPO]]) and how long you may be down ([[RTO]]).
 
 :::plain[In plain terms]
 In plain terms, [[failover]] hands the work to a standby when the primary fails, and [[rpo]] and [[rto]] say how much data and time that costs.
@@ -26,7 +26,7 @@ In plain terms, [[failover]] hands the work to a standby when the primary fails,
 - **RPO:** the recovery point objective, how much data you may lose.
 - **RTO:** the recovery time objective, how long you may be down.
 - **Hot standby:** a running copy ready to take over.
-- **Split brain:** two nodes both believing they are primary.
+- **[[Split brain]]:** two nodes both believing they are primary.
 
 ## High-level design
 

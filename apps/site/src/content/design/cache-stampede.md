@@ -9,7 +9,7 @@ references:
   - RFC 5861, HTTP Cache-Control Extensions for Stale Content, 2010
 ---
 
-When a hot key expires, every caller misses at once and they all rebuild the same value from the store. The store sees a burst it was never sized for. This is the cache stampede, and it turns a cache into the thing that takes the database down.
+When a hot key expires, every caller misses at once and they all rebuild the same value from the store. The store sees a burst it was never sized for. This is the [[cache stampede]], and it turns a cache into the thing that takes the database down.
 
 :::plain[In plain terms]
 In plain terms, a cache stampede is many callers rebuilding the same expired key at once, which sends the store a burst it was never sized for.
@@ -26,7 +26,7 @@ In plain terms, a cache stampede is many callers rebuilding the same expired key
 - **Expiry:** the moment the hot key lapses.
 - **Lock:** the flag that lets one caller rebuild.
 - **Lease:** a lock with a TTL, so a dead holder frees it.
-- **Stale-while-revalidate:** serving the old value while a refresh runs.
+- **[[Stale-while-revalidate]]:** serving the old value while a refresh runs.
 
 ## High-level design
 

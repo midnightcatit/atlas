@@ -6,10 +6,10 @@ references:
   - HNSW: Efficient and robust approximate nearest neighbor search
 ---
 
-A vector store retrieves the text most relevant to a prompt, so the model can be shown it. It is a database, but the query is different from any you have met: instead of matching a key, it finds the nearest point in a high-dimensional space, approximately, and fast. Get this wrong and the model is handed the wrong context; get it slow and it becomes the latency floor of the whole request.
+A [[vector store]] retrieves the text most relevant to a prompt, so the model can be shown it. It is a database, but the query is different from any you have met: instead of matching a key, it finds the nearest point in a high-dimensional space, approximately, and fast. Get this wrong and the model is handed the wrong context; get it slow and it becomes the latency floor of the whole request.
 
 :::plain[In plain terms]
-A vector store turns each piece of text into a long list of numbers (an embedding) that captures its meaning, and stores them. To find relevant text for a prompt, it turns the prompt into numbers too and asks: which stored vectors are closest? Close in this space means similar in meaning, so the answer is the text worth showing the model.
+A vector store turns each piece of text into a long list of numbers (an [[embedding]]) that captures its meaning, and stores them. To find relevant text for a prompt, it turns the prompt into numbers too and asks: which stored vectors are closest? Close in this space means similar in meaning, so the answer is the text worth showing the model.
 :::
 
 ## The data model
@@ -32,7 +32,7 @@ The `filter` is what makes it practical: retrieve the nearest vectors that also 
 
 ## How the search is fast
 
-Exact nearest neighbour is a full scan. Real systems use **approximate** search, and trade a little recall for a lot of speed:
+Exact [[nearest neighbour]] is a full scan. Real systems use **approximate** search, and trade a little recall for a lot of speed:
 
 - **HNSW.** A navigable small-world graph: a greedy walk toward the query, very fast, memory-heavy, the common default.
 - **IVF.** Cluster the vectors and search only the nearest clusters, trading recall for speed.
@@ -48,4 +48,4 @@ None is exact, and the knob is the recall-versus-latency trade.
 
 ## Where the time goes
 
-A search over a well-built index is single-digit milliseconds, ten in the journey, and it is network plus memory bandwidth, not arithmetic. It is a nearest-neighbour problem, which is the same cache-and-[[simd]] work as any other, in module 21, wearing a machine-learning hat. The embeddings themselves are produced by the GPU, which is the next drill-down.
+A search over a well-built index is single-digit milliseconds, ten in the journey, and it is network plus memory bandwidth, not arithmetic. It is a nearest-neighbour problem, which is the same cache-and-[[simd]] work as any other, in module 21, wearing a machine-learning hat. The embeddings themselves are produced by the [[GPU]], which is the next drill-down.

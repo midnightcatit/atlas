@@ -27,7 +27,7 @@ Feed a circuit with a 10 ns input transition and gates with 200 ps of delay per 
 
 ## Where you meet it
 
-You meet combinational hazards in any cheap asynchronous design with no clock, where a glitch on a write-enable can store a wrong value. You meet the pipeline kind in a CPU: a load followed immediately by an instruction that uses the loaded value cannot get it in time, a load-use hazard that costs a stall even with forwarding. Tools account for these too: a minimal sum-of-products expression can still glitch, so a designer adds a redundant term or trusts a registered boundary.
+You meet combinational hazards in any cheap asynchronous design with no clock, where a glitch on a write-enable can store a wrong value. You meet the pipeline kind in a CPU: a load followed immediately by an instruction that uses the loaded value cannot get it in time, a [[load-use hazard]] that costs a stall even with forwarding. Tools account for these too: a minimal sum-of-products expression can still glitch, so a designer adds a redundant term or trusts a registered boundary.
 
 ## What people get wrong
 

@@ -30,7 +30,7 @@ Below the line: media messages, end-to-end encryption, and multi-device sync. Th
 
 - **User and device:** the account and each connection it holds, with a session that can drop and resume.
 - **Conversation:** a one-to-one or group thread, the unit ordering is defined against.
-- **Message:** `(conv_id, seq, sender_id, body, sent_at)`, where `seq` is a per-conversation sequence number.
+- **Message:** `(conv_id, seq, sender_id, body, sent_at)`, where `seq` is a per-conversation [[sequence number]].
 - **Delivery state:** per-recipient ack for delivered and read, kept so receipts survive a reconnect.
 - **Presence:** who is online and typing, ephemeral, held in memory with a short time to live.
 
@@ -57,7 +57,7 @@ The client sends a `client_id` so a retry after a dropped send is recognised and
 2. A message is assigned the next `seq` for its conversation and written to a durable store.
 3. The gateway routes it to the recipient's live connection and waits for an `ack`.
 4. If the recipient is offline, the message waits in the per-conversation backlog.
-5. A group message is published to a [[message queue]] keyed by conversation, and a fan-out worker delivers it to each member's gateway.
+5. A group message is published to a [[message queue]] keyed by conversation, and a [[fan-out]] worker delivers it to each member's gateway.
 
 ## Deep dives
 
@@ -65,7 +65,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The hard part is exactly-once across reconnects and regions, not the single send. Ack on delivery, never on send: the sender's copy is marked delivered only when the recipient's device confirms, so a drop mid-flight is retried rather than lost. The per-conversation `seq` is the ordering authority, and the client tracks the highest contiguous `seq` it has applied, buffering a later one and fetching the gap, so no message is skipped and a replay is idempotent. The messages go in a [[wide-column store]] partitioned by conversation and clustered by `seq`. Presence is never durable: it lives in memory and is rebuilt from the live connections.
+The hard part is [[exactly-once]] across reconnects and regions, not the single send. Ack on delivery, never on send: the sender's copy is marked delivered only when the recipient's device confirms, so a drop mid-flight is retried rather than lost. The per-conversation `seq` is the ordering authority, and the client tracks the highest contiguous `seq` it has applied, buffering a later one and fetching the gap, so no message is skipped and a replay is idempotent. The messages go in a [[wide-column store]] partitioned by conversation and clustered by `seq`. Presence is never durable: it lives in memory and is rebuilt from the live connections.
 
 ## Check yourself
 

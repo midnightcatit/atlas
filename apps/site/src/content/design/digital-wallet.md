@@ -47,7 +47,7 @@ GET /v1/wallets/{id}/balance
 { "available": 1200, "currency": "usd" }
 ```
 
-The transfer carries an idempotency key. The balance read returns the derived number, which is a cache of the ledger, not a separate truth.
+The transfer carries an [[idempotency key]]. The balance read returns the derived number, which is a cache of the ledger, not a separate truth.
 
 ## High-level design
 
@@ -63,7 +63,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The ledger is the truth and the balance is a derived view. Every movement is a balanced pair of entries, appended, never edited, so a correction is a new entry. The balance is cached for fast reads and rebuilt from the ledger when it is in doubt, so a read is fast but never the only copy of the truth. Movements are exactly-once by an [[idempotency key]] stored with the outcome, so a retry after a timeout does not move money twice. The failure that bites is the bank: it settles on its own schedule and can reverse a transfer, so the wallet runs a [[saga]] with compensating entries and reconciles against the bank's statement.
+The ledger is the truth and the balance is a derived view. Every movement is a balanced pair of entries, appended, never edited, so a correction is a new entry. The balance is cached for fast reads and rebuilt from the ledger when it is in doubt, so a read is fast but never the only copy of the truth. Movements are [[exactly-once]] by an [[idempotency key]] stored with the outcome, so a retry after a timeout does not move money twice. The failure that bites is the bank: it settles on its own schedule and can reverse a transfer, so the wallet runs a [[saga]] with compensating entries and reconciles against the bank's statement.
 
 ## Check yourself
 

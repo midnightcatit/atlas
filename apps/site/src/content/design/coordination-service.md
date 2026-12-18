@@ -7,7 +7,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-A coordination service is a small cluster that agrees on a few facts: who is in the group, which node is the leader, and the current configuration. It holds very little data and serves it consistently, because everything else relies on that agreement being correct.
+A [[coordination service]] is a small cluster that agrees on a few facts: who is in the group, which node is the leader, and the current configuration. It holds very little data and serves it consistently, because everything else relies on that agreement being correct.
 
 :::plain[In plain terms]
 A coordination service is a small set of machines that all agree on the same few facts, like who is alive and who is in charge. Other systems read those facts and trust them.
@@ -59,7 +59,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Consensus is the design, and Raft is the usual shape: one leader, an append-only log, and a rule that a write commits only when a majority has it. An odd cluster size, three or five, keeps a majority after a failure, which is the whole reason for the count. The parts that bite are a lost quorum and a jumpy failure detector: without a majority the cluster correctly refuses writes, which is also an outage for everything that reads its configuration, and a heartbeat that is too tight declares a healthy node dead and starts an election. Keep only coordination data here, never the application rows.
+Consensus is the design, and [[Raft]] is the usual shape: one leader, an append-only log, and a rule that a write commits only when a majority has it. An odd cluster size, three or five, keeps a majority after a failure, which is the whole reason for the count. The parts that bite are a lost quorum and a jumpy failure detector: without a majority the cluster correctly refuses writes, which is also an outage for everything that reads its configuration, and a heartbeat that is too tight declares a healthy node dead and starts an election. Keep only coordination data here, never the application rows.
 
 ## Check yourself
 

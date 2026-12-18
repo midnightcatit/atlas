@@ -23,7 +23,7 @@ The system call is the boundary between [[user mode]] and [[kernel mode]]. Becau
 
 ## A concrete example
 
-Reading one byte from a file is `read(fd, buf, 1)`, a single system call. On a modern machine the crossing alone costs roughly 100 to 300 ns before any I/O happens, and the actual disk read, if the page is not cached, adds milliseconds. Send a million one-byte messages with one `send` call each and the crossings alone cost 100 to 300 ms; batch them into `sendmmsg` calls of a thousand messages and the same million bytes go out in far less time, because the per-crossing cost is amortized. That gap is the reason for `io_uring` and kernel bypass.
+Reading one byte from a file is `read(fd, buf, 1)`, a single system call. On a modern machine the crossing alone costs roughly 100 to 300 ns before any I/O happens, and the actual disk read, if the page is not cached, adds milliseconds. Send a million one-byte messages with one `send` call each and the crossings alone cost 100 to 300 ms; batch them into `sendmmsg` calls of a thousand messages and the same million bytes go out in far less time, because the per-crossing cost is amortized. That gap is the reason for `io_uring` and [[kernel bypass]].
 
 ## Where you meet it
 

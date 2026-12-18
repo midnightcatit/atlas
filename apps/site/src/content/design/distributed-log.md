@@ -7,7 +7,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-A distributed log is an append-only sequence of records split into partitions. A producer appends, each record gets an offset, and nothing is removed on read. Many consumers read the same stream at their own pace, keep their own position, and can replay from any offset.
+A [[distributed log]] is an append-only sequence of records split into partitions. A producer appends, each record gets an offset, and nothing is removed on read. Many consumers read the same stream at their own pace, keep their own position, and can replay from any offset.
 
 :::plain[In plain terms]
 A log only ever appends. A producer writes a record, it stays, and each consumer keeps its own bookmark and reads at its own speed, so reading never deletes the record.
@@ -33,7 +33,7 @@ A log only ever appends. A producer writes a record, it stays, and each consumer
 - **Topic:** a named stream, split into partitions.
 - **Partition:** an ordered log, the unit of order and parallelism.
 - **Offset:** a record's position in a partition.
-- **Consumer group:** readers that split the partitions and share an offset.
+- **[[Consumer group]]:** readers that split the partitions and share an offset.
 
 ## API
 

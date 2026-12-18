@@ -6,7 +6,7 @@ references:
   - Google, Site Reliability Engineering, on admission control
 ---
 
-The API gateway is the front of a model service, and it is on the hot path of every request. It authenticates the caller, enforces a rate limit, checks the request is admissible, and routes it to a cluster with capacity. It is the same job the SaaS load balancer does, with two additions that matter for a model: a budget per caller, and the decision of which expensive worker gets the work.
+The [[API gateway]] is the front of a model service, and it is on the hot path of every request. It authenticates the caller, enforces a [[rate limit]], checks the request is admissible, and routes it to a cluster with capacity. It is the same job the SaaS [[load balancer]] does, with two additions that matter for a model: a budget per caller, and the decision of which expensive worker gets the work.
 
 :::plain[In plain terms]
 The gateway is the front desk for the model. It checks who you are, how much you are allowed to ask for, and whether the service is currently taking work, before it points you at a machine. Because the machine behind it is expensive, the gateway's real job is deciding who gets to use it.
@@ -15,7 +15,7 @@ The gateway is the front desk for the model. It checks who you are, how much you
 ## The job
 
 - **Authentication.** Validate the API key or token, and attach the caller's identity.
-- **Rate limiting.** Enforce a budget, usually per second and per minute, with a token bucket.
+- **Rate limiting.** Enforce a budget, usually per second and per minute, with a [[token bucket]].
 - **Admission control.** Shed load when the cluster is full, with a fast 429 rather than a slow timeout.
 - **Routing.** Send the request to a cluster with free capacity, and stream the response back.
 
@@ -40,9 +40,9 @@ A model cluster has a hard capacity: so many concurrent sequences on so many GPU
 ## Failure modes
 
 - **A hot key.** One caller floods the gateway and, if the limit is per key, their neighbours are fine; if it is shared, everyone suffers. Per-key limits are the fix.
-- **A thundering herd on a cold cluster.** A new model version pulls all traffic at once. Gradual rollout and a warm pool prevent it.
+- **A [[thundering herd]] on a cold cluster.** A new model version pulls all traffic at once. Gradual rollout and a warm pool prevent it.
 - **A burst queue that turns into a timeout.** Queue with a deadline, and reject rather than pile up.
 
 ## Where the time goes
 
-Auth and rate limiting are a keystroke, a couple of milliseconds in the journey, and the true cost is behind the gateway, on the GPU. The gateway's job is not to be fast itself, it is to protect the expensive thing behind it and to fail fast when it cannot serve the request.
+Auth and rate limiting are a keystroke, a couple of milliseconds in the journey, and the true cost is behind the gateway, on the [[GPU]]. The gateway's job is not to be fast itself, it is to protect the expensive thing behind it and to fail fast when it cannot serve the request.

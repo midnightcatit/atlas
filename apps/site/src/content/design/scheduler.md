@@ -7,7 +7,7 @@ references:
   - Google SRE Book, sre.google
 ---
 
-A scheduler and orchestrator decides which machine runs each workload and restarts it when it dies. You declare the state you want, ten replicas of a service, and the control plane works to make reality match.
+A scheduler and orchestrator decides which machine runs each workload and restarts it when it dies. You declare the state you want, ten replicas of a service, and the [[control plane]] works to make reality match.
 
 :::plain[In plain terms]
 You tell the orchestrator what should be running, and it finds machines for it, starts it, and restarts it if it dies. You describe the goal, and it keeps the goal true.

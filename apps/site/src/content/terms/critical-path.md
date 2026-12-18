@@ -14,7 +14,7 @@ The slowest chain of logic between two storage points. It sets the fastest the c
 ## In plain terms
 
 :::plain[In plain terms]
-In a circuit there are many paths a signal can take from one flip-flop to the next, and they are not all the same length. The critical path is the longest one, the chain of gates that takes the most time to settle. Because the clock has to wait for the slowest path before the next edge, the critical path decides the top speed of the whole design. Make it shorter and the chip can run faster; leave it long and nothing else matters.
+In a circuit there are many paths a signal can take from one [[flip-flop]] to the next, and they are not all the same length. The critical path is the longest one, the chain of gates that takes the most time to settle. Because the clock has to wait for the slowest path before the next edge, the critical path decides the top speed of the whole design. Make it shorter and the chip can run faster; leave it long and nothing else matters.
 :::
 
 ## The idea, more precisely
@@ -27,7 +27,7 @@ Consider a 32-bit adder. A ripple-carry version has a critical path of about 32 
 
 ## Where you meet it
 
-You meet the critical path whenever a design fails timing and someone has to find the longest chain and shorten it. In an FPGA the timing report usually shows a wide adder, comparator or memory decoder near the top. In a CPU, the critical path through the [[pipeline]] sets the clock: a long chain in the execute stage forces the designer to split it across two cycles. At the software level the same idea appears in a long dependency chain of arithmetic, where each step waits on the last.
+You meet the critical path whenever a design fails timing and someone has to find the longest chain and shorten it. In an [[FPGA]] the timing report usually shows a wide adder, comparator or memory decoder near the top. In a CPU, the critical path through the [[pipeline]] sets the clock: a long chain in the execute stage forces the designer to split it across two cycles. At the software level the same idea appears in a long dependency chain of arithmetic, where each step waits on the last.
 
 ## What people get wrong
 

@@ -10,7 +10,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-A notification service takes an event, such as a new message or a payment, and delivers it to the right people over the channels they use: app push, email, SMS, and an in-app note. The event is one; the recipients are millions; the channels are several, each owned by a different provider with its own rate limit and its own way of failing.
+A notification service takes an event, such as a new message or a payment, and delivers it to the right people over the channels they use: app push, email, SMS, and an in-app note. The event is one; the recipients are millions; the channels are several, each owned by a different provider with its own [[rate limit]] and its own way of failing.
 
 :::plain[In plain terms]
 One event, like "your ride arrived", has to reach a person on whatever channel they use. The service decides who gets it and how, hands each message to the provider that owns that channel, and retries without sending the same thing twice. The channels are other companies' systems, so delivery is at best once.
@@ -24,7 +24,7 @@ One event, like "your ride arrived", has to reach a person on whatever channel t
 - Handle provider errors and rate limits with retries and backoff.
 - Track delivery receipts and suppress duplicates by event id.
 
-Below the line: templating, localization, and scheduling. Delivery is at-least-once, so idempotency is the reader's job. The system must degrade per channel, so one bad provider does not stall the rest.
+Below the line: templating, localization, and scheduling. Delivery is [[at-least-once]], so [[idempotency]] is the reader's job. The system must degrade per channel, so one bad provider does not stall the rest.
 
 ## Core entities
 
@@ -51,7 +51,7 @@ The inbound call is an event; the outbound calls are to APNs, FCM, Twilio, and a
 
 ## High-level design
 
-1. An event arrives on a distributed log keyed by recipient, so one user's notifications stay ordered.
+1. An event arrives on a [[distributed log]] keyed by recipient, so one user's notifications stay ordered.
 2. A worker resolves the user's subscriptions and builds one message per channel.
 3. Each message is queued per channel, so a slow provider cannot block the others.
 4. A per-channel sender calls the provider and records a delivery receipt.
@@ -63,7 +63,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The fan-out runs through a notification gateway that hides each provider behind one interface, so adding a channel does not touch the core. Per-channel queues isolate providers, and each has its own retry policy and rate limit, because APNs, FCM, and Twilio fail differently. Delivery is at-least-once, so every message carries the event id and the receiver dedupes; a retry after a timeout must not send the email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too. Backoff and a circuit breaker per provider keep one channel's trouble from spreading.
+The [[fan-out]] runs through a [[notification gateway]] that hides each provider behind one interface, so adding a channel does not touch the core. Per-channel queues isolate providers, and each has its own retry policy and rate limit, because APNs, FCM, and Twilio fail differently. Delivery is at-least-once, so every message carries the event id and the receiver dedupes; a retry after a timeout must not send the email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too. Backoff and a [[circuit breaker]] per provider keep one channel's trouble from spreading.
 
 ## Check yourself
 
