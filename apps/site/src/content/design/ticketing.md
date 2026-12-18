@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design separates the approximate read from the exact write. Availability is served from a cache and may be a second stale, which is fine because the hold is what reserves the seat. The hold is a lease, not a lock held forever: it expires, so a buyer who abandons checkout does not strand a seat. The seat state lives in a store that takes the hold atomically, so two buyers cannot hold the same seat, and the sale commits only when payment succeeds. The failure that bites is the flash crowd: if every viewer hits the inventory, the store melts, so a virtual queue fronts the on-sale and lets a bounded number of buyers through.
+
+## Check yourself
+
+:::check[Why is a seat held by a lease rather than a lock held forever?]
+The lease expires, so a buyer who abandons checkout does not strand a seat. The store takes the hold atomically so two buyers cannot hold the same seat, the sale commits only when payment succeeds, and a virtual queue fronts the flash crowd.
+:::

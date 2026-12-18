@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Accepting everything is the trap: under a spike the queue grows, latency climbs for every request, and all of them time out, so the system fails completely instead of shedding a little. Shed early and explicitly.
 
 Decide the priorities before the incident, because under overload there is no time to rank, and every caller believes their request is the important one.
+
+## Check yourself
+
+:::check[Why must shedding happen early and explicitly?]
+Accepting everything under a spike grows the queue and times out every request, so the system fails completely instead of shedding a little. The priorities have to be set before the incident, since under overload there is no time to rank.
+:::

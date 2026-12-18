@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Dedupe is the design. Exact url matching catches little, because outlets rewrite headlines; the useful signals are the body text, the entities, and the publish window. Articles are hashed and clustered by similarity, and a story is the cluster, so the reader sees one entry with a source count. Clustering runs on a stream, so a breaking story merges as articles arrive rather than in a nightly batch. The failure that bites is the breaking story: every source publishes within minutes, the ingest spikes, and naive dedupe shows the same event twenty times. A sliding window on the cluster and a similarity threshold keep the flood to one story, and the stream absorbs the burst.
+
+## Check yourself
+
+:::check[Why is dedupe the design, and why not match on the URL?]
+Outlets rewrite headlines, so exact URL matching catches little. Articles are hashed and clustered by body text, entities, and publish window, so a breaking story merges into one entry as the articles arrive.
+:::

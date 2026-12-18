@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The shard map is the design. Hash the key so it lands on one node, and use consistent hashing so a node joining or leaving moves only its share. Keep a replica per shard so a lost node costs a copy, not the slice. Run the cache cache-aside, and treat the origin as what the cache protects: a cold or lost shard misses for all its keys at once, so a lock on the miss, stale-while-revalidate, or request coalescing stands between the fleet and a stampede. Watch the hot key, which stays on one shard whatever the hash, and an invalidation path so a value cannot go stale forever.
+
+## Check yourself
+
+:::check[Why does a distributed cache keep a replica per shard and a lock on the miss?]
+A lost node would otherwise cost a whole slice of keys, and a cold or lost shard misses for all its keys at once. The replica covers the loss, and a lock on the miss or request coalescing stands between the fleet and a stampede.
+:::

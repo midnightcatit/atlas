@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The bytes and the feed are separate systems with separate scaling. Photos go to an [[object storage]] behind a [[cdn]], so a popular photo is served from the edge and the origin is hit once, and the derivatives are produced asynchronously so upload stays fast. The feed is a fan-out problem like any other: push to active followers, pull for the largest accounts. The failure that bites is a viral photo: without the CDN, every view hits the origin and the object store, so the edge cache and a long ttl are what keep one photo from taking down the site. Deletes are handled by reference: the feed holds ids, and a deleted post is skipped on read.
+
+## Check yourself
+
+:::check[Why do the photo bytes and the feed scale as separate systems?]
+Photos go to object storage behind a CDN, so a popular photo is served from the edge and the origin is hit once, while derivatives are produced asynchronously. The feed is a fan-out problem with a pull path for the largest accounts.
+:::

@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Everything hangs on state and time. Key the stream so one entity's events reach one operator, hold that operator's state, and checkpoint state with the source offset so a restart resumes without replaying from the start. Event time is when the event happened, not when it arrived, so use watermarks to wait a bounded time for stragglers and drop the rest. Claim exactly-once only with an idempotent sink or a real transaction. Expire state with the window, and watch a hot key that piles one operator's memory and one partition's work.
+
+## Check yourself
+
+:::check[Why checkpoint state with the source offset?]
+So a restart resumes at the right place without replaying from the start. Keying the stream keeps one entity's events on one operator, and event time with watermarks waits a bounded time for stragglers and drops the rest.
+:::

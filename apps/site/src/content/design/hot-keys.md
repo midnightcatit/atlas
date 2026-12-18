@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Adding shards is the naive fix and it does not work, because the hot key still lands on one shard. You must change how the key maps, or how many places hold it.
 
 Watch for the shift, too: a key that is cold today becomes hot when one post goes viral or one tenant grows, so the detection has to run continuously, not once at design time.
+
+## Check yourself
+
+:::check[Why does adding shards not fix a hot key?]
+The hot key still lands on one shard, so the new shards sit idle. The fix is to change how the key maps or how many places hold it, and detection must run continuously because a key that is cold today can turn hot.
+:::

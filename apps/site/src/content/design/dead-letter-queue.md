@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Retrying forever is the trap: a single malformed message fails every attempt and, with no redrive limit, blocks its partition so the whole stream stalls behind it. Set the limit, and alert when the dead letter queue is not empty, because a silent dead letter queue is a growing pile of unprocessed work.
 
 Make replay idempotent, because a message may have partially succeeded before it failed.
+
+## Check yourself
+
+:::check[Why does a message queue need a redrive limit and an alert on the dead letter queue?]
+Retrying forever lets one malformed message block its partition and stall the whole stream. A limit moves it aside, an alert stops the dead letter queue being a silent growing pile, and replay must be idempotent because a message may have partly succeeded.
+:::

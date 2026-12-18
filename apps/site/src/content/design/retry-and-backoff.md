@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Immediate, unlimited retries are the trap: a struggling dependency gets a storm of retries, the extra load keeps it slow, and the retries turn a small blip into a sustained outage. Back off, cap the attempts, and add jitter.
 
 Pair the retry with a timeout, so a call that never returns still ends, and with idempotency, so a repeated call does not double its effect.
+
+## Check yourself
+
+:::check[Why do retries need a cap, jitter, a timeout, and idempotency?]
+Immediate and unlimited retries turn a small blip into a storm on a struggling dependency. Capping and backing off bound the load, the timeout ends a call that never returns, and idempotency stops a repeated call doubling its effect.
+:::

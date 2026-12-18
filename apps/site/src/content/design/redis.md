@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The single thread is the whole design. One command runs at a time, so each command is atomic and needs no locks, which is why a rate limiter can trust a refill-and-take script. Durability is a choice: a snapshot (RDB) is compact, and an append-only log (AOF) with the default `appendfsync everysec` loses at most about a second, while `appendfsync no` can lose more. [[replication|Replication]] is asynchronous, so a replica can lag; `WAIT` reduces the risk of losing the last writes on failover but does not remove it, since promoting a replica is best effort. Clustering shards by hash slot, but one key still lives on one shard, so a single hot key is still one thread's problem.
+
+## Check yourself
+
+:::check[Why is a single thread the design, and what does it buy?]
+One command runs at a time, so each command is atomic and needs no locks, which is why a refill-and-take script can be trusted. It also means one hot key is still one thread's problem, and durability is a choice between a snapshot and an append-only log.
+:::

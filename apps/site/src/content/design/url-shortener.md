@@ -70,3 +70,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The code has two jobs: unique and unguessable. A counter minted by an id service gives short codes, but sequential codes are guessable, so the counter is scrambled or the codes are random. The read is served from a cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. A long ttl keeps the hit fast, so disabling a link deletes its cached entry, and a refill carries the mapping's version, so one that read the enabled mapping is rejected. The failure that bites is a hot link, one code taking a flood of traffic, so the cache sits in front and the mapping is replicated.
+
+## Check yourself
+
+:::check[Why is the read served from a cache at the edge?]
+A redirect that reaches a central store on every click cannot hold the traffic. The cache keeps the hit fast, and a refill carries the mapping's version, so a refill that read the enabled mapping is rejected after the link is disabled.
+:::

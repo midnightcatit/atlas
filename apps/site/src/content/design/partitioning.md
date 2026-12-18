@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 A timestamp makes a poor key under range partitioning, because a monotonically increasing value lands every new write at the end of one range while the rest sit idle; a hash of it can still spread those values. Choose a high-cardinality key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
 
 Where queries do not fit the key, keep a secondary index or a denormalised copy shaped for that query, and accept that it lags.
+
+## Check yourself
+
+:::check[Why is a timestamp a poor range-partition key?]
+A monotonically increasing value lands every new write at the end of one range while the rest sit idle. A hash of it can still spread the values, and the rebalance should be planned before a shard fills, since moving a live shard is its own problem.
+:::

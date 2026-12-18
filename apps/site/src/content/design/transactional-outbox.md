@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Publishing to the broker and writing the database as two steps is the bug: a crash between them loses the event, or sends one with no state change. The outbox makes the database the source of truth and the publish a retryable follow-up.
 
 A change-data-capture reader can tail the outbox, or the write-ahead log, instead of polling, which removes the poll latency and the extra query load.
+
+## Check yourself
+
+:::check[Why does the outbox make the database the source of truth?]
+Publishing to the broker and writing the database as two steps loses the event or sends one with no state change. Writing the event in the same transaction and publishing from it makes the publish a retryable follow-up, tailed by change data capture rather than polled.
+:::

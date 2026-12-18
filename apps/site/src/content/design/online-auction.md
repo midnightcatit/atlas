@@ -53,3 +53,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The auction is a single-writer problem: one log per auction, every bid appended in order, so the price is a fold over the log and the winner is the last valid bid at the close. The log is partitioned by auction, so different auctions run in parallel. The close is decided by one authority that appends a close marker to the same log, so the winner is the last bid before the marker and bids and the close share one sequence. The failure that bites is the sniping bid: the authority checks the deadline as it accepts each bid, so a bid that arrives after the deadline is rejected even if the close marker has not landed yet.
+
+## Check yourself
+
+:::check[Why is each auction a single-writer log with the close as a marker?]
+Every bid is appended in order, so the price is a fold over the log and the winner is the last valid bid before the close marker. Bids and the close share one sequence, so a bid after the deadline is rejected even before the marker lands.
+:::

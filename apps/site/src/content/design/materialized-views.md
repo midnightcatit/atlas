@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Rebuilding the whole view on every change is the naive start, and it is slower than the query it replaced. Refresh incrementally, but do not assume the cost tracks only the change rate: one changed source row can touch many rows of a joined view, so the number of affected view rows matters too.
 
 Name the staleness in the product. A view refreshed nightly serves yesterday's numbers, and a dashboard that shows them as live is worse than one that says "as of last night".
+
+## Check yourself
+
+:::check[Why does incremental refresh not track the change rate alone?]
+One changed source row can touch many rows of a joined view, so the number of affected view rows matters too. The staleness should also be named in the product, so a nightly view is not shown as live.
+:::

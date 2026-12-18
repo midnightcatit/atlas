@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Caching everything with no TTL and no eviction fills memory with cold data and never frees it, so writes start failing and the app falls back to the store the cache was there to protect. Set an eviction policy such as least-recently-used, and a TTL that matches how stale the data may be.
 
 Write-behind adds a real risk: the cache can hold an update the store has not seen, so losing the cache loses that update and a cold read returns the old value. Back it with a durable write log or queue, or say plainly that the cache is not a source of truth.
+
+## Check yourself
+
+:::check[Why does a write-behind cache need a durable log behind it?]
+The cache can hold an update the store has not seen, so losing the cache loses the update and a cold read returns the old value. A durable write log or queue makes the update survive, or the cache must be called what it is: not the source of truth.
+:::

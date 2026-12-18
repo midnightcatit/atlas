@@ -64,3 +64,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The database's own log is the design: it is already durable and in commit order, so the connector adds no new failure point to the write path. A consumer that needs a full view takes a consistent snapshot and then follows the stream from that position, or it misses the writes in between. Carry schema history, so a column added to the table does not break the connector. Watch the replication slot: it holds the log open, so a consumer that stops advancing fills the source disk. And read a delete as a tombstone, not a missing event.
+
+## Check yourself
+
+:::check[Why does a new consumer take a snapshot and then follow the log from that position?]
+Following only the stream would miss the writes before it started. The snapshot plus the log position gives a full and consistent view with no gap, and the connector carries schema history so an added column does not break it.
+:::

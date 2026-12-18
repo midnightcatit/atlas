@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The timer is sharded, so no single node holds every job, and each firing is owned by exactly one node through a distributed lock with a lease. A run is a durable record, so a worker that dies is detected by a missed heartbeat and the run is retried, which is why at-least-once is the honest guarantee and jobs are expected to be idempotent. The failure that bites is the common-time stampede: millions of jobs scheduled for midnight fire at once, so the scheduler spreads the firings with a small jitter and the dispatch queue absorbs the burst rather than the workers. A job that keeps failing goes to a [[dead letter queue]].
+
+## Check yourself
+
+:::check[Why are jobs expected to be idempotent?]
+Each run is owned by one node through a lease, and a worker that dies is detected by a missed heartbeat and the run is retried. So delivery is at-least-once and a run may happen more than once, and a stampede of firings is spread with jitter.
+:::

@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The pointer is the design: a relationship is stored on the node, so a hop is a lookup, not a probe into a global index, and the cost tracks the edges you touch. That makes a few hops cheap and a join-heavy SQL plan expensive, because each SQL hop scans a growing table. The cost is sharding: a graph does not split cleanly, so either replicate the whole graph on every node and scale reads, or partition by node and pay a network hop per crossing. Watch a supernode whose edge list is huge, and cap the traversal depth.
+
+## Check yourself
+
+:::check[Why is a graph cheap for a few hops and a SQL join expensive?]
+A relationship is stored on the node, so a hop is a lookup, not a probe into a global index. A join-heavy SQL plan instead scans a growing table for each hop, so its cost climbs with the data, while the graph does not split cleanly across shards.
+:::

@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The shared counter is the design, and the check must be one atomic step. A read, a compare, and a write in three round trips races under load, so do the whole check in one increment or one small script. A token bucket refills at a rate and allows a burst, which fits real traffic better than a hard fixed window that lets a double burst across the boundary. Watch the hot key: a route everyone shares concentrates on one shard, so pick the key to match the abuse. And decide up front whether a limiter whose store is down fails open, letting traffic through, or closed, blocking everything.
+
+## Check yourself
+
+:::check[Why must the limiter check be one atomic step?]
+A read, a compare, and a write in three round trips races under load, so two requests can both spend the last token. One increment or one small script on the store removes the gap, and the key is chosen to match the abuse.
+:::

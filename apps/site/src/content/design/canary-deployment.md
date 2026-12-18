@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Watching only the average is the trap: a regression that hits one region or one user type hides in the mix, and the canary looks healthy. Compare the new version against the old on the same slice, and automate the rollback so it does not wait on a human.
 
 Keep the new version's data changes backward compatible, or a rollback leaves the old code reading data it does not understand.
+
+## Check yourself
+
+:::check[Why is watching only the average the wrong way to judge a canary?]
+A regression that hits one region or user type hides in the mix and the canary looks healthy. Compare the new version against the old on the same slice, automate the rollback, and keep the data changes backward compatible so a rollback is safe.
+:::

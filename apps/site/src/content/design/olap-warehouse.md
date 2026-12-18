@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The columnar layout is the design: a query touches only the columns it names, and a column of similar values compresses far better than a row, so the scan reads a fraction of the bytes. Sorted and partitioned files let the planner skip whole ranges, so the physical layout decides the cost more than the SQL does. The parts that bite are an unbounded scan and a bad join key: a query with no date filter reads everything, and a join on a high-cardinality column shuffles enormous data between workers and can saturate the cluster for everyone. Partition by time and cluster by the filter columns.
+
+## Check yourself
+
+:::check[Why does the physical layout decide a query's cost more than the SQL?]
+A columnar store reads only the columns a query names, and sorted and partitioned files let the planner skip whole ranges. A query with no date filter reads everything, so partition by time and cluster by the filter columns.
+:::

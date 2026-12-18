@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Centralize the crossing concerns so no service repeats them, but keep the gateway stateless and horizontally scalable, because every request crosses it. Give every call a timeout shorter than the client's and a trace id, so a slow service has an owner and a story. Retry only an idempotent call, or the gateway charges a payment twice. The gateway is also the natural place to run a canary, sending a small slice of traffic to a new version, and to enforce a quota before any work is done.
+
+## Check yourself
+
+:::check[Why does the gateway retry only an idempotent call?]
+Retrying a non-idempotent call, like a payment, can charge it twice. Only a call that is safe to repeat is retried, so the retry does not duplicate the effect, and every call still gets a timeout shorter than the client's.
+:::

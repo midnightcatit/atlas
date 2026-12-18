@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Calling the store on every request and failing closed is the trap: a store blip refuses all traffic, and the limiter becomes the outage. Failing open is not always right either, because during a spike it removes the cap and the protected service can fall over. Choose per endpoint: fail open for a cheap read, keep a local per-server limit for an endpoint that guards a fragile dependency.
 
 Keep the check atomic, so two requests cannot both spend the last token. Run the read, the refill, and the take as one script on the store.
+
+## Check yourself
+
+:::check[Why must each endpoint choose whether the limiter fails open or closed?]
+Calling the store on every request and failing closed means a store blip refuses all traffic, so the limiter becomes the outage. Failing open removes the cap during a spike, so a cheap read can fail open and a fragile dependency keeps a local limit.
+:::

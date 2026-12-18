@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The compressed chunk is the design: samples for one series are stored together and delta-encoded, so a year of a series is tiny, which is what makes a high append rate affordable. The parts that bite are cardinality and retention. A label with unbounded values, a request id or a user id, creates one series per value and explodes the index, which is the classic way to take down a metrics store. Keep raw points for days and rollups for months, and drop the rest. Watch a hot series and a query with no time bound.
+
+## Check yourself
+
+:::check[Why is the compressed chunk the design?]
+Samples for one series are stored together and delta-encoded, so a year of a series is tiny, which is what makes a high append rate affordable. Cardinality and retention are what bite if left unbounded, so raw points are kept for days and rollups for months.
+:::

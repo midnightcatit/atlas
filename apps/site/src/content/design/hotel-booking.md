@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Availability is a calendar of counts, and the search is a range read over it, served from a cache that can be a second stale. The reservation is the exact part: it locks the room type across the whole range, decrements each night, and returns a lease that expires. Holding the whole range atomically is what prevents two guests booking overlapping nights, and the lease means an abandoned checkout does not strand the room. The failure that bites is the multi-night, multi-room booking that spans services, such as a hotel plus a flight: it cannot be one transaction, so it runs as a [[saga]], with a compensating cancel if a later step fails, and the reservation is the compensation point.
+
+## Check yourself
+
+:::check[Why does the reservation lock the room type across the whole date range?]
+Holding the whole range atomically is what stops two guests booking overlapping nights. The lease expires, so an abandoned checkout frees the room, and a booking that spans services runs as a saga with a compensating cancel.
+:::

@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The shuffle is where a batch job lives or dies. Reading and mapping are easy to parallelize, but a group-by or join moves every record across the network and onto disk, so the key that balances the shuffle decides the runtime. One hot key leaves a single task running after the rest finish, so salt the key or pre-aggregate it. Treat the object store as the bottleneck it is: read fewer, larger files, use a columnar format with compression, and size partitions so a task fits in memory. Retry a lost task, and never recompute a finished one.
+
+## Check yourself
+
+:::check[Why does the key that balances the shuffle decide a batch job's runtime?]
+The shuffle moves every record across the network and onto disk, and one hot key leaves a single task running after the rest finish. Salting the key or pre-aggregating it keeps the whole job level, and a finished task is never recomputed.
+:::

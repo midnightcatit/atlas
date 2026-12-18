@@ -65,3 +65,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Every movement has two sides, so the ledger is double-entry and always balances; a correction is a new compensating entry, never an edit. The state change and the event go in one local transaction through the outbox, so neither is lost when the process dies between them. External calls to the bank are wrapped in a [[saga]] with compensating steps, because a payment that spans two institutions cannot be one atomic transaction. The failure that bites is the timeout on a charge that actually succeeded: without the idempotency key, the retry double-charges, which is why the key and the ledger are the two things never to get wrong.
+
+## Check yourself
+
+:::check[Why is the ledger double-entry and appended, never edited?]
+Every movement has two sides, so the ledger always balances, and a correction is a new compensating entry. The state change and the event go in one transaction through the outbox, and an external charge carries an idempotency key or it double-charges.
+:::

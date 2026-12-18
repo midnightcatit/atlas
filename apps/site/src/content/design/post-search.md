@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The index is derived and fed from the log, never written by the application directly, so the primary store stays the single source of truth and the index can be rebuilt by replaying the log. This is CQRS in one direction: the write model is the post store, and the read model is the search index, kept in sync by events. The event is written with the post in one outbox transaction, so a crash cannot leave a post with no event to index. The failure that bites is dual-writing: if the app writes the store and the index in one request, a failure between them leaves the index wrong with no way to notice.
+
+## Check yourself
+
+:::check[Why is the search index fed from the log rather than written by the app?]
+Dual-writing the store and the index in one request leaves the index wrong if a failure lands between them. The event goes in the same outbox transaction as the post, so the primary store stays the source of truth and the index is rebuilt by replay.
+:::

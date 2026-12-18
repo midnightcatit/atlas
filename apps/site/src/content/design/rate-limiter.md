@@ -97,3 +97,9 @@ return allowed and 1 or 0
 ```
 
 Keep the script small, keep a persistent connection to the store rather than reconnecting, and place the limiter in the same region as the store. The counter store itself is its own design: the drill on the map opens it.
+
+## Check yourself
+
+:::check[Why does the refill and take run as one script on the store?]
+If the code reads the bucket, computes the refill, and writes it back in three calls, two concurrent requests both see the same last token and both take it. The script runs on the store's own thread, so nothing happens between the read and the write.
+:::

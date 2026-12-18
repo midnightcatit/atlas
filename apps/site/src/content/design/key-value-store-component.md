@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The key is the whole design, because it decides the partition and the node. Hash it, or range it, and pick a key with spread, because one hot key lands on one node whatever the hash. Replicate each partition, and set the read and write quorums to the consistency you need: a fast single-node read can be stale, and a quorum read is strongly consistent and slower. Know the store's limit on value size, and delete the tombstone it leaves, or compaction slows every read.
+
+## Check yourself
+
+:::check[Why does the read and write quorum setting matter?]
+It sets the consistency. A fast single-node read can be stale, and a quorum read is strongly consistent and slower. The key's hash also decides the partition and the node, so one hot key lands on one node whatever the hash.
+:::

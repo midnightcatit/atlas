@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The sidecar is the design: by making the proxy, not the app, handle the network, one control plane applies mTLS, retries, timeouts, and telemetry uniformly across every service, and code stays plain. The costs are real. The sidecar adds a hop and latency to every call, so keep the mesh off the one path that cannot afford it. A retry inside the service and a retry in the mesh multiply into a storm, so spend the retry budget at one layer. And decide what the proxies do when the control plane is gone: keep the last policy, or stop.
+
+## Check yourself
+
+:::check[Why must the retry live at one layer?]
+A retry inside the service and a retry in the mesh multiply into a storm. The sidecar also adds a hop, so the mesh is kept off the one path that cannot afford it, and what the proxies do when the control plane is gone is decided in advance.
+:::

@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Pushing for everyone is the trap: one celebrity post fans out to millions of timelines at once and saturates the write path, so the feed stalls for all users. Cap the fan-out at a follower count, and switch accounts above it to pull.
 
 Keep the read fast by merging a small ranked slice with the raw feed, so a fresh post is never missed while the ranking catches up.
+
+## Check yourself
+
+:::check[Why cap the fan-out on write and switch large accounts to pull?]
+One celebrity post fans out to millions of timelines at once and saturates the write path, so the feed stalls for all users. Capping the count and pulling above it bounds the write, while a small ranked merge keeps the read fresh.
+:::

@@ -53,3 +53,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The server is the authority: it holds the position, validates every move, applies it in one order, and broadcasts the result, so a client that lies about the position is overruled. The move list is the durable record, and the position is derived from it, so a reconnect is a replay and a disputed game can be reviewed move by move. The failure that bites is the duplicate or out-of-order move: a client retries after a timeout and sends the same move twice, so each move carries a sequence number and the server accepts only the next one, which makes the write idempotent. The clock is advanced by the server, never the client, because the client's clock cannot be trusted.
+
+## Check yourself
+
+:::check[Why does each move carry a sequence number?]
+A client retries after a timeout and sends the same move twice, or out of order. The server accepts only the next sequence number, which makes the move idempotent, and the position is a replay of the move list, so a disputed game can be reviewed.
+:::

@@ -50,3 +50,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The board is a score-ordered structure, and a [[redis]] sorted set is the natural fit: it keeps members ordered by score, so the top N is a range and a rank is an index lookup, both fast. A global board is sharded, with a merged top list at the head, so the top N does not read every shard. A shard rank is local, so a player's global rank sums, across shards, the count of scores above the player and the count of equal scores that sort ahead on the tie-break key. The failure that bites is a hot board, one leaderboard taking the writes, so score updates are batched and the board is replicated for reads.
+
+## Check yourself
+
+:::check[Why does a global rank sum across shards rather than read one store?]
+A global board is sharded, so a rank is local to a shard. A player's global rank sums, across shards, the count of scores above theirs and the equal scores that sort ahead on the tie-break key, and a merged top list heads the board.
+:::

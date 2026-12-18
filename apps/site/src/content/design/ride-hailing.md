@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The location index is the design, and it is a spatial hash: the map is cut into cells such as hexagons, and a driver's position is stored under its cell, so a nearby search reads a few cells, not the whole fleet. Positions live in memory, because they are overwritten every few seconds and a durable store would be pure write amplification. The failure that bites is a hot city cell: a downtown area with a million drivers lands on one shard, so cells are split finer as density rises. Matching and trip state are separate: the index is best-effort, but a trip is a durable record with a state machine, because losing a trip mid-ride is a real failure.
+
+## Check yourself
+
+:::check[Why do driver positions live in memory while a trip is durable?]
+A position is overwritten every few seconds, so a durable store would be write amplification and the index is best-effort. Losing a trip mid-ride is a real failure, so a trip is a durable record with a state machine, kept separate from the location index.
+:::

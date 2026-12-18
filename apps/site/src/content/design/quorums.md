@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Dropping the arithmetic is the trap: overlap is lost when R plus W is at most N, not from a small W alone. With three replicas, a read of all three and a write of one still overlap, but drop the read to one and a read can miss the newest write. Keep R plus W above N.
 
 Quorums also need a rule for two equal versions. Without a tie-breaker such as a version number and a node id, two replicas can disagree and neither is clearly newer.
+
+## Check yourself
+
+:::check[Why is the overlap lost when R plus W is at most N?]
+A read and a write must share at least one replica to see the latest write. With three replicas, a read of all three and a write of one overlap, but dropping the read to one can miss the newest write. A tie-break rule is needed for two equal versions.
+:::

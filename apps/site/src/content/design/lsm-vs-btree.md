@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Choosing by reputation is the trap; choose by the workload. An LSM suits write-heavy ingest, where sequential writes and background compaction shine. A B-tree suits read-heavy point lookups, where one path to a page is worth the slower write.
 
 The LSM risk is compaction that cannot keep up. When writes outrun it, unmerged files pile up, reads slow as they check more of them, and disk fills with duplicates.
+
+## Check yourself
+
+:::check[Why choose an LSM tree or a B-tree by the workload rather than by reputation?]
+An LSM suits write-heavy ingest, where sequential writes and background compaction shine, and a B-tree suits read-heavy point lookups. The LSM risk is compaction that cannot keep up, which slows reads and fills disk with unmerged files.
+:::

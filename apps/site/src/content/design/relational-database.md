@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The write-ahead log is the spine: a change is durable the moment it is logged, not when the page is written, so a crash replays the log. Transactions wrap that in atomicity and isolation, and the isolation level is the trade: serializable is correct and slow, a snapshot level is fast and can hide a write skew. Keep transactions short, because a long one holds locks, blocks writers, and pins the vacuum. Index the columns you filter and join on, or the planner scans the table. Read reporting from a replica, and accept that the replica lags.
+
+## Check yourself
+
+:::check[Why is a change durable when it is logged, not when the page is written?]
+The write-ahead log is flushed first, so a crash replays it. Reading reporting from a replica accepts lag, the isolation level is the trade between correctness and speed, and keeping transactions short stops locks and old versions piling up.
+:::

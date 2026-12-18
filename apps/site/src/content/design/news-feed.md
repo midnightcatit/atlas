@@ -65,3 +65,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The hard part is the celebrity, and it follows directly from fan-out being proportional to follower count. A normal account is cheap: a few hundred writes through a queue. An account with fifty million followers is fifty million writes for one post, most into feeds that will never be read. The fix is not to push for those accounts: the post is written once, and readers who follow that account merge it in at read time. That turns a write burst that scales with the largest follower count into a read cost that scales with the number of large accounts a user follows, which is small.
+
+## Check yourself
+
+:::check[Why pull the largest accounts at read time instead of pushing to every follower?]
+An account with fifty million followers would need fifty million writes for one post, most into feeds never read. Writing the post once and merging it in at read time turns a write burst into a small read cost.
+:::

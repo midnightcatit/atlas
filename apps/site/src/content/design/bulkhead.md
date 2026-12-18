@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 One shared thread pool is the trap: a single slow dependency fills it, and every other call queues behind it, including health checks, so the service looks completely down. Separate the pools by dependency, tenant, or endpoint.
 
 Isolate the health check and the critical path first, because those are the ones that must keep working when everything else is slow.
+
+## Check yourself
+
+:::check[Why does a bulkhead separate thread pools by dependency instead of sharing one pool?]
+A single slow dependency fills a shared pool and every other call queues behind it, including health checks, so the service looks down. Isolated pools keep the health check and the critical path working when one dependency slows.
+:::

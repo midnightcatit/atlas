@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Reconciliation is the design: a level-based loop that compares the declared state to reality and closes the gap, instead of a one-shot command that can be lost. One leader runs the loop, held by a lease, so two controllers do not fight. The parts that bite are the probes: a liveness check that is too strict restarts a healthy instance in a loop, and a readiness check that is too loose sends traffic to a process not yet warm, so keep them separate and honest. Add backoff and jitter to a restart, and pin the version, so a rollback is a change of one field.
+
+## Check yourself
+
+:::check[Why is reconciliation a level-based loop rather than a one-shot command?]
+The loop compares the declared state to reality and closes the gap, so a lost or duplicate command does not leave the system wrong. One leader holds the loop by a lease, and the liveness and readiness probes are kept separate and honest.
+:::

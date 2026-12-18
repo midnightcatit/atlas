@@ -64,3 +64,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The ledger is the truth and the balance is a derived view. Every movement is a balanced pair of entries, appended, never edited, so a correction is a new entry. The balance is cached for fast reads and rebuilt from the ledger when it is in doubt, so a read is fast but never the only copy of the truth. Movements are exactly-once by an [[idempotency key]] stored with the outcome, so a retry after a timeout does not move money twice. The failure that bites is the bank: it settles on its own schedule and can reverse a transfer, so the wallet runs a [[saga]] with compensating entries and reconciles against the bank's statement.
+
+## Check yourself
+
+:::check[Why is the balance a derived view over the ledger rather than the stored truth?]
+Every movement is a balanced pair of appended entries, so a correction is a new entry, not an edit. The balance is cached for speed and rebuilt from the ledger when in doubt, and an idempotency key stored with the outcome stops a retry moving money twice.
+:::

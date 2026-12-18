@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The index is a spatial one, and the choice is the cell scheme. A grid or a quadtree splits the map so a radius query reads a bounded number of cells, and the cells are sharded, so the query fans out to the shards that overlap the radius. Ranking blends distance with relevance, because the closest place is not always the best answer. The failure that bites is density: a cell that holds thousands of places makes one shard slow, so cells are subdivided as they fill. A [[search index]] holds the attributes for filtering, with the cell as a filter, so a query is a location range plus a relevance filter.
+
+## Check yourself
+
+:::check[Why are cells subdivided as they fill?]
+A cell that holds thousands of places makes one shard slow under a radius query. Subdividing as density rises keeps the work per cell bounded, and the query fans out only to the shards that overlap the radius.
+:::

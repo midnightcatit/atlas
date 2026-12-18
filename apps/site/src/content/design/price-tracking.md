@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The crawl is the design, and politeness is the constraint. Tracked urls are partitioned by retailer, so one store's pages are fetched by one set of workers under its rate limit, and the schedule spreads the fetches. The price history is append-only, one row per sample, cheap and easy to chart. The failure that bites is a retailer that changes its page layout or blocks the fetcher: the extractor silently returns no price, the tracker misses drops, and users stop trusting it. So extraction failures are alarmed, not swallowed, and a blocked fetcher backs off. Alerts are deduped by the price-point id, so a retry does not spam but a later drop to the same price still alerts.
+
+## Check yourself
+
+:::check[Why must extraction failures be alarmed rather than swallowed?]
+A retailer that changes its layout or blocks the fetcher makes the extractor return no price, so the tracker silently misses drops and users stop trusting it. Alarms and backoff expose the failure, and alerts are deduped by the price-point id.
+:::

@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Buffering everything and never signalling is the trap: the queue grows, memory climbs, and the process is killed by the out-of-memory killer, losing everything buffered. Bound the queue.
 
 When the buffer is full, decide explicitly: block the producer, drop the newest, or shed the least important. A silent unbounded buffer makes that decision for you, and it decides badly.
+
+## Check yourself
+
+:::check[Why must a queue be bounded rather than buffered without limit?]
+An unbounded buffer grows until memory runs out and the out-of-memory killer takes the process, losing everything buffered. A bound forces an explicit choice under pressure: block the producer, drop the newest, or shed the least important.
+:::

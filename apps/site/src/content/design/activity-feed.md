@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 One stream feeds two views, which is the design. The feed is a fan-out on write, with the celebrity fallback for the largest accounts. The leaderboards are materialized views: the stream processor keeps running totals per user per period in a store that answers a rank query, so a leaderboard read never scans activities. The failure that bites is a race: thousands finish at once, the stream backs up, and both the feed and the leaderboard lag. The log absorbs the burst, and the leaderboard is allowed to lag the feed, because a rank a few seconds stale is invisible. Rank ties are broken by a stable key, so the order does not jump between reads.
+
+## Check yourself
+
+:::check[Why does the activity feed fan out on write for ordinary accounts but pull the largest ones at read time?]
+A celebrity post would otherwise fan out to millions of timelines in one write burst and stall the feed for everyone. Capping the fan-out and pulling above the cap keeps the write path bounded, while the leaderboard is a materialized view so a rank read never scans the activities.
+:::

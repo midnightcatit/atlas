@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 The naive check is "does it exist, then insert", and two retries both pass the check before either inserts, so both run. The fix is to let the unique constraint decide: insert the key first, and if it conflicts, return the stored result.
 
 Keep the stored key long enough to outlive any retry window, and scope it to the caller, so one client's key cannot collide with another's.
+
+## Check yourself
+
+:::check[Why is the check-then-insert idempotency pattern wrong?]
+Two retries both pass the existence check before either inserts, so both run. The unique constraint must decide: insert the key first, and on a conflict return the stored result, scoped to the caller and kept longer than any retry window.
+:::

@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The warehouse is columnar and partitioned, which is what makes a wide scan cheap: only the columns and date partitions a query names are read, and compression is high because a column holds one type. The pipeline is batch-first because a rebuild is a replay over landed files, and the model is derived, never the source of truth. A streaming layer feeds the few tables that need to be fresh, accepting that those are approximate until the batch catches up. The failure that bites is schema drift: events gain fields and change shape, so the landing zone keeps raw events and the model is rebuilt from them, and a bad model change is a replay, not a data loss.
+
+## Check yourself
+
+:::check[Why is the warehouse model derived from landed raw events rather than treated as the source of truth?]
+So a schema change or a bad model change is a replay over the raw events, not a data loss. The landing zone keeps every raw event, and the model is rebuilt from it, while the columnar layout and date partitions keep the scans cheap.
+:::

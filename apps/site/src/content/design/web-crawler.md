@@ -65,3 +65,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The frontier is a queue too large for memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget. Seen urls live in a compact set, a partitioned hash set or a Bloom filter, checked before a url is enqueued; a false positive only skips a page, and a scheduled re-crawl enters through a separate revisit path that bypasses the seen check. Pages go to an [[object storage]], and re-crawl priority comes from an observed change rate, the share of past fetches that found a change. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop becomes a storm.
+
+## Check yourself
+
+:::check[Why is the frontier partitioned by host?]
+The frontier is a queue too large for memory, and one host's queue drained by one worker respects that host's rate budget. Ignoring per-host limits floods one site, gets the crawler blocked, and turns the retry loop into a storm.
+:::

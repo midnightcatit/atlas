@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Fan-out to a queue per channel is the design, so a slow SMS provider never delays a push, and each channel retries on its own. Dedupe is essential, because a retry after a timeout can deliver twice, so carry an idempotency key the provider honors or keep a dedupe window. The parts that bite are the provider rate limit, which you smooth and queue rather than burst, and the channel you cannot see: a push the device never receives looks like success, so track the receipt and fall back to email when push is not delivered.
+
+## Check yourself
+
+:::check[Why fan out to a queue per channel?]
+So a slow SMS provider never delays a push, and each channel retries on its own rate limit and policy. A dedupe key stops a retry after a timeout delivering twice, and a receipt is tracked so a push that never arrived can fall back to email.
+:::

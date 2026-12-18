@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Preprocessing is the whole trick. A contraction hierarchy or a similar overlay adds shortcuts so a query only touches the top of the hierarchy, turning a search over millions of nodes into one over thousands. The graph is partitioned by region, so a query reads only the regions it crosses. Traffic updates the edge weights, and the overlay is rebuilt on a fixed interval, because a shortcut depends on the weights it was built from. The failure that bites is a traffic update that invalidates the overlay: a shortcut built before a jam keeps the old cost until the next rebuild, so a route can be stale by up to that interval.
+
+## Check yourself
+
+:::check[Why does a traffic update make a precomputed route stale?]
+A shortcut in the overlay was built from the edge weights, so a jam that changes those weights keeps its old cost until the overlay is rebuilt on its interval. A route can be stale for up to that interval, which is the known limit of the design.
+:::

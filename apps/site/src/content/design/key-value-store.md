@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design turns on the quorum: `R + W > N` gives strong-enough reads, and lowering `W` buys write availability at the cost of conflicts to resolve. [[consistent hashing]] spreads keys so a node join moves only a slice, and a virtual node per machine smooths the load. Conflicts are resolved by a version rule: last-writer-wins on a timestamp is simple and can drop a concurrent write, so a [[vector clock]] keeps both and lets the application merge. The failure that bites is a hot key: one key hashed to one node takes the traffic of the whole fleet, so hot keys are detected and split or cached. Repair runs continuously, because a node that was down will have missed writes.
+
+## Check yourself
+
+:::check[Why does the design use a quorum where R plus W is above N?]
+Overlapping read and write quorums give strong-enough reads, so a read of the majority set sees the latest write. Lowering W buys write availability at the cost of conflicts still to resolve, and a vector clock keeps both sides of a concurrent write.
+:::

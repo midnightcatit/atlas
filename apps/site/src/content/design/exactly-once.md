@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 It is tempting to believe the broker alone gives exactly-once, but the moment the effect leaves the broker (an email, a payment) that guarantee is gone. Make the external effect idempotent and keyed, or it will fire twice.
 
 Within one system, store the message id in the same transaction as the state change and the offset, and check it before applying the effect. A relay that publishes the same event twice at two offsets then finds the id already stored and skips the second copy.
+
+## Check yourself
+
+:::check[Why does the broker alone not give exactly-once?]
+The moment the effect leaves the broker, an email or a payment, the guarantee is gone. The effect has to be idempotent and keyed, or it will fire twice, and within one system the message id is stored in the same transaction as the state change and the offset.
+:::

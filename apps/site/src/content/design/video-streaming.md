@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Transcoding is a batch fan-out: one original becomes many renditions, so the work spreads across a batch engine. Delivery is pure edge: segments are immutable and cached at the [[cdn]] with a long ttl, so a viral video is served from cache. The player holds a small buffer and switches rendition on a segment boundary, so a dip in bandwidth lowers quality, and a stall happens only when the network drops below the lowest rendition's bitrate. The failure that bites is a cold popular video: if segments are not pre-warmed at the edge, the first views hit the origin, so popular videos are pushed to the edge ahead of demand and the manifest points at cache-friendly urls.
+
+## Check yourself
+
+:::check[Why is a cold popular video the failure that bites?]
+If segments are not pre-warmed at the edge, the first views hit the origin. Popular videos are pushed to the edge ahead of demand and the manifest points at cache-friendly URLs, while the player switches rendition on a segment boundary.
+:::

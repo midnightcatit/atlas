@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The candidate read is a spatial query with an exclusion set, and the exclusion set is the hard part: a user who has swiped thousands of people needs those ids filtered, so recent swipes are cached per user and the full set lives in a store keyed by the pair. The swipe write is idempotent by `(user, target)`, so a double tap writes once. A match is created in the same write that records the second like, guarded by a distributed lock on the pair, and the reverse check reads the primary, not a lagging replica, so a just-written like is seen. The failure that bites is a hot profile, so the popular user is cached.
+
+## Check yourself
+
+:::check[Why does the reverse-like check read the primary and not a replica?]
+A match is created in the same write that records the second like, and a lagging replica could miss the just-written like. Reading the primary makes the reverse check see it, guarded by a lock on the pair, and a double tap writes once by the user and target.
+:::
