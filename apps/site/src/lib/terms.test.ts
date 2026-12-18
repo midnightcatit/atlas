@@ -17,6 +17,7 @@ import {
 	KIND_VALUES,
 	type TermRow,
 } from './terms';
+import { TERM_METADATA } from './term-metadata';
 
 /**
  * Every term page under content/terms, read the same eager way the content
@@ -212,5 +213,34 @@ describe('term filters', () => {
 	it('matches the search against the term and its definition', () => {
 		const state = { ...emptyTermState(), q: 'redis' };
 		expect(applyTermFilters(rows, state).map((r) => r.key)).toEqual(['redis']);
+	});
+});
+
+describe('term metadata', () => {
+	it('covers every glossary key, so no term is left unfiled', () => {
+		const missing = Object.keys(GLOSSARY).filter((key) => !(key in TERM_METADATA));
+		expect(missing, `glossary terms with no metadata:\n${missing.join('\n')}`).toEqual([]);
+	});
+
+	it('agrees with a term page front matter, which stays the source for a paged term', () => {
+		const problems: string[] = [];
+		for (const p of pages) {
+			const key = keyForSlug(p.slug);
+			if (!key) continue;
+			const meta = TERM_METADATA[key];
+			if (!meta) continue;
+			if (p.meta.domain && p.meta.domain !== meta.domain) {
+				problems.push(`${p.slug}: page domain "${p.meta.domain}" vs metadata "${meta.domain}"`);
+			}
+			if (p.meta.kind && p.meta.kind !== meta.kind) {
+				problems.push(`${p.slug}: page kind "${p.meta.kind}" vs metadata "${meta.kind}"`);
+			}
+			if (p.meta.platform && p.meta.platform !== meta.technology) {
+				problems.push(
+					`${p.slug}: page platform "${p.meta.platform}" vs metadata "${meta.technology ?? ''}"`,
+				);
+			}
+		}
+		expect(problems, `metadata disagrees with a term page:\n${problems.join('\n')}`).toEqual([]);
 	});
 });

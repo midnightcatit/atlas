@@ -11,6 +11,8 @@
  */
 import { allModules, designs, journeys, projects, tracks } from '@m2m/curriculum';
 import { GLOSSARY } from './glossary';
+import { TERM_METADATA } from './term-metadata';
+import { keyForSlug } from './term-pages';
 import { renderMarkdown } from './content';
 import { parseFrontmatter } from './frontmatter';
 import {
@@ -206,15 +208,6 @@ function slugify(text: string): string {
 	return base || 'section';
 }
 
-/** Resolve a page slug to the glossary key it names, or null when it names none. */
-function keyForSlug(slug: string): string | null {
-	const lower = slug.trim().toLowerCase();
-	if (lower in GLOSSARY) return lower;
-	const spaced = lower.replace(/-/g, ' ');
-	if (spaced in GLOSSARY) return spaced;
-	return null;
-}
-
 function readRecords(): { records: Record<string, TermRecord>; slugByKey: Map<string, string> } {
 	const records: Record<string, TermRecord> = {};
 	const slugByKey = new Map<string, string>();
@@ -274,14 +267,18 @@ export function termIndex(): TermIndex {
 		const degree = inDegree.get(key) ?? 0;
 		const tier = deriveTier(places.length, degree, isCrossRef(definition));
 		const record = records[key];
+		const meta = TERM_METADATA[key];
 		return {
 			key,
 			term: displayTerm(key),
 			definition,
 			tier,
-			domain: usage.domains.get(key) ?? null,
-			platform: record?.platform ?? null,
-			kind: record?.kind ?? null,
+			// A term page's front matter is the source for a paged term; the
+			// hand-authored metadata fills the rest, and the track a term is used in
+			// is the last fallback, so no term is left unfiled.
+			domain: record?.domain ?? meta?.domain ?? usage.domains.get(key) ?? null,
+			platform: record?.platform ?? meta?.technology ?? null,
+			kind: record?.kind ?? meta?.kind ?? null,
 			usedIn: places.length,
 			inDegree: degree,
 			hasPage: !!record,
