@@ -45,7 +45,7 @@ The engine also publishes a **market data** stream of every change, so participa
 
 ## Determinism is the design
 
-The engine must produce the same sequence of trades on every replica, or two copies of the book diverge and trades are wrong. That is why the design is a **sequencer** feeding a deterministic state machine: one total order of inputs, and the same output everywhere. It is the concurrency model of module 10, applied under a hard latency budget.
+The engine must produce the same sequence of trades on every replica, or two copies of the book diverge and trades are wrong. That is why the design is a **sequencer** feeding a deterministic state machine: one total order of inputs, and the same output everywhere. It is the concurrency model of module 16, applied under a hard latency budget.
 
 ## The data structures
 
@@ -53,7 +53,7 @@ The engine must produce the same sequence of trades on every replica, or two cop
 - A **doubly linked list** per level, so cancel is O(1) from a stored pointer.
 - An **id map**, so a cancel by order id finds its node directly.
 
-The whole book is kept in cache, allocation is done up front, and a hot path does no allocation, no lock, and no branch it cannot predict. Modules 06, 15, and 17 are the reason.
+The whole book is kept in cache, allocation is done up front, and a hot path does no allocation, no lock, and no branch it cannot predict. Modules 12, 21, and 23 are the reason.
 
 ## Where the time goes
 

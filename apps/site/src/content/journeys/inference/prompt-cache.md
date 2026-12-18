@@ -29,7 +29,7 @@ The cache key is the exact token sequence of the prefix, not the string. This is
 
 ## The data model
 
-- **Prefix blocks.** The [[kv cache]] is stored in fixed-size blocks with a table, the same paging idea as virtual memory in module 07, so blocks can be shared between requests that share a prefix.
+- **Prefix blocks.** The [[kv cache]] is stored in fixed-size blocks with a table, the same paging idea as virtual memory in module 13, so blocks can be shared between requests that share a prefix.
 - **Reference counts.** A shared block is kept while any request holds it, and freed when the last one finishes.
 - **A cache index.** A map from a token-prefix hash to the blocks, with an LRU eviction at the block level.
 

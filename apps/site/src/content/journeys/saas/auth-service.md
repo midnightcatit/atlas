@@ -38,7 +38,7 @@ A signed [[jwt]] is the common answer for the cheap check. The token carries the
 
 ## Scaling and the hard part
 
-The hard part is **revocation**. A stateless token is fast to check and slow to un-issue: once signed, it is valid until it expires. The fixes are short access-token lifetimes (minutes) with a refresh token that is checked and rotated, plus a small revocation list the servers consult for the rare revoked-but-unexpired case. The tension is the same one from module 38: a local check for speed, a shared state for correctness.
+The hard part is **revocation**. A stateless token is fast to check and slow to un-issue: once signed, it is valid until it expires. The fixes are short access-token lifetimes (minutes) with a refresh token that is checked and rotated, plus a small revocation list the servers consult for the rare revoked-but-unexpired case. The tension is the same one from module 44: a local check for speed, a shared state for correctness.
 
 ## Failure modes
 

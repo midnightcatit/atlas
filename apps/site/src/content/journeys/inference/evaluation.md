@@ -46,4 +46,4 @@ The hard part is **constructing a trustworthy signal**. Offline scores do not tr
 
 ## Where the time goes
 
-Evaluation is offline and slow, a batch over a dataset, and that is fine. The point is not to make it fast; it is to make it trustworthy enough that a green eval is a reason to release and a red one is a reason to stop. It is module 35's testing discipline, pointed at a model, and it is the difference between a demo and a product.
+Evaluation is offline and slow, a batch over a dataset, and that is fine. The point is not to make it fast; it is to make it trustworthy enough that a green eval is a reason to release and a red one is a reason to stop. It is module 41's testing discipline, pointed at a model, and it is the difference between a demo and a product.

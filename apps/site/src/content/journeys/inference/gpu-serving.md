@@ -34,7 +34,7 @@ Behind it, the server maintains a **batch** of in-flight sequences and a **KV ca
 
 The old way was static batching: wait for a full batch, run it to completion, then start the next. It keeps the chip busy but makes short requests wait for long ones. **Continuous batching** keeps the batch full by adding a new sequence as soon as one finishes, token by token, so the chip stays busy and no request waits on an unrelated one. It is the single biggest serving optimization.
 
-**PagedAttention** is the companion idea: the KV cache is stored in fixed-size pages with a table, the same idea as virtual memory in module 07, so memory is not wasted on padding and sequences can grow without guessing their length.
+**PagedAttention** is the companion idea: the KV cache is stored in fixed-size pages with a table, the same idea as virtual memory in module 13, so memory is not wasted on padding and sequences can grow without guessing their length.
 
 ## Failure modes
 
@@ -44,4 +44,4 @@ The old way was static batching: wait for a full batch, run it to completion, th
 
 ## Where the time goes
 
-Prefill and decode are the two long bars in the journey, and nothing upstream comes close. The GPU is the budget: keep it fed, batch to keep it busy, and accept that a faster clock on the network around it changes nothing. It is module 19, and it is the reason an inference product is a scheduling problem more than a maths one.
+Prefill and decode are the two long bars in the journey, and nothing upstream comes close. The GPU is the budget: keep it fed, batch to keep it busy, and accept that a faster clock on the network around it changes nothing. It is module 25, and it is the reason an inference product is a scheduling problem more than a maths one.

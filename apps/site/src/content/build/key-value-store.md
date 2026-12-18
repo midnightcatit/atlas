@@ -210,4 +210,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 08 for the storage and I/O path, DMA, and why a sequential write and a random write cost different things; and module 37 for how a database layers transactions, indexes, and recovery on top of a store like this one.
+Read module 14 for the storage and I/O path, DMA, and why a sequential write and a random write cost different things; and module 43 for how a database layers transactions, indexes, and recovery on top of a store like this one.

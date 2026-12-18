@@ -28,17 +28,24 @@ describe('curriculum spine', () => {
 
 	it('links neighbours across track boundaries', () => {
 		const first = allModules[0]!;
+		expect(first.id).toBe('00');
 		expect(neighbours(first.id).prev).toBeNull();
-		expect(neighbours(first.id).next?.id).toBe('-05');
-		expect(neighbours('00').prev?.id).toBe('-01');
-		expect(neighbours('00').next?.id).toBe('01');
+		expect(neighbours(first.id).next?.id).toBe('01');
+		// The on-ramp ends at 05, and the spine picks up at 06, bits and gates.
+		expect(neighbours('05').prev?.id).toBe('04');
+		expect(neighbours('05').next?.id).toBe('06');
+		expect(neighbours('06').prev?.id).toBe('05');
+		expect(neighbours('06').next?.id).toBe('07');
 		const last = allModules[allModules.length - 1]!;
+		expect(last.id).toBe('77');
 		expect(neighbours(last.id).next).toBeNull();
 	});
 
 	it('finds a module by id or by slug', () => {
-		expect(findModule('00')?.slug).toBe('bits-and-gates');
-		expect(findModule('bits-and-gates')?.id).toBe('00');
+		expect(findModule('00')?.slug).toBe('what-a-computer-does');
+		expect(findModule('what-a-computer-does')?.id).toBe('00');
+		expect(findModule('06')?.slug).toBe('bits-and-gates');
+		expect(findModule('bits-and-gates')?.id).toBe('06');
 		expect(findModule('nope')).toBeUndefined();
 	});
 });

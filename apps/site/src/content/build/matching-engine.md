@@ -194,4 +194,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 23 for the [[limit order book]] and [[market microstructure]], the spread, depth, and adverse selection; and module 24 for [[matching engine]] internals, the FIFO and pro-rata rules, auctions, and the [[fix]] and [[itch]] protocols that carry orders and market data on the wire.
+Read module 29 for the [[limit order book]] and [[market microstructure]], the spread, depth, and adverse selection; and module 30 for [[matching engine]] internals, the FIFO and pro-rata rules, auctions, and the [[fix]] and [[itch]] protocols that carry orders and market data on the wire.

@@ -20,8 +20,8 @@
 	];
 
 	const paths = [
-		{ title: 'Foundations first', body: 'Start at module 00 and go in order. The slow, complete way.', href: '/foundations/bits-and-gates', link: 'Begin at 00 →' },
-		{ title: 'Systems first', body: 'Skip to the operating system and networks, then read down.', href: '/systems/operating-system', link: 'Begin at 09 →' },
+		{ title: 'Foundations first', body: 'Start at module 00, what a computer does, and go in order. The slow, complete way.', href: '/on-ramp/what-a-computer-does', link: 'Begin at 00 →' },
+		{ title: 'Systems first', body: 'Skip to the operating system and networks, then read down.', href: '/systems/operating-system', link: 'Begin at 15 →' },
 		{ title: 'Builder first', body: 'Pick a project, and follow the modules it pulls in as you go.', href: '/build', link: 'See the projects →' },
 	];
 </script>
@@ -116,7 +116,7 @@
 				{/each}
 			</ul>
 			<p class="muted">
-				{projects.length} projects so far, and the software engineering track (32 to 41) is being
+				{projects.length} projects so far, and the software engineering track (38 to 47) is being
 				written now.
 			</p>
 		</section>

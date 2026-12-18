@@ -175,4 +175,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 37 for the relational model, indexes, and transactions that make the unique constraint work; module 40 for the HTTP semantics behind status codes, redirects, and idempotency; and module 38 for replication, partitioning, and consistency, which is what you are really choosing when you decide where the counter lives.
+Read module 43 for the relational model, indexes, and transactions that make the unique constraint work; module 46 for the HTTP semantics behind status codes, redirects, and idempotency; and module 44 for replication, partitioning, and consistency, which is what you are really choosing when you decide where the counter lives.

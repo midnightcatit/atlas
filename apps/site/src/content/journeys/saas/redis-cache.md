@@ -53,4 +53,4 @@ The failure to design for is the **cache stampede**: the cache goes cold, every 
 
 ## Where the time goes
 
-A Redis read is a sub-millisecond network round trip plus a memory access: about 0.4 milliseconds in the journey, against a few milliseconds for the database. The win is not the instruction count, it is that you skipped a disk-backed query. It is module 06's cache idea, one level up the stack, and module 09's process and event loop underneath.
+A Redis read is a sub-millisecond network round trip plus a memory access: about 0.4 milliseconds in the journey, against a few milliseconds for the database. The win is not the instruction count, it is that you skipped a disk-backed query. It is module 12's cache idea, one level up the stack, and module 15's process and event loop underneath.

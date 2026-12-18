@@ -30,7 +30,7 @@ Before a strategy trades live, it is tested on years of recorded history. That h
 ## The data model
 
 - **Events.** Append-only, ordered, timestamped, immutable. The log is the source of truth.
-- **Tables.** Columnar files (Parquet) partitioned by time and symbol, which is what makes a scan over a date range cheap (module 37).
+- **Tables.** Columnar files (Parquet) partitioned by time and symbol, which is what makes a scan over a date range cheap (module 43).
 - **Features.** A [[feature store]], so the same definition serves the backtest and the live path from one place.
 
 ## Failure modes

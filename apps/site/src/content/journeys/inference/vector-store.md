@@ -48,4 +48,4 @@ None is exact, and the knob is the recall-versus-latency trade.
 
 ## Where the time goes
 
-A search over a well-built index is single-digit milliseconds, ten in the journey, and it is network plus memory bandwidth, not arithmetic. It is a nearest-neighbour problem, which is the same cache-and-[[simd]] work as any other, in module 15, wearing a machine-learning hat. The embeddings themselves are produced by the GPU, which is the next drill-down.
+A search over a well-built index is single-digit milliseconds, ten in the journey, and it is network plus memory bandwidth, not arithmetic. It is a nearest-neighbour problem, which is the same cache-and-[[simd]] work as any other, in module 21, wearing a machine-learning hat. The embeddings themselves are produced by the GPU, which is the next drill-down.

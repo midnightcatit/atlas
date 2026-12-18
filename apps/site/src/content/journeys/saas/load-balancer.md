@@ -44,4 +44,4 @@ The deeper failure is a **thundering herd**: a server restarts, every client ret
 
 ## Where the time goes
 
-A balancer adds a network hop, a TLS handshake on the first connection, and a small routing cost. The handshake dominates: a fresh TLS connection is a few round trips, which is why connection reuse (HTTP keep-alive) is worth more than any tuning inside the app. This is module 12 and module 13's territory, and it is the reason the first request to a service is slower than the rest.
+A balancer adds a network hop, a TLS handshake on the first connection, and a small routing cost. The handshake dominates: a fresh TLS connection is a few round trips, which is why connection reuse (HTTP keep-alive) is worth more than any tuning inside the app. This is module 18 and module 19's territory, and it is the reason the first request to a service is slower than the rest.

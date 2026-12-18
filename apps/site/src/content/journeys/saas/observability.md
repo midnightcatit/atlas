@@ -37,7 +37,7 @@ Metrics are the cheapest and the most voluminous: a metric with high-cardinality
 
 Traces are sampled, because storing every span of every request is too much. Head sampling decides at the start; tail sampling decides after, keeping the slow and failed requests and dropping the boring ones.
 
-Logs are the most expensive per byte, so they are structured, leveled, and given a retention policy. A hot path that logs every message, from module 09, has already lost.
+Logs are the most expensive per byte, so they are structured, leveled, and given a retention policy. A hot path that logs every message, from module 15, has already lost.
 
 ## Failure modes
 
@@ -47,4 +47,4 @@ Logs are the most expensive per byte, so they are structured, leveled, and given
 
 ## Where the time goes
 
-Instrumentation is not free: a metric update is nanoseconds, a span is a small allocation, a log line is a write. On a hot path these add up, which is why latency code samples and batches its telemetry. The goal is enough visibility to operate the system, and little enough overhead that the measurement does not change what it measures. Module 41 is where this becomes the job.
+Instrumentation is not free: a metric update is nanoseconds, a span is a small allocation, a log line is a write. On a hot path these add up, which is why latency code samples and batches its telemetry. The goal is enough visibility to operate the system, and little enough overhead that the measurement does not change what it measures. Module 47 is where this becomes the job.

@@ -6,16 +6,16 @@ The order is a dependency order, not a ranking. A module assumes the ones above 
 
 ## Track 0: On-ramp
 
-Six short modules for the reader who has never written a program. They sit before the spine, use no code, and give the floor that module 00 assumes. Each one answers a single question in plain words, uses one analogy and real numbers, and ends at the module where the idea gets real. The ids run from -06 to -01 so the track sorts before module 00 without renumbering the spine: the countdown lands on 00.
+Six short modules for the reader who has never written a program. They are the first six on the spine, use no code, and give the floor that module 06 assumes. Each one answers a single question in plain words, uses one analogy and real numbers, and ends at the module where the idea gets real. The ids run from 00 to 05, and the spine continues from 06.
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| -06 | What a computer does | Input, rules, and output. A light switch as one bit, two staircase switches as a decision, and why the machine is exact rather than clever. |
-| -05 | What a program is | Instructions in order, decisions, and repeats. Why it is written in a human language first, and how the same program looks as plain steps and as Python. |
-| -04 | Memory: the numbered shelf | Addresses and values, store and load, and the real cost of reaching farther for a value. |
-| -03 | What a network is | Two machines with addresses, the packet as an envelope, and why distance in fibre is real time. |
-| -02 | What a server is | A program that waits for asks, the port as a numbered door, and the three reasons to run one. |
-| -01 | What latency is, and why it matters | The wait for one request against a deadline, throughput as a different number, and the ladder from a cache hit to an ocean round trip. |
+| 00 | What a computer does | Input, rules, and output. A light switch as one bit, two staircase switches as a decision, and why the machine is exact rather than clever. |
+| 01 | What a program is | Instructions in order, decisions, and repeats. Why it is written in a human language first, and how the same program looks as plain steps and as Python. |
+| 02 | Memory: the numbered shelf | Addresses and values, store and load, and the real cost of reaching farther for a value. |
+| 03 | What a network is | Two machines with addresses, the packet as an envelope, and why distance in fibre is real time. |
+| 04 | What a server is | A program that waits for asks, the port as a numbered door, and the three reasons to run one. |
+| 05 | What latency is, and why it matters | The wait for one request against a deadline, throughput as a different number, and the ladder from a cache hit to an ocean round trip. |
 
 ## Track 1: Foundations (the ground floor)
 
@@ -23,15 +23,15 @@ Everything above rests here. If these are shaky, everything above is memorized r
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 00 | Bits and gates: from a switch to a working machine | A bit as a voltage, a transistor as a switch, gates from transistors, and how gates compose into an adder and a latch. Ends with a machine that computes. |
-| 01 | Boolean algebra and combinational logic | Truth tables, simplification, decoders, multiplexers, and why a circuit with no clock is a function. |
-| 02 | Sequential logic: clocks, latches, flip-flops, state machines | Feedback, why a clock exists, setup and hold, metastability, and finite state machines as the skeleton of control. |
-| 03 | Number systems and arithmetic circuits | Two's complement, overflow, fixed point, adders, comparators, and multipliers. How arithmetic is actually built. |
-| 04 | Instruction set architecture: the machine's contract | Registers, the ISA as an interface, addressing modes, and the split between what the ISA promises and how it is implemented. |
-| 05 | Microarchitecture: pipelines, hazards, out of order | Fetch, decode, execute, the pipeline, hazards, forwarding, branch prediction, speculation, and why IPC is not clock speed. |
-| 06 | The memory hierarchy: caches, locality, the latency gap | The gap between a register and DRAM, caches as the fix, locality, associativity, replacement, and the numbers that define performance work. |
-| 07 | Virtual memory: pages, TLB, protection | Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine. |
-| 08 | Storage and I/O: disks, SSDs, DMA, buses | Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device. |
+| 06 | Bits and gates: from a switch to a working machine | A bit as a voltage, a transistor as a switch, gates from transistors, and how gates compose into an adder and a latch. Ends with a machine that computes. |
+| 07 | Boolean algebra and combinational logic | Truth tables, simplification, decoders, multiplexers, and why a circuit with no clock is a function. |
+| 08 | Sequential logic: clocks, latches, flip-flops, state machines | Feedback, why a clock exists, setup and hold, metastability, and finite state machines as the skeleton of control. |
+| 09 | Number systems and arithmetic circuits | Two's complement, overflow, fixed point, adders, comparators, and multipliers. How arithmetic is actually built. |
+| 10 | Instruction set architecture: the machine's contract | Registers, the ISA as an interface, addressing modes, and the split between what the ISA promises and how it is implemented. |
+| 11 | Microarchitecture: pipelines, hazards, out of order | Fetch, decode, execute, the pipeline, hazards, forwarding, branch prediction, speculation, and why IPC is not clock speed. |
+| 12 | The memory hierarchy: caches, locality, the latency gap | The gap between a register and DRAM, caches as the fix, locality, associativity, replacement, and the numbers that define performance work. |
+| 13 | Virtual memory: pages, TLB, protection | Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine. |
+| 14 | Storage and I/O: disks, SSDs, DMA, buses | Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device. |
 
 ## Track 2: Systems
 
@@ -39,33 +39,33 @@ The machine with an operating system and a network on top.
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 09 | The operating system: processes, threads, scheduling, syscalls | The kernel boundary, context switches, the scheduler, and what a system call really costs. |
-| 10 | Concurrency and the memory model | Threads, data races, atomics, fences, the C++ and Rust memory models, and what "happens-before" buys you. |
-| 11 | Systems programming in C and Rust | Manual memory, ownership, RAII, undefined behaviour, and why these two languages own the low-latency world. |
-| 12 | Networking: from wires to sockets | Frames, packets, TCP and UDP, the socket API, and the latency path from NIC to application. |
-| 13 | The kernel network stack and kernel bypass | Interrupts, NAPI, copy costs, then DPDK, AF_XDP, io_uring, and RDMA. Where the microseconds hide. |
-| 14 | Compilers, linkers, and runtimes | Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume. |
-| 15 | Performance engineering | Profiling, `perf`, cache effects, false sharing, SIMD, and measuring instead of guessing. |
+| 15 | The operating system: processes, threads, scheduling, syscalls | The kernel boundary, context switches, the scheduler, and what a system call really costs. |
+| 16 | Concurrency and the memory model | Threads, data races, atomics, fences, the C++ and Rust memory models, and what "happens-before" buys you. |
+| 17 | Systems programming in C and Rust | Manual memory, ownership, RAII, undefined behaviour, and why these two languages own the low-latency world. |
+| 18 | Networking: from wires to sockets | Frames, packets, TCP and UDP, the socket API, and the latency path from NIC to application. |
+| 19 | The kernel network stack and kernel bypass | Interrupts, NAPI, copy costs, then DPDK, AF_XDP, io_uring, and RDMA. Where the microseconds hide. |
+| 20 | Compilers, linkers, and runtimes | Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume. |
+| 21 | Performance engineering | Profiling, `perf`, cache effects, false sharing, SIMD, and measuring instead of guessing. |
 
 ## Track 3: Low-latency systems (quant-native, framed as systems)
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 16 | Measuring time | Monotonic clocks, the TSC, latency versus throughput, and percentiles that do not lie. |
-| 17 | Lock-free data structures and the ring buffer | The single-producer single-consumer ring, memory ordering, cache-line padding, and why locks are not always the enemy. |
-| 18 | NUMA, memory pools, and allocation-free paths | Non-uniform memory, first touch, huge pages, and removing the allocator from the hot path. |
-| 19 | Hardware acceleration: FPGAs, SmartNICs, GPUs | When to move work off the CPU, and the shape of a hardware pipeline. |
-| 20 | The trading path: feed handlers, gateways, sequencing | How a market data and order path is assembled, and where each stage spends its time. |
+| 22 | Measuring time | Monotonic clocks, the TSC, latency versus throughput, and percentiles that do not lie. |
+| 23 | Lock-free data structures and the ring buffer | The single-producer single-consumer ring, memory ordering, cache-line padding, and why locks are not always the enemy. |
+| 24 | NUMA, memory pools, and allocation-free paths | Non-uniform memory, first touch, huge pages, and removing the allocator from the hot path. |
+| 25 | Hardware acceleration: FPGAs, SmartNICs, GPUs | When to move work off the CPU, and the shape of a hardware pipeline. |
+| 26 | The trading path: feed handlers, gateways, sequencing | How a market data and order path is assembled, and where each stage spends its time. |
 
 ## Track 4: Quant foundations (the lens)
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 21 | Probability and stochastic processes | The tools the rest of quant is written in, motivated by prices. |
-| 22 | Numerical methods and floating point | IEEE 754, error, stability, and why the naive formula is often the wrong one. |
-| 23 | Market microstructure and order books | The limit order book, the matching rules, and the mechanics behind a quoted price. |
-| 24 | Matching engines and exchange protocols | How an exchange matches, the wire protocols, and what a co-located participant actually talks to. |
-| 25 | Backtesting, execution, and risk systems | Turning a signal into orders without fooling yourself. |
+| 27 | Probability and stochastic processes | The tools the rest of quant is written in, motivated by prices. |
+| 28 | Numerical methods and floating point | IEEE 754, error, stability, and why the naive formula is often the wrong one. |
+| 29 | Market microstructure and order books | The limit order book, the matching rules, and the mechanics behind a quoted price. |
+| 30 | Matching engines and exchange protocols | How an exchange matches, the wire protocols, and what a co-located participant actually talks to. |
+| 31 | Backtesting, execution, and risk systems | Turning a signal into orders without fooling yourself. |
 
 ## Track 5: The physical world
 
@@ -73,12 +73,12 @@ The layers below the wire: how a bit becomes an electromagnetic wave and comes b
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 26 | Radio and signals: bits in the air | Carrier waves, modulation, bandwidth, antennas, and how a bit becomes an electromagnetic wave and back. |
-| 27 | Ethernet and the physical layer | Encoding on the wire, links and PHYs, and how a frame physically moves between two ports. |
-| 28 | WiFi and 802.11 | Contention, the MAC, channels, and why wireless latency is bursty. |
-| 29 | Bluetooth and BLE | Pairing, piconets, the low-energy profile, and where it is used. |
-| 30 | Cellular: 4G, 5G, and the radio access network | Cells, handover, the radio access network, and the latency from phone to core. |
-| 31 | GPS, satellite, and positioning | Time of flight, trilateration, and why the clock is the whole trick. |
+| 32 | Radio and signals: bits in the air | Carrier waves, modulation, bandwidth, antennas, and how a bit becomes an electromagnetic wave and back. |
+| 33 | Ethernet and the physical layer | Encoding on the wire, links and PHYs, and how a frame physically moves between two ports. |
+| 34 | WiFi and 802.11 | Contention, the MAC, channels, and why wireless latency is bursty. |
+| 35 | Bluetooth and BLE | Pairing, piconets, the low-energy profile, and where it is used. |
+| 36 | Cellular: 4G, 5G, and the radio access network | Cells, handover, the radio access network, and the latency from phone to core. |
+| 37 | GPS, satellite, and positioning | Time of flight, trilateration, and why the clock is the whole trick. |
 
 ## Track 6: Software engineering
 
@@ -86,16 +86,16 @@ The other half of building software: the ideas and tools that are not about the 
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 32 | Algorithms and data structures | Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure. |
-| 33 | Complexity and the cost of code | Big O, the cost model, amortised analysis, and the constant when n is small. |
-| 34 | Software design: abstraction, modules, interfaces | Decomposition, coupling and cohesion, and the patterns that keep a system changeable. |
-| 35 | Testing and correctness | Unit, property, and integration tests, fuzzing, and how to trust the code. |
-| 36 | Version control, builds, and dependencies | Git, branching, reproducible builds, and CI. |
-| 37 | Databases and data modeling | The relational model, indexes, transactions, and where to use a store that is not relational. |
-| 38 | Distributed systems | Consistency, replication, partitioning, consensus, and idempotency. |
-| 39 | Security and cryptography | Hashing, symmetric and asymmetric crypto, TLS, auth, and the bugs that leak data. |
-| 40 | Web, APIs, and protocols | HTTP, REST, gRPC, GraphQL, sessions and tokens. |
-| 41 | Operating a service | Deploy, observability, SLOs, incidents, and on-call. |
+| 38 | Algorithms and data structures | Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure. |
+| 39 | Complexity and the cost of code | Big O, the cost model, amortised analysis, and the constant when n is small. |
+| 40 | Software design: abstraction, modules, interfaces | Decomposition, coupling and cohesion, and the patterns that keep a system changeable. |
+| 41 | Testing and correctness | Unit, property, and integration tests, fuzzing, and how to trust the code. |
+| 42 | Version control, builds, and dependencies | Git, branching, reproducible builds, and CI. |
+| 43 | Databases and data modeling | The relational model, indexes, transactions, and where to use a store that is not relational. |
+| 44 | Distributed systems | Consistency, replication, partitioning, consensus, and idempotency. |
+| 45 | Security and cryptography | Hashing, symmetric and asymmetric crypto, TLS, auth, and the bugs that leak data. |
+| 46 | Web, APIs, and protocols | HTTP, REST, gRPC, GraphQL, sessions and tokens. |
+| 47 | Operating a service | Deploy, observability, SLOs, incidents, and on-call. |
 
 ## Build it
 
@@ -111,16 +111,16 @@ The primitives of cloud computing, provider-agnostic. Not "this is how AWS works
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 42 | The cloud model | Regions, zones, tenancy, control and data plane, shared responsibility. |
-| 43 | Compute: VMs, containers, serverless | The three shapes of compute and when each fits. |
-| 44 | Storage: object, block, file | The three storage primitives, durability versus availability, tiers. |
-| 45 | Cloud networking | VPCs, subnets, load balancers, DNS, CDN, private connectivity. |
-| 46 | Managed data stores | Relational, key-value, document, wide-column, warehouse, cache, search. |
-| 47 | Messaging and streaming | Queues, pub/sub, event buses, streams, delivery guarantees. |
-| 48 | Identity and secrets | IAM, roles, service accounts, secret stores. |
-| 49 | Observability and operations | Logging, metrics, tracing, configuration. |
-| 50 | Reliability and disaster recovery | Multi-zone, backups, failover, recovery objectives, drills. |
-| 51 | Cost as a design constraint | The pricing models and how cost shapes architecture. |
+| 48 | The cloud model | Regions, zones, tenancy, control and data plane, shared responsibility. |
+| 49 | Compute: VMs, containers, serverless | The three shapes of compute and when each fits. |
+| 50 | Storage: object, block, file | The three storage primitives, durability versus availability, tiers. |
+| 51 | Cloud networking | VPCs, subnets, load balancers, DNS, CDN, private connectivity. |
+| 52 | Managed data stores | Relational, key-value, document, wide-column, warehouse, cache, search. |
+| 53 | Messaging and streaming | Queues, pub/sub, event buses, streams, delivery guarantees. |
+| 54 | Identity and secrets | IAM, roles, service accounts, secret stores. |
+| 55 | Observability and operations | Logging, metrics, tracing, configuration. |
+| 56 | Reliability and disaster recovery | Multi-zone, backups, failover, recovery objectives, drills. |
+| 57 | Cost as a design constraint | The pricing models and how cost shapes architecture. |
 
 ## Track 8: Foundations of the field
 
@@ -128,11 +128,11 @@ The connective layer the whole site rests on: the few numbers, the few trade-off
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 52 | The numbers that define everything | Latency and throughput, and the speed of light, each with an interactive. |
-| 53 | The trade-offs | Consistency, latency, cost, area, and what you give up for each. |
-| 54 | The abstraction stack | From electricity to a distributed system: what each layer hides and costs. |
-| 55 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
-| 56 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |
+| 58 | The numbers that define everything | Latency and throughput, and the speed of light, each with an interactive. |
+| 59 | The trade-offs | Consistency, latency, cost, area, and what you give up for each. |
+| 60 | The abstraction stack | From electricity to a distributed system: what each layer hides and costs. |
+| 61 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
+| 62 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |
 
 ## Track 9: Runtimes and accelerators
 
@@ -140,18 +140,18 @@ The machinery between a model and the silicon: the compiler that turns a program
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 57 | The runtime work: the whole story in one pass | The problem the work was about, where the compiler ends and the runtime begins, how the modules fit together, and one honest line on the role. |
-| 58 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
-| 59 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
-| 60 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
-| 61 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, the versioned struct, transfer, donation, external references, and lifetime across the boundary. |
-| 62 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
-| 63 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
-| 64 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
-| 65 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
-| 66 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
-| 67 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
-| 68 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
-| 69 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
-| 70 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
-| 71 | The interview drill | The questions an interviewer asks about this work, each with a short model answer and the public source beside it. |
+| 63 | The runtime work: the whole story in one pass | The problem the work was about, where the compiler ends and the runtime begins, how the modules fit together, and one honest line on the role. |
+| 64 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
+| 65 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
+| 66 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
+| 67 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, the versioned struct, transfer, donation, external references, and lifetime across the boundary. |
+| 68 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
+| 69 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
+| 70 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
+| 71 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
+| 72 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
+| 73 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
+| 74 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
+| 75 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
+| 76 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
+| 77 | The interview drill | The questions an interviewer asks about this work, each with a short model answer and the public source beside it. |

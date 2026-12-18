@@ -27,7 +27,7 @@ The lit rungs are all low. A trading system lives in the silicon, the core, the 
 
 :::figure[sequence]
 
-Every step is a few hundred nanoseconds, and the largest is the exchange round trip, which is physics and the matching engine, not your code. The first two steps are the ones the software controls most: getting the packet out of the network card without a kernel copy, and keeping the ring the card writes into free of locks. A [[kernel bypass]] and a lock-free [[ring buffer]] are modules 13 and 17 in production form.
+Every step is a few hundred nanoseconds, and the largest is the exchange round trip, which is physics and the matching engine, not your code. The first two steps are the ones the software controls most: getting the packet out of the network card without a kernel copy, and keeping the ring the card writes into free of locks. A [[kernel bypass]] and a lock-free [[ring buffer]] are modules 19 and 23 in production form.
 
 ## Where the time goes
 
@@ -37,7 +37,7 @@ On a log scale the exchange round trip is the long bar, and it is the one you ca
 
 ## The two paths
 
-The **hot path** is the sequence above: a tick in, an order out, in microseconds, on hardware pinned and dedicated to the job. It is modules 13, 16, 17, and 18 stacked into one process, and it is why the low-latency track exists.
+The **hot path** is the sequence above: a tick in, an order out, in microseconds, on hardware pinned and dedicated to the job. It is modules 19, 22, 23, and 24 stacked into one process, and it is why the low-latency track exists.
 
 The **research path** is the opposite. Tick and quote history is far too large to hold in memory and too valuable to lose, so it lives in [[object storage]] as compressed columnar files. A [[warehouse]] reads those files and turns them into the features a model wants; a backtest replays history against the strategy to see whether it would have made money; and only then is the result written into the hot path, as code, and deployed. The research path runs in seconds or minutes; the hot path it produces runs in microseconds.
 
@@ -45,8 +45,8 @@ The **research path** is the opposite. Tick and quote history is far too large t
 
 The research stack is the same managed services a web company uses, pointed at market data:
 
-- **Object storage (S3, GCS).** Tick history as Parquet files: cheap, durable, and slow to search, which is why you scan it with a warehouse rather than by hand. Underneath, modules 08 and 12.
-- **The warehouse (Snowflake, BigQuery).** Columnar files read in parallel by rented compute, built for scanning billions of rows rather than serving one. Underneath, modules 06 and 08 again, with the parallelism of module 15.
+- **Object storage (S3, GCS).** Tick history as Parquet files: cheap, durable, and slow to search, which is why you scan it with a warehouse rather than by hand. Underneath, modules 14 and 18.
+- **The warehouse (Snowflake, BigQuery).** Columnar files read in parallel by rented compute, built for scanning billions of rows rather than serving one. Underneath, modules 12 and 14 again, with the parallelism of module 21.
 - **The message bus (Kafka).** The live feed inside the firm, an ordered log of events that many consumers read at once, which is the same ring buffer idea at a larger scale.
 
 None of this is on the hot path, and that is the point. The systems that keep the numbers honest are allowed to be slow, as long as the numbers they produce are right.
@@ -56,4 +56,4 @@ None of this is on the hot path, and that is the point. The systems that keep th
 - **The exchange is the floor.** Colocation, a shorter path, and a faster matching engine are the only ways under the round trip. Everything else is your own overhead.
 - **No allocation, no locks, no surprises.** The hot path is written so that the worst case is close to the average, which is what a tail-latency number measures.
 - **Two clocks, two cultures.** The research path optimizes throughput and correctness over months of data; the hot path optimizes the ninety-ninth percentile over microseconds. Mixing them up is how a backtest becomes a surprise in production.
-- **Determinism is a feature.** Fixed point and integer arithmetic, from module 03, mean two machines produce the same bits, which a latency-critical system needs and a floating-point one does not give for free.
+- **Determinism is a feature.** Fixed point and integer arithmetic, from module 09, mean two machines produce the same bits, which a latency-critical system needs and a floating-point one does not give for free.

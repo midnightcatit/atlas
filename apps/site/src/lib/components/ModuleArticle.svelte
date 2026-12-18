@@ -271,7 +271,7 @@
 			<p>
 				This module is on the spine but not written yet. The deep dive, the lab, and the charts land
 				here next. Start at
-				<a href="/foundations/bits-and-gates">00, bits and gates</a>.
+				<a href="/on-ramp/what-a-computer-does">00, what a computer does</a>.
 			</p>
 		</div>
 	{/if}

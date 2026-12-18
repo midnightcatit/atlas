@@ -51,4 +51,4 @@ The interesting choices are in the verbs. A `POST` that does real work should re
 
 ## Where the time goes
 
-Same as the journey: the app server's own work is small, and it is waiting on the cache, the database, and the network. Profiling a handler usually finds ninety percent of the time below your code, in a library call that is a network round trip. That is module 09's process and module 12's network, not the arithmetic in the handler.
+Same as the journey: the app server's own work is small, and it is waiting on the cache, the database, and the network. Profiling a handler usually finds ninety percent of the time below your code, in a library call that is a network round trip. That is module 15's process and module 18's network, not the arithmetic in the handler.
