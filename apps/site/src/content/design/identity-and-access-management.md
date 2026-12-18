@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The signed, short-lived token is the design: the provider holds the password and the policy, and a service verifies a signature instead of trusting the caller or storing users itself. Authentication and authorization are separate, and authorization is checked at the resource, never only at the door. The parts that bite are revocation and policy drift: a JWT is valid until it expires, so keep it short and guard the refresh path, verify the signature and the audience on every hop, and keep the policy in one place, or two services will disagree about what a role means.
+
+## Check yourself
+
+:::check[Why is authorization checked at the resource and not only at the door?]
+The provider issues a signed and short-lived token, but a valid token says who, not what they may do here. Policy lives in one place and is checked at the resource, or two services disagree about what a role means.
+:::

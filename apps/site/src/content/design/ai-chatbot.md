@@ -58,3 +58,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design is a streaming proxy in front of a slow, expensive backend. Tokens are forwarded as they arrive, so the user sees progress in a second while the full reply takes many seconds. Conversation state is stored per user, and the context window is bounded, so older turns are summarized or dropped rather than growing without limit. The failure that bites is cost and overload: one user can burn the budget with a loop, so requests are [[rate limit]]ed per user and per key, the context is capped, and a [[circuit breaker]] opens when the backend degrades, returning a clear error rather than piling up calls. Where answers need a knowledge base, retrieval runs before the model call.
+
+## Check yourself
+
+:::check[Why does the chatbot stream tokens as they arrive instead of waiting for the full reply?]
+The backend is slow and expensive, so streaming shows progress in about a second while the full answer takes much longer. It also caps the context per user and rate limits per key to bound cost, and a circuit breaker opens when the backend degrades.
+:::

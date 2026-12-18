@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The history is the design: it is the durable record that lets the engine replay the function to the exact point it reached, so the workflow is ordinary code and not a hand-written state machine. Determinism is the price: no random, no direct clock, no direct network call in the workflow body, or the replay takes a different branch, so all of that lives in an activity. Each activity must be idempotent, because it is retried. And the history is retained, so a looping workflow grows it without bound, which is why a long loop goes in a child workflow with a fresh history.
+
+## Check yourself
+
+:::check[Why must the workflow body be deterministic?]
+The engine replays the history to reach the exact point, so a random number, a direct clock read, or a network call would take a different branch. All of that lives in an activity, and each activity is idempotent because it is retried.
+:::

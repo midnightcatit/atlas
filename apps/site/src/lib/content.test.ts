@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { allModules, designs, journeys, projects, stack } from '@m2m/curriculum';
-import { hasContent, loadDesign, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, type Quiz } from './content';
+import { hasContent, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, type Quiz } from './content';
+import { loadDesign } from './design';
 import { buildReviewIndex } from './review-index';
 import { parseFrontmatter } from './frontmatter';
 import { isGatedPath } from './gated';
@@ -116,7 +117,7 @@ describe('teaching mechanics guards', () => {
 		}
 	});
 
-	it('every quiz has exactly one correct option, an explanation, and non-empty options', () => {
+	it('every quiz has exactly one correct option, an explanation, and non-empty options', async () => {
 		const quizzes: { where: string; quiz: Quiz }[] = [];
 		const collect = (where: string, doc: { quizzes: Quiz[] } | null) => {
 			if (!doc) return;
@@ -127,7 +128,7 @@ describe('teaching mechanics guards', () => {
 			collect(`module ${m.id}`, loadDoc(m.id));
 		}
 		for (const j of journeys) collect(`journey ${j.slug}`, loadJourney(j.slug));
-		for (const d of designs) collect(`design ${d.slug}`, loadDesign(d.slug));
+		for (const d of designs) collect(`design ${d.slug}`, await loadDesign(d.slug));
 
 		expect(quizzes.length, 'no quizzes found to guard').toBeGreaterThan(0);
 		for (const { where, quiz } of quizzes) {
@@ -140,11 +141,11 @@ describe('teaching mechanics guards', () => {
 		}
 	});
 
-	it('counts a quiz as a review item the same way a check is', () => {
+	it('counts a quiz as a review item the same way a check is', async () => {
 		const doc = loadDoc('08');
 		expect(doc?.quizzes.length ?? 0).toBeGreaterThan(0);
 		const question = doc!.quizzes[0]!.question;
-		const index = buildReviewIndex(allModules);
+		const index = await buildReviewIndex(allModules);
 		const item = index.find((it) => it.question === question);
 		expect(item, 'the quiz question is missing from the review index').toBeTruthy();
 		expect(item!.answer.trim().length).toBeGreaterThan(0);

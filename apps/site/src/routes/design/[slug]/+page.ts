@@ -1,13 +1,13 @@
 import { designs, findDesign } from '@m2m/curriculum';
 import { error } from '@sveltejs/kit';
-import { loadDesign, loadDesignPanels } from '$lib/content';
+import { loadDesign, loadDesignPanels } from '$lib/design';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const prerender = true;
 
 export const entries: EntryGenerator = () => designs.map((d) => ({ slug: d.slug }));
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params }) => {
 	const design = findDesign(params.slug);
 	if (!design) error(404, 'No such design');
 
@@ -25,13 +25,15 @@ export const load: PageLoad = ({ params }) => {
 		(d) => d.slug !== design.slug && d.components.includes(design.slug),
 	);
 
-	const doc = loadDesign(design.slug);
+	// The design's own body is loaded on its own, from the lazy per-design glob,
+	// so this page never carries every design.
+	const doc = await loadDesign(design.slug);
 	return {
 		design,
 		meta: doc?.meta ?? null,
 		segments: doc?.segments ?? [],
 		headings: doc?.headings ?? [],
-		panels: loadDesignPanels(design.slug) ?? [],
+		panels: (await loadDesignPanels(design.slug)) ?? [],
 		usedBy,
 		parents,
 	};

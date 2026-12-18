@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The sketch is the design. A count-min sketch gives an approximate count per item in fixed memory, and a heap or a candidate list keeps the likely heavy hitters, so the top-K are found without storing every item. Merging sketches is cheap and associative, so shards combine into one view. The failure that bites is a hash collision that inflates a rare item into the top-K, so the structure is sized to keep the error small relative to the counts. Where an exact answer is required for a small candidate set, the candidates are counted exactly in a second pass over the events the window still retains, which is the standard two-pass refinement.
+
+## Check yourself
+
+:::check[Why does the sketch not store every item?]
+A count-min sketch gives an approximate count per item in fixed memory. The top-K are found without keeping every item, and merging sketches is cheap and associative, but a hash collision can inflate a rare item, so the structure is sized to bound the error.
+:::

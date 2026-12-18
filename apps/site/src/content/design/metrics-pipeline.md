@@ -65,3 +65,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The store is a time-series database, a shape built for this exact load. It is append-only, because samples are never updated, and it compresses well because consecutive values of a series sit close together, so delta and run-length encoding shrink the stream by an order of magnitude. Each series is a chunk of compressed samples, and an index maps series identity to its chunks. The failure that bites is cardinality: a label whose values are unbounded, like a user id or a raw URL, explodes the series count and the index, ingest falls behind, and the dashboard goes stale. Cardinality is bounded at ingest, and each tenant has a series cap.
+
+## Check yourself
+
+:::check[Why is cardinality the failure that takes down a metrics store?]
+A label whose values are unbounded, like a user id or a raw URL, creates one series per value and explodes the index, so ingest falls behind and the dashboard goes stale. Cardinality is bounded at ingest and each tenant has a series cap.
+:::

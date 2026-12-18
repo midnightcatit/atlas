@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design splits a single logical counter across many [[partition]]s. Pick a shard by a key that spreads the load, such as the hash of the acting user, so a million likes land on many shards instead of one row. The read sums the shards, and the sum is cached for a second or two. Where an exact total is not required, a count-min sketch estimates a frequency in fixed memory, and a HyperLogLog estimates a distinct count, such as unique viewers, not repeats. The failure that bites is a hot shard: if the shard key is the counter itself, every write hits one node, so the key is chosen to spread the load.
+
+## Check yourself
+
+:::check[Why is the shard key chosen to spread the load rather than the counter id?]
+If the shard key is the counter itself, every write hits one node. Hashing a key that spreads, such as the acting user, sends a million likes across many shards, and the read sums them, with a sketch for an approximate total where an exact one is not needed.
+:::

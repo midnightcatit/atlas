@@ -9,7 +9,7 @@
 	import { browser } from '$app/environment';
 	import { tick } from 'svelte';
 	import { designs, findDesign } from '@m2m/curriculum';
-	import type { DesignPanel } from '$lib/content';
+	import type { DesignPanel } from '$lib/design';
 	import FacetRail from '$lib/components/browse/FacetRail.svelte';
 	import ListPane from '$lib/components/browse/ListPane.svelte';
 	import DetailPane from '$lib/components/browse/DetailPane.svelte';
@@ -52,20 +52,21 @@
 	const filterCount = $derived(activeFilterCount(browse));
 
 	const selectedDesign = $derived(browse.item ? (findDesign(browse.item) ?? null) : null);
-	// The spine panels are read only for the selected design. The content module,
-	// which bundles every markdown body, is imported on first selection, so this
-	// page does not carry the bodies in its initial bundle. `panels` stays
-	// undefined while the first load resolves, then the panels (or null when the
-	// design has none yet).
+	// The spine panels are read only for the selected design. The design module is
+	// imported on first selection, and its glob is lazy per design, so selecting a
+	// design fetches that one design's body rather than every markdown file the
+	// site carries. `panels` stays undefined while the load resolves, then the
+	// panels (or null when the design has none yet).
 	let panels = $state<DesignPanel[] | null | undefined>(undefined);
-	let content: Promise<typeof import('$lib/content')> | null = null;
+	let content: Promise<typeof import('$lib/design')> | null = null;
 	$effect(() => {
 		const design = selectedDesign;
 		panels = undefined;
 		if (!design) return;
 		let live = true;
-		(content ??= import('$lib/content')).then((m) => {
-			if (live) panels = m.loadDesignPanels(design.slug) ?? null;
+		(content ??= import('$lib/design')).then(async (m) => {
+			const loaded = await m.loadDesignPanels(design.slug);
+			if (live) panels = loaded ?? null;
 		});
 		return () => {
 			live = false;

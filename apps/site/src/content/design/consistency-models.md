@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 The naive move is to say "strongly consistent" and name nothing, so nobody knows the guarantee. Name the weakest model the product can tolerate, then route reads to match: a profile edit reads from the primary for a short window, a feed reads from a replica.
 
 Write the model into the API contract. If a caller cannot tell what it may assume, the model is not a model, it is a hope.
+
+## Check yourself
+
+:::check[Why name the weakest consistency model the product can tolerate rather than saying strongly consistent?]
+A named model tells each caller what it may assume, so reads can be routed to match, a primary for a fresh read and a replica for a feed. Naming nothing is a hope, not a contract, and the model belongs in the API.
+:::

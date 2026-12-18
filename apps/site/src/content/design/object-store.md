@@ -66,3 +66,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can be its own [[key-value store]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader either sees the old object or the new one. The failure that bites is a partial upload that leaves orphaned chunks and no metadata record, so uploads stage durably and commit by the metadata write, and a collector reclaims unreferenced chunks only after a grace period longer than any in-flight read.
+
+## Check yourself
+
+:::check[Why does an upload stage durably and commit with a metadata write?]
+A partial upload would otherwise leave orphaned chunks with no metadata record. Committing by the metadata write makes the object appear atomically, and a collector reclaims unreferenced chunks only after a grace period longer than any in-flight read.
+:::

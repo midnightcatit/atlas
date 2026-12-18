@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The data model is the design, and you choose it before the table. A partition key with low cardinality sends every write to one node, and a partition that grows without bound turns one key into a hot spot that compaction cannot save. Model the query first: a read that names the partition key reads one node, and a read that does not scans the cluster. Writes append to memory and flush to sorted files, so there is no read-modify-write, which is why the write volume is high. Replicate for durability, and cap partition size deliberately.
+
+## Check yourself
+
+:::check[Why does the partition key decide the model before the table?]
+A low-cardinality partition key sends every write to one node, and a partition that grows without bound becomes a hot spot. Model the query first, so a read that names the partition key reads one node and one that does not scans the cluster.
+:::

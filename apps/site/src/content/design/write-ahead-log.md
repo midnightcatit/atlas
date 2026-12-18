@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Acknowledging a write before the log is flushed is the trap: a crash right after loses an acknowledged write, which breaks the promise the client was given. Flush the log before the ack.
 
 Checkpoint often enough that recovery is seconds, not minutes. Without checkpoints, a restart replays the whole history, and the store is unavailable until it finishes.
+
+## Check yourself
+
+:::check[Why flush the log before acknowledging a write?]
+Acknowledging first means a crash right after loses an acknowledged write, breaking the promise to the client. Checkpointing often enough keeps recovery to seconds, since without checkpoints a restart replays the whole history.
+:::

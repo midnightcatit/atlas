@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The sandbox is the design, and it is a bulkhead: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout, so a runaway program is contained and killed. Runs are queued, because submissions burst during a contest, and the queue absorbs the spike while a bounded pool of runners drains it. The failure that bites is the escape: a sandbox weakness lets code reach the host or another run, so the runners are themselves isolated, one per container or VM, and the host is treated as untrusted. Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.
+
+## Check yourself
+
+:::check[Why is the sandbox a bulkhead, and why is the host untrusted?]
+Each run gets a fresh and disposable environment with no network, a read-only filesystem, and CPU, memory, and time caps, so a runaway program is contained. A sandbox escape could reach the host or another run, so the runners are isolated too.
+:::

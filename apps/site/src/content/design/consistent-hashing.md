@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 The ring spreads keys, not traffic. One hot key still lands on one node, so the ring alone does not fix a hot spot. Place each node at many points on the ring so the load is even, and copy each key to the next few nodes so a node loss is covered before the ring rebalances.
 
 Replication on the ring is the usual pairing: the next N nodes own the key's copies.
+
+## Check yourself
+
+:::check[Why does consistent hashing not fix a hot key?]
+The ring spreads keys, not traffic, so one hot key still lands on one node. Placing each node at many points evens the load, and copying a key to the next few nodes covers a node loss before the ring rebalances.
+:::

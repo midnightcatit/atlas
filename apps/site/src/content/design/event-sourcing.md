@@ -41,3 +41,9 @@ Three rungs, from what to know to what actually bites in production.
 Replaying the whole stream on every read is the naive start, and it gets slow as the log grows. Keep periodic snapshots and replay only the events since the last one.
 
 The harder rule is immutability. An event schema cannot be edited in place, because old events still have to replay. A change is a new event type, and a version on the old one, or a rebuild fails on data that no longer matches the code.
+
+## Check yourself
+
+:::check[Why can an event schema not be edited in place?]
+Old events still have to replay, and a replayed event that no longer matches the code takes the wrong path. A change is a new event type with a version on the old one, and snapshots keep a read from replaying the whole stream.
+:::

@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design is a live pipeline with a short buffer at every hop. The ingest transcodes a small ladder of renditions, kept to two or three so the transcode adds little latency, and the manifest is rewritten every few seconds so players see new segments immediately. Fan-out goes through the edge, so one stream reaches many viewers without the origin serving each. The failure that bites is backpressure: a viewer or an edge node that falls behind must drop to a lower rendition or drop segments, never buffer without bound, or the delay grows until the stream is useless. The edge holds only the recent segments, so a slow viewer skips ahead rather than falling further behind.
+
+## Check yourself
+
+:::check[Why must a slow viewer drop to a lower rendition rather than buffer?]
+Unbounded buffering grows the delay until the stream is useless. The edge holds only the recent segments, so a viewer that falls behind skips ahead or takes a lower rendition rather than falling further behind.
+:::

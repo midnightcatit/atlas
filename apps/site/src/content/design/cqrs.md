@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Building a view for every screen multiplies the systems to keep in sync, so use CQRS only where the read and write shapes genuinely differ. The cost is lag: the read model is behind the write, so a user can write and then read a view that has not caught up.
 
 Handle the gap in the product. After a write, read that user from the write side for a short window, or show the write optimistically and reconcile when the view catches up.
+
+## Check yourself
+
+:::check[Why should CQRS be used only where read and write shapes genuinely differ?]
+Building a view for every screen multiplies the systems to keep in sync, and the read model lags the write. The gap has to be handled in the product, so the cost is only worth it when the shapes really differ.
+:::

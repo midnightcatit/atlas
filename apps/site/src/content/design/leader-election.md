@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Electing on a plain timeout is unsafe: a slow network makes several nodes time out at once and several claim leadership. A quorum and a generation number make the extra claims lose, because only one candidate can win a majority in a term.
 
 The dangerous case is not death but a pause. A leader frozen by a long garbage-collection stop misses its heartbeat, a new leader starts, and the old one wakes still believing it leads. A lease alone does not stop it, because the paused operation can resume after the lease expires. The resource itself must reject a write that carries a stale generation, or the two leaders both write.
+
+## Check yourself
+
+:::check[Why is a lease alone not enough to stop two leaders?]
+A long garbage-collection pause can freeze a leader past its lease; a new leader starts, and the old one wakes still believing it leads, and the paused operation can resume. The resource must reject a write that carries a stale generation.
+:::

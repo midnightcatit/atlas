@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 The default is often read-committed, which still allows a lost update: two requests read the same balance, both subtract, and both write back, so one debit vanishes. For a counter or a balance, take an explicit row lock or run the check at a serializable level.
 
 Keep transactions short. A long transaction holds locks and old row versions, and it is the usual cause of a store that slows under a busy hour.
+
+## Check yourself
+
+:::check[Why does read-committed still allow a lost update?]
+Two requests read the same balance, both subtract, and both write back, so one debit vanishes. For a counter or a balance, take an explicit row lock or run the check at a serializable level, and keep the transaction short.
+:::

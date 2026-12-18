@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Immutability is the design: an object is never edited in place, so a change is a new key, and a version id names each write. Durability comes from copying each object across machines and zones, so a node or a zone loss costs nothing. The parts that bite are cost and the listing: egress grows with traffic, so serve big reads through a CDN, and a listing can lag behind a write, so never let a list drive correctness. A bucket with no lifecycle rule grows forever, so expire or tier old objects on a schedule.
+
+## Check yourself
+
+:::check[Why is immutability the design of an object store?]
+An object is never edited in place, so a change is a new key and a version id names each write. Durability comes from copying across machines and zones, so a loss costs nothing and a reader sees either the old object or the new one.
+:::

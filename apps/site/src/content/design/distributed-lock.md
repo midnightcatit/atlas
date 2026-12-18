@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The lease plus the fencing token is the design, and the pause is what it defends against. A worker can freeze for a garbage-collection pause or a network stall, lose the lease, and then wake and act late, so the lock alone is not enough. Each grant increments the token, and the guarded resource refuses any write below the highest token it has seen, which turns a late holder into a rejected write. The granting service must sit on a consensus store, so a lock on a plain cache cannot promise this. A lock without fencing is a hope, not a guarantee.
+
+## Check yourself
+
+:::check[Why is a fence token needed on top of a lease?]
+A worker can freeze in a pause, lose the lease, then wake and act late. The resource rejects any write below the highest token it has seen, so a late holder's write is refused rather than applied, and the grant has to sit on a consensus store.
+:::

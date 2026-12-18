@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The append-only log is the design: records are immutable and retention is time or size, not a delete on read. Partition for throughput and order, and pick the key so load spreads, because one hot partition is served by one broker and read by one consumer per group. Replicate each partition and require an acknowledgement from enough followers before calling a write committed, or a leader loss drops the tail. Consumers own their offset, so a consumer can replay a bad processing run, and a slow consumer lags without blocking the producer.
+
+## Check yourself
+
+:::check[Why does a write commit only after enough replicas acknowledge it?]
+A leader loss would otherwise drop the tail of the log, losing writes the caller thought were committed. The acknowledgement setting trades latency for that durability, and the partition key is chosen so load spreads and order matches what the consumer needs.
+:::

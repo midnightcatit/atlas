@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The engine is single-threaded and deterministic: the same log in gives the same book out, which makes recovery exact and makes every participant see one order. The distributed log is the source of truth, and the engine is a fold over it, so a restart is a replay, not a reconciliation. Around the engine, the work is to keep it fed: gateways validate and sequence, a hot replica stands by, and the market data feed fans out. The failure that bites is a non-deterministic step inside the engine, such as a wall-clock read or a hash iteration order, which makes two replays diverge and the book wrong.
+
+## Check yourself
+
+:::check[Why must the engine be deterministic?]
+The same log in gives the same order book out, so a restart is an exact replay. A non-deterministic step, like a wall-clock read or a hash iteration order, makes two replays diverge and the book wrong.
+:::

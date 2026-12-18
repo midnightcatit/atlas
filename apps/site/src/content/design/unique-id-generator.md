@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The shape is a id service in miniature: a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from an NTP correction or a leap, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp. Where a central counter is acceptable, Redis `INCR` or a database sequence is the simpler alternative.
+
+## Check yourself
+
+:::check[Why does a backward clock step break the generator?]
+A node reissues ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp, and the bit budget trades time range against ids per millisecond and fleet size.
+:::

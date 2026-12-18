@@ -7,7 +7,7 @@
 	 * module collapse.
 	 */
 	import { allModules, type Design } from '@m2m/curriculum';
-	import type { DesignPanel } from '$lib/content';
+	import type { DesignPanel } from '$lib/design';
 	import { FIGURES } from '$lib/components/figures';
 	import GatedProse from '$lib/components/GatedProse.svelte';
 	import SystemMap from '$lib/components/diagram/SystemMap.svelte';

@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The design is a funnel: a cheap candidate stage reduces millions to hundreds, and an expensive ranker orders those. Candidates come from several sources, such as an embedding nearest-neighbour lookup in a [[vector store]], recent popularity, and the user's history, merged before ranking. The ranker reads features from a [[feature store]], which keeps one definition per feature and serves point-in-time values for training, so a feature is computed the same way offline and online; a feature computed two ways quietly destroys a model. The failure that bites is the freshness gap: a model trained on last week's data cannot react to what the user just clicked, so recent actions are added as features at serving time.
+
+## Check yourself
+
+:::check[Why must a feature be computed the same way offline and online?]
+A feature computed two ways quietly destroys a model: it is right in training and wrong at serving. A feature store keeps one definition and serves point-in-time values, so the ranker reads the same feature training did. Candidates come from a cheap stage and the ranker orders them.
+:::

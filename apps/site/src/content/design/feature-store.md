@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 One definition feeding two stores is the design, and it exists to kill train/serve skew: without it, the training job computes a feature one way and the serving code another, and the model is wrong in production and right offline. The two copies are the risk, so both must be written from the same definition, or they drift. The parts that bite are the point-in-time join, which must use the value as of the label time or the model learns from the future, the lag between the offline and the online write, and a feature too expensive to compute on the serving hot path.
+
+## Check yourself
+
+:::check[Why does a feature store exist?]
+To kill train/serve skew. Without one definition feeding both stores, the training job computes a feature one way and the serving code another, so the model is right offline and wrong in production. Both copies must come from the same definition.
+:::

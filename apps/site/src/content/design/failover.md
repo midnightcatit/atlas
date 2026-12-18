@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 A plan written down and never rehearsed is the trap: the first real failover fails on a step nobody tested, usually a forgotten credential or DNS record. Rehearse it, on a schedule, and time it.
 
 Fence the primary before you promote the standby. A network partition can fail the health check while the primary still accepts writes, so promoting on the check alone can create two writers. Fencing, a lease, or a generation number must stop the old primary from serving, or the data diverges.
+
+## Check yourself
+
+:::check[Why fence the primary before promoting the standby?]
+A network partition can fail the health check while the primary still accepts writes, so promoting on the check alone creates two writers. Fencing, a lease, or a generation number stops the old primary from serving, and the plan is rehearsed on a schedule.
+:::

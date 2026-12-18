@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The raw stream is the truth and the counts are a derived view, so a logic change is a replay, not a correction. Clicks carry an id, and the counter dedupes by it, because a retry must not bill twice; this is [[exactly-once]], an idempotent count over an event id. Late clicks are the hard part: an event can arrive after its window closed, so the window holds a grace period and a late event updates it, and a click later than the grace period is a billing adjustment against the settled window. The failure that bites is a skewed ad, one ad taking a large share of clicks, so the stream is keyed to spread hot ads.
+
+## Check yourself
+
+:::check[Why is the click count a derived view over the raw stream rather than the stored truth?]
+Because then a logic change is a replay over the retained events, not a correction to a number. The stream stays the truth, the count is rebuilt from it, and a click id makes the count exactly-once so a retry does not bill twice.
+:::

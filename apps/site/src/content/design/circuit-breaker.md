@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 A breaker with no fallback turns every open-circuit call into a failure, so the feature is simply down. Decide what the caller returns: a cached answer, a default, or a clear error the product can show.
 
 Size the threshold by the dependency, and remember that a slow dependency trips a breaker only if there is a timeout to turn slowness into a failure.
+
+## Check yourself
+
+:::check[Why does a circuit breaker need a fallback?]
+Without one, every open-circuit call is just a failure, so the feature is down. Deciding what the caller returns, a cached answer, a default, or a clear error the product can show, is what the breaker buys, and a timeout is what turns slowness into a failure it can act on.
+:::

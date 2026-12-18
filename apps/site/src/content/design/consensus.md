@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Letting any node accept a write seems simpler and is wrong: two partitions can each accept, and the logs diverge with no clean merge. Consensus forces a single order through a majority and a term number, so only one leader can commit at a time.
 
 The cost is latency, because every commit waits for a majority. That is the price of the safety, and it is why consensus groups are small and kept off the hot path where they can be.
+
+## Check yourself
+
+:::check[Why does consensus force a single order through a majority instead of letting any node accept a write?]
+Two partitions could each accept and the logs diverge with no clean merge. A majority and a term number make only one leader commit at a time, at the cost of a majority round trip, which is why consensus groups are small and kept off the hot path.
+:::

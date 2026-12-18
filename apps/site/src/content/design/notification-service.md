@@ -64,3 +64,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The fan-out runs through a notification gateway that hides each provider behind one interface, so adding a channel does not touch the core. Per-channel queues isolate providers, and each has its own retry policy and rate limit, because APNs, FCM, and Twilio fail differently. Delivery is at-least-once, so every message carries the event id and the receiver dedupes; a retry after a timeout must not send the email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too. Backoff and a circuit breaker per provider keep one channel's trouble from spreading.
+
+## Check yourself
+
+:::check[Why give each channel its own retry policy and backoff?]
+APNs, FCM, and Twilio fail differently, and a provider that starts failing slowly would pile up retries and saturate the queue without backoff. Per-channel isolation and a circuit breaker keep one channel's trouble from spreading.
+:::

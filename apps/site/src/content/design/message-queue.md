@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The queue pushes failure to the edges. Delivery is at-least-once, so a handler must be idempotent: a crash after the effect but before the ack means the message comes back. Size the visibility timeout above the worst-case handler time, or a slow run produces a duplicate. Bound the queue and backpressure or shed when it is full, rather than growing without limit. Send a message that fails on every attempt to the dead-letter queue, and alert on it, because a poison message that cycles is an outage that hides in a healthy-looking queue.
+
+## Check yourself
+
+:::check[Why must a message handler be idempotent?]
+Delivery is at-least-once, so a crash after the effect but before the ack means the message comes back. Idempotency makes the repeat safe, the visibility timeout is sized above the worst-case handler time, and a poison message goes to the dead letter queue.
+:::

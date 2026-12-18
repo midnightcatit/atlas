@@ -66,3 +66,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The hard part is exactly-once across reconnects and regions, not the single send. Ack on delivery, never on send: the sender's copy is marked delivered only when the recipient's device confirms, so a drop mid-flight is retried rather than lost. The per-conversation `seq` is the ordering authority, and the client tracks the highest contiguous `seq` it has applied, buffering a later one and fetching the gap, so no message is skipped and a replay is idempotent. The messages go in a [[wide-column store]] partitioned by conversation and clustered by `seq`. Presence is never durable: it lives in memory and is rebuilt from the live connections.
+
+## Check yourself
+
+:::check[Why is delivery acked on receipt rather than on send?]
+Acking on send marks a message delivered when it may still be lost in flight. Acking when the recipient's device confirms makes a mid-flight drop a retry rather than a loss, and the per-conversation sequence number gives the ordering and makes a replay idempotent.
+:::

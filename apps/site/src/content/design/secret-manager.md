@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The separate key is the design: the secrets are encrypted with a master key from a KMS or an HSM, so the store's own data is useless without it, and reads split into a policy check and a decrypt. Prefer short-lived, dynamically issued credentials, so a leaked one expires on its own. The parts that bite are the startup stampede, when every replica asks at once, and the rotation, which is a self-inflicted outage if the old secret is retired before every caller has the new one. Allow two valid versions during the overlap, and never let a secret reach a log.
+
+## Check yourself
+
+:::check[Why allow two valid versions of a secret during rotation?]
+Retiring the old secret before every caller has the new one is a self-inflicted outage. An overlap keeps both valid until the switch is complete, short-lived credentials let a leaked one expire on its own, and a secret never reaches a log.
+:::

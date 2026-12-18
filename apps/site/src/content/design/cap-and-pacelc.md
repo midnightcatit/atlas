@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 The common mistake is reading CAP as always on, so teams argue about it on a healthy day when nothing is partitioned. CAP only bites during a split; the rest of the time the real choice is latency against consistency.
 
 Decide the partition behaviour first, because it is the promise you cannot walk back, then tune the everyday latency per query.
+
+## Check yourself
+
+:::check[Why is CAP the wrong question on a healthy day?]
+CAP only bites during a partition. The rest of the time the real trade is latency against consistency. Decide the partition behaviour first, because it is the promise you cannot walk back, then tune the everyday latency per query.
+:::

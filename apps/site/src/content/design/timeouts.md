@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 No timeout, or a timeout longer than the caller waits, is the trap: the work continues after the client has given up, so the resources are spent on a response no one will read. Bound every hop, and make the deadline shrink as the request travels.
 
 A timeout is also what turns a slow dependency into a failure a circuit breaker can act on, so the two patterns belong together.
+
+## Check yourself
+
+:::check[Why should the deadline shrink as a request travels?]
+A timeout longer than the caller waits leaves the work running for a response no one will read. Bounding every hop and shrinking the deadline spends the budget where it is still useful, and makes a slow dependency fail so a circuit breaker can act.
+:::

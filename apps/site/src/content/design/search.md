@@ -62,3 +62,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The index is the design, and it has two halves that must stay in step. The document store holds the full pages; the [[search index]] holds the postings. Writes go through a log, and the indexer builds new segments, which are made visible atomically. A reindex is built behind an alias and swapped, so a live query never sees a half-built index. Ranking is tuned against recall, because a perfect ranking of the wrong candidate set is useless. The failure that bites is a mapping change or a reindex run against the live index, which slows or breaks every query because there was no alias to swap behind.
+
+## Check yourself
+
+:::check[Why is a reindex built behind an alias and swapped?]
+A reindex run against the live index slows or breaks every query. Building behind an alias and swapping makes the new segments visible atomically, so a live query never sees a half-built index, and ranking is tuned against recall.
+:::

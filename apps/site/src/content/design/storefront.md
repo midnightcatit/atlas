@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The catalog and the checkout are separate systems on purpose. Catalog reads go to a [[search index]] behind a cache and a [[cdn]], so a product page is served without the database, and the index is fed by events. The cart is a key-value record, cheap and disposable. The contended resource is inventory: a checkout decrements it atomically, and the payment carries an idempotency key so a retry is safe. The failure that bites is the sale that sends a burst to one product: the inventory row becomes hot, so the count is held in memory and decremented there, with the relational store as the authority it is rebuilt from, and the checkout is decoupled from the browse path.
+
+## Check yourself
+
+:::check[Why is the inventory count held in memory and decremented there?]
+A sale sends a burst to one product, so the inventory row becomes hot. Holding the count in memory and decrementing it there keeps the burst off the store, with the relational store as the authority it is rebuilt from, and payment carries an idempotency key.
+:::

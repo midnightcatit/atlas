@@ -41,3 +41,9 @@ Three rungs, from what to know to what actually bites in production.
 A lock with no timeout is the trap: the first caller that dies while holding it blocks every rebuild after, so the key never refreshes and the lock is a new outage. Give the lock a short TTL.
 
 If a rebuild runs longer than the lease, another caller can start a second one, so the first must renew its lease, and the store must reject a write whose lease token has expired. Otherwise the older rebuild can overwrite the newer result. Stagger the expiries of hot keys, with a little jitter, so they do not all lapse together.
+
+## Check yourself
+
+:::check[Why must a rebuild lock have a short TTL and a renewing lease?]
+A caller that dies while holding the lock would otherwise block every rebuild, so the key never refreshes. The TTL lets another caller take over, and the lease token stops an older rebuild from overwriting the newer result. Hot keys also get jittered expiries.
+:::

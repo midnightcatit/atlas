@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The document is the unit, and that shapes every choice. Embed what you read together, and keep a reference only when the relation is large or changes on its own. Shard by a key with spread, because a monotonically increasing key puts every insert on the last shard. Index the fields you query, or the store scans every document. Cap the arrays, since a document that grows without bound makes every write to it more expensive, and a document has a size limit. Replicate each shard, so a node loss is a failover and not a loss.
+
+## Check yourself
+
+:::check[Why should a document not grow without bound?]
+Embedding what you read together is fast, but a document that keeps growing makes every write to it more expensive and it has a size limit. Cap the arrays, and keep a reference only when the relation is large or changes on its own.
+:::

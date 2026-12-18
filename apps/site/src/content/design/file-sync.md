@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Content addressing is the core: a block is stored once under its hash, so a small edit reuses most blocks and uploads only what changed. The version history is a chain, and each commit names its parent, so the server can tell whether a new commit is a fast-forward or a conflict. A conflict, two children of one version, is surfaced as a copy rather than resolved by overwriting, because silently dropping an edit is the one unacceptable outcome. The failure that bites is the offline device: it reconnects with a stale parent, so the commit is checked against the current head and a divergent branch is preserved, never merged blindly.
+
+## Check yourself
+
+:::check[Why is a conflict surfaced as a copy rather than resolved by overwriting?]
+Content addressing stores a block once under its hash, and a divergent branch means two edits from one parent. Silently dropping an edit is the one unacceptable outcome, so the branch is checked against the current head and preserved, never merged blindly.
+:::

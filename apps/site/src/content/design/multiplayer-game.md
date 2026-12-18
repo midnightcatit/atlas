@@ -50,3 +50,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The server runs a fixed-tick authoritative loop, applies inputs in tick order, and broadcasts snapshots, so all players share one truth. Clients predict their own movement to hide latency and correct against the server's snapshot when it disagrees, which is what makes the game feel responsive without trusting the client. The failure that bites is the laggy player: a client whose inputs arrive late sees the world behind and its shots miss, so the server keeps a short history of past states and rewinds to the shooter's view when resolving a hit, and sends only the state each client needs. A dropped connection is a disconnect with a grace period, and the match continues for the others.
+
+## Check yourself
+
+:::check[Why does the server rewind to the shooter's view to resolve a hit?]
+A laggy client's inputs arrive late and it sees the world behind, so its shots would miss. The server keeps a short history of past states and resolves the hit against the shooter's view, while the fixed-tick loop stays authoritative.
+:::

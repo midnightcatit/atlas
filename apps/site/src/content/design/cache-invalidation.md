@@ -42,3 +42,9 @@ Three rungs, from what to know to what actually bites in production.
 Deleting the cache and then writing the store is the classic bug: a read between the two refills the cache with the old value, which then outlives the write. Write the store first, then delete the cache.
 
 Store-first alone does not close the race: a reader that loaded the old value can still fill the cache after the delete. Version the key, or write through the cache, so a late fill cannot win, and keep a TTL as the floor that bounds how long any missed stale entry survives.
+
+## Check yourself
+
+:::check[Why is deleting the cache before writing the store the wrong order?]
+A read between the two can refill the cache with the old value, which then outlives the write. Write the store first, then delete the cache, and version the key so a late fill cannot win and a TTL bounds any missed stale entry.
+:::

@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Consensus is the design, and Raft is the usual shape: one leader, an append-only log, and a rule that a write commits only when a majority has it. An odd cluster size, three or five, keeps a majority after a failure, which is the whole reason for the count. The parts that bite are a lost quorum and a jumpy failure detector: without a majority the cluster correctly refuses writes, which is also an outage for everything that reads its configuration, and a heartbeat that is too tight declares a healthy node dead and starts an election. Keep only coordination data here, never the application rows.
+
+## Check yourself
+
+:::check[Why does a coordination cluster use an odd size of three or five?]
+An odd size keeps a majority after a failure, which is the whole reason for the count. Without a majority the cluster correctly refuses writes, which is safe but is also an outage for everything that reads its configuration, so only coordination data lives here.
+:::

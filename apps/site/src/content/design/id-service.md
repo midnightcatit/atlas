@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Time order is the design, and it is why a Snowflake id beats a UUID as a database key: an ordered key keeps inserts at the end of the index, while a random key writes to pages at random and fragments it. Pack a timestamp, a node id, and a counter, so a node mints ids without asking anyone and two nodes cannot collide. The clock is the weak point: a backwards step makes a node reissue ids, so refuse or wait until the time catches up. And avoid the one shared counter that the whole design was meant to remove.
+
+## Check yourself
+
+:::check[Why does a Snowflake id beat a random UUID as a database key?]
+An ordered id keeps inserts at the end of the index, while a random key writes to pages at random and fragments it. A timestamp, a node id, and a counter let a node mint ordered ids without asking anyone, and a backward clock step is refused or waited out.
+:::

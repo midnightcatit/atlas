@@ -63,3 +63,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 Three problems decide the design. Routing: [[consistent hashing]] maps a key to a shard and moves only a slice on change. Stampede: when a hot key expires, many callers rebuild it at once, so a rebuild takes a lock. Hot key: one key taking the fleet's traffic lands on one shard, so it is replicated or fronted by a local cache. Invalidation is the hard half: a read can load the old value and fill the cache just after a writer deleted the key, so the stale value stays until its ttl. A versioned refill closes that gap: the refill carries the version it read, and an empty key is filled only if that version is the current one.
+
+## Check yourself
+
+:::check[Why does a versioned refill close the invalidation gap?]
+A reader can load the old value and fill the cache just after a writer deleted the key, so the stale value survives to its TTL. The refill carries the version it read, and an empty key is filled only if that version is still current.
+:::

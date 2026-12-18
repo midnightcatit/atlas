@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Writing to one region and reading from all is the trap: every write pays a cross-region round trip, so the product feels slow everywhere. Keep writes near the user, and accept that a global invariant needs a single region or a consensus group to hold the order.
 
 A global write is the hardest part. If two regions accept writes to the same record during a partition, the copies conflict, so give each record a home region or a rule to merge.
+
+## Check yourself
+
+:::check[Why keep writes near the user instead of writing to one region?]
+Writing to one region and reading from all makes every write pay a cross-region round trip, so the product feels slow everywhere. A global invariant is kept in one region or a consensus group, and each record can have a home region.
+:::

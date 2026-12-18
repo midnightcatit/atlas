@@ -45,3 +45,9 @@ Synchronous replication to every follower stalls the write on the slowest one. W
 The cost is that a follower lags, so route reads that must be current to the leader, and have the leader confirm it still holds authority before serving them. Failover must preserve every committed write.
 
 Watch the paused leader: a heartbeat timeout promotes a follower while the old leader still thinks it leads, and now two nodes accept writes.
+
+## Check yourself
+
+:::check[Why does synchronous replication wait for a majority rather than every follower?]
+Waiting on every follower stalls the write on the slowest one. With three replicas a majority tolerates one slow follower and a read quorum still overlaps the last write, though a follower still lags, so reads that must be current go to the leader.
+:::

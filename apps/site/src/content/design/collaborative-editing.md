@@ -58,3 +58,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The merge rule is the design. An operational transform rewrites a remote operation against the local ones so the intent survives, while a CRDT makes each character carry a stable identity and an order, so any two replicas converge without a coordinator. Either way, the operations are the truth and the text is derived, so a reconnect is a replay of the operations the client missed. The failure that bites is the offline editor that reconnects with a stale base: its operations are transformed against everything that landed, or merged as a CRDT, so no keystroke is lost, and the document converges. Presence and cursors are separate and ephemeral, held in memory and dropped when a session ends.
+
+## Check yourself
+
+:::check[Why are the operations the truth and the text derived?]
+So a reconnect is a replay of the operations the client missed and the document converges. Either a transform rewrites a remote operation against the local ones, or a CRDT gives each character a stable identity and order, so no keystroke is lost.
+:::

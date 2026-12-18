@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The approximate index is the design: an exact search compares the query to every vector, so the store walks a graph (HNSW) or probes clusters (IVF) and accepts a small chance of missing a true neighbour. That chance is the recall dial, and it must be measured against an exact search, or the model downstream quietly gets worse. The parts that bite are filtering and drift: a metadata filter applied after the search can filter away every candidate, so the index must handle the filter, and a new embedding model changes the vectors, so it means a re-embed and a re-index of the whole set.
+
+## Check yourself
+
+:::check[Why must the recall of an approximate index be measured against an exact search?]
+The index walks a graph or probes clusters and accepts a small chance of missing a true neighbour. That chance is the recall dial, and left unmeasured the model downstream quietly gets worse. A metadata filter must be handled by the index, or it can filter away every candidate.
+:::

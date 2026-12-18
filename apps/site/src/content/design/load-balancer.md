@@ -59,3 +59,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The pool and the health check are the design. A shallow check, is the port open, says yes to a server whose database is down, so probe the real dependency and read its answer, not just its status code. Layer 4 forwards packets by address and port; layer 7 reads the request and can route by path or host and retry an idempotent call. The balancer is itself a node, so run it in more than one place or use managed DNS that fails over, and drain a backend before you remove it so in-flight requests finish.
+
+## Check yourself
+
+:::check[Why is a shallow health check, is the port open, not enough?]
+It says yes to a server whose database is down, so traffic keeps reaching a dead backend. The check must probe the real dependency and read its answer, not just its status, and a backend is drained before it is removed.
+:::

@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 Sending every read to a replica is the bug: a user who just wrote reads their own stale data and thinks the save failed. A fixed window on the primary is only a best effort, because a replica can lag longer than the window. Route the user to the primary until a replica has applied their write, or read the write back from the primary, and call a time window a mitigation rather than a guarantee.
 
 The lag also matters at failover. A replica that is behind becomes the new primary and the writes it never received are gone, so size the replica count and the sync mode against the data you can afford to lose.
+
+## Check yourself
+
+:::check[Why is a fixed window on the primary only a mitigation?]
+A replica can lag longer than the window, so a user who just wrote can still read stale data and think the save failed. Route the user to the primary until a replica has applied their write, and call the window a mitigation, not a guarantee.
+:::

@@ -43,3 +43,9 @@ Three rungs, from what to know to what actually bites in production.
 The naive plan forgets that a step or a compensation can fail or run twice. Every step and every compensation must be idempotent, and the saga state must be durable, so a crash resumes at the right step.
 
 A compensation is not a rollback. It is a new action that counteracts the first, and it can itself fail, so it needs a retry and a plan for when it never succeeds. Because each step commits before the next runs, another service can observe a step that the saga later compensates, so recovery is an attempt to converge, not a guarantee that no one saw the partial state.
+
+## Check yourself
+
+:::check[Why is a compensation not a rollback?]
+A compensation is a new action that counteracts a committed step, and it can itself fail or run twice, so it needs a retry and a plan for when it never succeeds. Because each step commits before the next, another service can observe a step the saga later compensates.
+:::

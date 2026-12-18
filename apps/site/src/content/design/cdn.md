@@ -61,3 +61,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The cache key is the design. Include every header the response varies on, or a copy for one user is served to another; include as few as you can, or nothing is ever a hit. Prefer a versioned URL, app.abc123.js, so a deploy is a new key and no purge is ever needed, over a shared URL that needs a slow global purge. Set a long TTL on the versioned assets and a short or no TTL on private ones. The edge is also a place to terminate TLS, cache an API response, and absorb a volumetric attack before it reaches the origin.
+
+## Check yourself
+
+:::check[Why does the cache key decide a CDN's design?]
+Every header the response varies on must be in the key, or one user's copy is served to another, and too many parts in the key means nothing ever hits. A versioned URL makes a deploy a new key, so no purge is needed.
+:::

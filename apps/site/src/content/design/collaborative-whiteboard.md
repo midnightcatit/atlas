@@ -58,3 +58,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The canvas is a map of objects, and each object's properties are a small CRDT or a last-writer-wins register with a stable id, so a concurrent move resolves to one agreed value on every client. Presence is a separate, high-frequency channel with no durability, because a cursor is worthless a second later and persisting it would swamp the durable path. The failure that bites is a hot object, such as everyone dragging the same shape at once, so changes to one object are ordered per object and the durable write is batched, and a late joiner is sent a snapshot followed by the changes since.
+
+## Check yourself
+
+:::check[Why is presence kept on a separate channel with no durability?]
+A cursor is worthless a second later, so persisting it would swamp the durable path with writes that do not matter. The object changes are the durable part, and each object's properties resolve to one agreed value on every client.
+:::

@@ -65,3 +65,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The decisive step is a check-and-decrement of an in-memory counter in one atomic step, done in [[redis]] with a Lua script, so the count never goes below zero and one unit goes to one buyer. Most requests get a fast no. The reservation is a lease: it expires, so a buyer who abandons checkout does not hold stock forever. The failure that bites is the stampede: if every request reaches the inventory, the store melts, so the design sheds load at the front, returns sold out as soon as the counter is zero, and never lets the losing crowd into the checkout path. The database sees only the winners, a small fraction of the traffic.
+
+## Check yourself
+
+:::check[Why is the check-and-decrement done in one atomic step in memory?]
+It keeps the count from going below zero and gives one unit to one buyer under a stampede. The reservation is a lease that expires, so an abandoned checkout does not hold stock forever, and the database only ever sees the winners.
+:::

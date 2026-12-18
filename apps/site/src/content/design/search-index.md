@@ -60,3 +60,9 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 The inverted index is the design: one entry per term, an ordered postings list, and positions for phrase queries. Text is analyzed before it is indexed, lowercased and stemmed, so running matches runs, which is the difference between a keyword search and a string compare. Ranking weighs a rare term above a common one, so the best match sorts first. The parts that bite are sync and pagination: indexing is near real time, not instant, so feed it from change data capture and not a dual write, and a deep offset makes every shard sort its whole match set, so use a search-after cursor instead.
+
+## Check yourself
+
+:::check[Why is the text analyzed before it is indexed?]
+Lowercasing and [[stemming]] make running match runs, which is the difference between a keyword search and a string compare. The inverted index of one entry per term and an ordered postings list is what makes that search fast, and a deep offset is avoided with a search-after cursor.
+:::
