@@ -33,6 +33,8 @@ jobs:
       - run: pnpm -r --if-present run test
       - run: pnpm check:design-lengths
       - run: pnpm build
+      - name: Bundle the Worker
+        run: cd apps/site && npx wrangler deploy --dry-run
 
   # The labs compile and run every language. Slow, so only on main.
   labs:
