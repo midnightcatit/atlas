@@ -16,7 +16,7 @@ A switch in the running system turns a piece of behavior on or off without a new
 
 ## A concrete example
 
-A new checkout path ships behind a [[feature flag]] set to zero percent. The team flips it to five percent for a day, watches errors and conversion, then widens to a hundred. If the new path misbehaves, the switch goes to zero in seconds, faster than any redeploy and without a new build. The same switch can act as a kill switch for a risky change months after it launched, so a bad interaction can be turned off without touching code.
+A new checkout path ships behind a [[feature flag]] set to zero percent. The team flips it to five percent for a day, watches errors and conversion, then widens to a hundred. If the new path misbehaves, the switch goes to zero in seconds, faster than any redeploy and without a new build. The same switch can act as a [[kill switch]] for a risky change months after it launched, so a bad interaction can be turned off without touching code.
 
 ## Where you meet it
 

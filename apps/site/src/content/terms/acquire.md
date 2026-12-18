@@ -22,7 +22,7 @@ A [[ring buffer]] has a producer and a consumer. The producer writes a message i
 
 ## Where you meet it
 
-You meet acquire when you use an [[atomic]] with `memory_order_acquire` in C or C++, `Ordering::Acquire` in Rust, or a `volatile` read in Java paired with a write. Lock-free queues, reference counts, and the publication of a shared config pointer all rest on it. The cost is small on x86, which orders loads anyway, and larger on chips that need a [[memory barrier]] to enforce the ordering the reader asked for.
+You meet acquire when you use an [[atomic]] with `memory_order_acquire` in C or C++, `Ordering::Acquire` in Rust, or a `volatile` read in Java paired with a write. [[Lock-free]] queues, reference counts, and the publication of a shared config pointer all rest on it. The cost is small on x86, which orders loads anyway, and larger on chips that need a [[memory barrier]] to enforce the ordering the reader asked for.
 
 ## Related terms
 

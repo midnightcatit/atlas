@@ -10,7 +10,7 @@ A guard that stops calling a failing dependency for a while, so the caller does 
 ## In plain terms
 
 :::plain[In plain terms]
-A circuit breaker watches the calls to a dependency and trips when too many fail. While it is tripped, every call is answered straight from a fallback instead of waiting on a service that is not responding. After a cool-down it lets a few test calls through, and if they succeed it closes again. It protects both sides: the caller stops burning time, and the struggling service is not flooded while it recovers.
+A [[circuit breaker]] watches the calls to a dependency and trips when too many fail. While it is tripped, every call is answered straight from a fallback instead of waiting on a service that is not responding. After a cool-down it lets a few test calls through, and if they succeed it closes again. It protects both sides: the caller stops burning time, and the struggling service is not flooded while it recovers.
 :::
 
 ## A concrete example

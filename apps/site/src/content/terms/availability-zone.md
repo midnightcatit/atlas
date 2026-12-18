@@ -20,7 +20,7 @@ The us-east-1 region holds several zones, often named with letters such as a, b 
 
 ## Where you meet it
 
-You meet an [[availability zone]] in AWS, Azure and Google Cloud, where every region is split the same way. Managed databases offer multi-zone replicas, load balancers spread across zones, and a service mesh keeps its copies in separate ones. The zone is smaller than a [[region]] and larger than a single machine, and picking how many to use is the first decision in making a system survive a data centre going dark.
+You meet an [[availability zone]] in AWS, Azure and Google Cloud, where every region is split the same way. Managed databases offer multi-zone replicas, load balancers spread across zones, and a [[service mesh]] keeps its copies in separate ones. The zone is smaller than a [[region]] and larger than a single machine, and picking how many to use is the first decision in making a system survive a data centre going dark.
 
 ## Related terms
 

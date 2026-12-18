@@ -11,7 +11,7 @@ The delay when a platform must start a fresh copy of your code before it can ans
 ## In plain terms
 
 :::plain[In plain terms]
-On a serverless platform there is no machine sitting warm and waiting. When a request arrives and no copy of your function is running, the platform starts one fresh: it unpacks the image, loads the runtime, and only then runs your code. That start-up time is the cold start, and it is added to the latency of the first request each time a new copy is created.
+On a [[serverless]] platform there is no machine sitting warm and waiting. When a request arrives and no copy of your function is running, the platform starts one fresh: it unpacks the image, loads the runtime, and only then runs your code. That start-up time is the [[cold start]], and it is added to the latency of the first request each time a new copy is created.
 :::
 
 ## A concrete example

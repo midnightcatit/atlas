@@ -11,7 +11,7 @@ One scheduled exchange in a BLE link: the central sends, the peripheral answers,
 ## In plain terms
 
 :::plain[In plain terms]
-In Bluetooth Low Energy the two sides do not talk continuously. They agree on a connection interval, and every interval they wake up for one short exchange: the central sends, the peripheral replies, and both go back to sleep. Each of those exchanges is a connection event. Miss one and the link simply waits for the next, which is what keeps the radio, and the battery, so cheap.
+In Bluetooth Low Energy the two sides do not talk continuously. They agree on a [[connection interval]], and every interval they wake up for one short exchange: the central sends, the peripheral replies, and both go back to sleep. Each of those exchanges is a [[connection event]]. Miss one and the link simply waits for the next, which is what keeps the radio, and the battery, so cheap.
 :::
 
 ## A concrete example

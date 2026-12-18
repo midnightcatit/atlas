@@ -16,7 +16,7 @@ Batching means doing many small things at once instead of one at a time. Most op
 
 ## A concrete example
 
-Inserting rows into a database one statement at a time costs a round trip and a commit each time, so 1,000 inserts at roughly 1 millisecond apiece take about a second. Send them as one transaction of 1,000 rows and the whole thing finishes in a few milliseconds, because the fixed commit cost is paid once. A GPU works the same way: running one matrix multiply over a batch of 256 inputs costs little more than over a single input.
+Inserting rows into a database one statement at a time costs a round trip and a commit each time, so 1,000 inserts at roughly 1 millisecond apiece take about a second. Send them as one transaction of 1,000 rows and the whole thing finishes in a few milliseconds, because the fixed commit cost is paid once. A [[GPU]] works the same way: running one matrix multiply over a batch of 256 inputs costs little more than over a single input.
 
 ## Where you meet it
 

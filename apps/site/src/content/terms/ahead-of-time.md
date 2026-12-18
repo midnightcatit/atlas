@@ -11,7 +11,7 @@ Compiling the whole program before it runs, so the runtime is left with little m
 ## In plain terms
 
 :::plain[In plain terms]
-Ahead-of-time compilation translates a program all the way to machine code before anyone runs it, so the shipped file is already executable and the user just launches it. The opposite is compiling while the program runs, on the fly. The choice trades startup speed and predictability against the freedom to optimize for the exact machine and inputs seen at run time.
+[[Ahead-of-time]] compilation translates a program all the way to machine code before anyone runs it, so the shipped file is already executable and the user just launches it. The opposite is compiling while the program runs, on the fly. The choice trades startup speed and predictability against the freedom to optimize for the exact machine and inputs seen at run time.
 :::
 
 ## A concrete example

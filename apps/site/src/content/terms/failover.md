@@ -20,7 +20,7 @@ A three-node cluster loses its leader. The two remaining nodes hold an election,
 
 ## Where you meet it
 
-You meet failover in clustered databases and coordination stores like etcd and ZooKeeper, in managed cloud databases that promise a standby, and in DNS and load balancers that move traffic when a health check fails. The watchword is that no two nodes may believe they are in charge, the [[split brain]] problem, and the majority rule is the standard guard against it. Underneath it all is a leader election and the [[quorum]] that decides who may lead.
+You meet failover in clustered databases and coordination stores like etcd and ZooKeeper, in managed cloud databases that promise a standby, and in DNS and load balancers that move traffic when a health check fails. The watchword is that no two nodes may believe they are in charge, the [[split brain]] problem, and the majority rule is the standard guard against it. Underneath it all is a [[leader election]] and the [[quorum]] that decides who may lead.
 
 ## Related terms
 

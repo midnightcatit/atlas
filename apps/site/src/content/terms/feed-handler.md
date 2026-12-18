@@ -10,7 +10,7 @@ The process that receives a [[market data feed]], decodes the wire format, arbit
 ## In plain terms
 
 :::plain[In plain terms]
-The feed handler is the front door of a trading system. It receives the exchange's market data, decodes the compact wire format, sorts out lines that arrive out of order or twice, and keeps the order book up to date. Everything downstream depends on it being correct and fast, because it is the first thing to see the market change.
+The [[feed handler]] is the front door of a trading system. It receives the exchange's market data, decodes the compact wire format, sorts out lines that arrive out of order or twice, and keeps the order book up to date. Everything downstream depends on it being correct and fast, because it is the first thing to see the market change.
 :::
 
 ## A concrete example

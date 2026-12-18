@@ -11,7 +11,7 @@ A notation for the upper bound on how a cost grows with input size, written O(..
 ## In plain terms
 
 :::plain[In plain terms]
-Big O describes the shape of the growth, not the exact time. It keeps only the part that grows fastest as the input gets larger and throws away the constant multipliers. It answers one question: if I double the size of the input, does the work stay about the same, double, quadruple, or worse? The shape matters more than the number once the input is large.
+[[Big O]] describes the shape of the growth, not the exact time. It keeps only the part that grows fastest as the input gets larger and throws away the constant multipliers. It answers one question: if I double the size of the input, does the work stay about the same, double, quadruple, or worse? The shape matters more than the number once the input is large.
 :::
 
 ## A concrete example

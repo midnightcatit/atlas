@@ -6,7 +6,7 @@ related: [at-least-once, idempotent, idempotency key, message queue]
 last_reviewed: 2026-12-18
 ---
 
-An effect that happens once and only once. Often built as at-least-once delivery plus an idempotent handler.
+An effect that happens once and only once. Often built as [[at-least-once]] delivery plus an idempotent handler.
 
 ## In plain terms
 
@@ -20,7 +20,7 @@ A payment is sent as a message that carries a unique [[idempotency key]]. The br
 
 ## Where you meet it
 
-You meet exactly-once in payment systems, in event processing where double-counting a click would skew results, and in brokers that advertise it, such as Kafka transactions or a stream processor with exactly-once mode. It is the property people most often want and most often overestimate, because it is easy to claim and hard to prove. The honest version is almost always at-least-once delivery plus a handler that can safely see the same message twice.
+You meet exactly-once in payment systems, in event processing where double-counting a click would skew results, and in brokers that advertise it, such as Kafka transactions or a [[stream processor]] with exactly-once mode. It is the property people most often want and most often overestimate, because it is easy to claim and hard to prove. The honest version is almost always at-least-once delivery plus a handler that can safely see the same message twice.
 
 ## Related terms
 

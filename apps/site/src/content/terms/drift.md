@@ -16,11 +16,11 @@ Drift is the steady push in a process that also has a random part. Over time the
 
 ## A concrete example
 
-A stock is modelled as growing about 8 percent a year on average with a volatility of 20 percent. After one year the drift has moved the expected price up by roughly 8 percent, but the volatility means the range of likely prices spans a wide band around it: about two thirds of the time the outcome lands within plus or minus 20 percent of that average. After a single day, the drift is almost invisible; after a decade, it dominates the noise.
+A stock is modelled as growing about 8 percent a year on average with a [[volatility]] of 20 percent. After one year the drift has moved the expected price up by roughly 8 percent, but the volatility means the range of likely prices spans a wide band around it: about two thirds of the time the outcome lands within plus or minus 20 percent of that average. After a single day, the drift is almost invisible; after a decade, it dominates the noise.
 
 ## Where you meet it
 
-You meet drift in every model of prices and rates, most visibly in geometric Brownian motion, where it is the growth term and the volatility is the spread term. A trading signal tries to estimate it from history, and an option price depends on it, because the average future matters to the payout. It is the counterpart to the random part: one sets the direction, the other the uncertainty around it.
+You meet drift in every model of prices and rates, most visibly in [[geometric Brownian motion]], where it is the growth term and the volatility is the spread term. A trading signal tries to estimate it from history, and an option price depends on it, because the average future matters to the payout. It is the counterpart to the random part: one sets the direction, the other the uncertainty around it.
 
 ## Related terms
 

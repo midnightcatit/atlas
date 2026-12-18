@@ -13,7 +13,7 @@ A conductor cut to resonate near one wavelength, which turns a changing current 
 ## In plain terms
 
 :::plain[In plain terms]
-An antenna is the part that converts a changing current in a wire into a wave in the air, and a wave in the air back into a current. Its size is set by the wavelength it works at: an antenna works best when its length is close to a half or a quarter of that wavelength. Too short and most of the energy reflects back instead of radiating, which is why a phone antenna is a carefully shaped stub rather than a long piece of wire.
+An [[antenna]] is the part that converts a changing current in a wire into a wave in the air, and a wave in the air back into a current. Its size is set by the wavelength it works at: an antenna works best when its length is close to a half or a quarter of that wavelength. Too short and most of the energy reflects back instead of radiating, which is why a phone antenna is a carefully shaped stub rather than a long piece of wire.
 :::
 
 ## A concrete example
@@ -22,7 +22,7 @@ A 2.4 GHz wave is about 12.5 cm long, so a quarter-wave antenna for Wi-Fi is nea
 
 ## Where you meet it
 
-You meet antennas in your phone, your Wi-Fi router, a cell tower, and a car's GPS puck. An antenna's [[gain]] describes how well it focuses energy in a direction: a cell tower uses a tall array to send a narrow beam, while a phone radiates in every direction it can. The same physics sets the [[wavelength]] and so the size of the element at any given [[frequency]].
+You meet antennas in your phone, your Wi-Fi router, a cell tower, and a car's [[GPS]] puck. An antenna's [[gain]] describes how well it focuses energy in a direction: a cell tower uses a tall array to send a narrow beam, while a phone radiates in every direction it can. The same physics sets the [[wavelength]] and so the size of the element at any given [[frequency]].
 
 ## Related terms
 

@@ -15,11 +15,11 @@ In Bluetooth Low Energy, the central is the side that starts and leads the conne
 
 ## A concrete example
 
-A phone, acting as the central, connects to a heart-rate strap, the peripheral, and the two agree on a connection interval of 15 milliseconds. Every interval the phone sends a small packet and the strap replies, then both radios sleep until the next one. Because the phone chose that 15 millisecond value, it decides the battery cost on both ends: a longer interval means less radio time and a longer battery, at the price of slower answers.
+A phone, acting as the central, connects to a heart-rate strap, the peripheral, and the two agree on a [[connection interval]] of 15 milliseconds. Every interval the phone sends a small packet and the strap replies, then both radios sleep until the next one. Because the phone chose that 15 millisecond value, it decides the battery cost on both ends: a longer interval means less radio time and a longer battery, at the price of slower answers.
 
 ## Where you meet it
 
-You meet the central role in every BLE link: a phone to earbuds, a hub to a fitness tracker, a laptop to a keyboard. The role also decides who is the GATT client and who is the server, since the central usually asks and the peripheral holds the data. The same chip can switch roles: a laptop is the central to its mouse but a peripheral when it syncs to a phone.
+You meet the central role in every BLE link: a phone to earbuds, a hub to a fitness tracker, a laptop to a keyboard. The role also decides who is the [[GATT]] client and who is the server, since the central usually asks and the peripheral holds the data. The same chip can switch roles: a laptop is the central to its mouse but a peripheral when it syncs to a phone.
 
 ## Related terms
 

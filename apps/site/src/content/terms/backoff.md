@@ -20,7 +20,7 @@ A client that fails to reach a service might wait 100 milliseconds, then 200, th
 
 ## Where you meet it
 
-You meet backoff in every well-built network client: the AWS SDK, Google's API clients, and most HTTP libraries ship an [[exponential backoff]] with jitter. TCP retransmits on an increasing timer after a lost segment, and Wi-Fi's carrier-sense access runs backoff before every single frame. It is the standard defence against a [[thundering herd]], where thousands of clients hammer a service the moment it recovers.
+You meet backoff in every well-built network client: the AWS SDK, Google's API clients, and most [[HTTP]] libraries ship an [[exponential backoff]] with jitter. [[TCP]] retransmits on an increasing timer after a lost segment, and Wi-Fi's carrier-sense access runs backoff before every single frame. It is the standard defence against a [[thundering herd]], where thousands of clients hammer a service the moment it recovers.
 
 ## Related terms
 

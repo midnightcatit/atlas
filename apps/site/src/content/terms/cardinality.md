@@ -11,7 +11,7 @@ The number of distinct time series a metric produces, which is the product of th
 ## In plain terms
 
 :::plain[In plain terms]
-Cardinality is how many separate time series a metric creates. If a metric carries labels, each combination of label values becomes its own series, and the counts multiply. Two labels with five and six values make thirty series from one metric. Add a label whose values are many, such as a user id, and the number explodes, which is why cardinality is watched so closely in a metrics system.
+[[Cardinality]] is how many separate time series a metric creates. If a metric carries labels, each combination of label values becomes its own series, and the counts multiply. Two labels with five and six values make thirty series from one metric. Add a label whose values are many, such as a user id, and the number explodes, which is why cardinality is watched so closely in a metrics system.
 :::
 
 ## A concrete example

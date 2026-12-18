@@ -16,7 +16,7 @@ Backpressure is how a fast producer is told to slow down when the consumer falls
 
 ## A concrete example
 
-A ring buffer of 1,024 slots sits between a network reader and a writer. If the writer pauses, the reader fills all 1,024 slots; the next read finds the buffer full and must choose: block the reader, drop the oldest message, or return an error the caller can retry. TCP does the same thing in the network itself, using a receive window that tells the sender how many unacknowledged bytes it may keep in flight, shrinking the window to zero when the reader stalls.
+A [[ring buffer]] of 1,024 slots sits between a network reader and a writer. If the writer pauses, the reader fills all 1,024 slots; the next read finds the buffer full and must choose: block the reader, drop the oldest message, or return an error the caller can retry. [[TCP]] does the same thing in the network itself, using a receive window that tells the sender how many unacknowledged bytes it may keep in flight, shrinking the window to zero when the reader stalls.
 
 ## Where you meet it
 

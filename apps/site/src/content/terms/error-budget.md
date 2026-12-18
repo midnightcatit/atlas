@@ -6,12 +6,12 @@ related: [slo, sli, burn rate, availability]
 last_reviewed: 2026-12-18
 ---
 
-The failure an SLO allows, such as the fraction of a period a service may be down. Spending it is a decision, and exhausting it means stop and fix.
+The failure an [[SLO]] allows, such as the fraction of a period a service may be down. Spending it is a decision, and exhausting it means stop and fix.
 
 ## In plain terms
 
 :::plain[In plain terms]
-An error budget is the amount of failure a service is allowed over a window. If the target is 99.9 percent availability, the budget is the other 0.1 percent, the slice of time the service may be down. It turns reliability into a spending decision: while there is budget left, the team can take risks and ship; once it is spent, the priority flips to stopping new work and fixing what is broken.
+An [[error budget]] is the amount of failure a service is allowed over a window. If the target is 99.9 percent availability, the budget is the other 0.1 percent, the slice of time the service may be down. It turns reliability into a spending decision: while there is budget left, the team can take risks and ship; once it is spent, the priority flips to stopping new work and fixing what is broken.
 :::
 
 ## A concrete example

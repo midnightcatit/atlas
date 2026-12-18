@@ -20,7 +20,7 @@ Split a file into ten data pieces and add four parity pieces, for fourteen in to
 
 ## Where you meet it
 
-You meet [[erasure coding]] inside cloud object storage, in distributed file systems like Ceph and HDFS, and in the RAID levels that protect a disk array. It is the reason a durable store can promise to survive the loss of several disks while storing far less than three copies of everything. The trade is on the read and rebuild side: reconstructing a lost piece takes computation and reads from several others, which is cheap when losses are rare but real when a disk dies.
+You meet [[erasure coding]] inside cloud [[object storage]], in distributed file systems like Ceph and HDFS, and in the RAID levels that protect a disk array. It is the reason a durable store can promise to survive the loss of several disks while storing far less than three copies of everything. The trade is on the read and rebuild side: reconstructing a lost piece takes computation and reads from several others, which is cheap when losses are rare but real when a disk dies.
 
 ## Related terms
 

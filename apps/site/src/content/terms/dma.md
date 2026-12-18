@@ -20,7 +20,7 @@ A disk controller reads a 1 megabyte block straight into the application's buffe
 
 ## Where you meet it
 
-You meet a DMA engine in every device that moves bulk data: disk and network controllers, GPUs, and the accelerators behind a fast trading system. A network card fills receive buffers by DMA so the kernel can hand them straight to an application, which is how high-speed networking avoids a per-byte copy. It is the quiet machinery under a [[bus]] and the reason a device can keep working while the processor moves on to its next task.
+You meet a [[DMA]] engine in every device that moves bulk data: disk and network controllers, GPUs, and the accelerators behind a fast trading system. A network card fills receive buffers by DMA so the kernel can hand them straight to an application, which is how high-speed networking avoids a per-byte copy. It is the quiet machinery under a [[bus]] and the reason a device can keep working while the processor moves on to its next task.
 
 ## Related terms
 

@@ -11,7 +11,7 @@ A list of numbers that stands for a piece of text, image, or item, placed so sim
 ## In plain terms
 
 :::plain[In plain terms]
-An embedding is a list of numbers that stands for a piece of content, a sentence, an image, or a product. Two things that mean something similar get lists that sit close together, so "similar" becomes a distance you can measure and sort. The model that produces the lists is trained so that closeness in the numbers tracks closeness in meaning, not spelling.
+An [[embedding]] is a list of numbers that stands for a piece of content, a sentence, an image, or a product. Two things that mean something similar get lists that sit close together, so "similar" becomes a distance you can measure and sort. The model that produces the lists is trained so that closeness in the numbers tracks closeness in meaning, not spelling.
 :::
 
 ## A concrete example

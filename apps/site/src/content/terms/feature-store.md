@@ -5,12 +5,12 @@ related: [embedding, data warehouse, materialized view, stream processor]
 last_reviewed: 2026-12-18
 ---
 
-A shared store of computed features, so one definition serves the backtest and the live path.
+A shared store of computed features, so one definition serves the [[backtest]] and the live path.
 
 ## In plain terms
 
 :::plain[In plain terms]
-A feature store keeps the numbers a model is fed, computed once and shared. A feature like "spend over the last 30 days" is worked out in one place, stored, then read by the model both while it trains and while it serves live traffic. Because both paths read the same definition, the model sees the same kind of input in training and in production.
+A [[feature store]] keeps the numbers a model is fed, computed once and shared. A feature like "spend over the last 30 days" is worked out in one place, stored, then read by the model both while it trains and while it serves live traffic. Because both paths read the same definition, the model sees the same kind of input in training and in production.
 :::
 
 ## A concrete example
