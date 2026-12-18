@@ -20,7 +20,7 @@ A Java program starts by interpreting bytecode, then after a method has run a fe
 
 ## Where you meet it
 
-You meet JIT compilation in the JVM, in JavaScript engines like V8, in .NET and in PyPy, anywhere a language decides to compile during execution rather than before. It sits opposite ahead-of-time compilation, which finishes at build time and leaves the runtime little to do. The trade is a slower start and a compiler in the process against better information at compile time, and it is why a server that runs for hours can end up faster than one built entirely ahead of time.
+You meet [[JIT]] compilation in the JVM, in JavaScript engines like V8, in .NET and in PyPy, anywhere a language decides to compile during execution rather than before. It sits opposite [[ahead-of-time]] compilation, which finishes at build time and leaves the runtime little to do. The trade is a slower start and a compiler in the process against better information at compile time, and it is why a server that runs for hours can end up faster than one built entirely ahead of time.
 
 ## Related terms
 

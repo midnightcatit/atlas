@@ -20,7 +20,7 @@ Take `main.o` and `util.o`, each with a call to a function `add` it never define
 
 ## Where you meet it
 
-You meet the linker in every build: `ld` and `lld` on Linux, the tools behind a compiler's final step, and the flags that choose static or dynamic linking. It is where a missing library turns into an error and where two libraries defining the same name collide. It hands its output to a loader, which maps the file into memory at run time, so the two work as a pair to turn object code into a running program.
+You meet the linker in every build: `ld` and `lld` on Linux, the tools behind a compiler's final step, and the flags that choose static or dynamic linking. It is where a missing library turns into an error and where two libraries defining the same name collide. It hands its output to a [[loader]], which maps the file into memory at run time, so the two work as a pair to turn object code into a running program.
 
 ## Related terms
 

@@ -15,7 +15,7 @@ On-call is a rotating duty. For a set period, one engineer is the first person t
 
 ## A concrete example
 
-A team of six runs a one-week rotation. A checkout service starts returning errors at 03:10, the alert fires and pages whoever is on call. They acknowledge within five minutes, check the dashboard, see the error rate rose just after a deploy, roll the deploy back, and errors stop by 03:25. The next morning the team writes a postmortem. The on-call engineer's job was to stop the bleeding, not to find the root cause alone.
+A team of six runs a one-week rotation. A checkout service starts returning errors at 03:10, the alert fires and pages whoever is on call. They acknowledge within five minutes, check the dashboard, see the error rate rose just after a deploy, roll the deploy back, and errors stop by 03:25. The next morning the team writes a [[postmortem]]. The on-call engineer's job was to stop the bleeding, not to find the root cause alone.
 
 ## Where you meet it
 

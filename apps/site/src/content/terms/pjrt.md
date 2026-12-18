@@ -12,7 +12,7 @@ The uniform device interface a framework calls to reach an accelerator, with a d
 ## In plain terms
 
 :::plain[In plain terms]
-PJRT is the layer that lets a machine-learning framework such as JAX or TensorFlow reach different accelerators, a GPU from one vendor or a TPU from another, through one interface. The framework speaks PJRT; each accelerator ships a plugin that speaks PJRT on the other side. Because the interface is defined in C, the framework and the plugin can be built and shipped separately.
+[[PJRT]] is the layer that lets a machine-learning framework such as JAX or TensorFlow reach different accelerators, a [[GPU]] from one vendor or a [[TPU]] from another, through one interface. The framework speaks PJRT; each accelerator ships a plugin that speaks PJRT on the other side. Because the interface is defined in C, the framework and the plugin can be built and shipped separately.
 :::
 
 ## A concrete example
@@ -21,7 +21,7 @@ The same JAX program compiles to a program for an NVIDIA GPU and for a Google TP
 
 ## Where you meet it
 
-You meet PJRT underneath JAX, TensorFlow and the parts of PyTorch that use XLA. The plugins are named for their hardware: the TPU PJRT plugin, the CUDA plugin, and ones from chip vendors. It is not something an ordinary user writes; it shows up in error messages when a device backend is missing, and in build docs for accelerators.
+You meet PJRT underneath JAX, TensorFlow and the parts of PyTorch that use [[XLA]]. The plugins are named for their hardware: the TPU PJRT plugin, the CUDA plugin, and ones from chip vendors. It is not something an ordinary user writes; it shows up in error messages when a device backend is missing, and in build docs for accelerators.
 
 ## Related terms
 

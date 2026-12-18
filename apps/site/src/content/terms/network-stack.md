@@ -11,12 +11,12 @@ The kernel code that receives and sends packets, walking them up and down the pr
 ## In plain terms
 
 :::plain[In plain terms]
-The network stack is the layer of the operating system that turns signals on a wire into bytes a program can read. When a packet arrives, the network card signals the CPU, the kernel reads the packet, checks its headers layer by layer, and hands the payload to the program that owns the matching socket. Sending runs the same path in reverse: a program writes bytes to a socket, and the kernel wraps them in TCP, IP and Ethernet headers before the card transmits them.
+The [[network stack]] is the layer of the operating system that turns signals on a wire into bytes a program can read. When a packet arrives, the network card signals the CPU, the kernel reads the packet, checks its headers layer by layer, and hands the payload to the program that owns the matching socket. Sending runs the same path in reverse: a program writes bytes to a socket, and the kernel wraps them in [[TCP]], IP and Ethernet headers before the card transmits them.
 :::
 
 ## A concrete example
 
-A browser opens one encrypted connection to a server. The request leaves as a few hundred bytes of HTTP; the kernel adds a 20-byte TCP header, a 20-byte IP header and a 14-byte Ethernet header, about 54 bytes of overhead per packet. On the way back, each reply packet climbs from the card driver to the IP layer, then TCP, then into a socket buffer the browser reads. A 1,500-byte [[ethernet frame|Ethernet frame]] therefore carries at most about 1,460 bytes of payload after those headers.
+A browser opens one encrypted connection to a server. The request leaves as a few hundred bytes of [[HTTP]]; the kernel adds a 20-byte TCP header, a 20-byte IP header and a 14-byte Ethernet header, about 54 bytes of overhead per packet. On the way back, each reply packet climbs from the card driver to the IP layer, then TCP, then into a socket buffer the browser reads. A 1,500-byte [[ethernet frame|Ethernet frame]] therefore carries at most about 1,460 bytes of payload after those headers.
 
 ## Where you meet it
 

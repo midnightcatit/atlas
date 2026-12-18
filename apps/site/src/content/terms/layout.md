@@ -20,7 +20,7 @@ A thousand-by-thousand matrix stored row-major has each row contiguous, so summi
 
 ## Where you meet it
 
-You meet layout in machine-learning frameworks like XLA and TensorFlow, in the difference between C order and Fortran order in a numerical array, and in the tuning of a GPU kernel, where the layout decides whether threads read memory in a coalesced pattern. The compiler often picks it for you, quietly reshaping a tensor to the order the device prefers. It is a choice you notice only when it is wrong, as a hot loop running far under the bandwidth the hardware promised.
+You meet layout in machine-learning frameworks like [[XLA]] and TensorFlow, in the difference between C order and Fortran order in a numerical array, and in the tuning of a [[GPU]] kernel, where the layout decides whether threads read memory in a coalesced pattern. The compiler often picks it for you, quietly reshaping a tensor to the order the device prefers. It is a choice you notice only when it is wrong, as a hot loop running far under the bandwidth the hardware promised.
 
 ## Related terms
 

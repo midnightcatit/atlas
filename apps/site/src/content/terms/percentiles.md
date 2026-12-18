@@ -11,7 +11,7 @@ Ways to describe a distribution above the average, such as the 99th percentile, 
 ## In plain terms
 
 :::plain[In plain terms]
-Percentiles are the family of cut points that describe a spread of numbers. The 50th is the middle, the 90th is the value nine in ten fall below, and the 99th is the value 99 in 100 fall below. Reporting several at once, such as p50, p95 and p99, sketches the shape of a distribution without drawing it: where the typical case sits and how far the slow cases stretch.
+[[Percentiles]] are the family of cut points that describe a spread of numbers. The 50th is the middle, the 90th is the value nine in ten fall below, and the 99th is the value 99 in 100 fall below. Reporting several at once, such as p50, p95 and p99, sketches the shape of a distribution without drawing it: where the typical case sits and how far the slow cases stretch.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ A load test reports p50 of 12 ms, p95 of 45 ms, p99 of 310 ms and p99.9 of 1,200
 
 ## Where you meet it
 
-You meet them in every performance dashboard and most cloud status pages: Prometheus histograms, Datadog APM, New Relic, and the percentile tables of load balancers. SLO docs, such as Google's SRE book, write targets in percentiles, and histogram_quantile in PromQL is the query people reach for.
+You meet them in every performance dashboard and most cloud status pages: Prometheus histograms, Datadog APM, New Relic, and the percentile tables of load balancers. [[SLO]] docs, such as Google's SRE book, write targets in percentiles, and histogram_quantile in PromQL is the query people reach for.
 
 ## Related terms
 

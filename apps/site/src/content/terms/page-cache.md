@@ -11,7 +11,7 @@ The kernel's copy of recently read file data, kept in memory so a repeat read ne
 ## In plain terms
 
 :::plain[In plain terms]
-When a program reads a file, the kernel keeps the data it read in spare memory. If the program reads the same part again, or another program reads the same file, the kernel serves it from that memory instead of going back to the disk. The page cache is this store of recently used file contents, and it is why a second read of a file is far faster than the first.
+When a program reads a file, the kernel keeps the data it read in spare memory. If the program reads the same part again, or another program reads the same file, the kernel serves it from that memory instead of going back to the disk. The [[page cache]] is this store of recently used file contents, and it is why a second read of a file is far faster than the first.
 :::
 
 ## A concrete example

@@ -10,7 +10,7 @@ A map from each term to the list of documents that contain it, so a query is a l
 ## In plain terms
 
 :::plain[In plain terms]
-An inverted index is a map from each word to the list of documents that contain it. To find documents with a word, you look the word up and read its list, instead of reading every document to see whether it has the word. The lists are built once, when the documents are indexed, and then every search is a set of lookups rather than a scan.
+An [[inverted index]] is a map from each word to the list of documents that contain it. To find documents with a word, you look the word up and read its list, instead of reading every document to see whether it has the word. The lists are built once, when the documents are indexed, and then every search is a set of lookups rather than a scan.
 :::
 
 ## A concrete example

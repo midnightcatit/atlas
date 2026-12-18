@@ -20,7 +20,7 @@ A network driver has two choices when waiting for the next packet. In interrupt 
 
 ## Where you meet it
 
-You meet polling in device drivers, where Linux's NAPI switches between interrupt and poll mode by load, and in user-space networking such as [[dpdk|DPDK]], where a core polls the NIC in a tight loop for the lowest latency. You also meet it in web clients that ask a server "any new data?" on a timer, the pattern called long polling.
+You meet polling in device drivers, where Linux's [[NAPI]] switches between interrupt and poll mode by load, and in user-space networking such as [[dpdk|DPDK]], where a core polls the [[NIC]] in a tight loop for the lowest latency. You also meet it in web clients that ask a server "any new data?" on a timer, the pattern called long polling.
 
 ## Related terms
 

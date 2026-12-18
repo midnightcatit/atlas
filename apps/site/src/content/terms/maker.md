@@ -15,7 +15,7 @@ A maker is a trader who posts a resting order and waits, adding an order to the 
 
 ## A concrete example
 
-A market maker quotes a bid at 99.99 and an ask at 100.01, a two-cent spread. If a seller hits the bid and a buyer lifts the ask, the maker buys at 99.99 and sells at 100.01, earning two cents a share on the round trip. The risk is that the price moves while an order rests: the maker gets filled exactly when the market is about to run against them, a cost called adverse selection that eats into the spread.
+A market maker quotes a bid at 99.99 and an ask at 100.01, a two-cent spread. If a seller hits the bid and a buyer lifts the ask, the maker buys at 99.99 and sells at 100.01, earning two cents a share on the round trip. The risk is that the price moves while an order rests: the maker gets filled exactly when the market is about to run against them, a cost called [[adverse selection]] that eats into the spread.
 
 ## Where you meet it
 

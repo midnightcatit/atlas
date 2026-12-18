@@ -10,7 +10,7 @@ An array of buckets where a hash of the key picks the slot, so lookup is near co
 ## In plain terms
 
 :::plain[In plain terms]
-A hash table is an array of buckets, and a hash of the key decides which bucket a key belongs in. Because the hash points straight at the slot, a lookup usually takes one check rather than a search. When two keys land in the same bucket, that is a collision, handled by letting the bucket hold a short chain or by stepping along to the next free slot. On average the lookup stays near constant time.
+A [[hash table]] is an array of buckets, and a hash of the key decides which bucket a key belongs in. Because the hash points straight at the slot, a lookup usually takes one check rather than a search. When two keys land in the same bucket, that is a collision, handled by letting the bucket hold a short chain or by stepping along to the next free slot. On average the lookup stays near constant time.
 :::
 
 ## A concrete example

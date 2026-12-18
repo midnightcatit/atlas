@@ -16,11 +16,11 @@ Immutable means unchanging. An immutable server or build output is never edited 
 
 ## A concrete example
 
-Rather than logging into a server to patch a library, the team rebuilds the image with the new library and replaces the instance. The old image is thrown away and the new one is identical on every machine it lands on, because it was built once and copied. The same idea makes a container image immutable: the running container never changes, and an update means a new image and a new container, which means an update can be tested and rolled back as one unit.
+Rather than logging into a server to patch a library, the team rebuilds the image with the new library and replaces the instance. The old image is thrown away and the new one is identical on every machine it lands on, because it was built once and copied. The same idea makes a [[container image]] immutable: the running container never changes, and an update means a new image and a new container, which means an update can be tested and rolled back as one unit.
 
 ## Where you meet it
 
-You meet immutability in infrastructure as code, in container images, and in the phrase immutable infrastructure, the practice of never patching a server by hand. It is what makes a [[reproducible build]] meaningful: if the artifacts are replaced, not edited, then two builds from the same sources must match. It also removes a whole class of bugs, since a server that cannot be edited cannot quietly drift away from what the build defined.
+You meet immutability in [[infrastructure as code]], in container images, and in the phrase immutable infrastructure, the practice of never patching a server by hand. It is what makes a [[reproducible build]] meaningful: if the artifacts are replaced, not edited, then two builds from the same sources must match. It also removes a whole class of bugs, since a server that cannot be edited cannot quietly drift away from what the build defined.
 
 ## Related terms
 

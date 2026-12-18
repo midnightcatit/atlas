@@ -11,7 +11,7 @@ Handling network or device I/O in user space instead of through the kernel, to c
 ## In plain terms
 
 :::plain[In plain terms]
-Kernel bypass runs network and device I/O in the application instead of through the operating system, to cut the per-message overhead. A driver in the program talks straight to the network card, skipping the system calls, the copies, and the interrupts the kernel would do. The application takes on the work of managing the hardware, and in return each packet costs far less to handle.
+[[Kernel bypass]] runs network and device I/O in the application instead of through the operating system, to cut the per-message overhead. A driver in the program talks straight to the network card, skipping the system calls, the copies, and the interrupts the kernel would do. The application takes on the work of managing the hardware, and in return each packet costs far less to handle.
 :::
 
 ## A concrete example

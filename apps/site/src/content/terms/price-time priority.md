@@ -11,7 +11,7 @@ The rule that better prices fill first and, at the same price, earlier orders fi
 ## In plain terms
 
 :::plain[In plain terms]
-Price-time priority is the ordering rule most exchanges use to decide whose order fills first. An order offering a better price wins over one offering a worse price. Among orders at the same price, the one that arrived first wins. That second part is why getting to a price level early matters: at the same price, the queue order is the only thing that decides who trades.
+[[Price-time priority]] is the ordering rule most exchanges use to decide whose order fills first. An order offering a better price wins over one offering a worse price. Among orders at the same price, the one that arrived first wins. That second part is why getting to a price level early matters: at the same price, the queue order is the only thing that decides who trades.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ Three buy orders rest at 100.00: 200 shares placed at 09:00:00.100, 500 at 09:00
 
 ## Where you meet it
 
-You meet price-time priority in the rulebooks of most stock and crypto exchanges and in the matching engine that enforces it. Nasdaq, the NYSE and Binance all fill this way for the main book. A trading strategy's whole design depends on it, because being early at a price is worth more than being large there, the opposite of a pro-rata market. This rule belongs to [[market microstructure]], the study of how the order book behaves.
+You meet price-time priority in the rulebooks of most stock and crypto exchanges and in the [[matching engine]] that enforces it. Nasdaq, the NYSE and Binance all fill this way for the main book. A trading strategy's whole design depends on it, because being early at a price is worth more than being large there, the opposite of a [[pro-rata]] market. This rule belongs to [[market microstructure]], the study of how the order book behaves.
 
 ## Related terms
 

@@ -16,7 +16,7 @@ Interference is other signals in the same band mixing with the one you want. It 
 
 ## A concrete example
 
-Two Wi-Fi access points on the same channel share the air and take turns, so both slow down even though neither is broken. A microwave oven leaking near 2.4 gigahertz adds a burst of broadband noise that a nearby laptop hears as a freeze. Adding an access point can make things worse rather than better if it lands on the same channel, which is why channel planning treats the band as a scarce shared resource and spreads the towers out.
+Two Wi-Fi access points on the same channel share the air and take turns, so both slow down even though neither is broken. A microwave oven leaking near 2.4 gigahertz adds a burst of broadband noise that a nearby laptop hears as a freeze. Adding an [[access point]] can make things worse rather than better if it lands on the same channel, which is why channel planning treats the band as a scarce shared resource and spreads the towers out.
 
 ## Where you meet it
 

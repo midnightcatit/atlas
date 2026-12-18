@@ -11,12 +11,12 @@ One repository holding many projects, so a change can touch several at once and 
 ## In plain terms
 
 :::plain[In plain terms]
-A monorepo puts many projects in one repository. A change that touches a library and the three services that use it can be made and reviewed together, in one commit, instead of across separate repos with their own release cycles. The trade is tooling: builds, tests and dependency graphs have to cope with the whole tree at once.
+A [[monorepo]] puts many projects in one repository. A change that touches a library and the three services that use it can be made and reviewed together, in one commit, instead of across separate repos with their own release cycles. The trade is tooling: builds, tests and dependency graphs have to cope with the whole tree at once.
 :::
 
 ## A concrete example
 
-A company keeps its API, its website, and its shared library in one repo. A single commit updates the library and every caller at the same time, so they never drift apart by version number. The cost shows when a full build compiles everything; tools like Bazel, Nx and Turborepo exist to build only what a change actually touches, and to cache the parts that did not move. Get that wrong and a five-minute change waits an hour for the build.
+A company keeps its API, its website, and its shared library in one repo. A single commit updates the library and every caller at the same time, so they never drift apart by version number. The cost shows when a full build compiles everything; tools like [[Bazel]], Nx and Turborepo exist to build only what a change actually touches, and to cache the parts that did not move. Get that wrong and a five-minute change waits an hour for the build.
 
 ## Where you meet it
 

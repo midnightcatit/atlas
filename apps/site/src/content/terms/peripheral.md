@@ -19,7 +19,7 @@ A heart-rate strap is a peripheral. It advertises a name and a service identifie
 
 ## Where you meet it
 
-You meet the term in the Bluetooth Low Energy specification and in the APIs built on it: Apple's CoreBluetooth, Android's BluetoothLeScanner and GATT client, and embedded stacks such as Zephyr and BlueZ. A fitness tracker, a smart lock and a temperature sensor are typically peripherals, paired with a phone as the central.
+You meet the term in the Bluetooth Low Energy specification and in the APIs built on it: Apple's CoreBluetooth, Android's BluetoothLeScanner and [[GATT]] client, and embedded stacks such as Zephyr and BlueZ. A fitness tracker, a smart lock and a temperature sensor are typically peripherals, paired with a phone as the central.
 
 ## Related terms
 

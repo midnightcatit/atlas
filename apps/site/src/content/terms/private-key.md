@@ -11,7 +11,7 @@ The secret half of a key pair, used to decrypt or to sign. Whoever holds it acts
 ## In plain terms
 
 :::plain[In plain terms]
-In public-key cryptography a key pair has two halves. The [[private key|private key]] is the half kept secret, and its owner uses it to decrypt messages meant for them or to sign data so others can check it came from them. Because only the holder can produce a signature that the matching public key accepts, the private key is the identity: losing it means losing that identity.
+In public-key cryptography a key pair has two halves. The [[private key|private key]] is the half kept secret, and its owner uses it to decrypt messages meant for them or to sign data so others can check it came from them. Because only the holder can produce a signature that the matching [[public key]] accepts, the private key is the identity: losing it means losing that identity.
 :::
 
 ## A concrete example

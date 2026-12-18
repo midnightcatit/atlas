@@ -10,7 +10,7 @@ Rejecting some requests early and cheaply when a system is saturated, so the res
 ## In plain terms
 
 :::plain[In plain terms]
-Load shedding means refusing some requests early and cheaply when a system is full, so the rest can be served instead of everything failing slowly together. Admitting every request under overload makes all of them queue and all of them time out; admitting a fraction keeps the ones that get in fast. The choice is which requests to drop and how to drop them quickly.
+[[Load shedding]] means refusing some requests early and cheaply when a system is full, so the rest can be served instead of everything failing slowly together. Admitting every request under overload makes all of them queue and all of them time out; admitting a fraction keeps the ones that get in fast. The choice is which requests to drop and how to drop them quickly.
 :::
 
 ## A concrete example

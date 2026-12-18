@@ -16,7 +16,7 @@ The average time a service stays down for each incident, from the moment it fail
 
 ## A concrete example
 
-A service has three incidents a year, each leaving it down about twenty minutes on average, so sixty minutes of outage in total. Halving the recovery time to ten minutes saves thirty minutes a year, the same as preventing one and a half incidents entirely, and it is usually far easier. The levers are fast detection, a one-command rollback, a written runbook for the common failures, and shipping changes behind a switch that can be turned off in seconds.
+A service has three incidents a year, each leaving it down about twenty minutes on average, so sixty minutes of outage in total. Halving the recovery time to ten minutes saves thirty minutes a year, the same as preventing one and a half incidents entirely, and it is usually far easier. The levers are fast detection, a one-command rollback, a written [[runbook]] for the common failures, and shipping changes behind a switch that can be turned off in seconds.
 
 ## Where you meet it
 

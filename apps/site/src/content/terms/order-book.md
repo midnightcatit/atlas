@@ -19,7 +19,7 @@ A book for a stock might show bids of 100.00 for 500 shares and 99.99 for 1,200,
 
 ## Where you meet it
 
-You meet the order book at every exchange and broker: Nasdaq, the NYSE, CME, Binance. In code, a matching engine maintains it and a strategy reads it. Market data feeds such as ITCH publish the messages that build it, and a trading terminal draws it as the depth ladder a trader watches.
+You meet the order book at every exchange and broker: Nasdaq, the NYSE, CME, Binance. In code, a [[matching engine]] maintains it and a strategy reads it. Market data feeds such as [[ITCH]] publish the messages that build it, and a trading terminal draws it as the depth ladder a trader watches.
 
 ## Related terms
 
