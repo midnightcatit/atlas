@@ -53,7 +53,9 @@
 	const cameraStops = $derived<CameraStop[]>(
 		stops.map((stop) => ({ nodeId: stop.nodeId, edgeId: stop.edgeIds[0] ?? null })),
 	);
-	const steps = $derived(stops.map((stop) => ({ title: stop.title, detail: stop.detail })));
+	const steps = $derived(
+		stops.map((stop) => ({ id: stop.nodeId, title: stop.title, detail: stop.detail })),
+	);
 
 	let index = $state(0);
 	// A one-shot camera move; the nonce makes a repeated request still register.
