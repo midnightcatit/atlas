@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: distributed systems
-kind: service
 related: [orchestration, container, autoscaling, virtual machine]
 last_reviewed: 2026-12-18
 ---

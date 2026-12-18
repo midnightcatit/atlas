@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: networking
-kind: service
 related: [cache, anycast, load balancer, dns]
 last_reviewed: 2026-12-18
 ---

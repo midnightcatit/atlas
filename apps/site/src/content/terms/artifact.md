@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: software engineering
-kind: structure
 related: [reproducible build, dependency, deploy, version control]
 last_reviewed: 2026-12-18
 ---

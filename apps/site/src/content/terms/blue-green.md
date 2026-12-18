@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: software engineering
-kind: pattern
 related: [canary, rolling deploy, deploy, immutable]
 last_reviewed: 2026-12-18
 ---

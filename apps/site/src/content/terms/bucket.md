@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: algorithms and data structures
-kind: structure
 related: [hash table, hash function, collision, load factor]
 last_reviewed: 2026-12-18
 ---

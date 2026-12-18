@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: data
-kind: structure
 related: [binary search tree, balanced tree, lsm tree, query plan]
 last_reviewed: 2026-12-18
 ---

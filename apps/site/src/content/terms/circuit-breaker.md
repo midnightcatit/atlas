@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: distributed systems
-kind: pattern
 related: [retry, timeout, load shedding, backpressure]
 last_reviewed: 2026-12-18
 ---

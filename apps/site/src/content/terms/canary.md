@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: software engineering
-kind: pattern
 related: [blue-green, feature flag, rolling deploy, deploy]
 last_reviewed: 2026-12-18
 ---

@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: radio and signals
-kind: structure
 related: [qam, phase, amplitude, signal-to-noise ratio]
 last_reviewed: 2026-12-18
 ---

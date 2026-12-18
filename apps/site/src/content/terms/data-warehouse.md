@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: data
-kind: service
 related: [olap warehouse, materialized view, query plan, relational database]
 last_reviewed: 2026-12-18
 ---

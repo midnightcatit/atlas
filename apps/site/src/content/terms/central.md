@@ -1,7 +1,6 @@
 ---
 tier: working
 domain: wireless
-kind: role
 related: [peripheral, connection event, gatt, connection interval]
 last_reviewed: 2026-12-18
 ---
