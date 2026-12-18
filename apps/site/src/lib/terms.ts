@@ -18,7 +18,16 @@ export const TIER_LABELS: Record<Tier, string> = {
 	stub: 'Stub',
 };
 
-export const KIND_VALUES = ['concept', 'mechanism', 'metric', 'protocol', 'tool'] as const;
+export const KIND_VALUES = [
+	'concept',
+	'mechanism',
+	'structure',
+	'protocol',
+	'role',
+	'metric',
+	'pattern',
+	'service',
+] as const;
 export type Kind = (typeof KIND_VALUES)[number];
 
 export function displayTerm(key: string): string {
