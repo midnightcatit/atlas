@@ -14,7 +14,7 @@ A one-bit memory that copies its input only at a clock edge and holds it the res
 ## In plain terms
 
 :::plain[In plain terms]
-A flip-flop stores one bit and changes it at one exact moment: the clock edge. Just before the edge it looks at its input, and just after the edge its output shows that value and nothing moves it until the next edge. It is two [[latch|latches]] arranged so one is open while the other is shut, which turns a transparent door into a camera that takes one snapshot per tick.
+A [[flip-flop]] stores one bit and changes it at one exact moment: the clock edge. Just before the edge it looks at its input, and just after the edge its output shows that value and nothing moves it until the next edge. It is two [[latch|latches]] arranged so one is open while the other is shut, which turns a transparent door into a camera that takes one snapshot per tick.
 :::
 
 ## The idea, more precisely
@@ -27,7 +27,7 @@ A D flip-flop on a 7 nm process has a setup time near 20 ps and a hold time near
 
 ## Where you meet it
 
-Every register in a CPU, every pipeline stage and every state bit in a [[finite state machine]] is a row of flip-flops. In an FPGA they are pre-built in the fabric: a Xilinx or Intel device has hundreds of thousands, each usable as a plain D flip-flop or as a small lookup table with storage. Writing `always_ff` in SystemVerilog or a rising-edge `process` in VHDL asks for one flip-flop per bit.
+Every register in a CPU, every pipeline stage and every state bit in a [[finite state machine]] is a row of flip-flops. In an [[FPGA]] they are pre-built in the fabric: a Xilinx or Intel device has hundreds of thousands, each usable as a plain D flip-flop or as a small lookup table with storage. Writing `always_ff` in SystemVerilog or a rising-edge `process` in VHDL asks for one flip-flop per bit.
 
 ## What people get wrong
 

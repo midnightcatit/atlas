@@ -21,13 +21,13 @@ You click Buy. That is one event in one browser, but the order cannot happen unt
 
 The graph is the click's route, one station per layer. Each box opens the module that explains that layer, and the list below the journey does the same in reading order.
 
-At the browser, the click is an event and a handler, a short program that decides what was asked and starts a request. On the network it is not a click at all: it is packets, addressed to a server, carried by DNS, TCP and TLS before the server sees anything. At the server it is a process the kernel wakes and a socket the kernel fills. In the service it is an identity to check and a rule to apply. The cache answers whether the click needs the database at all. The database turns it into a row, a page, and an index lookup that ends at a disk. Under the query it is instructions, registers, and cache lines. Under all of it, it is gates switching at a clock.
+At the browser, the click is an event and a handler, a short program that decides what was asked and starts a request. On the network it is not a click at all: it is packets, addressed to a server, carried by DNS, [[TCP]] and [[TLS]] before the server sees anything. At the server it is a process the kernel wakes and a socket the kernel fills. In the service it is an identity to check and a rule to apply. The cache answers whether the click needs the database at all. The database turns it into a row, a page, and an index lookup that ends at a disk. Under the query it is instructions, registers, and cache lines. Under all of it, it is gates switching at a clock.
 
 ## The same click on the shared stack
 
 :::figure[stack]
 
-The click touches every rung because the request is not one layer's work. A database read is a network round trip to a process that faults pages, and a page fault is a trip to the hardware underneath. The lit rungs are the ones the click cannot avoid; the rest are where it waits.
+The click touches every rung because the request is not one layer's work. A database read is a network round trip to a process that faults pages, and a [[page fault]] is a trip to the hardware underneath. The lit rungs are the ones the click cannot avoid; the rest are where it waits.
 
 ## Where the click waits
 

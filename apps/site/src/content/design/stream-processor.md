@@ -7,7 +7,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-A stream processor reads events as they arrive and computes over them in flight, so a number is live, not an hour old. It holds state, counts and joins over a window, and checkpoints that state so a crash can replay. It turns a firehose into aggregates and alerts.
+A [[stream processor]] reads events as they arrive and computes over them in flight, so a number is live, not an hour old. It holds state, counts and joins over a window, and checkpoints that state so a crash can replay. It turns a firehose into aggregates and alerts.
 
 :::plain[In plain terms]
 A stream processor does the math while the events flow, not after the fact. It keeps a running total for each key over a window and updates the answer as each event lands.
@@ -32,7 +32,7 @@ A stream processor does the math while the events flow, not after the fact. It k
 - **Event:** one record with a key and an event time.
 - **Keyed state:** per-key values kept between events.
 - **Window:** the time or count span an aggregate covers.
-- **Watermark:** the point past which late data is dropped.
+- **[[Watermark]]:** the point past which late data is dropped.
 - **Checkpoint:** state and offset saved together.
 
 ## API
@@ -62,7 +62,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Everything hangs on state and time. Key the stream so one entity's events reach one operator, hold that operator's state, and checkpoint state with the source offset so a restart resumes without replaying from the start. Event time is when the event happened, not when it arrived, so use watermarks to wait a bounded time for stragglers and drop the rest. Claim exactly-once only with an idempotent sink or a real transaction. Expire state with the window, and watch a hot key that piles one operator's memory and one partition's work.
+Everything hangs on state and time. Key the stream so one entity's events reach one operator, hold that operator's state, and checkpoint state with the source offset so a restart resumes without replaying from the start. Event time is when the event happened, not when it arrived, so use watermarks to wait a bounded time for stragglers and drop the rest. Claim [[exactly-once]] only with an idempotent sink or a real transaction. Expire state with the window, and watch a hot key that piles one operator's memory and one partition's work.
 
 ## Check yourself
 

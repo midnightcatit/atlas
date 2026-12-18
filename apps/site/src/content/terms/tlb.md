@@ -9,12 +9,12 @@ references:
 last_reviewed: 2026-12-18
 ---
 
-Translation lookaside buffer: a small cache of recent address translations, so most memory access skips the page table.
+Translation lookaside buffer: a small cache of recent address translations, so most memory access skips the [[page table]].
 
 ## In plain terms
 
 :::plain[In plain terms]
-Every memory access has to be translated from a virtual address to a physical one, and doing that lookup in the page table on every access would be far too slow. So the CPU keeps a small cache of the translations it used most recently, called the TLB. If the page you want is in the cache, the translation is instant. If not, the hardware has to walk the page table, which costs several extra memory accesses. It is a cache for addresses, beside the cache for data.
+Every memory access has to be translated from a [[virtual address]] to a physical one, and doing that lookup in the page table on every access would be far too slow. So the CPU keeps a small cache of the translations it used most recently, called the [[TLB]]. If the page you want is in the cache, the translation is instant. If not, the hardware has to walk the page table, which costs several extra memory accesses. It is a cache for addresses, beside the cache for data.
 :::
 
 ## The idea, more precisely
@@ -27,7 +27,7 @@ A typical core has about 64 L1 TLB entries for data and a shared L2 TLB of about
 
 ## Where you meet it
 
-You meet the TLB in the performance counters: `perf stat` reports `dTLB-load-misses`, and a high rate is a clear sign the working set has outgrown the TLB coverage. You meet it in the kernel's choice to use transparent huge pages, and in tuning advice to enable them for a JVM or a database. In a virtual machine there is an extra layer, since the guest's page table and the host's are both walked, which is why hardware added nested paging.
+You meet the TLB in the performance counters: `perf stat` reports `dTLB-load-misses`, and a high rate is a clear sign the working set has outgrown the TLB coverage. You meet it in the kernel's choice to use transparent huge pages, and in tuning advice to enable them for a JVM or a database. In a [[virtual machine]] there is an extra layer, since the guest's page table and the host's are both walked, which is why hardware added nested paging.
 
 ## What people get wrong
 

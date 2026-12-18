@@ -27,7 +27,7 @@ A single disk can do about 200 random reads a second if each seek takes 5 ms, bu
 
 ## Where you meet it
 
-You meet throughput in every capacity plan and benchmark: a Kafka broker at a million messages a second, an API gateway at 100,000 requests a second, a memory channel at 40 gigabytes a second. Databases quote transactions per second, network cards quote packets and bits per second, and a CDN quotes the bytes it can serve. When a service adds machines to handle a spike it is buying throughput, not latency, and if latency stays flat as load grows the system is scaling well.
+You meet throughput in every capacity plan and benchmark: a Kafka broker at a million messages a second, an [[API gateway]] at 100,000 requests a second, a memory channel at 40 gigabytes a second. Databases quote transactions per second, network cards quote packets and bits per second, and a [[CDN]] quotes the bytes it can serve. When a service adds machines to handle a spike it is buying throughput, not latency, and if latency stays flat as load grows the system is scaling well.
 
 ## What people get wrong
 

@@ -14,16 +14,16 @@ The time one operation takes from start to finish.
 ## In plain terms
 
 :::plain[In plain terms]
-Latency is how long a single request waits. Send one message, start a stopwatch, and stop it when the answer comes back; that elapsed time is the latency. It is not the same as how many requests the system handles per second, and it is not one number even for a single system: some requests are fast and a few are slow, so people quote the percentiles rather than a single figure.
+Latency is how long a single request waits. Send one message, start a stopwatch, and stop it when the answer comes back; that elapsed time is the latency. It is not the same as how many requests the system handles per second, and it is not one number even for a single system: some requests are fast and a few are slow, so people quote the [[percentiles]] rather than a single figure.
 :::
 
 ## The idea, more precisely
 
-Latency is a duration, best read as a ladder of physical costs. A register access is a fraction of a nanosecond, an L1 cache hit about 1 ns, main memory about 100 ns, a disk seek millions of nanoseconds. A network round trip within a data centre is tens of microseconds and across an ocean tens of milliseconds, and the speed of light sets a floor under each. Latency adds along a path: if a request touches a client, a load balancer, a service and a database, the end-to-end latency is the sum of every hop. Because the distribution has a long tail, a single average hides the slow requests users notice, which is why [[percentiles]] are quoted.
+Latency is a duration, best read as a ladder of physical costs. A register access is a fraction of a nanosecond, an L1 cache hit about 1 ns, main memory about 100 ns, a disk seek millions of nanoseconds. A network round trip within a data centre is tens of microseconds and across an ocean tens of milliseconds, and the speed of light sets a floor under each. Latency adds along a path: if a request touches a client, a [[load balancer]], a service and a database, the end-to-end latency is the sum of every hop. Because the distribution has a long tail, a single average hides the slow requests users notice, which is why [[percentiles]] are quoted.
 
 ## A concrete example
 
-A simple HTTP request to a service in the same data centre might break down as: 0.5 ms for the TCP and TLS handshake on a warm connection, 0.2 ms in the load balancer, 1 ms of application logic, 0.5 ms for a database query, and 0.3 ms to serialize the response, about 2.5 ms in total. Add a cross-region hop and the network alone adds 30 to 70 ms. The same service might have a median of 2 ms and a 99th percentile of 200 ms, a hundred-fold gap caused by garbage collection, a cache miss, or a query that hit a lock.
+A simple [[HTTP]] request to a service in the same data centre might break down as: 0.5 ms for the [[TCP]] and [[TLS]] handshake on a warm connection, 0.2 ms in the load balancer, 1 ms of application logic, 0.5 ms for a database query, and 0.3 ms to serialize the response, about 2.5 ms in total. Add a cross-region hop and the network alone adds 30 to 70 ms. The same service might have a median of 2 ms and a 99th percentile of 200 ms, a hundred-fold gap caused by [[garbage collection]], a cache miss, or a query that hit a lock.
 
 ## Where you meet it
 

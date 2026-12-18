@@ -44,7 +44,7 @@ GET  /v1/auctions/{id}
 { "price": 5000, "ends_at": "...", "highest_bidder": "u_2" }
 ```
 
-The bid carries an idempotency key, so a retry after a timeout does not double-place. The read returns the derived price and the deadline.
+The bid carries an [[idempotency key]], so a retry after a timeout does not double-place. The read returns the derived price and the deadline.
 
 ## Deep dives
 

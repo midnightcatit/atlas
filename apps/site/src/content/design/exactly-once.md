@@ -9,7 +9,7 @@ references:
   - Tyler Akidau et al., "The Dataflow Model", 2015
 ---
 
-Exactly-once means each message takes effect one time, no matter how often it is delivered or processed. Delivery is at-least-once, so the guarantee does not come from the broker. It comes from the consumer, which must make its work safe to repeat.
+[[Exactly-once]] means each message takes effect one time, no matter how often it is delivered or processed. Delivery is [[at-least-once]], so the guarantee does not come from the broker. It comes from the consumer, which must make its work safe to repeat.
 
 :::plain[In plain terms]
 In plain terms, [[exactly-once]] means each message takes effect one time. Most brokers give [[at-least-once]], so the consumer has to make the repeat safe.

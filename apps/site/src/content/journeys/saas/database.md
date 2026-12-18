@@ -14,16 +14,16 @@ The database is where the real data lives, on a disk, so it survives a crash. It
 
 ## The model
 
-A relational database stores rows in tables, and it enforces a schema. The two things that make it fast are the **index** and the transaction:
+A [[relational database]] stores rows in tables, and it enforces a schema. The two things that make it fast are the **index** and the transaction:
 
-- An **index** is a sorted structure (usually a B-tree) that turns a scan of a million rows into a lookup of a few.
+- An **index** is a sorted structure (usually a [[B-tree]]) that turns a scan of a million rows into a lookup of a few.
 - A **transaction** groups writes so they all happen or none do, which is what makes a transfer between two accounts safe.
 
 The cost is on writes: every index is another structure to update, which is why a table with ten indexes has slow inserts.
 
 ## The API
 
-Your app talks in SQL, and the interesting keys are the ones you lean on:
+Your app talks in [[SQL]], and the interesting keys are the ones you lean on:
 
 ```sql
 SELECT * FROM campaigns WHERE account_id = $1 ORDER BY created_at DESC LIMIT 50;

@@ -7,7 +7,7 @@ references:
   - Microsoft Entra ID documentation, learn.microsoft.com
 ---
 
-Identity and access management is the one trusted source of who a user is and what they may do. It authenticates the user, issues a signed token, and every service checks that token instead of keeping its own user table.
+[[Identity and access management]] is the one trusted source of who a user is and what they may do. It authenticates the user, issues a signed token, and every service checks that token instead of keeping its own user table.
 
 :::plain[In plain terms]
 Identity and access management is the login system for a whole product. It checks who you are, hands you a token, and each service trusts that token instead of checking your password itself.
@@ -29,7 +29,7 @@ Identity and access management is the login system for a whole product. It check
 
 ## Core entities
 
-- **Identity provider:** the service that authenticates.
+- **[[Identity provider]]:** the service that authenticates.
 - **Access token:** a short-lived, signed proof of identity.
 - **Refresh token:** a longer-lived credential to get a new access token.
 - **Claim:** a fact in the token, such as the user id or a role.
@@ -59,7 +59,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The signed, short-lived token is the design: the provider holds the password and the policy, and a service verifies a signature instead of trusting the caller or storing users itself. Authentication and authorization are separate, and authorization is checked at the resource, never only at the door. The parts that bite are revocation and policy drift: a JWT is valid until it expires, so keep it short and guard the refresh path, verify the signature and the audience on every hop, and keep the policy in one place, or two services will disagree about what a role means.
+The signed, short-lived token is the design: the provider holds the password and the policy, and a service verifies a signature instead of trusting the caller or storing users itself. Authentication and authorization are separate, and authorization is checked at the resource, never only at the door. The parts that bite are revocation and policy drift: a [[JWT]] is valid until it expires, so keep it short and guard the refresh path, verify the signature and the audience on every hop, and keep the policy in one place, or two services will disagree about what a role means.
 
 ## Check yourself
 

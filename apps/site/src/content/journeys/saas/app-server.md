@@ -27,7 +27,7 @@ The handler's own arithmetic is almost never the cost. The cache read, the datab
 
 ## Statelessness is the point
 
-The reason to keep the process stateless is horizontal scaling. If any server can serve any request, you can add servers behind the load balancer and the capacity grows. The moment a server holds state in its own memory, that state is a reason a request must come back to it, and the whole fleet becomes harder to run. Sessions, uploads, and locks belong in [[redis]] or the database, not in the process.
+The reason to keep the process stateless is horizontal scaling. If any server can serve any request, you can add servers behind the [[load balancer]] and the capacity grows. The moment a server holds state in its own memory, that state is a reason a request must come back to it, and the whole fleet becomes harder to run. Sessions, uploads, and locks belong in [[redis]] or the database, not in the process.
 
 The exception is a local cache, which is allowed because losing it only costs a refetch, not correctness.
 

@@ -9,7 +9,7 @@ references:
   - RocksDB documentation, rocksdb.org
 ---
 
-LSM trees and B-trees are the two main ways a database stores sorted keys on disk. A B-tree updates pages in place; an LSM tree appends and merges later. The write path is the difference, and it decides which workload each engine suits.
+LSM trees and B-trees are the two main ways a database stores sorted keys on disk. A [[B-tree]] updates pages in place; an [[LSM tree]] appends and merges later. The write path is the difference, and it decides which workload each engine suits.
 
 :::plain[In plain terms]
 In plain terms, an LSM tree appends writes and merges them later, while a [[b-tree]] updates pages in place. The write path is the difference.
@@ -30,7 +30,7 @@ In plain terms, an LSM tree appends writes and merges them later, while a [[b-tr
 
 ## High-level design
 
-A B-tree keeps a balanced tree of pages and updates the page a key belongs to, which is a seek. An LSM tree writes to a memtable and to a write-ahead log, flushes the memtable as an immutable file, and merges files in the background, so the write is a sequential append.
+A B-tree keeps a [[balanced tree]] of pages and updates the page a key belongs to, which is a seek. An LSM tree writes to a memtable and to a [[write-ahead log]], flushes the memtable as an immutable file, and merges files in the background, so the write is a sequential append.
 
 The write is durable once the log is flushed, not when the memtable reaches disk. The B-tree read finds the page in one path; the LSM read may check several files.
 

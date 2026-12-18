@@ -16,7 +16,7 @@ A database can find a row by its key, but it is bad at "find everything that men
 
 - **Match.** Find the documents that contain the query terms.
 - **Rank.** Order them by how likely they are to be relevant, usually [[bm25]] or a learned model.
-- **Filter.** Restrict to the tenant, the permissions, and the facets, which for a multi-tenant product is not optional.
+- **Filter.** Restrict to the tenant, the permissions, and the facets, which for a [[multi-tenant]] product is not optional.
 
 ## The API
 
@@ -49,4 +49,4 @@ The hard part is **freshness versus speed**. A batch rebuild is simple and slow;
 
 ## Where the time goes
 
-A well-built index answers a simple query in single-digit milliseconds, nearly all of it memory and posting-list traversal, not ranking. It is the same cache-and-SIMD work as any other structure, in module 38, wearing a text-search hat. The ranking model is the part that costs, which is why the first version uses BM25 and not a neural re-ranker.
+A well-built index answers a simple query in single-digit milliseconds, nearly all of it memory and posting-list traversal, not ranking. It is the same cache-and-[[SIMD]] work as any other structure, in module 38, wearing a text-search hat. The ranking model is the part that costs, which is why the first version uses BM25 and not a neural re-ranker.

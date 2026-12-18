@@ -10,7 +10,7 @@ references:
   - Betsy Beyer et al., Site Reliability Engineering, O'Reilly, 2016
 ---
 
-A job scheduler runs millions of jobs on time with at-least-once execution. It is two systems in one: a timer that fires a job at its time, and a dispatcher that places it on a worker and tracks it. The hard parts are the timer at scale, one owner per job, and recovery when a worker dies.
+A job scheduler runs millions of jobs on time with [[at-least-once]] execution. It is two systems in one: a timer that fires a job at its time, and a dispatcher that places it on a worker and tracks it. The hard parts are the timer at scale, one owner per job, and recovery when a worker dies.
 
 :::plain[In plain terms]
 A scheduler runs jobs at the times you set, like a nightly backup. With millions of jobs, no single clock holds them all, so the work is split. A job must run even if a worker dies, so the system owns each firing with a lease and makes a retried run idempotent.
@@ -60,7 +60,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The timer is sharded, so no single node holds every job, and each firing is owned by exactly one node through a distributed lock with a lease. A run is a durable record, so a worker that dies is detected by a missed heartbeat and the run is retried, which is why at-least-once is the honest guarantee and jobs are expected to be idempotent. The failure that bites is the common-time stampede: millions of jobs scheduled for midnight fire at once, so the scheduler spreads the firings with a small jitter and the dispatch queue absorbs the burst rather than the workers. A job that keeps failing goes to a [[dead letter queue]].
+The timer is sharded, so no single node holds every job, and each firing is owned by exactly one node through a [[distributed lock]] with a lease. A run is a durable record, so a worker that dies is detected by a missed heartbeat and the run is retried, which is why at-least-once is the honest guarantee and jobs are expected to be idempotent. The failure that bites is the common-time stampede: millions of jobs scheduled for midnight fire at once, so the scheduler spreads the firings with a small jitter and the dispatch queue absorbs the burst rather than the workers. A job that keeps failing goes to a [[dead letter queue]].
 
 ## Check yourself
 

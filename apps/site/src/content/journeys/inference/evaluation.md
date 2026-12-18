@@ -40,7 +40,7 @@ The hard part is **constructing a trustworthy signal**. Offline scores do not tr
 
 ## Failure modes
 
-- **Overfitting the eval.** The change is tuned to the test set and does nothing on real traffic. Hold out cases, and refresh the set.
+- **[[Overfitting]] the eval.** The change is tuned to the test set and does nothing on real traffic. Hold out cases, and refresh the set.
 - **A judge that flatters.** A model judge that prefers verbose or confident answers scores the wrong thing. Calibrate it against human labels.
 - **Shipping on vibes.** A demo that goes well is not evidence. Gate the release on the eval, the way CI gates a merge.
 

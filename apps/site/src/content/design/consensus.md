@@ -9,7 +9,7 @@ references:
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
 ---
 
-Consensus gets a set of unreliable nodes to agree on one value or one order. It is the machinery under leader election and the replicated log, and it is what lets a group of machines behave like one that does not lose data.
+Consensus gets a set of unreliable nodes to agree on one value or one order. It is the machinery under [[leader election]] and the [[replicated log]], and it is what lets a group of machines behave like one that does not lose data.
 
 :::plain[In plain terms]
 In plain terms, [[consensus]] gets a set of unreliable nodes to agree on one value or one order, which is what leader election and the [[replicated log]] are built on.

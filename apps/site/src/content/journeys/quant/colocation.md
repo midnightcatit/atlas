@@ -6,7 +6,7 @@ references:
   - Speed of light in fibre, and the latency of a round trip
 ---
 
-The lowest-latency systems are not only software problems. Once the code is fast, the remaining time is the journey of the signal itself, and the only way to shorten it is to move the machine closer to the exchange. Colocation is the physical layer of the trading journey: a cabinet in the exchange's own data centre, a short cable to the matching engine, and the speed of light as a hard constraint.
+The lowest-latency systems are not only software problems. Once the code is fast, the remaining time is the journey of the signal itself, and the only way to shorten it is to move the machine closer to the exchange. [[Colocation]] is the physical layer of the trading journey: a cabinet in the exchange's own data centre, a short cable to the [[matching engine]], and the speed of light as a hard constraint.
 
 :::plain[In plain terms]
 Light in a fibre travels about two hundred kilometres per millisecond, round trip, so a server three thousand kilometres away pays at least thirty milliseconds just in travel. You cannot code your way out of that. Colocation means putting your server in the same building as the exchange, so the round trip is metres of cable instead of an ocean.
@@ -33,7 +33,7 @@ The speed of light sets the floor on step 1 and 2: a round trip of one hundred m
 
 - **The same firmware and a tuned OS.** Jitter is as bad as latency here, so the machines are identical and the kernel is trimmed (module 19).
 - **Hardware timestamping.** The network card stamps incoming packets, so the receive time is exact and not a software estimate (module 22).
-- **Precision time.** GPS and PTP keep every machine on the same clock, so timestamps are comparable across the fleet (module 37).
+- **Precision time.** [[GPS]] and [[PTP]] keep every machine on the same clock, so timestamps are comparable across the fleet (module 37).
 
 ## Failure modes
 

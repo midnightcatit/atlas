@@ -8,7 +8,7 @@ references:
   - DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store", SOSP, 2007
 ---
 
-You will build a small web service with three moving parts: a database that maps a short code to a long URL, a [[cache]] that keeps the hot codes out of the database, and a rate limiter that stops one client from taking the service down. It is the smallest system that still has a real request path, a real write path, and a real failure mode, and it is the same shape as most of the products you will ever work on.
+You will build a small web service with three moving parts: a database that maps a short code to a long URL, a [[cache]] that keeps the hot codes out of the database, and a [[rate limiter]] that stops one client from taking the service down. It is the smallest system that still has a real request path, a real write path, and a real failure mode, and it is the same shape as most of the products you will ever work on.
 
 It is worth building because the code is easy and the engineering is not. Generating a code is ten lines. Keeping those codes unique across several servers, keeping the redirect fast under load, and deciding what a browser is allowed to remember are the parts that teach you something.
 
@@ -36,7 +36,7 @@ CREATE TABLE links (
 CREATE INDEX links_owner ON links (owner_id, created_at);
 ```
 
-The `code` primary key is the whole point: the database enforces uniqueness for you, so two servers racing to insert the same code cannot both win. The `owner_id` index is there for the listing endpoint you will add later, and it is a reminder that the table will be read two ways.
+The `code` [[primary key]] is the whole point: the database enforces uniqueness for you, so two servers racing to insert the same code cannot both win. The `owner_id` index is there for the listing endpoint you will add later, and it is a reminder that the table will be read two ways.
 
 Decide the redirect status now. A `301 Moved Permanently` tells the browser and any cache to remember the target forever, so the next click never reaches you. That is fast, and it costs you click statistics and the ability to change where the code points. A `302 Found` or `307 Temporary Redirect` keeps every click going through your server. Start with `302` so you can measure, and switch to `301` only when you no longer need the measurement. RFC 9110 defines both, and the difference is the caching rule, not the mechanics.
 
@@ -114,19 +114,19 @@ app.get('/:code', async (req, res) => {
 
 ## Step 4: Put a cache in front of the read path
 
-Reads outnumber writes by orders of magnitude: one person creates a link, thousands click it. The read path should not touch the database every time. Put a key-value store like [[redis]] in front, keyed by code, holding the URL with a time to live.
+Reads outnumber writes by orders of magnitude: one person creates a link, thousands click it. The read path should not touch the database every time. Put a [[key-value store]] like [[redis]] in front, keyed by code, holding the URL with a time to live.
 
 :::figure[tcp-handshake]
 
-Use the cache-aside pattern: on a `GET`, read the cache first, and on a miss read the database and fill the cache. Write the value into the cache when you create a link too, so the first click is already warm. Two details matter. Cache negative results, an empty marker for a code that does not exist, or a flood of requests for a bad code will all miss and hit the database. And add a little jitter to the time to live, so a batch of codes that were cached together does not all expire in the same second and stampede the database at once.
+Use the [[cache-aside]] pattern: on a `GET`, read the cache first, and on a miss read the database and fill the cache. Write the value into the cache when you create a link too, so the first click is already warm. Two details matter. Cache negative results, an empty marker for a code that does not exist, or a flood of requests for a bad code will all miss and hit the database. And add a little jitter to the time to live, so a batch of codes that were cached together does not all expire in the same second and stampede the database at once.
 
 :::figure[socket-lifecycle]
 
-Keep connections to the database and the cache open and pooled. A fresh TCP connection per request costs a handshake and a slow start, which is far more than the lookup itself.
+Keep connections to the database and the cache open and pooled. A fresh [[TCP]] connection per request costs a handshake and a slow start, which is far more than the lookup itself.
 
 ## Step 5: Add a rate limit
 
-One client with a runaway script can consume all your capacity, so limit each client to a number of requests per second. The token bucket is the standard shape: a bucket holds up to `capacity` tokens, refills at `rate` per second, and each request takes one token. An empty bucket means reject.
+One client with a runaway script can consume all your capacity, so limit each client to a number of requests per second. The [[token bucket]] is the standard shape: a bucket holds up to `capacity` tokens, refills at `rate` per second, and each request takes one token. An empty bucket means reject.
 
 ```ts
 // Atomic in Redis: refill by elapsed time, then take one token.
@@ -161,18 +161,18 @@ Write tests for the behaviour that is hard to see by hand:
 - Collision retry: force the first generated code to already exist and assert the second attempt succeeds.
 - Redirect: a known code returns a redirect with the stored URL and the status you chose.
 - Cache: the first read misses and fills, the second read is served from the cache, and an unknown code is negatively cached.
-- Rate limit: the boundary. `capacity` requests pass, the next is rejected, and after enough time the bucket refills.
+- [[Rate limit]]: the boundary. `capacity` requests pass, the next is rejected, and after enough time the bucket refills.
 - 404 for an unknown code, and 400 for a `javascript:` URL.
 - Concurrency: two simultaneous `POST`s of the same URL both return, and the codes are distinct or the same by your stated rule.
 
 The failure modes worth trying on purpose:
 
 - The hot key. One code gets most of the traffic, and a cache eviction sends a burst straight to the database.
-- The cache stampede. Expire a popular key and watch how many requests reach the database in the same second.
+- The [[cache stampede]]. Expire a popular key and watch how many requests reach the database in the same second.
 - The unbounded table. The links table only grows. Decide now whether you keep expired links, and what "expired" means.
 - Open redirect. Try to store `//evil.example` and `javascript:alert(1)` and confirm both are rejected.
 - The limiter as an outage. Stop Redis and confirm the API keeps serving.
 
 ## Where to go next
 
-Read module 43 for the relational model, indexes, and transactions that make the unique constraint work; module 46 for the HTTP semantics behind status codes, redirects, and idempotency; and module 44 for replication, partitioning, and consistency, which is what you are really choosing when you decide where the counter lives.
+Read module 43 for the [[relational model]], indexes, and transactions that make the unique constraint work; module 46 for the [[HTTP]] semantics behind status codes, redirects, and [[idempotency]]; and module 44 for replication, partitioning, and consistency, which is what you are really choosing when you decide where the counter lives.

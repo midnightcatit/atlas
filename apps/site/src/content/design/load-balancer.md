@@ -7,7 +7,7 @@ references:
   - Alex Xu, System Design Interview, 2020
 ---
 
-A load balancer sits in front of a pool of servers and sends each new connection to one of them. It spreads traffic so no single server is a bottleneck, and it health-checks the pool so a failed server is taken out of rotation.
+A [[load balancer]] sits in front of a pool of servers and sends each new connection to one of them. It spreads traffic so no single server is a bottleneck, and it health-checks the pool so a failed server is taken out of rotation.
 
 :::plain[In plain terms]
 A load balancer is a receptionist for your servers. Each visitor is sent to one of many machines, so no machine has to do all the work, and a machine that breaks is quietly skipped.
@@ -58,7 +58,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The pool and the health check are the design. A shallow check, is the port open, says yes to a server whose database is down, so probe the real dependency and read its answer, not just its status code. Layer 4 forwards packets by address and port; layer 7 reads the request and can route by path or host and retry an idempotent call. The balancer is itself a node, so run it in more than one place or use managed DNS that fails over, and drain a backend before you remove it so in-flight requests finish.
+The pool and the health check are the design. A shallow check, is the port open, says yes to a server whose database is down, so probe the real dependency and read its answer, not just its [[status code]]. Layer 4 forwards packets by address and port; layer 7 reads the request and can route by path or host and retry an idempotent call. The balancer is itself a node, so run it in more than one place or use managed DNS that fails over, and drain a backend before you remove it so in-flight requests finish.
 
 ## Check yourself
 

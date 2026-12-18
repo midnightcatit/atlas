@@ -7,7 +7,7 @@ references:
   - Google Firestore documentation, firebase.google.com/docs
 ---
 
-A document store keeps each record as one self-contained document, like JSON, with nested fields and arrays. You read and write the whole document, so the shape can change without a migration and an API object maps to one record.
+A [[document store]] keeps each record as one self-contained document, like JSON, with nested fields and arrays. You read and write the whole document, so the shape can change without a migration and an API object maps to one record.
 
 :::plain[In plain terms]
 A document store keeps a whole record in one place, nested fields and all. You save and load the record as a unit, which fits data whose shape keeps changing and avoids joining tables.
@@ -64,5 +64,5 @@ The document is the unit, and that shapes every choice. Embed what you read toge
 ## Check yourself
 
 :::check[Why should a document not grow without bound?]
-Embedding what you read together is fast, but a document that keeps growing makes every write to it more expensive and it has a size limit. Cap the arrays, and keep a reference only when the relation is large or changes on its own.
+[[Embedding]] what you read together is fast, but a document that keeps growing makes every write to it more expensive and it has a size limit. Cap the arrays, and keep a reference only when the relation is large or changes on its own.
 :::

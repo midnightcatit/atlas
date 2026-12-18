@@ -49,8 +49,8 @@ Events land as files; queries run over the modeled tables, scanning only the par
 
 ## High-level design
 
-1. Events are published to a distributed log and landed as files in an [[object storage]].
-2. A batch engine reads the landed files and builds modeled tables.
+1. Events are published to a [[distributed log]] and landed as files in an [[object storage]].
+2. A [[batch engine]] reads the landed files and builds modeled tables.
 3. The tables are stored in a [[data warehouse]], columnar and partitioned by date.
 4. A query engine scans only the partitions in range.
 5. A streaming layer updates a small set of tables for freshness.

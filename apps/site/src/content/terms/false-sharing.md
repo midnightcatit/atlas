@@ -9,7 +9,7 @@ references:
 last_reviewed: 2026-12-18
 ---
 
-When two threads write different variables that happen to sit on the same cache line, so each write slows the other down.
+When two threads write different variables that happen to sit on the same [[cache line]], so each write slows the other down.
 
 ## In plain terms
 
@@ -27,11 +27,11 @@ Two threads each run a loop incrementing a counter one hundred million times. If
 
 ## Where you meet it
 
-You meet false sharing in any multi-threaded program with per-thread accumulators, common in a parallel reduction, a worker pool or a thread-local histogram. The Java runtime added `@Contended` after engineers hit it in the fork-join pool, and the Linux kernel uses cache-line alignment on hot per-CPU variables. You also meet it in profilers: a run that reports a huge count of coherence transfers but no obvious shared data is a strong sign of false sharing, worse on a multi-socket machine.
+You meet [[false sharing]] in any multi-threaded program with per-thread accumulators, common in a parallel reduction, a worker pool or a thread-local histogram. The Java runtime added `@Contended` after engineers hit it in the fork-join pool, and the Linux kernel uses cache-line alignment on hot per-CPU variables. You also meet it in profilers: a run that reports a huge count of coherence transfers but no obvious shared data is a strong sign of false sharing, worse on a multi-socket machine.
 
 ## What people get wrong
 
-False sharing is not a [[data race]], and it is not a correctness bug at all: the program produces the right answer, just slowly. That distinction matters, because a data race is undefined behaviour in C, C++ and Rust, while false sharing is only a performance problem, cured by layout. People also think it only happens when threads read and write the same variable, when different variables on one line are enough, and they assume the compiler will fix it.
+False sharing is not a [[data race]], and it is not a correctness bug at all: the program produces the right answer, just slowly. That distinction matters, because a data race is [[undefined behaviour]] in C, C++ and Rust, while false sharing is only a performance problem, cured by layout. People also think it only happens when threads read and write the same variable, when different variables on one line are enough, and they assume the compiler will fix it.
 
 ## The first principle
 

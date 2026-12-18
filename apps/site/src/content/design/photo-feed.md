@@ -10,7 +10,7 @@ references:
   - Amazon, "Amazon S3", AWS Documentation, 2024
 ---
 
-A photo feed lets people upload photos and serves a fresh, ranked feed to a huge read-heavy audience. It is a news feed with one addition that changes the whole cost: each item is a large binary, so photos live in an object store and a CDN, never in the feed database. The feed holds references, and the bytes are delivered from the edge.
+A photo feed lets people upload photos and serves a fresh, ranked feed to a huge read-heavy audience. It is a news feed with one addition that changes the whole cost: each item is a large binary, so photos live in an [[object store]] and a [[CDN]], never in the feed database. The feed holds references, and the bytes are delivered from the edge.
 
 :::plain[In plain terms]
 People post photos, and their followers see them in a scrolling feed. The photos themselves are big, so they sit in cheap storage and are served from servers near the reader. The feed is a small list of photo ids, ranked, that the app turns into pictures by fetching them from the edge.
@@ -30,7 +30,7 @@ Below the line: filters, captions, likes, and comments. Writes are far rarer tha
 
 - **Photo:** the original bytes, plus a set of resized derivatives, in an [[object storage]].
 - **Post:** the feed item, a caption plus a photo reference and an author.
-- **Feed:** a per-user ranked list of post ids, materialized on fan-out.
+- **Feed:** a per-user ranked list of post ids, materialized on [[fan-out]].
 - **Follow:** the graph edge that decides who sees a post.
 
 ## API

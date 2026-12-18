@@ -9,12 +9,12 @@ references:
 last_reviewed: 2026-12-18
 ---
 
-How long after the clock edge the input must stay steady so the flip-flop does not read the next value early.
+How long after the clock edge the input must stay steady so the [[flip-flop]] does not read the next value early.
 
 ## In plain terms
 
 :::plain[In plain terms]
-Hold time is the mirror image of setup time. Just after the clock edge, the flip-flop still needs its input to stay put for a short moment. If the value changes too soon, the flop can grab the new value when it was meant to keep the old one, as if it took the picture a fraction after the shutter. Hold time is that short stretch after the edge during which the input must not move.
+[[Hold time]] is the mirror image of [[setup time]]. Just after the clock edge, the flip-flop still needs its input to stay put for a short moment. If the value changes too soon, the flop can grab the new value when it was meant to keep the old one, as if it took the picture a fraction after the shutter. Hold time is that short stretch after the edge during which the input must not move.
 :::
 
 ## The idea, more precisely

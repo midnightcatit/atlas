@@ -7,7 +7,7 @@ references:
   - pgvector documentation, github.com/pgvector/pgvector
 ---
 
-A vector database stores embeddings, a list of numbers that stands for a meaning, and answers which stored vectors are nearest to a query. That is the retrieval step behind semantic search, recommendation, and a retrieval-augmented model, where a keyword match would miss a paraphrase.
+A [[vector database]] stores embeddings, a list of numbers that stands for a meaning, and answers which stored vectors are nearest to a query. That is the retrieval step behind semantic search, recommendation, and a retrieval-augmented model, where a keyword match would miss a paraphrase.
 
 :::plain[In plain terms]
 A vector database stores items as lists of numbers and finds the ones closest to a query. It is how a search finds "a top like this" even when the words are different.
@@ -25,7 +25,7 @@ A vector database stores items as lists of numbers and finds the ones closest to
 
 - Trade a little recall for speed.
 - Filter by metadata without starving the result.
-- Re-index when the embedding model changes.
+- Re-index when the [[embedding]] model changes.
 
 ## Core entities
 

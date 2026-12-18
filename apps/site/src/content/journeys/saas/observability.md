@@ -19,7 +19,7 @@ You cannot fix what you cannot see. Observability is the instrumentation that sh
 - **Traces.** The path of one request through every service, with a span per hop and a duration each. They answer "where did the time go."
 - **Logs.** Discrete events, structured as key-value pairs. They answer "what exactly happened," which is the last question you ask.
 
-The four **golden signals**, from Google's SRE book, are the metric set to start with: latency, traffic, errors, and saturation.
+The four **[[golden signals]]**, from Google's SRE book, are the metric set to start with: latency, traffic, errors, and saturation.
 
 ## The API
 
@@ -33,7 +33,7 @@ The one field that ties them together is the **trace id**, propagated in a heade
 
 ## Data model and scale
 
-Metrics are the cheapest and the most voluminous: a metric with high-cardinality labels can explode. The discipline is to bound [[cardinality]], keep labels to dimensions you actually query, and aggregate the rest away.
+Metrics are the cheapest and the most voluminous: a metric with high-[[cardinality]] labels can explode. The discipline is to bound [[cardinality]], keep labels to dimensions you actually query, and aggregate the rest away.
 
 Traces are sampled, because storing every span of every request is too much. Head sampling decides at the start; tail sampling decides after, keeping the slow and failed requests and dropping the boring ones.
 

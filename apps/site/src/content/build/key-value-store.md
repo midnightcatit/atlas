@@ -34,11 +34,11 @@ Keys and values are `bytes`, not strings, so the engine never worries about enco
 
 ## Step 2: Choose the on-disk format
 
-The simplest durable design is an append-only log, the same idea as a write-ahead log. You never modify a record in place. You append the new value to the end of the file and remember where it is. Overwriting a key writes a new record and leaves the old one as garbage until compaction removes it.
+The simplest durable design is an append-only log, the same idea as a [[write-ahead log]]. You never modify a record in place. You append the new value to the end of the file and remember where it is. Overwriting a key writes a new record and leaves the old one as garbage until compaction removes it.
 
 :::figure[io-path]
 
-Append-only matters because of the disk. Writing to the end of a file is a sequential write, and sequential writes are fast on every kind of storage. Rewriting a record in the middle is a random write, which on a spinning disk costs a seek and on a [[solid-state drive]] costs a whole erase block. The log-structured file system paper made this argument for files, and Bitcask made it for a key-value store: keep the writes sequential and put the random access in memory instead.
+Append-only matters because of the disk. Writing to the end of a file is a sequential write, and sequential writes are fast on every kind of storage. Rewriting a record in the middle is a random write, which on a spinning disk costs a seek and on a [[solid-state drive]] costs a whole erase block. The log-structured file system paper made this argument for files, and Bitcask made it for a [[key-value store]]: keep the writes sequential and put the random access in memory instead.
 
 Each record on disk has a small header, then the key, then the value:
 
@@ -50,7 +50,7 @@ Each record on disk has a small header, then the key, then the value:
 +--------------------------------------------------+-------------------+
 ```
 
-The CRC covers the header and the payload, so a torn or corrupted record is detectable. The tombstone byte marks a deletion, so a `delete` is just a record with no value.
+The [[CRC]] covers the header and the payload, so a torn or corrupted record is detectable. The tombstone byte marks a deletion, so a `delete` is just a record with no value.
 
 ## Step 3: Encode and decode a record
 
@@ -181,11 +181,11 @@ def compact(self, tmp_path: str) -> None:
     self._recover()
 ```
 
-The rename is atomic, so a crash either leaves the old file or the new one, never a half-written mix. Fsync the directory as well, or the rename itself may not have reached the disk. This is the same shape as a log-structured merge tree: you keep writes sequential and pay for it later with a merge. The LSM-tree paper generalizes this from one file to a set of sorted runs with levels, and it is the design behind RocksDB and Cassandra.
+The rename is atomic, so a crash either leaves the old file or the new one, never a half-written mix. Fsync the directory as well, or the rename itself may not have reached the disk. This is the same shape as a [[log-structured merge]] tree: you keep writes sequential and pay for it later with a merge. The LSM-tree paper generalizes this from one file to a set of sorted runs with levels, and it is the design behind RocksDB and Cassandra.
 
 ## Step 8: A sorted index for ranges, and a Bloom filter for misses
 
-A `dict` cannot answer "give me every key between `b` and `d`", because it has no order. Keep the keys in a sorted structure and a range scan walks it in order, which is what turns a key-value store into something a database can build an index on. The other read cost is the miss: a lookup for a key that does not exist still costs a disk read. A Bloom filter, a small bitmap that says "definitely not here" or "maybe here", lets you skip the definite misses. Add one when the miss rate starts to hurt, not before.
+A `dict` cannot answer "give me every key between `b` and `d`", because it has no order. Keep the keys in a sorted structure and a range scan walks it in order, which is what turns a key-value store into something a database can build an index on. The other read cost is the miss: a lookup for a key that does not exist still costs a disk read. A [[Bloom filter]], a small bitmap that says "definitely not here" or "maybe here", lets you skip the definite misses. Add one when the miss rate starts to hurt, not before.
 
 ## Step 9: One writer, many readers
 
@@ -210,4 +210,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 14 for the storage and I/O path, DMA, and why a sequential write and a random write cost different things; and module 43 for how a database layers transactions, indexes, and recovery on top of a store like this one.
+Read module 14 for the storage and I/O path, [[DMA]], and why a sequential write and a random write cost different things; and module 43 for how a database layers transactions, indexes, and recovery on top of a store like this one.

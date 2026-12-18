@@ -9,7 +9,7 @@ references:
   - Amazon Web Services, "Using load shedding to avoid overload", aws.amazon.com/builders-library
 ---
 
-Load shedding drops some work on purpose when demand exceeds capacity, so the requests that are served still succeed. Serving half the requests well beats serving all of them too slowly to finish.
+[[Load shedding]] drops some work on purpose when demand exceeds capacity, so the requests that are served still succeed. Serving half the requests well beats serving all of them too slowly to finish.
 
 :::plain[In plain terms]
 In plain terms, [[load shedding]] drops the least important work under overload, so the requests that are served still succeed.

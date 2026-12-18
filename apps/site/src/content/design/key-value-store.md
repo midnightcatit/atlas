@@ -10,7 +10,7 @@ references:
   - Giuseppe DeCandia et al., "DynamoDB", Amazon, 2022
 ---
 
-A key-value store maps a key to an opaque value with very low latency, and the design question is how to scale that map past one machine. The hard part is not the get and the put; it is agreeing what a get returns when replicas disagree, and keeping the cluster usable when a node dies.
+A [[key-value store]] maps a key to an opaque value with very low latency, and the design question is how to scale that map past one machine. The hard part is not the get and the put; it is agreeing what a get returns when replicas disagree, and keeping the cluster usable when a node dies.
 
 :::plain[In plain terms]
 A key-value store is a giant dictionary: give it a key, get back a value. One machine holds only so much, so the keys are split across many machines. Because copies live on more than one machine, the store must decide how many copies agree before a read or write counts, and how to fix copies that drift apart.
@@ -29,7 +29,7 @@ Below the line: range queries, secondary indexes, and transactions across keys. 
 ## Core entities
 
 - **Key:** the partition key, hashed onto the ring.
-- **Value:** the opaque blob, versioned by a vector clock or a timestamp.
+- **Value:** the opaque blob, versioned by a [[vector clock]] or a timestamp.
 - **Node:** a member of the ring, owning a range of the key space.
 - **Replica:** a copy of a key's value on a neighbouring node for durability.
 - **Version:** the record of which write won when two replicas diverge.
@@ -62,7 +62,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The design turns on the quorum: `R + W > N` gives strong-enough reads, and lowering `W` buys write availability at the cost of conflicts to resolve. [[consistent hashing]] spreads keys so a node join moves only a slice, and a virtual node per machine smooths the load. Conflicts are resolved by a version rule: last-writer-wins on a timestamp is simple and can drop a concurrent write, so a [[vector clock]] keeps both and lets the application merge. The failure that bites is a hot key: one key hashed to one node takes the traffic of the whole fleet, so hot keys are detected and split or cached. Repair runs continuously, because a node that was down will have missed writes.
+The design turns on the quorum: `R + W > N` gives strong-enough reads, and lowering `W` buys write availability at the cost of conflicts to resolve. [[consistent hashing]] spreads keys so a node join moves only a slice, and a [[virtual node]] per machine smooths the load. Conflicts are resolved by a version rule: last-writer-wins on a timestamp is simple and can drop a concurrent write, so a [[vector clock]] keeps both and lets the application merge. The failure that bites is a hot key: one key hashed to one node takes the traffic of the whole fleet, so hot keys are detected and split or cached. Repair runs continuously, because a node that was down will have missed writes.
 
 ## Check yourself
 

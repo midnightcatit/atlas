@@ -9,7 +9,7 @@ references:
   - Hello Interview, "Design a News Feed", hellointerview.com/learn/system-design
 ---
 
-Fan-out is how a post reaches the timelines of everyone who follows the author. You can push it into each timeline at write time, or assemble the timeline at read time. Neither wins always, so the usual answer is a hybrid.
+[[Fan-out]] is how a post reaches the timelines of everyone who follows the author. You can push it into each timeline at write time, or assemble the timeline at read time. Neither wins always, so the usual answer is a hybrid.
 
 :::plain[In plain terms]
 In plain terms, [[fan-out]] is how a post reaches each follower timeline: push it at write time, or assemble it at read time.

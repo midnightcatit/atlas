@@ -32,7 +32,7 @@ Below the line: spell correction, personalization, and snippet generation. Queri
 - **Document:** a fetched page, stored as a blob with its metadata.
 - **Term:** a normalized token; the index maps a term to the documents containing it.
 - **Posting:** one entry in that list: a document id plus term frequency and position.
-- **Index shard:** a slice of the inverted index, the unit of scale and replication.
+- **Index shard:** a slice of the [[inverted index]], the unit of scale and replication.
 - **Query:** the parsed user request, evaluated against the shards and merged.
 
 ## API
@@ -52,7 +52,7 @@ The query is parsed into terms and operators, matched against the [[inverted ind
 1. A crawler fetches pages and stores them in an [[object storage]].
 2. An indexer parses each page, builds postings, and writes them to the [[search index]].
 3. The index is sharded, so a query fans out to a few shards and merges their top results.
-4. Freshness comes from indexing each change off a distributed log, not from dual-writing.
+4. Freshness comes from indexing each change off a [[distributed log]], not from dual-writing.
 5. A query service parses, routes to shards, merges, ranks, and returns snippets.
 
 ## Deep dives
@@ -61,7 +61,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The index is the design, and it has two halves that must stay in step. The document store holds the full pages; the [[search index]] holds the postings. Writes go through a log, and the indexer builds new segments, which are made visible atomically. A reindex is built behind an alias and swapped, so a live query never sees a half-built index. Ranking is tuned against recall, because a perfect ranking of the wrong candidate set is useless. The failure that bites is a mapping change or a reindex run against the live index, which slows or breaks every query because there was no alias to swap behind.
+The index is the design, and it has two halves that must stay in step. The [[document store]] holds the full pages; the [[search index]] holds the postings. Writes go through a log, and the indexer builds new segments, which are made visible atomically. A reindex is built behind an alias and swapped, so a live query never sees a half-built index. Ranking is tuned against recall, because a perfect ranking of the wrong candidate set is useless. The failure that bites is a mapping change or a reindex run against the live index, which slows or breaks every query because there was no alias to swap behind.
 
 ## Check yourself
 

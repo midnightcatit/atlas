@@ -9,7 +9,7 @@ references:
   - Chris Richardson, "Circuit breaker", microservices.io
 ---
 
-A circuit breaker stops calling a dependency that keeps failing, so the dependency gets room to recover and your service does not spend its resources waiting. It is the standard answer to a cascading failure.
+A [[circuit breaker]] stops calling a dependency that keeps failing, so the dependency gets room to recover and your service does not spend its resources waiting. It is the standard answer to a cascading failure.
 
 :::plain[In plain terms]
 In plain terms, a [[circuit breaker]] stops calling a dependency that keeps failing, so its failure does not cascade into yours.

@@ -30,7 +30,7 @@ Below the line: typo tolerance, phrase search, and personalization. The index is
 
 - **Post:** the document indexed, with text and metadata.
 - **Document id:** the post id, the key of the index entry.
-- **Index shard:** a slice of the inverted index, the unit of scale.
+- **Index shard:** a slice of the [[inverted index]], the unit of scale.
 - **Query:** the parsed search, with text and filters.
 
 ## API
@@ -47,8 +47,8 @@ The query carries text and filters. The index returns ids, scores, and the displ
 
 ## High-level design
 
-1. A post is written to the primary store, and an outbox event in the same transaction.
-2. A relay publishes the outbox event to a distributed log as a `post.created`, `post.updated`, or `post.deleted` event.
+1. A post is written to the primary store, and an [[outbox]] event in the same transaction.
+2. A relay publishes the outbox event to a [[distributed log]] as a `post.created`, `post.updated`, or `post.deleted` event.
 3. An indexer consumes the log and writes, updates, or removes the document in the [[search index]].
 4. The index is sharded by post id, so writes spread and reads fan out.
 5. A query parses, routes to shards, merges, ranks, and returns ids.
@@ -59,7 +59,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The index is derived and fed from the log, never written by the application directly, so the primary store stays the single source of truth and the index can be rebuilt by replaying the log. This is CQRS in one direction: the write model is the post store, and the read model is the search index, kept in sync by events. The event is written with the post in one outbox transaction, so a crash cannot leave a post with no event to index. The failure that bites is dual-writing: if the app writes the store and the index in one request, a failure between them leaves the index wrong with no way to notice.
+The index is derived and fed from the log, never written by the application directly, so the primary store stays the single source of truth and the index can be rebuilt by replaying the log. This is [[CQRS]] in one direction: the write model is the post store, and the read model is the search index, kept in sync by events. The event is written with the post in one outbox transaction, so a crash cannot leave a post with no event to index. The failure that bites is dual-writing: if the app writes the store and the index in one request, a failure between them leaves the index wrong with no way to notice.
 
 ## Check yourself
 

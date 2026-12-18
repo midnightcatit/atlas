@@ -19,11 +19,11 @@ A pipeline is an assembly line for work. Instead of finishing one instruction be
 
 ## The idea, more precisely
 
-A pipeline puts a [[register]] between each stage, so the stages work in parallel on different instructions. The steady-state rate is one instruction per clock, set by the slowest stage, not the sum of all stages. The catch is that instructions now interfere. A later instruction may need a value an earlier one has not written yet, a [[data hazard]], and the hardware forwards the value from a later stage or stalls. A branch makes the next instruction unknown until it resolves, a control hazard, and the hardware guesses with [[branch prediction]] to keep fetching. Depth is the lever: a deeper pipeline raises the clock but makes every hazard and misprediction cost more to unwind.
+A pipeline puts a [[register]] between each stage, so the stages work in parallel on different instructions. The steady-state rate is one instruction per clock, set by the slowest stage, not the sum of all stages. The catch is that instructions now interfere. A later instruction may need a value an earlier one has not written yet, a [[data hazard]], and the hardware forwards the value from a later stage or stalls. A branch makes the next instruction unknown until it resolves, a [[control hazard]], and the hardware guesses with [[branch prediction]] to keep fetching. Depth is the lever: a deeper pipeline raises the clock but makes every hazard and misprediction cost more to unwind.
 
 ## A concrete example
 
-A classic five-stage RISC pipeline is fetch, decode, execute, memory and write-back, so an instruction takes five cycles from start to finish but one retires per cycle, giving five instructions in five cycles instead of one. If the execute stage adds two numbers in 200 ps, the clock can run near 5 GHz as long as every stage is balanced to that depth. A load-use hazard, where the next instruction needs a value still being fetched, costs one or two stalled cycles even with forwarding. A mispredicted branch on a twenty-stage pipeline throws away up to twenty cycles.
+A classic five-stage [[RISC]] pipeline is fetch, decode, execute, memory and [[write-back]], so an instruction takes five cycles from start to finish but one retires per cycle, giving five instructions in five cycles instead of one. If the execute stage adds two numbers in 200 ps, the clock can run near 5 GHz as long as every stage is balanced to that depth. A [[load-use hazard]], where the next instruction needs a value still being fetched, costs one or two stalled cycles even with forwarding. A mispredicted branch on a twenty-stage pipeline throws away up to twenty cycles.
 
 ## Where you meet it
 
@@ -31,7 +31,7 @@ Every modern CPU is pipelined: an Intel or AMD core runs a pipeline more than a 
 
 ## What people get wrong
 
-A pipeline does not reduce the latency of one instruction; it raises throughput. An instruction through five stages still takes five cycles, and adding stages can make one instruction slower, not faster. People also think more stages always means more speed, but past a point the hazard and misprediction penalties eat the gain. And a pipeline is not the same as [[out of order]] execution: an in-order pipeline still runs instructions in program order.
+A pipeline does not reduce the latency of one instruction; it raises throughput. An instruction through five stages still takes five cycles, and adding stages can make one instruction slower, not faster. People also think more stages always means more speed, but past a point the hazard and misprediction penalties eat the gain. And a pipeline is not the same as [[out of order]] execution: an [[in-order]] pipeline still runs instructions in program order.
 
 ## The first principle
 

@@ -113,7 +113,7 @@ impl Parser {
 }
 ```
 
-The loop over the same operator level is what makes `10 - 3 - 2` parse as `(10 - 3) - 2`, the left associativity you want. The `term` and `factor` functions follow the same shape with `*`, `/` and the unary minus. This is recursive descent: the call chain is the grammar.
+The loop over the same operator level is what makes `10 - 3 - 2` parse as `(10 - 3) - 2`, the left [[associativity]] you want. The `term` and `factor` functions follow the same shape with `*`, `/` and the unary minus. This is recursive descent: the call chain is the grammar.
 
 ## Step 4: The bytecode
 
@@ -157,7 +157,7 @@ A `print` statement compiles to `compile(expr)` then `Print`, and the program is
 
 ## Step 6: Run the bytecode
 
-The virtual machine is a stack, a program counter, and a loop.
+The [[virtual machine]] is a stack, a program counter, and a loop.
 
 ```rust
 fn run(program: &[Op]) -> Result<(), String> {

@@ -9,7 +9,7 @@ references:
   - Redis documentation, "Cluster specification"
 ---
 
-Consistent hashing maps a key to one node so that adding or losing a machine moves a little data, not all of it. Plain modulo hashing fails this: change the number of nodes by one and almost every key remaps, which is a cache miss storm or a full data shuffle.
+[[Consistent hashing]] maps a key to one node so that adding or losing a machine moves a little data, not all of it. Plain modulo hashing fails this: change the number of nodes by one and almost every key remaps, which is a cache miss storm or a full data shuffle.
 
 :::plain[In plain terms]
 In plain terms, [[consistent hashing]] maps keys and nodes onto a ring, so adding or losing a node moves a little data instead of almost all of it.
@@ -25,7 +25,7 @@ In plain terms, [[consistent hashing]] maps keys and nodes onto a ring, so addin
 
 - **Ring:** the hash space, drawn as a circle.
 - **Token:** a point where a node sits on the ring.
-- **Virtual node:** one physical node placed at many points, so its load evens out.
+- **[[Virtual node]]:** one physical node placed at many points, so its load evens out.
 - **Successor:** the next node clockwise, which owns the keys between the two.
 
 ## High-level design

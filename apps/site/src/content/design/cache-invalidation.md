@@ -9,7 +9,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017, chapter 1
 ---
 
-Cache invalidation decides when a cached value is stale and removes or refreshes it. It is the hard half of caching, because the store changed and every copy of the value has to agree. A wrong rule serves stale data with no error to warn you.
+[[Cache invalidation]] decides when a cached value is stale and removes or refreshes it. It is the hard half of caching, because the store changed and every copy of the value has to agree. A wrong rule serves stale data with no error to warn you.
 
 :::plain[In plain terms]
 In plain terms, cache invalidation decides when a cached value is stale and removes or refreshes it, which is the hard half of caching.
@@ -29,7 +29,7 @@ In plain terms, cache invalidation decides when a cached value is stale and remo
 
 ## High-level design
 
-Two families cover most cases. A TTL lets the value expire, which is simple and tolerates staleness up to the TTL. An explicit delete removes the key at write time, which is fresher but must reach every cache that holds it, usually through pub/sub or a change event.
+Two families cover most cases. A TTL lets the value expire, which is simple and tolerates staleness up to the TTL. An explicit delete removes the key at write time, which is fresher but must reach every cache that holds it, usually through [[pub/sub]] or a change event.
 
 Many systems use both: an explicit delete for freshness, and a short TTL as a backstop for a missed delete.
 

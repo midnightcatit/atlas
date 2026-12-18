@@ -9,7 +9,7 @@ references:
   - Chris Richardson, "Idempotent consumer", microservices.io
 ---
 
-A dead letter queue parks messages that fail processing repeatedly, so they do not block the healthy ones and can be inspected. Without it, one poison message holds up its partition forever.
+A [[dead letter queue]] parks messages that fail processing repeatedly, so they do not block the healthy ones and can be inspected. Without it, one poison message holds up its partition forever.
 
 :::plain[In plain terms]
 In plain terms, a [[dead letter queue]] holds messages that keep failing, so a poison message does not block the healthy ones.

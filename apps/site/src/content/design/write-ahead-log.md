@@ -9,7 +9,7 @@ references:
   - PostgreSQL documentation, "Write-Ahead Logging (WAL)"
 ---
 
-A write-ahead log records each change to an append-only log before applying it. Because the log is ordered and sequential, writing it is fast, and after a crash it is the thing that rebuilds what was not yet applied.
+A [[write-ahead log]] records each change to an append-only log before applying it. Because the log is ordered and sequential, writing it is fast, and after a crash it is the thing that rebuilds what was not yet applied.
 
 :::plain[In plain terms]
 In plain terms, a [[write-ahead log]] records each change before it is applied, so a crash can be replayed from the log.

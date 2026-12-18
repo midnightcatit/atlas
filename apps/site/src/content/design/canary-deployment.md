@@ -9,7 +9,7 @@ references:
   - Kubernetes documentation, "Deployments"
 ---
 
-A canary sends a small slice of traffic to a new version first; blue-green runs two full stacks and flips between them. Both limit the blast radius of a bad build and make rollback a traffic shift rather than a redeploy.
+A canary sends a small slice of traffic to a new version first; [[blue-green]] runs two full stacks and flips between them. Both limit the [[blast radius]] of a bad build and make rollback a traffic shift rather than a redeploy.
 
 :::plain[In plain terms]
 In plain terms, a [[canary]] sends a small slice of traffic to a new version first, and [[blue-green]] runs two full stacks and flips between them.

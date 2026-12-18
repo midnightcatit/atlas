@@ -6,7 +6,7 @@ references:
   - Risk controls under SEC Rule 15c3-5
 ---
 
-The order gateway is the last hop before the exchange. It takes the orders the strategy wants to send, runs the pre-trade risk checks that a firm is required to run, encodes the order in the exchange's wire format, and puts it on the wire. It is the piece that is allowed to say no, and it has to say no in under a microsecond.
+The [[order gateway]] is the last hop before the exchange. It takes the orders the strategy wants to send, runs the [[pre-trade risk]] checks that a firm is required to run, encodes the order in the exchange's wire format, and puts it on the wire. It is the piece that is allowed to say no, and it has to say no in under a microsecond.
 
 :::plain[In plain terms]
 The gateway is the bouncer at the door to the exchange. Every order the firm sends passes through it, and it checks the order is sane (not too big, not too many, not obviously a mistake) before it goes out. It has to do that check fast enough that it never delays a good order.
@@ -42,7 +42,7 @@ The risk checks are the interesting part, and they are the reason a gateway is m
 2. **Size.** Under the per-order and per-symbol caps.
 3. **Position.** The resulting position stays inside the limit. This needs a live position, updated from fills.
 4. **Rate.** The firm is inside the exchange's message budget.
-5. **Kill switch.** A single flag, watched by the risk desk, that stops all outgoing orders.
+5. **[[Kill switch]].** A single flag, watched by the risk desk, that stops all outgoing orders.
 
 Each check is a branch, and the design keeps them branch-predictable and off the allocator, so the whole pass is a few hundred nanoseconds.
 

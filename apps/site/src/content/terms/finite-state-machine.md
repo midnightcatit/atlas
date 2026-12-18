@@ -14,7 +14,7 @@ A circuit with a fixed set of states that moves between them based on inputs, wi
 ## In plain terms
 
 :::plain[In plain terms]
-A finite state machine is a circuit that is always in one of a fixed number of states. On each clock it looks at its inputs and its current state, decides what to do, and moves to a new state. A traffic light is the picture: red, then green, then amber, then back to red, on a timer, with a button that can change the order. The machine remembers its current state in flip-flops and everything it does follows from that state.
+A [[finite state machine]] is a circuit that is always in one of a fixed number of states. On each clock it looks at its inputs and its current state, decides what to do, and moves to a new state. A traffic light is the picture: red, then green, then amber, then back to red, on a timer, with a button that can change the order. The machine remembers its current state in flip-flops and everything it does follows from that state.
 :::
 
 ## The idea, more precisely
@@ -23,11 +23,11 @@ An FSM has three parts. The next-state logic is combinational: it takes the curr
 
 ## A concrete example
 
-A simple vending machine has states idle, has-coins and dispensing. In idle it waits for a coin; in has-coins it waits for the selection or more coins; in dispensing it releases the item for one clock and returns to idle. Two state bits hold three states, and the next-state logic is a small truth table, maybe a dozen gates. The same shape scales up: a TCP connection is an FSM with eleven states and a large transition table, and the protocol lives in the next-state logic that decides, from the current state and the incoming flags, where to go next.
+A simple vending machine has states idle, has-coins and dispensing. In idle it waits for a coin; in has-coins it waits for the selection or more coins; in dispensing it releases the item for one clock and returns to idle. Two state bits hold three states, and the next-state logic is a small [[truth table]], maybe a dozen gates. The same shape scales up: a [[TCP]] connection is an FSM with eleven states and a large transition table, and the protocol lives in the next-state logic that decides, from the current state and the incoming flags, where to go next.
 
 ## Where you meet it
 
-Every protocol handler, bus controller and control unit is an FSM. A memory controller sequences open, read and close as states; a USB device walks enumeration states; a network interface runs the Ethernet link states. In software the same idea appears as an explicit state machine in a parser, a workflow engine such as Temporal, or the state enum of an order in a match engine, moving from new to live to filled or cancelled.
+Every protocol handler, bus controller and control unit is an FSM. A memory controller sequences open, read and close as states; a USB device walks enumeration states; a network interface runs the Ethernet link states. In software the same idea appears as an explicit state machine in a parser, a [[workflow engine]] such as Temporal, or the state enum of an order in a match engine, moving from new to live to filled or cancelled.
 
 ## What people get wrong
 

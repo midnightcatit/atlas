@@ -18,7 +18,7 @@ A model is expensive to start and cheap to run once it is going, so you do not c
 
 ## Step 1: Separate the gateway from the worker
 
-Split the service into a gateway that speaks HTTP and a worker that owns the model. The gateway authenticates, validates, and routes. The worker holds the model and does nothing but run batches. Keeping them apart means the model can restart without dropping connections, and the gateway can scale without loading the model again.
+Split the service into a gateway that speaks [[HTTP]] and a worker that owns the model. The gateway authenticates, validates, and routes. The worker holds the model and does nothing but run batches. Keeping them apart means the model can restart without dropping connections, and the gateway can scale without loading the model again.
 
 ```python
 from dataclasses import dataclass
@@ -137,7 +137,7 @@ Record three numbers per request: the queue wait, the model time, and the total.
 
 Track the batch size distribution too. If almost every batch is size one, the delay is too short or the load is too low for batching to help. If batches are always full and the queue keeps growing, you need more workers, not a longer delay.
 
-Little's law ties the numbers together: the average number of requests in the system equals the arrival rate times the average time each spends in it. So if you know your arrival rate and your target latency, you can compute the queue depth you must be able to absorb, and that sets `max_queue` and the number of workers.
+[[Little's law]] ties the numbers together: the average number of requests in the system equals the arrival rate times the average time each spends in it. So if you know your arrival rate and your target latency, you can compute the queue depth you must be able to absorb, and that sets `max_queue` and the number of workers.
 
 ## Step 6: Scale out
 
@@ -155,7 +155,7 @@ Run several workers behind a [[load balancer]]. Each worker has its own schedule
 
 The failure modes worth trying on purpose:
 
-- Coordinated omission in the load test. A generator that waits for each response before sending the next hides the stalls and reports a tail that is far too optimistic. Drive the load from a fixed schedule, not a fixed number of in-flight requests, or you are measuring the wrong thing.
+- [[Coordinated omission]] in the load test. A generator that waits for each response before sending the next hides the stalls and reports a tail that is far too optimistic. Drive the load from a fixed schedule, not a fixed number of in-flight requests, or you are measuring the wrong thing.
 - An unbounded queue. Remove the `max_queue` check and watch memory climb under overload.
 - One slow request blocking a batch. Give one row a huge input and watch the whole batch's latency follow it.
 - A model error that leaves futures unresolved, and a gateway that waits forever.

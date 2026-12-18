@@ -7,7 +7,7 @@ references:
   - Martin Kleppmann, Designing Data-Intensive Applications, O'Reilly, 2017
 ---
 
-An object store keeps blobs of bytes under a key and serves them over plain HTTP. There is no directory, no in-place edit, and no query: you write a whole object, read a whole object, and delete one. It is the cheapest and most durable place to keep files, images, video, backups, and a data lake.
+An [[object store]] keeps blobs of bytes under a key and serves them over plain [[HTTP]]. There is no directory, no in-place edit, and no query: you write a whole object, read a whole object, and delete one. It is the cheapest and most durable place to keep files, images, video, backups, and a data lake.
 
 :::plain[In plain terms]
 An object store is a giant key to bytes map over the network. You save a whole file under a name, load it back by name, and never change it in place, which is what makes it cheap and almost unlimited.
@@ -60,7 +60,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Immutability is the design: an object is never edited in place, so a change is a new key, and a version id names each write. Durability comes from copying each object across machines and zones, so a node or a zone loss costs nothing. The parts that bite are cost and the listing: egress grows with traffic, so serve big reads through a CDN, and a listing can lag behind a write, so never let a list drive correctness. A bucket with no lifecycle rule grows forever, so expire or tier old objects on a schedule.
+Immutability is the design: an object is never edited in place, so a change is a new key, and a version id names each write. Durability comes from copying each object across machines and zones, so a node or a zone loss costs nothing. The parts that bite are cost and the listing: egress grows with traffic, so serve big reads through a [[CDN]], and a listing can lag behind a write, so never let a list drive correctness. A bucket with no lifecycle rule grows forever, so expire or tier old objects on a schedule.
 
 ## Check yourself
 
