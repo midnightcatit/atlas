@@ -27,6 +27,9 @@ import { define } from './glossary';
  * - `:::figure[slug]` on its own line becomes a custom figure component, chosen by
  *   slug from `$lib/components/figures`. This is how the real, hand-drawn and
  *   interactive charts are placed in the prose.
+ * - `:::click[Where the click is]` ... `:::` becomes the click-thread panel, the
+ *   compact note that says where one click has reached at this layer. It is shown
+ *   in every reading register, because it is the thread through the spine.
  */
 const files = import.meta.glob('../content/*.md', {
 	query: '?raw',
@@ -114,6 +117,22 @@ function renderNewBlocks(md: string): string {
 			const inner = marked.parseInline(inlineTerms(body.trim())) as string;
 			const heading = title ? `<p class="new-title">${escapeHtml(title)}</p>` : '';
 			return `\n\n<aside class="new" role="note">${heading}${inner}</aside>\n\n`;
+		},
+	);
+}
+
+/**
+ * Replace :::click[Title] ... ::: blocks with the click-thread panel. The small
+ * ring is the marker a reader learns to look for, and the panel is kept short:
+ * one to three sentences saying where the click has reached at this layer.
+ */
+function renderClickBlocks(md: string): string {
+	return md.replace(
+		/:::click(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
+		(_match, title: string | undefined, body: string) => {
+			const inner = marked.parseInline(inlineTerms(body.trim())) as string;
+			const heading = escapeHtml((title ?? 'Where the click is').trim() || 'Where the click is');
+			return `\n\n<aside class="click" role="note"><p class="click-title"><span class="click-mark" aria-hidden="true"></span>${heading}</p>${inner}</aside>\n\n`;
 		},
 	);
 }
@@ -299,7 +318,7 @@ export function renderMarkdown(body: string): {
 } {
 	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
 	const { md: withQuizzes, quizzes } = extractQuizzes(withMarkers);
-	const withBlocks = renderCheckBlocks(renderPlainRead(renderNewBlocks(withQuizzes)));
+	const withBlocks = renderClickBlocks(renderCheckBlocks(renderPlainRead(renderNewBlocks(withQuizzes))));
 	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), {
 		async: false,
 	}) as string;

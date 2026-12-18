@@ -6,7 +6,7 @@
 	<title>Journeys · metal to market</title>
 	<meta
 		name="description"
-		content="Three requests followed from electricity to screen: a B2B SaaS app, a low-latency trading system, and an LLM."
+		content="Four journeys: a SaaS request, a trading tick, a prompt, and one click followed through every layer."
 	/>
 </svelte:head>
 
@@ -15,8 +15,8 @@
 	<h1>Journeys</h1>
 	<p class="lede">
 		The spine is depth: nine layers, one at a time. These are breadth. Each journey follows one
-		request from the electricity in the silicon up to the screen, through the managed services a
-		real system runs on, and links back to the modules that explain each stage.
+		request, or one click, from the electricity in the silicon up to the screen, through the
+		managed services a real system runs on, and links back to the modules that explain each stage.
 	</p>
 </header>
 

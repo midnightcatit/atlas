@@ -175,6 +175,6 @@ and `/api/gated/*` reach the Worker.
 ## Status
 
 The whole spine is written (57 modules, 00 to 56) with a deep dive, a plain read, a lens, a lab
-(C++, Rust, Python) and figures each. Beyond the spine: three journeys with drill-downs, twelve
+(C++, Rust, Python) and figures each. Beyond the spine: four journeys with drill-downs, twelve
 system designs, five guided projects with runnable starters, the concept map, the atlas with
 search, the glossary index, the review queue, and the two reading registers.

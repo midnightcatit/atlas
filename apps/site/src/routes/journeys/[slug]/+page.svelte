@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { allModules } from '@m2m/curriculum';
+	import { allModules, moduleHref } from '@m2m/curriculum';
 	import JourneyDiagram from '$lib/components/journeys/JourneyDiagram.svelte';
 	import StackFigure from '$lib/components/journeys/StackFigure.svelte';
 	import SequenceFigure from '$lib/components/journeys/SequenceFigure.svelte';
@@ -14,6 +14,17 @@
 		journey.modules
 			.map((id) => allModules.find((m) => m.id === id))
 			.filter((m): m is NonNullable<typeof m> => Boolean(m)),
+	);
+
+	// A journey whose graph nodes name modules can show its stations as a linked
+	// list, so every layer has a real page to open even before the diagram hydrates.
+	const stations = $derived(
+		journey.graph.nodes
+			.map((node) => {
+				const mod = node.module ? allModules.find((m) => m.id === node.module) : undefined;
+				return mod ? { id: node.id, label: node.label, mod } : null;
+			})
+			.filter((s): s is NonNullable<typeof s> => s !== null),
 	);
 </script>
 
@@ -58,6 +69,25 @@
 				<div class="figure-bleed"><LatencyFigure {journey} /></div>
 			{/if}
 		{/each}
+
+		{#if stations.length}
+			<section class="stations" aria-label="The stations">
+				<p class="eyebrow">The stations</p>
+				<ol>
+					{#each stations as s (s.id)}
+						<li>
+							<a href={moduleHref(s.mod)}>
+								<span class="station-label">{s.label}</span>
+								<span class="station-mod"
+									><span class="tabular">{s.mod.id}</span>
+									{s.mod.title.split(':')[0]}</span
+								>
+							</a>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
 
 		{#if journey.concepts.length}
 			<section class="drill" aria-label="Drill down">
@@ -168,6 +198,73 @@
 	.drill a:hover {
 		border-color: var(--copper);
 		transform: translateY(-2px);
+	}
+	/* The stations of a journey that follows one object: a numbered ladder of
+	   links, one per layer, each opening the module that explains it. */
+	.stations {
+		grid-column: 2;
+	}
+	.stations > .eyebrow {
+		display: block;
+		margin-bottom: 0.6rem;
+	}
+	.stations ol {
+		list-style: none;
+		counter-reset: station;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.stations li {
+		counter-increment: station;
+	}
+	.stations a {
+		display: grid;
+		grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 0.6rem;
+		border: 1px solid var(--hairline);
+		border-left: 3px solid var(--copper);
+		border-radius: var(--radius);
+		background: var(--die);
+		padding: 0.55rem 0.8rem;
+	}
+	.stations a::before {
+		content: counter(station, decimal-leading-zero);
+		font-family: var(--font-data);
+		font-size: 0.72rem;
+		color: var(--copper);
+	}
+	.stations a:hover {
+		border-color: var(--copper);
+	}
+	.station-label {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+	.station-mod {
+		font-size: 0.78rem;
+		color: var(--steel);
+		text-align: right;
+	}
+	/* The grid drops to one main column beside the rail at 1400px, so the station
+	   ladder follows the prose instead of the rail. */
+	@media (max-width: 1400px) {
+		.stations,
+		.drill {
+			grid-column: 1;
+		}
+	}
+	@media (max-width: 640px) {
+		.stations a {
+			grid-template-columns: 1.6rem minmax(0, 1fr);
+		}
+		.station-mod {
+			grid-column: 2;
+			text-align: left;
+		}
 	}
 	.ctitle {
 		font-family: var(--font-display);

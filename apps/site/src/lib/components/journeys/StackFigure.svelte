@@ -4,7 +4,7 @@
 	/**
 	 * The whole stack, electricity to screen, drawn as a ladder. The rungs this
 	 * journey spends its time in are lit; the rest stay quiet, so the same picture
-	 * works for all three journeys and shows where each one lives. Custom, in the
+	 * works for every journey and shows where each one lives. Custom, in the
 	 * site palette.
 	 */
 	let { journey }: { journey: Journey } = $props();
@@ -32,7 +32,7 @@
 		{/each}
 	</div>
 	<figcaption>
-		The lit rungs are where this journey spends its time. The stack is shared, so the three journeys
+		The lit rungs are where this journey spends its time. The stack is shared, so the journeys
 		can be read against each other rung for rung.
 	</figcaption>
 </figure>

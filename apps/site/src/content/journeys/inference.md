@@ -7,7 +7,7 @@ references:
   - NVIDIA and vLLM documentation, for prefill, decode, and batching
 ---
 
-A user sends a prompt and the model streams the answer back, a token at a time. The journey is short on the surface and deep underneath: a gateway, a retrieval step, and then a GPU that spends almost all of the time in two phases, reading the prompt and then writing the answer. It is the newest of the three journeys and the least like the other two, because the bottleneck is a piece of hardware you rent by the second.
+A user sends a prompt and the model streams the answer back, a token at a time. The journey is short on the surface and deep underneath: a gateway, a retrieval step, and then a GPU that spends almost all of the time in two phases, reading the prompt and then writing the answer. It is the least like the other journeys, because the bottleneck is a piece of hardware you rent by the second.
 
 :::plain[In plain terms]
 A language model does not answer all at once. It reads your whole prompt, which is one heavy pass, then it produces the answer one token at a time, each token a separate pass over the model. The first token is slow and the rest are quicker but numerous, so the shape of the wait is a pause, then a steady stream. Everything else in the journey exists to keep a very expensive chip busy.
