@@ -21,7 +21,7 @@ A hard disk reading random 4 KB blocks might do about 150 input and output opera
 
 ## Where you meet it
 
-You meet SSDs in almost every laptop and server now, as SATA drives or as NVMe drives on the PCIe bus. Cloud providers sell them as provisioned [[iops|IOPS]] storage, and choosing between SSD and hard disk is a cost and latency decision in storage design. Databases tune their write patterns for flash, and wear leveling spreads writes to extend the drive's life.
+You meet SSDs in almost every laptop and server now, as SATA drives or as NVMe drives on the [[PCIe]] bus. Cloud providers sell them as provisioned [[iops|IOPS]] storage, and choosing between SSD and hard disk is a cost and latency decision in storage design. Databases tune their write patterns for flash, and wear leveling spreads writes to extend the drive's life.
 
 ## Related terms
 

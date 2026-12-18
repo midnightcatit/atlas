@@ -11,7 +11,7 @@ A software copy of a computer that runs its own operating system on shared hardw
 ## In plain terms
 
 :::plain[In plain terms]
-A virtual machine is a complete computer, with its own CPU, memory and disk, simulated in software on a real machine. It runs its own operating system, unaware that other virtual machines share the hardware. A layer called the hypervisor divides the physical machine's resources between them and keeps them apart, so each behaves like a separate computer.
+A [[virtual machine]] is a complete computer, with its own CPU, memory and disk, simulated in software on a real machine. It runs its own operating system, unaware that other virtual machines share the hardware. A layer called the [[hypervisor]] divides the physical machine's resources between them and keeps them apart, so each behaves like a separate computer.
 :::
 
 ## A concrete example

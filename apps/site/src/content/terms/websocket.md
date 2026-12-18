@@ -7,7 +7,7 @@ related: [http, quic, head-of-line blocking, tcp]
 last_reviewed: 2026-12-18
 ---
 
-A connection that stays open after an HTTP upgrade, so the client and server can push small frames to each other without a new request.
+A connection that stays open after an [[HTTP]] upgrade, so the client and server can push small frames to each other without a new request.
 
 ## In plain terms
 

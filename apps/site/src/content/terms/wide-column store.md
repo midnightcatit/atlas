@@ -10,7 +10,7 @@ A store that spreads a huge table across many machines by key, built for enormou
 ## In plain terms
 
 :::plain[In plain terms]
-A wide-column store holds a table so large it must be spread across many machines. Rows are grouped by a key, and everything under one key lives together on one machine, which makes reads and writes of a key fast and local. The columns can vary from row to row and there can be very many, which is what the name describes. It is built for huge write volumes and scans over a range of keys.
+A [[wide-column store]] holds a table so large it must be spread across many machines. Rows are grouped by a key, and everything under one key lives together on one machine, which makes reads and writes of a key fast and local. The columns can vary from row to row and there can be very many, which is what the name describes. It is built for huge write volumes and scans over a range of keys.
 :::
 
 ## A concrete example

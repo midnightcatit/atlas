@@ -20,7 +20,7 @@ A five-node cluster needs three nodes for a quorum, so it can lose two and still
 
 ## Where you meet it
 
-You meet quorums in every consensus system: etcd, ZooKeeper, Consul, and the Raft and Paxos protocols. Databases such as Cassandra let you set read and write quorums so the two overlap. A "lost quorum" error in Kubernetes or etcd means the cluster lost majority contact and stopped accepting changes on purpose.
+You meet quorums in every consensus system: etcd, ZooKeeper, Consul, and the [[Raft]] and Paxos protocols. Databases such as Cassandra let you set read and write quorums so the two overlap. A "lost quorum" error in Kubernetes or etcd means the cluster lost majority contact and stopped accepting changes on purpose.
 
 ## Related terms
 

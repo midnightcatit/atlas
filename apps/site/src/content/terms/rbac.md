@@ -21,7 +21,7 @@ A deployment pipeline has roles for deployer, which can push to production, read
 
 ## Where you meet it
 
-You meet RBAC in Kubernetes, with Role and RoleBinding, in AWS IAM policies attached to groups, in Google Cloud, in databases such as PostgreSQL, and in applications like GitHub teams and Grafana. Identity providers such as Okta send role claims that services check. It is one of the most common ways least privilege is actually enforced.
+You meet [[RBAC]] in Kubernetes, with Role and RoleBinding, in AWS [[IAM]] policies attached to groups, in Google Cloud, in databases such as PostgreSQL, and in applications like GitHub teams and Grafana. Identity providers such as Okta send role claims that services check. It is one of the most common ways [[least privilege]] is actually enforced.
 
 ## Related terms
 

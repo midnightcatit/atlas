@@ -14,7 +14,7 @@ Transport Layer Security: the handshake and encryption that turn a plain connect
 ## In plain terms
 
 :::plain[In plain terms]
-TLS is the protocol that makes a network connection private and verifiable. It starts with a handshake where the two sides agree on algorithms, the server proves its identity with a certificate, and they derive a shared session key. After that, the data is encrypted and tamper checked. In a browser this is the padlock and the https in the address bar.
+[[TLS]] is the protocol that makes a network connection private and verifiable. It starts with a handshake where the two sides agree on algorithms, the server proves its identity with a certificate, and they derive a shared session key. After that, the data is encrypted and tamper checked. In a browser this is the padlock and the https in the address bar.
 :::
 
 ## A concrete example

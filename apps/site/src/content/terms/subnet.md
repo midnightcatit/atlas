@@ -16,7 +16,7 @@ A subnet is a range of addresses carved out of a larger private network, usually
 
 ## A concrete example
 
-A cloud network has the range 10.0.0.0/16. It is split into 10.0.1.0/24 for the public subnet and 10.0.2.0/24 for the private one, each in one [[availability zone|availability zone]]. Web servers sit in the public subnet behind a load balancer; databases sit in the private subnet with no route to the internet. The two subnets are in the same virtual network, so the web tier reaches the database by its private address and the internet never does.
+A cloud network has the range 10.0.0.0/16. It is split into 10.0.1.0/24 for the public subnet and 10.0.2.0/24 for the private one, each in one [[availability zone|availability zone]]. Web servers sit in the public subnet behind a [[load balancer]]; databases sit in the private subnet with no route to the internet. The two subnets are in the same virtual network, so the web tier reaches the database by its private address and the internet never does.
 
 ## Where you meet it
 

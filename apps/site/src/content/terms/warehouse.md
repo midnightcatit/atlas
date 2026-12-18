@@ -19,7 +19,7 @@ A retail company copies its orders into a warehouse nightly. An analyst runs a q
 
 ## Where you meet it
 
-You meet warehouses in analytics: Snowflake, Google BigQuery, Amazon Redshift, and Databricks. A separate idea, the data lake, holds raw files in object storage, and the lakehouse combines the two. Data moves from the app database to the warehouse through tools such as Fivetran, Airbyte or dbt.
+You meet warehouses in analytics: Snowflake, Google BigQuery, Amazon Redshift, and Databricks. A separate idea, the data lake, holds raw files in [[object storage]], and the lakehouse combines the two. Data moves from the app database to the warehouse through tools such as Fivetran, Airbyte or dbt.
 
 ## Related terms
 

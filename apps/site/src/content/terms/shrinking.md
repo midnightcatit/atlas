@@ -20,7 +20,7 @@ A [[property test|property test]] generates a random list of 500 integers that b
 
 ## Where you meet it
 
-You meet shrinking in property-testing libraries: Hypothesis for Python, QuickCheck for Haskell, fast-check for JavaScript, proptest for Rust and jqwik for Java. It runs automatically after a failure and prints the minimal example, which the developer then turns into a permanent regression test.
+You meet shrinking in property-testing libraries: Hypothesis for Python, QuickCheck for Haskell, fast-check for JavaScript, proptest for Rust and jqwik for Java. It runs automatically after a failure and prints the minimal example, which the developer then turns into a permanent [[regression test]].
 
 ## Related terms
 

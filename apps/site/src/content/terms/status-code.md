@@ -5,12 +5,12 @@ related: [http, header, rest, cache-control]
 last_reviewed: 2026-12-18
 ---
 
-A three-digit number in an HTTP reply whose first digit says the family: information, success, redirect, client error, or server error.
+A three-digit number in an [[HTTP]] reply whose first digit says the family: information, success, redirect, client error, or server error.
 
 ## In plain terms
 
 :::plain[In plain terms]
-An HTTP status code is a three digit number the server sends with every reply to say how the request went. The first digit names the family: 1xx is information, 2xx is success, 3xx is a redirect, 4xx means the client did something wrong, and 5xx means the server did. The last two digits name the specific case, such as 404 for not found or 500 for an internal error.
+An HTTP [[status code]] is a three digit number the server sends with every reply to say how the request went. The first digit names the family: 1xx is information, 2xx is success, 3xx is a redirect, 4xx means the client did something wrong, and 5xx means the server did. The last two digits name the specific case, such as 404 for not found or 500 for an internal error.
 :::
 
 ## A concrete example
@@ -19,7 +19,7 @@ A browser asks for a page. If it exists the server replies 200 with the page. If
 
 ## Where you meet it
 
-You meet status codes in every web request: in browser developer tools, in the responses of APIs such as Stripe and Google, and in the logs of a load balancer. A cache keys off them, caching a 200 but usually not a 404, and monitoring tools alert on the share of 5xx responses as a health signal.
+You meet status codes in every web request: in browser developer tools, in the responses of APIs such as Stripe and Google, and in the logs of a [[load balancer]]. A cache keys off them, caching a 200 but usually not a 404, and monitoring tools alert on the share of 5xx responses as a health signal.
 
 ## Related terms
 

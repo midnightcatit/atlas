@@ -12,7 +12,7 @@ A network card with a programmable engine, so parsing, filtering, and steering o
 ## In plain terms
 
 :::plain[In plain terms]
-A SmartNIC is a network card that can run code of its own. Instead of every packet interrupting the main CPU so software can decide where it goes, the card parses and filters packets itself and steers them to the right place, or handles some of them entirely. The host CPU is freed for other work and the network path gets shorter.
+A [[SmartNIC]] is a network card that can run code of its own. Instead of every packet interrupting the main CPU so software can decide where it goes, the card parses and filters packets itself and steers them to the right place, or handles some of them entirely. The host CPU is freed for other work and the network path gets shorter.
 :::
 
 ## A concrete example
@@ -21,7 +21,7 @@ A server receiving 40 million packets a second spends a large share of its CPU j
 
 ## Where you meet it
 
-You meet SmartNICs in cloud data centers, where providers use them to run their virtual network and storage offloads, and in the NVIDIA BlueField, AMD Pensando and Intel cards. They also appear in storage arrays and firewalls. The idea overlaps with [[dpdk|DPDK]] and kernel bypass, except the offload runs on the card rather than the host.
+You meet SmartNICs in cloud data centers, where providers use them to run their virtual network and storage offloads, and in the NVIDIA BlueField, AMD Pensando and Intel cards. They also appear in storage arrays and firewalls. The idea overlaps with [[dpdk|DPDK]] and [[kernel bypass]], except the offload runs on the card rather than the host.
 
 ## Related terms
 

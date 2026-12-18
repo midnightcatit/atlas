@@ -10,7 +10,7 @@ A store built for free-text queries and relevance ranking, whose job is to rank 
 ## In plain terms
 
 :::plain[In plain terms]
-A search index is a store built to answer free-text queries by relevance rather than exact match. It holds an inverted index, a map from each word to the documents containing it, so a query can find candidates without scanning every document. Its job is to rank well, which means it may return approximate or slightly stale results in exchange for speed.
+A [[search index]] is a store built to answer free-text queries by relevance rather than exact match. It holds an [[inverted index]], a map from each word to the documents containing it, so a query can find candidates without scanning every document. Its job is to rank well, which means it may return approximate or slightly stale results in exchange for speed.
 :::
 
 ## A concrete example

@@ -10,7 +10,7 @@ A database of embeddings that finds the nearest vectors to a query, used to retr
 ## In plain terms
 
 :::plain[In plain terms]
-A vector store keeps lists of numbers, called embeddings, that stand for text, images or other items in a way that similar items end up close together. Given a query embedding the store finds the stored ones nearest to it. That is how a system retrieves the passages most relevant to a question before handing them to a language model, a step often called retrieval-augmented generation.
+A [[vector store]] keeps lists of numbers, called embeddings, that stand for text, images or other items in a way that similar items end up close together. Given a query [[embedding]] the store finds the stored ones nearest to it. That is how a system retrieves the passages most relevant to a question before handing them to a language model, a step often called retrieval-augmented generation.
 :::
 
 ## A concrete example
@@ -19,7 +19,7 @@ A support site turns each help article into a vector of, say, 768 numbers and st
 
 ## Where you meet it
 
-You meet vector stores in retrieval-augmented generation and semantic search: Pinecone, Weaviate, Milvus, Qdrant, and the vector support now built into PostgreSQL through pgvector, plus Redis and Elasticsearch. Frameworks such as LangChain and LlamaIndex call them. They are usually paired with an embedding model that turns text into vectors.
+You meet vector stores in retrieval-augmented generation and semantic search: Pinecone, Weaviate, Milvus, Qdrant, and the vector support now built into PostgreSQL through pgvector, plus [[Redis]] and Elasticsearch. Frameworks such as LangChain and LlamaIndex call them. They are usually paired with an embedding model that turns text into vectors.
 
 ## Related terms
 
