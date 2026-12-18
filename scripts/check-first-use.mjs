@@ -88,4 +88,6 @@ if (enforcedViolations.length && !report) {
 	process.exit(1);
 }
 
-console.log('check-first-use: no enforced term is used bare on first use.');
+if (enforcedViolations.length === 0) {
+	console.log('check-first-use: no enforced term is used bare on first use.');
+}
