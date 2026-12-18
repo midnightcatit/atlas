@@ -23,6 +23,7 @@
 		index = $bindable(0),
 		stepMs = 1400,
 		label = 'Trace',
+		onstep,
 	}: {
 		steps: TraceStep[];
 		/** The current step, bindable so a caller can read or set it. */
@@ -31,6 +32,9 @@
 		stepMs?: number;
 		/** Accessible name for the control group. */
 		label?: string;
+		/** Called whenever the step changes from a reader action, so a map can
+		 *  follow it. Not called for the initial step. */
+		onstep?: (index: number) => void;
 	} = $props();
 
 	let playing = $state(false);
@@ -49,14 +53,21 @@
 		// Reduced motion: no autoplay. Show the end state instead.
 		if (prefersReducedMotion()) {
 			index = last;
+			onstep?.(index);
 			return;
 		}
 		stop();
 		playing = true;
-		if (index >= last) index = 0;
+		if (index >= last) {
+			index = 0;
+			onstep?.(index);
+		}
 		timer = setInterval(() => {
 			if (index >= last) stop();
-			else index += 1;
+			else {
+				index += 1;
+				onstep?.(index);
+			}
 		}, stepMs);
 	}
 
@@ -68,11 +79,13 @@
 	function stepBy(delta: number) {
 		stop();
 		index = Math.min(last, Math.max(0, index + delta));
+		onstep?.(index);
 	}
 
 	function goTo(i: number) {
 		stop();
 		index = Math.min(last, Math.max(0, i));
+		onstep?.(index);
 	}
 
 	function onKeydown(e: KeyboardEvent) {
