@@ -10,4 +10,5 @@
 	meta={data.meta}
 	segments={data.segments}
 	headings={data.headings}
+	quizzes={data.quizzes}
 />

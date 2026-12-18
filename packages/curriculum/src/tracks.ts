@@ -139,6 +139,7 @@ export const tracks: Track[] = [
 					'The trade is latency for safety at every clock-domain crossing: a synchronizer spends at least two destination clocks to make a metastable value settle, and that is a real number on a hot path.',
 					'You meet it when a design runs one clock everywhere it can, because every crossing is a tax in nanoseconds you cannot wish away.',
 				],
+				requires: ['01'],
 			},
 			{
 				id: '03',
@@ -157,6 +158,7 @@ export const tracks: Track[] = [
 					'The trade is area for depth again: a ripple carry is linear, a carry lookahead is logarithmic, and a multiplier is a grid of ANDs and a tree of adders. Depth is the budget.',
 					'You meet it in trading, where price and quantity are integers or fixed point, and determinism across two machines is worth more than the range floating point buys.',
 				],
+				requires: ['01', '02'],
 			},
 			{
 				id: '04',
@@ -383,6 +385,7 @@ export const tracks: Track[] = [
 					'The wins that pay most are not tricks but plain facts about the machine: better memory layout, fewer instructions, and no unintended sharing between cores.',
 					'You meet it in false sharing, where two threads writing different variables on one cache line ping-pong it forever, and the fix costs a few bytes.',
 				],
+				requires: ['06'],
 			},
 		],
 	},
@@ -526,6 +529,7 @@ export const tracks: Track[] = [
 					'The trade is range for exactness: floating point spends its precision relative to the magnitude, so it covers a huge range in 64 bits, and it is not reproducible across machines the way fixed point is.',
 					'You meet it when a naive running sum drops small contributions once the total is large, which is the default behavior of a running mean or variance computed naively.',
 				],
+				requires: ['03'],
 			},
 			{
 				id: '23',

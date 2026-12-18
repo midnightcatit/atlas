@@ -19,6 +19,11 @@ import { define } from './glossary';
  * - `[[term]]` or `[[term|shown]]` becomes an inline popover with a plain-English
  *   definition from the glossary.
  * - `:::plain[Title]` ... `:::` becomes a plain-terms callout.
+ * - `:::new[Like I'm new]` ... `:::` becomes a from-zero callout, written with a
+ *   concrete analogy, shown on its own in the "Like I'm new" register.
+ * - `:::quiz[Question]` ... `:::` becomes an interactive quiz: options on a line
+ *   each (`+` the correct one, `-` a wrong one) and an explanation on the line
+ *   after a `!`, shown once an answer is chosen. It counts as a review item.
  * - `:::figure[slug]` on its own line becomes a custom figure component, chosen by
  *   slug from `$lib/components/figures`. This is how the real, hand-drawn and
  *   interactive charts are placed in the prose.
@@ -97,6 +102,100 @@ function renderPlainRead(md: string): string {
 		return `\n\n<aside class="plain-read" role="note"><p class="plain-read-title">In plain terms, the whole thing</p>${inner}</aside>\n\n`;
 	});
 }
+
+/** Replace :::new[Title] ... ::: blocks with a from-zero callout. */
+function renderNewBlocks(md: string): string {
+	return md.replace(
+		/:::new(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
+		(_match, title: string | undefined, body: string) => {
+			const inner = marked.parseInline(inlineTerms(body.trim())) as string;
+			const heading = title ? `<p class="new-title">${escapeHtml(title)}</p>` : '';
+			return `\n\n<aside class="new" role="note">${heading}${inner}</aside>\n\n`;
+		},
+	);
+}
+
+/**
+ * One quiz: a question, two to four options with exactly one correct, and an
+ * explanation the reader sees once an answer is chosen. Question, options and
+ * explanation are rendered html, so `[[term]]` works inside any of them.
+ */
+export interface Quiz {
+	question: string;
+	options: string[];
+	/** Index into options of the correct one, or -1 if the block is malformed. */
+	correct: number;
+	explain: string;
+}
+
+/** Parse one `:::quiz` body: `+`/`-` option lines, then a `!` explanation line. */
+function parseQuiz(title: string, body: string): Quiz {
+	const options: string[] = [];
+	let correct = -1;
+	const explain: string[] = [];
+	let inExplain = false;
+	for (const rawLine of body.split('\n')) {
+		const line = rawLine.trim();
+		if (!line) continue;
+		if (inExplain) {
+			explain.push(line);
+		} else if (line.startsWith('!')) {
+			inExplain = true;
+			explain.push(line.slice(1).trim());
+		} else if (line.startsWith('+')) {
+			if (correct === -1) correct = options.length;
+			options.push(line.slice(1).trim());
+		} else if (line.startsWith('-')) {
+			options.push(line.slice(1).trim());
+		}
+	}
+	const render = (s: string) => marked.parseInline(inlineTerms(s)) as string;
+	return {
+		question: render(title),
+		options: options.map(render),
+		correct,
+		explain: render(explain.join(' ').trim()),
+	};
+}
+
+/** Replace :::quiz[Question] ... ::: blocks with a marker and collect the quiz. */
+function extractQuizzes(md: string): { md: string; quizzes: Quiz[] } {
+	const quizzes: Quiz[] = [];
+	const out = md.replace(
+		/:::quiz(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
+		(_match, title: string | undefined, body: string) => {
+			const quiz = parseQuiz((title ?? '').trim(), body);
+			const i = quizzes.length;
+			quizzes.push(quiz);
+			return `\n\n<!--quiz:${i}-->\n\n`;
+		},
+	);
+	return { md: out, quizzes };
+}
+
+/** A run of prose html, or one quiz, split out of a rendered prose block. */
+export type QuizPart = { kind: 'html'; html: string } | { kind: 'quiz'; quiz: Quiz };
+
+/**
+ * Split a rendered prose block on its `<!--quiz:N-->` markers, so a page can
+ * render the prose and the quiz components in order. A block with no quiz
+ * markers comes back as a single html part.
+ */
+export function splitQuizMarkers(html: string, quizzes: readonly Quiz[]): QuizPart[] {
+	const parts: QuizPart[] = [];
+	let last = 0;
+	for (const match of html.matchAll(/<!--quiz:(\d+)-->/g)) {
+		const before = html.slice(last, match.index);
+		if (before) parts.push({ kind: 'html', html: before });
+		const quiz = quizzes[Number(match[1])];
+		if (quiz) parts.push({ kind: 'quiz', quiz });
+		last = match.index + match[0].length;
+	}
+	const tail = html.slice(last);
+	if (tail) parts.push({ kind: 'html', html: tail });
+	return parts;
+}
+
 
 /** Replace :::check[Question] ... ::: blocks with a self-check disclosure. */
 function renderCheckBlocks(md: string): string {
@@ -184,6 +283,8 @@ export interface Doc {
 	segments: Segment[];
 	/** Section headings, for the on-this-page outline. */
 	headings: Heading[];
+	/** The quizzes in the body, in document order, keyed by their marker index. */
+	quizzes: Quiz[];
 }
 
 /** Render a markdown body to html plus ordered segments, applying every convention. */
@@ -191,14 +292,16 @@ export function renderMarkdown(body: string): {
 	html: string;
 	segments: Segment[];
 	headings: Heading[];
+	quizzes: Quiz[];
 } {
 	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
-	const withBlocks = renderCheckBlocks(renderPlainRead(withMarkers));
+	const { md: withQuizzes, quizzes } = extractQuizzes(withMarkers);
+	const withBlocks = renderCheckBlocks(renderPlainRead(renderNewBlocks(withQuizzes)));
 	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), {
 		async: false,
 	}) as string;
 	const { html, headings } = indexHeadings(rendered);
-	return { html, segments: splitFigures(html), headings };
+	return { html, segments: splitFigures(html), headings, quizzes };
 }
 
 /** Parse and render a module's content, or null when it has none yet. */
@@ -206,8 +309,8 @@ export function loadDoc(id: string): Doc | null {
 	const raw = rawFor(id);
 	if (raw == null) return null;
 	const { meta, body } = parseFrontmatter(raw);
-	const { html, segments, headings } = renderMarkdown(body);
-	return { meta, html, segments, headings };
+	const { html, segments, headings, quizzes } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes };
 }
 
 /** Whether a module has authored content. */
@@ -231,8 +334,8 @@ export async function loadGatedDoc(
 	if (!res.ok) return null;
 	const raw = await res.text();
 	const { meta, body } = parseFrontmatter(raw);
-	const { html, segments, headings } = renderMarkdown(body);
-	return { meta, html, segments, headings };
+	const { html, segments, headings, quizzes } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes };
 }
 
 /** Parse and render a journey's content, or null when it has none yet. */
@@ -240,8 +343,8 @@ export function loadJourney(slug: string): Doc | null {
 	const entry = Object.entries(journeyFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings } = renderMarkdown(body);
-	return { meta, html, segments, headings };
+	const { html, segments, headings, quizzes } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes };
 }
 
 /** Parse and render a journey concept drill-down, or null when it has none yet. */
@@ -251,8 +354,8 @@ export function loadJourneyConcept(journey: string, concept: string): Doc | null
 	);
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings } = renderMarkdown(body);
-	return { meta, html, segments, headings };
+	const { html, segments, headings, quizzes } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes };
 }
 
 /** Parse and render a guided project, or null when it has none yet. */
@@ -260,8 +363,8 @@ export function loadProject(slug: string): Doc | null {
 	const entry = Object.entries(projectFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings } = renderMarkdown(body);
-	return { meta, html, segments, headings };
+	const { html, segments, headings, quizzes } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes };
 }
 
 /** Parse and render a system design, or null when it has none yet. */
@@ -269,8 +372,8 @@ export function loadDesign(slug: string): Doc | null {
 	const entry = Object.entries(designFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings } = renderMarkdown(body);
-	return { meta, html, segments, headings };
+	const { html, segments, headings, quizzes } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes };
 }
 
 /** One spine panel: an `## ` section of a design, rendered on its own. */

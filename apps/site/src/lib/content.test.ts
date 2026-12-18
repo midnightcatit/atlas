@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { allModules } from '@m2m/curriculum';
-import { hasContent, loadDoc, loadGatedDoc, renderMarkdown } from './content';
+import { allModules, designs, journeys } from '@m2m/curriculum';
+import { hasContent, loadDesign, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, type Quiz } from './content';
+import { buildReviewIndex } from './review-index';
 import { parseFrontmatter } from './frontmatter';
 import { isGatedPath } from './gated';
 
@@ -72,6 +73,71 @@ describe('module content', () => {
 	it('turns :::plain-read into the plain-read box', () => {
 		const { html } = renderMarkdown(':::plain-read\nAll of it in plain terms.\n:::');
 		expect(html).toContain('class="plain-read"');
+	});
+
+	it('turns :::new blocks into a from-zero callout', () => {
+		const { html } = renderMarkdown(
+			':::new[Like I am new]\nA latch is a light switch that stays where you leave it.\n:::',
+		);
+		expect(html).toContain('<aside class="new"');
+		expect(html).toContain('class="new-title"');
+		expect(html).toContain('light switch');
+	});
+
+	it('turns :::quiz blocks into a quiz with one correct option and an explanation', () => {
+		const { quizzes } = renderMarkdown(
+			':::quiz[What is a latch?]\n+ A cell that keeps one bit\n- A kind of clock\n! It holds a value until it is changed.\n:::',
+		);
+		expect(quizzes).toHaveLength(1);
+		expect(quizzes[0]!.correct).toBe(0);
+		expect(quizzes[0]!.options).toHaveLength(2);
+		expect(quizzes[0]!.explain).toContain('holds a value');
+	});
+});
+
+describe('teaching mechanics guards', () => {
+	it('names a real, different module in every requires entry', () => {
+		const ids = new Set(allModules.map((m) => m.id));
+		for (const m of allModules) {
+			for (const id of m.requires ?? []) {
+				expect(ids.has(id), `module ${m.id} requires unknown module ${id}`).toBe(true);
+				expect(id, `module ${m.id} requires itself`).not.toBe(m.id);
+			}
+		}
+	});
+
+	it('every quiz has exactly one correct option, an explanation, and non-empty options', () => {
+		const quizzes: { where: string; quiz: Quiz }[] = [];
+		const collect = (where: string, doc: { quizzes: Quiz[] } | null) => {
+			if (!doc) return;
+			for (const quiz of doc.quizzes) quizzes.push({ where, quiz });
+		};
+		for (const m of allModules) {
+			if (isGatedPath(`/${m.track.slug}/${m.slug}`)) continue;
+			collect(`module ${m.id}`, loadDoc(m.id));
+		}
+		for (const j of journeys) collect(`journey ${j.slug}`, loadJourney(j.slug));
+		for (const d of designs) collect(`design ${d.slug}`, loadDesign(d.slug));
+
+		expect(quizzes.length, 'no quizzes found to guard').toBeGreaterThan(0);
+		for (const { where, quiz } of quizzes) {
+			expect(quiz.options.length, `${where}: a quiz needs two to four options`).toBeGreaterThanOrEqual(2);
+			expect(quiz.options.length, `${where}: a quiz needs two to four options`).toBeLessThanOrEqual(4);
+			expect(quiz.options.every((o) => o.trim().length > 0), `${where}: a quiz option is empty`).toBe(true);
+			const correct = quiz.options.filter((_, i) => i === quiz.correct);
+			expect(correct.length, `${where}: a quiz needs exactly one correct option`).toBe(1);
+			expect(quiz.explain.trim().length, `${where}: a quiz needs an explanation`).toBeGreaterThan(0);
+		}
+	});
+
+	it('counts a quiz as a review item the same way a check is', () => {
+		const doc = loadDoc('02');
+		expect(doc?.quizzes.length ?? 0).toBeGreaterThan(0);
+		const question = doc!.quizzes[0]!.question;
+		const index = buildReviewIndex(allModules);
+		const item = index.find((it) => it.question === question);
+		expect(item, 'the quiz question is missing from the review index').toBeTruthy();
+		expect(item!.answer.trim().length).toBeGreaterThan(0);
 	});
 });
 
