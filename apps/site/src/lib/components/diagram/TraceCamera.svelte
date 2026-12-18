@@ -20,6 +20,7 @@
 	import {
 		cameraRide,
 		cornersFromPath,
+		rideSample,
 		type CameraStop,
 		type MoveRequest,
 		type Point,
@@ -76,7 +77,10 @@
 			measured?: { width: number; height: number };
 		}>;
 		const node = list.find((n) => n.id === id) ?? (flow.getNode(id) as (typeof list)[number] | undefined);
-		if (!node) return null;
+		// A node can be found before it has a position or a measured box, so both
+		// are guarded: a missing box means the camera focuses nothing rather than
+		// reaching into an undefined point.
+		if (!node || !node.position) return null;
 		const w = node.measured?.width ?? 0;
 		const h = node.measured?.height ?? 0;
 		return { x: node.position.x + w / 2, y: node.position.y + h / 2 };
@@ -130,23 +134,28 @@
 			straightMs: STRAIGHT_MS,
 		});
 		const startZoom = flow.getViewport().zoom;
-		const count = ride.centers.length;
 		const ms = Math.max(1, ride.ms);
 		const started = performance.now();
 		running = true;
 		const step = (now: number) => {
 			if (!running) return;
-			const p = Math.min(1, (now - started) / ms);
-			const at = p * (count - 1);
-			const i0 = Math.floor(at);
-			const i1 = Math.min(count - 1, i0 + 1);
-			const f = at - i0;
-			const a = ride.centers[i0]!;
-			const b = ride.centers[i1]!;
+			// The animation-frame clock can land a hair before `started` was read,
+			// so progress is clamped to the ends. Left unclamped, a negative value
+			// would index before the first centre and read an undefined point.
+			const t = (now - started) / ms;
+			const p = !(t > 0) ? 0 : t > 1 ? 1 : t;
+			const sample = rideSample(ride.centers, p);
+			if (!sample) {
+				// No centres to ride: settle on the destination rather than throw.
+				running = false;
+				setCentre(destination, FOCUS_ZOOM);
+				return;
+			}
 			// Ramp the zoom from wherever the map sits to the read zoom, so the
 			// ride settles as it arrives rather than jumping scale at the start.
 			const zoom = startZoom + (FOCUS_ZOOM - startZoom) * p;
-			setCentre({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }, zoom);
+			const { from, to, t: f } = sample;
+			setCentre({ x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f }, zoom);
 			if (p < 1) raf = requestAnimationFrame(step);
 			else running = false;
 		};

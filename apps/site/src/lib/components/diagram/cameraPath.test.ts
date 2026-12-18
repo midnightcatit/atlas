@@ -3,6 +3,7 @@ import {
 	cameraRide,
 	cornersFromPath,
 	polylineLength,
+	rideSample,
 	sampleLine,
 	samplePolyline,
 	type Point,
@@ -149,5 +150,51 @@ describe('cameraRide', () => {
 		expect(ride.centers[ride.centers.length - 1]).toEqual({ x: 50, y: 50 });
 		// A sample lands at the corner, so the ride turns there rather than cutting it.
 		expect(ride.centers.some((c) => c.x === 50 && c.y === 0)).toBe(true);
+	});
+
+	it('returns a safe centre when the line has no corners, so a missing path is not a crash', () => {
+		// No rendered path and a single corner both reach here; neither may throw.
+		expect(cameraRide([], opts).centers).toEqual([{ x: 0, y: 0 }]);
+		expect(cameraRide([{ x: 4, y: 9 }], opts).centers).toEqual([{ x: 4, y: 9 }]);
+	});
+});
+
+describe('rideSample', () => {
+	const centers: Point[] = [
+		{ x: 0, y: 0 },
+		{ x: 10, y: 0 },
+		{ x: 20, y: 0 },
+	];
+
+	it('reads the first centre when progress lands before the ride starts', () => {
+		// The animation-frame clock can precede the captured start, giving a
+		// negative progress; an unclamped index would read an undefined centre.
+		const sample = rideSample(centers, -0.2);
+		expect(sample).not.toBeNull();
+		expect(sample!.from).toEqual({ x: 0, y: 0 });
+		expect(sample!.to).toEqual({ x: 10, y: 0 });
+		expect(sample!.t).toBe(0);
+	});
+
+	it('reads the last centre when progress runs past the end', () => {
+		const sample = rideSample(centers, 1.5);
+		expect(sample!.from).toEqual({ x: 20, y: 0 });
+		expect(sample!.to).toEqual({ x: 20, y: 0 });
+	});
+
+	it('treats a non-finite progress as the start rather than indexing on NaN', () => {
+		const sample = rideSample(centers, Number.NaN);
+		expect(sample!.from).toEqual({ x: 0, y: 0 });
+	});
+
+	it('blends the two centres a mid-progress frame sits between', () => {
+		const sample = rideSample(centers, 0.25);
+		expect(sample!.from).toEqual({ x: 0, y: 0 });
+		expect(sample!.to).toEqual({ x: 10, y: 0 });
+		expect(sample!.t).toBe(0.5);
+	});
+
+	it('has no sample for an empty ride', () => {
+		expect(rideSample([], 0.5)).toBeNull();
 	});
 });

@@ -267,3 +267,23 @@ export function cameraRide(points: Point[], opts: RideOptions): Ride {
 	if (end.x !== destination.x || end.y !== destination.y) centers.push(destination);
 	return { centers, ms: opts.capMs, capped: true };
 }
+
+/**
+ * One sample of a ride at a given progress: the two centres to blend and the
+ * factor between them. The progress is clamped to [0, 1], so a frame whose clock
+ * lands before the ride starts, or past its end, reads a real centre rather than
+ * an undefined one. A non-finite or non-positive progress reads the first centre.
+ * An empty ride has no sample.
+ */
+export function rideSample(
+	centers: Point[],
+	progress: number,
+): { from: Point; to: Point; t: number } | null {
+	const count = centers.length;
+	if (count === 0) return null;
+	const p = !(progress > 0) ? 0 : progress > 1 ? 1 : progress;
+	const at = p * (count - 1);
+	const i0 = Math.min(count - 1, Math.max(0, Math.floor(at)));
+	const i1 = Math.min(count - 1, i0 + 1);
+	return { from: centers[i0]!, to: centers[i1]!, t: at - i0 };
+}
