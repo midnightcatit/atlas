@@ -115,6 +115,8 @@
 			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')} aria-current={path.startsWith('/journeys') ? 'page' : undefined}>Journeys</a>
 			<a class="map-link" href="/design" class:active={path.startsWith('/design')} aria-current={path.startsWith('/design') ? 'page' : undefined}>System design</a>
 			<a class="map-link" href="/build" class:active={path.startsWith('/build')} aria-current={path.startsWith('/build') ? 'page' : undefined}>Build it</a>
+			<a class="map-link" href="/atlas" class:active={isActive('/atlas')} aria-current={isActive('/atlas') ? 'page' : undefined}>Atlas</a>
+			<a class="map-link" href="/glossary" class:active={isActive('/glossary')} aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a>
 			{#each navTracks as track (track.id)}
 				<div class="group">
 					<p class="eyebrow group-label">{track.title}</p>
