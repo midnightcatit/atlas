@@ -90,6 +90,21 @@ describe('first-use accuracy', () => {
 		expect(bare('---\ntitle: cache line\n---\nA [[cache line]].')).toEqual([]);
 	});
 
+	it('ignores headings, which are titles and never wrapped', () => {
+		// A heading is not prose a reader is stopped by, and a term is never
+		// wrapped inside one, so the first bare use is the body use below it.
+		expect(bare('## Cache line\n\nA [[cache line]].')).toEqual([]);
+		expect(bare('## Cache line\n\nA cache line here.')).toEqual(['cache line']);
+	});
+
+	it('ignores an inline link label, which cannot be wrapped', () => {
+		// A term inside `[label](url)` is a link, not prose, and wrapping it would
+		// break the link, so it is skipped and the body use below it is the first.
+		expect(bare('See [the cache line](http://x). A [[cache line]].')).toEqual([]);
+		expect(bare('See [the cache line](http://x). A cache line here.')).toEqual(['cache line']);
+		expect(bare('See ![cache line](http://x.png) now.')).toEqual([]);
+	});
+
 	it('flags a bare use that comes before the wrap', () => {
 		expect(bare('A cache line, then a [[cache line]].')).toEqual(['cache line']);
 		expect(bare('A [[cache line]], then a bare cache line.')).toEqual([]);
