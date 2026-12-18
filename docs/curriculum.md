@@ -4,7 +4,20 @@ The spine, ordered from the bottom up. Each module is a deep dive, a lab, and a 
 
 The order is a dependency order, not a ranking. A module assumes the ones above it.
 
-## Track 0: Foundations (the ground floor)
+## Track 0: On-ramp
+
+Six short modules for the reader who has never written a program. They sit before the spine, use no code, and give the floor that module 00 assumes. Each one answers a single question in plain words, uses one analogy and real numbers, and ends at the module where the idea gets real. The ids run from -06 to -01 so the track sorts before module 00 without renumbering the spine: the countdown lands on 00.
+
+| # | Module | What it covers |
+|---|--------|----------------|
+| -06 | What a computer does | Input, rules, and output. A light switch as one bit, two staircase switches as a decision, and why the machine is exact rather than clever. |
+| -05 | What a program is | Instructions in order, decisions, and repeats. Why it is written in a human language first, and how the same program looks as plain steps and as Python. |
+| -04 | Memory: the numbered shelf | Addresses and values, store and load, and the real cost of reaching farther for a value. |
+| -03 | What a network is | Two machines with addresses, the packet as an envelope, and why distance in fibre is real time. |
+| -02 | What a server is | A program that waits for asks, the port as a numbered door, and the three reasons to run one. |
+| -01 | What latency is, and why it matters | The wait for one request against a deadline, throughput as a different number, and the ladder from a cache hit to an ocean round trip. |
+
+## Track 1: Foundations (the ground floor)
 
 Everything above rests here. If these are shaky, everything above is memorized rather than understood.
 
@@ -20,7 +33,7 @@ Everything above rests here. If these are shaky, everything above is memorized r
 | 07 | Virtual memory: pages, TLB, protection | Address translation, page tables, the TLB, faults, and how the OS gives every process its own machine. |
 | 08 | Storage and I/O: disks, SSDs, DMA, buses | Persistence, the I/O path, interrupts versus polling, DMA, and the cost of crossing from CPU to device. |
 
-## Track 1: Systems
+## Track 2: Systems
 
 The machine with an operating system and a network on top.
 
@@ -34,7 +47,7 @@ The machine with an operating system and a network on top.
 | 14 | Compilers, linkers, and runtimes | Source to machine code, optimization passes, linking, loading, and what the compiler is allowed to assume. |
 | 15 | Performance engineering | Profiling, `perf`, cache effects, false sharing, SIMD, and measuring instead of guessing. |
 
-## Track 2: Low-latency systems (quant-native, framed as systems)
+## Track 3: Low-latency systems (quant-native, framed as systems)
 
 | # | Module | What it covers |
 |---|--------|----------------|
@@ -44,7 +57,7 @@ The machine with an operating system and a network on top.
 | 19 | Hardware acceleration: FPGAs, SmartNICs, GPUs | When to move work off the CPU, and the shape of a hardware pipeline. |
 | 20 | The trading path: feed handlers, gateways, sequencing | How a market data and order path is assembled, and where each stage spends its time. |
 
-## Track 3: Quant foundations (the lens)
+## Track 4: Quant foundations (the lens)
 
 | # | Module | What it covers |
 |---|--------|----------------|
@@ -54,7 +67,7 @@ The machine with an operating system and a network on top.
 | 24 | Matching engines and exchange protocols | How an exchange matches, the wire protocols, and what a co-located participant actually talks to. |
 | 25 | Backtesting, execution, and risk systems | Turning a signal into orders without fooling yourself. |
 
-## Track 4: The physical world
+## Track 5: The physical world
 
 The layers below the wire: how a bit becomes an electromagnetic wave and comes back, over copper, radio, and light. Everything above assumes the signal arrives. This track is how, and what the medium costs. These modules are planned.
 
@@ -67,7 +80,7 @@ The layers below the wire: how a bit becomes an electromagnetic wave and comes b
 | 30 | Cellular: 4G, 5G, and the radio access network | Cells, handover, the radio access network, and the latency from phone to core. |
 | 31 | GPS, satellite, and positioning | Time of flight, trilateration, and why the clock is the whole trick. |
 
-## Track 5: Software engineering
+## Track 6: Software engineering
 
 The other half of building software: the ideas and tools that are not about the machine but about the code. Algorithms, design, testing, data, distribution, security, and running a service. This track turns "understand computers" into "build anything". These modules are being written.
 
@@ -92,7 +105,7 @@ Guided, end-to-end projects that tie the spine together: a URL shortener, a key-
 
 Classic design-a-system problems worked through the way a senior engineer would on a whiteboard: requirements, then the API, the data model, the scaling, and the failure modes, with the parts linked back to the modules and the journeys. A rate limiter, a news feed, a chat service, a metrics pipeline, a payment system, and a search service. The list lives in `packages/curriculum/src/designs.ts`.
 
-## Track 6: Cloud foundations
+## Track 7: Cloud foundations
 
 The primitives of cloud computing, provider-agnostic. Not "this is how AWS works", but the concepts that are true across AWS, GCP, Cloudflare and Azure, each with its equivalents. These modules are being written.
 
@@ -109,7 +122,7 @@ The primitives of cloud computing, provider-agnostic. Not "this is how AWS works
 | 50 | Reliability and disaster recovery | Multi-zone, backups, failover, recovery objectives, drills. |
 | 51 | Cost as a design constraint | The pricing models and how cost shapes architecture. |
 
-## Track 7: Foundations of the field
+## Track 8: Foundations of the field
 
 The connective layer the whole site rests on: the few numbers, the few trade-offs, the abstraction stack, and the reasoning method that generate everything else. These modules are being written.
 
@@ -121,7 +134,7 @@ The connective layer the whole site rests on: the few numbers, the few trade-off
 | 55 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
 | 56 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |
 
-## Track 8: Runtimes and accelerators
+## Track 9: Runtimes and accelerators
 
 The machinery between a model and the silicon: the compiler that turns a program into a graph, XLA that rewrites that graph for a target, PJRT that carries the result to whatever accelerator is plugged in, the buffers that cross the boundary, execution and the scale across devices, the runtime underneath, the performance work, and the stack the whole thing runs on. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware.
 
