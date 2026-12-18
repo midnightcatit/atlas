@@ -13,11 +13,13 @@
 		highlight = [],
 		height = 460,
 		caption = '',
+		onNode,
 	}: {
 		graph: import('$lib/components/flow/types').FlowGraph;
 		highlight?: string[];
 		height?: number;
 		caption?: string;
+		onNode?: (node: import('$lib/components/diagram/types').GraphNode) => void;
 	} = $props();
 
 	type SystemGraphComponent = typeof import('$lib/components/diagram/SystemGraph.svelte')['default'];
@@ -28,7 +30,12 @@
 		title: '',
 		lede: '',
 		direction: 'auto' as const,
-		nodes: graph.nodes.map((n) => ({ id: n.id, label: n.label, kind: 'concept' as const })),
+		nodes: graph.nodes.map((n) => ({
+			id: n.id,
+			label: n.label,
+			kind: 'concept' as const,
+			href: n.href,
+		})),
 		edges: graph.edges.map((e) => ({ from: e.from, to: e.to, kind: 'feeds' as const, label: e.label })),
 	}));
 
@@ -41,12 +48,16 @@
 	{#if SystemGraph}
 		{@const SG = SystemGraph}
 		<div class="host" style={`height: ${height}px`}>
-			<SG {view} focusedId={highlight[0] ?? null} onNode={() => {}} fill />
+			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} fill />
 		</div>
 	{:else}
 		<div class="fallback" style={`min-height: ${height}px`}>
 			{#each graph.nodes as n (n.id)}
-				<span>{n.label}</span>
+				{#if n.href}
+					<a href={n.href}>{n.label}</a>
+				{:else}
+					<span>{n.label}</span>
+				{/if}
 			{/each}
 		</div>
 	{/if}
@@ -74,6 +85,10 @@
 		background: var(--die);
 		padding: 1rem 1.1rem;
 		font-size: 0.85rem;
+	}
+	.fallback a {
+		color: var(--signal);
+		text-decoration: underline;
 	}
 	figcaption {
 		margin-top: 0.6rem;

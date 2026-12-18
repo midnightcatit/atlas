@@ -7,7 +7,7 @@
  *
  * A journey has three views: a stack (the rung ladder), a graph (the node-link
  * diagram, boundaries and branches), and a sequence with its latency chart. The
- * stack is shared, so the three journeys are comparable rung for rung. The
+ * stack is shared, so the journeys are comparable rung for rung. The
  * latencies are illustrative, not a datasheet, and the prose says so.
  */
 
@@ -120,6 +120,8 @@ export interface GraphNode {
 	label: string;
 	group: string;
 	kind: StepKind;
+	/** The module that explains this station, when the node is a station. */
+	module?: string;
 }
 
 /** A call or flow, drawn as an edge, labelled with the protocol or the payload. */
@@ -404,6 +406,78 @@ export const journeys: Journey[] = [
 				slug: 'evaluation',
 				title: 'Evaluation',
 				lede: 'How you know a model change is an improvement, from offline sets to online experiments.',
+			},
+		],
+	},
+	{
+		id: 'journey-click',
+		slug: 'click',
+		title: 'Follow the click',
+		app: 'A buyer clicks Buy once. The same click is followed down through every layer, from the browser event to the transistor that switches.',
+		lede: 'One object explained every way: the click at the browser, on the wire, in a process, through a service and its cache, into a row on a page, then down to the instructions and the gates underneath.',
+		emphasizes: ['power', 'core', 'kernel', 'wire', 'edge', 'cloud', 'app', 'ui', 'eye'],
+		graph: {
+			groups: [
+				{ id: 'client', label: 'The browser' },
+				{ id: 'network', label: 'The network' },
+				{ id: 'server', label: 'The server' },
+				{ id: 'service', label: 'The service' },
+				{ id: 'data', label: 'The data tier' },
+				{ id: 'machine', label: 'The machine' },
+				{ id: 'hardware', label: 'The hardware' },
+			],
+			nodes: [
+				{ id: 'event', label: 'The click event', group: 'client', kind: 'render', module: '01' },
+				{ id: 'request', label: 'The request', group: 'network', kind: 'net', module: '18' },
+				{ id: 'server', label: 'The server process', group: 'server', kind: 'compute', module: '15' },
+				{ id: 'service', label: 'The service', group: 'service', kind: 'compute', module: '46' },
+				{ id: 'cache', label: 'The cache', group: 'data', kind: 'cache', module: '52' },
+				{ id: 'database', label: 'The database', group: 'data', kind: 'db', module: '43' },
+				{ id: 'machine', label: 'The runtime and machine', group: 'machine', kind: 'compute', module: '11' },
+				{ id: 'hardware', label: 'The hardware', group: 'hardware', kind: 'edge', module: '06' },
+			],
+			edges: [
+				{ from: 'event', to: 'request', label: 'fetch' },
+				{ from: 'request', to: 'server', label: 'TCP, TLS' },
+				{ from: 'server', to: 'service', label: 'syscall, auth' },
+				{ from: 'service', to: 'cache', label: 'read' },
+				{ from: 'cache', to: 'database', label: 'miss' },
+				{ from: 'database', to: 'machine', label: 'query runs' },
+				{ from: 'machine', to: 'hardware', label: 'gates switch' },
+			],
+		},
+		steps: [
+			{ actor: 'Browser', action: 'The click handler turns the event into a fetch', us: 100, kind: 'render' },
+			{ actor: 'DNS', action: 'Resolve the API name', us: 20000, kind: 'net' },
+			{ actor: 'Network', action: 'TCP and TLS round trips before the request', us: 4000, kind: 'net' },
+			{ actor: 'Server', action: 'Wake the process and accept the socket', us: 3000, kind: 'compute' },
+			{ actor: 'Service', action: 'Authenticate the buyer and apply the buy rule', us: 3000, kind: 'compute' },
+			{ actor: 'Cache', action: 'Look up the buyer and the item', us: 400, kind: 'cache' },
+			{ actor: 'Database', action: 'Read the row and write the order', us: 4000, kind: 'db' },
+			{ actor: 'CPU', action: 'Run the query code and miss a cache line', us: 100, kind: 'compute' },
+			{ actor: 'Gates', action: 'Switch at the clock, once per decision', us: 0.3, kind: 'compute' },
+		],
+		modules: ['01', '18', '15', '46', '52', '43', '11', '06'],
+		concepts: [
+			{
+				slug: 'browser-event',
+				title: 'The click event',
+				lede: 'How one push becomes a handler, and the handler becomes a request.',
+			},
+			{
+				slug: 'network-request',
+				title: 'DNS, TCP, and TLS',
+				lede: 'The three round trips before the click reaches the server.',
+			},
+			{
+				slug: 'server-process',
+				title: 'The process behind the socket',
+				lede: 'The socket, the syscall, and the scheduler that decide when the click runs.',
+			},
+			{
+				slug: 'database-page',
+				title: 'A row, a page, an index',
+				lede: 'How the click finds one row among a billion, and why the disk sets the floor.',
 			},
 		],
 	},

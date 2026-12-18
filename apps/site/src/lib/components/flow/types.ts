@@ -14,6 +14,8 @@ export interface FlowNodeData {
 	group: string;
 	/** A CSS colour for the node border and tint. Defaults to steel. */
 	color?: string;
+	/** Where the node opens, when it stands for something a reader can visit. */
+	href?: string;
 }
 
 export interface FlowEdgeData {

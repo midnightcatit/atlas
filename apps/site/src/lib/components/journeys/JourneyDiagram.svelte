@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { Journey } from '@m2m/curriculum';
+	import { allModules, moduleHref, type Journey } from '@m2m/curriculum';
+	import { goto } from '$app/navigation';
 	import FlowDiagram from '$lib/components/flow/FlowDiagram.svelte';
 	import type { FlowGraph } from '$lib/components/flow/types';
 
@@ -24,12 +25,16 @@
 
 	const graph = $derived<FlowGraph>({
 		groups: journey.graph.groups,
-		nodes: journey.graph.nodes.map((n) => ({
-			id: n.id,
-			label: n.label,
-			group: n.group,
-			color: KIND_VAR[n.kind] ?? 'var(--steel)',
-		})),
+		nodes: journey.graph.nodes.map((n) => {
+			const mod = n.module ? allModules.find((m) => m.id === n.module) : undefined;
+			return {
+				id: n.id,
+				label: n.label,
+				group: n.group,
+				color: KIND_VAR[n.kind] ?? 'var(--steel)',
+				href: mod ? moduleHref(mod) : undefined,
+			};
+		}),
 		edges: journey.graph.edges,
 	});
 </script>
@@ -38,4 +43,7 @@
 	{graph}
 	height={440}
 	caption="Boxes are services, arrows are calls, and the groups are boundaries: what is yours, what is the edge, and what is rented. Drag to pan and scroll to zoom."
+	onNode={(node) => {
+		if (node.href) goto(node.href);
+	}}
 />

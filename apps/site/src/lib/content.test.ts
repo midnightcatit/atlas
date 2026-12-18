@@ -84,6 +84,16 @@ describe('module content', () => {
 		expect(html).toContain('light switch');
 	});
 
+	it('turns :::click blocks into the click-thread panel', () => {
+		const { html } = renderMarkdown(
+			':::click[Where the click is]\nThe click has become a request on the wire.\n:::',
+		);
+		expect(html).toContain('<aside class="click"');
+		expect(html).toContain('class="click-title"');
+		expect(html).toContain('class="click-mark"');
+		expect(html).toContain('request on the wire');
+	});
+
 	it('turns :::quiz blocks into a quiz with one correct option and an explanation', () => {
 		const { quizzes } = renderMarkdown(
 			':::quiz[What is a latch?]\n+ A cell that keeps one bit\n- A kind of clock\n! It holds a value until it is changed.\n:::',
@@ -138,6 +148,27 @@ describe('teaching mechanics guards', () => {
 		const item = index.find((it) => it.question === question);
 		expect(item, 'the quiz question is missing from the review index').toBeTruthy();
 		expect(item!.answer.trim().length).toBeGreaterThan(0);
+	});
+});
+
+describe('click thread guard', () => {
+	it('gives every click panel non-empty body text, and does not require one on every module', () => {
+		let panels = 0;
+		for (const m of allModules) {
+			if (isGatedPath(`/${m.track.slug}/${m.slug}`)) continue;
+			const doc = loadDoc(m.id);
+			if (!doc) continue;
+			const match = /<aside class="click"[\s\S]*?<\/aside>/.exec(doc.html);
+			if (!match) continue;
+			panels++;
+			const text = match[0]
+				.replace(/<[^>]+>/g, ' ')
+				.replace(/Where the click is/g, ' ')
+				.replace(/\s+/g, ' ')
+				.trim();
+			expect(text.length, `module ${m.id} has an empty click panel`).toBeGreaterThan(20);
+		}
+		expect(panels, 'no click panels found to guard').toBeGreaterThan(0);
 	});
 });
 
