@@ -6,6 +6,7 @@
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import AccountControl from '$lib/components/AccountControl.svelte';
 	import Gate from '$lib/components/Gate.svelte';
+	import TermModalHost from '$lib/components/term/TermModalHost.svelte';
 	import { session } from '$lib/session.svelte';
 	import { visibleTracks } from '$lib/visible';
 
@@ -80,7 +81,16 @@
 			aria-controls="site-rail"
 			onclick={toggleNav}
 		>
-			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+			<svg
+				width="15"
+				height="15"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg
+			>
 			Contents
 		</button>
 		<a href="/" class="topbar-brand tabular">m→m</a>
@@ -110,13 +120,48 @@
 		</div>
 
 		<nav class="nav" aria-label="Curriculum">
-			<a class="map-link" href="/start" class:active={isActive('/start')} aria-current={isActive('/start') ? 'page' : undefined}>Start here</a>
-			<a class="map-link" href="/map" class:active={isActive('/map')} aria-current={isActive('/map') ? 'page' : undefined}>Concept map</a>
-			<a class="map-link" href="/journeys" class:active={path.startsWith('/journeys')} aria-current={path.startsWith('/journeys') ? 'page' : undefined}>Journeys</a>
-			<a class="map-link" href="/design" class:active={path.startsWith('/design')} aria-current={path.startsWith('/design') ? 'page' : undefined}>System design</a>
-			<a class="map-link" href="/build" class:active={path.startsWith('/build')} aria-current={path.startsWith('/build') ? 'page' : undefined}>Build it</a>
-			<a class="map-link" href="/atlas" class:active={isActive('/atlas')} aria-current={isActive('/atlas') ? 'page' : undefined}>Atlas</a>
-			<a class="map-link" href="/glossary" class:active={isActive('/glossary')} aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a>
+			<a
+				class="map-link"
+				href="/start"
+				class:active={isActive('/start')}
+				aria-current={isActive('/start') ? 'page' : undefined}>Start here</a
+			>
+			<a
+				class="map-link"
+				href="/map"
+				class:active={isActive('/map')}
+				aria-current={isActive('/map') ? 'page' : undefined}>Concept map</a
+			>
+			<a
+				class="map-link"
+				href="/journeys"
+				class:active={path.startsWith('/journeys')}
+				aria-current={path.startsWith('/journeys') ? 'page' : undefined}>Journeys</a
+			>
+			<a
+				class="map-link"
+				href="/design"
+				class:active={path.startsWith('/design')}
+				aria-current={path.startsWith('/design') ? 'page' : undefined}>System design</a
+			>
+			<a
+				class="map-link"
+				href="/build"
+				class:active={path.startsWith('/build')}
+				aria-current={path.startsWith('/build') ? 'page' : undefined}>Build it</a
+			>
+			<a
+				class="map-link"
+				href="/atlas"
+				class:active={isActive('/atlas')}
+				aria-current={isActive('/atlas') ? 'page' : undefined}>Atlas</a
+			>
+			<a
+				class="map-link"
+				href="/glossary"
+				class:active={isActive('/glossary')}
+				aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a
+			>
 			{#each navTracks as track (track.id)}
 				<div class="group">
 					<p class="eyebrow group-label">{track.title}</p>
@@ -158,6 +203,8 @@
 		{/key}
 	</main>
 </div>
+
+<TermModalHost />
 
 <style>
 	.shell {

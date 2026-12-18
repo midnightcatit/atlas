@@ -69,11 +69,14 @@ function inlineTerms(text: string): string {
 			const shown = (label ?? key).trim();
 			if (!def) return escapeHtml(shown);
 			const id = `term-def-${++termIdCounter}`;
-			// The button reveals the definition on hover and focus through CSS. Touch
-			// has neither, so the click toggles the `open` class the same rule reveals on.
+			// The word reveals the definition on hover and focus through CSS. Touch
+			// has neither, so the click toggles the `open` class the same rule reveals
+			// on. The "Open" action opens the term's detail in the modal; a global
+			// listener in the layout picks it up by its data attribute.
 			const toggle =
-				"this.classList.toggle('open');this.setAttribute('aria-expanded',this.classList.contains('open')?'true':'false')";
-			return `<button type="button" class="term" aria-describedby="${id}" aria-expanded="false" onclick="${toggle}">${escapeHtml(shown)}<span class="term-def" id="${id}" role="tooltip">${escapeHtml(def)}</span></button>`;
+				"const t=this.closest('.term');t.classList.toggle('open');this.setAttribute('aria-expanded',t.classList.contains('open')?'true':'false')";
+			const termKey = escapeHtml(key.trim().toLowerCase());
+			return `<span class="term"><button type="button" class="term-word" aria-describedby="${id}" aria-expanded="false" onclick="${toggle}">${escapeHtml(shown)}</button><span class="term-def" id="${id}" role="tooltip"><span class="term-def-text">${escapeHtml(def)}</span><button type="button" class="term-open" data-term-open="${termKey}">Open</button></span></span>`;
 		},
 	);
 }
@@ -221,10 +224,7 @@ export function hasContent(id: string): boolean {
  * only way the page gets it; a non-ok response (no session, or not allowed)
  * yields null and the page shows the sign-in screen instead (see the Gate).
  */
-export async function loadGatedDoc(
-	trackSlug: string,
-	moduleSlug: string,
-): Promise<Doc | null> {
+export async function loadGatedDoc(trackSlug: string, moduleSlug: string): Promise<Doc | null> {
 	const res = await fetch(`/api/gated/${trackSlug}/${moduleSlug}`, {
 		headers: { accept: 'text/markdown' },
 	});
