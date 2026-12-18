@@ -493,7 +493,8 @@ h4[id] {
 figure,
 .card,
 .lens,
-.plain {
+.plain,
+.new {
 	/* `backwards`, not `both`: a retained `to` frame leaves a transform on the
 	   element, which turns it into a containing block and breaks `position: fixed`
 	   descendants (the full-screen diagram overlay). Base styles equal the end
@@ -694,6 +695,34 @@ a.card:hover,
 }
 .plain-read p:last-child {
 	margin-bottom: 0;
+}
+
+/*
+ * The from-zero callout. The same subject, told with a concrete analogy for a
+ * reader with no floor yet. It is placed beside the plain box and shown on its
+ * own in the "Like I'm new" register.
+ */
+.new {
+	background: color-mix(in oklab, var(--clock) 8%, var(--die));
+	border: 1px solid color-mix(in oklab, var(--clock) 40%, var(--hairline));
+	border-left: 3px solid var(--clock);
+	border-radius: var(--radius);
+	padding: 0.9rem 1.05rem;
+	margin: 1.7rem 0;
+	font-size: 0.95rem;
+	line-height: 1.65;
+}
+.new-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	font-weight: 500;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--clock);
+	margin: 0 0 0.4rem;
+}
+.prose .new p:last-child {
+	margin: 0;
 }
 
 /* Retrieval practice: a self-check question with the answer hidden. */
@@ -973,6 +1002,20 @@ a.card:hover,
 .plain-only .prose > .plain,
 .plain-only .prose > .plain-read {
 	border-left-width: 3px;
+}
+
+/*
+ * The from-zero register, "Like I'm new". In this register the from-zero
+ * callouts, the figures and the quizzes are the whole read: the dense prose, the
+ * plain callouts and the self-checks are hidden, so a reader with no floor gets
+ * the analogy and a question to check it, not the wall.
+ */
+.new-only .prose > :not(.new):not(.quiz):not(h2):not(h3):not(h4):not(figure):not(.figure-bleed) {
+	display: none;
+}
+.new-only .prose > h2,
+.new-only .prose > h3 {
+	margin-top: 2rem;
 }
 @media (max-width: 1400px) {
 	.module-grid {

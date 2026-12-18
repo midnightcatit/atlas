@@ -5,10 +5,10 @@
 	import { FIGURES } from '$lib/components/figures';
 	import { trackColor } from '$lib/tokens';
 	import { session } from '$lib/session.svelte';
-	import { visibleNeighbours } from '$lib/visible';
-	import { loadGatedDoc, type Doc, type Heading, type Segment } from '$lib/content';
+	import { loadGatedDoc, type Doc, type Heading, type Quiz, type Segment } from '$lib/content';
 	import type { DocMeta } from '$lib/frontmatter';
-	import type { PlacedModule } from '@m2m/curriculum';
+	import { findModule, type PlacedModule } from '@m2m/curriculum';
+	import { visibleModules, visibleNeighbours } from '$lib/visible';
 
 	/**
 	 * The module page body. A public module arrives fully rendered from the
@@ -22,12 +22,14 @@
 		meta = null,
 		segments = [],
 		headings = [],
+		quizzes = [],
 		gated = false,
 	}: {
 		mod: PlacedModule;
 		meta?: DocMeta | null;
 		segments?: Segment[];
 		headings?: Heading[];
+		quizzes?: Quiz[];
 		gated?: boolean;
 	} = $props();
 
@@ -54,12 +56,22 @@
 	const viewMeta = $derived(gated ? (fetched?.meta ?? null) : meta);
 	const viewSegments = $derived(gated ? (fetched?.segments ?? []) : segments);
 	const viewHeadings = $derived(gated ? (fetched?.headings ?? []) : headings);
+	const viewQuizzes = $derived(gated ? (fetched?.quizzes ?? []) : quizzes);
 
 	// The pager walks the modules the reader may see, so it never names a private
 	// neighbour.
 	const nav = $derived(visibleNeighbours(session.allowed, mod.id));
 	const hue = $derived(trackColor(mod.track.slug));
 	const labDir = $derived(mod.lab ?? `${mod.id}-${mod.slug}`);
+
+	// The floor this module stands on. A gated prerequisite is named only to a
+	// reader whose session allows it, so "Read first" never leaks a private page.
+	const prerequisites = $derived.by(() => {
+		const visible = new Set(visibleModules(session.allowed).map((m) => m.id));
+		return (mod.requires ?? [])
+			.map((id) => findModule(id))
+			.filter((m): m is PlacedModule => m != null && visible.has(m.id));
+	});
 
 	const langLabel: Record<string, string> = {
 		c: 'C',
@@ -68,14 +80,15 @@
 		python: 'Python',
 	};
 
-	// The reading register: the full deep dive, or the plain path through it. The
-	// choice is remembered, and the filtering itself is CSS on the rendered body.
-	let register = $state<'full' | 'plain'>('full');
+	// The reading register: the full deep dive, the plain path through it, or the
+	// from-zero path for a reader with no floor yet. The choice is remembered, and
+	// the filtering itself is CSS on the rendered body.
+	let register = $state<'full' | 'plain' | 'new'>('full');
 
 	$effect(() => {
 		try {
 			const saved = localStorage.getItem('m2m-register');
-			if (saved === 'plain' || saved === 'full') register = saved;
+			if (saved === 'plain' || saved === 'full' || saved === 'new') register = saved;
 		} catch {
 			// Storage can be unavailable; the default stands.
 		}
@@ -95,7 +108,12 @@
 	<meta name="description" content={mod.summary} />
 </svelte:head>
 
-<article class="module" class:plain-only={register === 'plain'} style={`--track: ${hue}`}>
+<article
+	class="module"
+	class:plain-only={register === 'plain'}
+	class:new-only={register === 'new'}
+	style={`--track: ${hue}`}
+>
 	<a class="crumb" href="/">← Curriculum</a>
 
 	<header class="head">
@@ -136,9 +154,31 @@
 				type="button"
 				class:active={register === 'plain'}
 				aria-pressed={register === 'plain'}
-				onclick={() => (register = 'plain')}>Plain read</button
+				onclick={() => (register = 'plain')}>In a hurry</button
+			>
+			<button
+				type="button"
+				class:active={register === 'new'}
+				aria-pressed={register === 'new'}
+				onclick={() => (register = 'new')}>Like I'm new</button
 			>
 		</div>
+
+		{#if prerequisites.length}
+			<nav class="requires" aria-label="Read first">
+				<span class="eyebrow">Read first</span>
+				<ul>
+					{#each prerequisites as p (p.id)}
+						<li>
+							<a href={`/${p.track.slug}/${p.slug}`}>
+								<span class="req-id tabular">{p.id}</span>
+								<span>{p.title.split(':')[0]}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
+		{/if}
 	</header>
 
 	{#if viewSegments.length}
@@ -157,7 +197,7 @@
 			{/if}
 			{#each viewSegments as seg, i (i)}
 				{#if seg.kind === 'html'}
-					<div class="prose"><GatedProse html={seg.html} /></div>
+					<div class="prose"><GatedProse html={seg.html} quizzes={viewQuizzes} /></div>
 				{:else}
 					{@const Fig = FIGURES[seg.slug]}
 					{#if Fig}
@@ -326,6 +366,46 @@
 		gap: 0.4rem;
 		margin-top: 1.1rem;
 		flex-wrap: wrap;
+	}
+
+	/* The floor this module stands on, named and linked, so a reader with gaps
+	   has somewhere to go before the prose. */
+	.requires {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.9rem;
+		margin-top: 1rem;
+		border: 1px solid var(--hairline);
+		border-left: 3px solid var(--copper);
+		border-radius: var(--radius);
+		background: var(--die);
+		padding: 0.5rem 0.85rem;
+	}
+	.requires .eyebrow {
+		color: var(--copper);
+	}
+	.requires ul {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 1rem;
+		margin: 0;
+		padding: 0;
+	}
+	.requires a {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.4rem;
+		font-size: 0.9rem;
+		color: var(--ink);
+	}
+	.requires a:hover {
+		color: var(--signal);
+	}
+	.req-id {
+		font-size: 0.78rem;
+		color: var(--steel);
 	}
 
 	/* The datasheet spec rail: the module's facts as a small definition list. */

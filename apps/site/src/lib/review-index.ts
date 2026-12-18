@@ -1,5 +1,5 @@
 import { designs, journeys, type PlacedModule } from '@m2m/curriculum';
-import { loadDesign, loadDoc, loadJourney } from '$lib/content';
+import { loadDesign, loadDoc, loadJourney, type Quiz } from '$lib/content';
 
 /**
  * The index of self-check questions behind the review page, built from the
@@ -85,6 +85,31 @@ function checksIn(
 }
 
 /**
+ * Pull every quiz out of one rendered document, as a review item. A quiz counts
+ * the same way a self-check does: its question comes back, and the answer is the
+ * correct option with the explanation, so the review page shows why.
+ */
+function quizzesIn(
+	quizzes: readonly Quiz[],
+	label: string,
+	href: string,
+	track: string,
+	trackLabel: string,
+): ReviewCheck[] {
+	const out: ReviewCheck[] = [];
+	for (const quiz of quizzes) {
+		const question = stripTags(quiz.question);
+		if (!question) continue;
+		const correct = quiz.options[quiz.correct];
+		const answer = [correct ? stripTags(correct) : '', stripTags(quiz.explain)]
+			.filter(Boolean)
+			.join(' ');
+		out.push({ key: keyFor(question), question, answer, label, href, track, trackLabel });
+	}
+	return out;
+}
+
+/**
  * Walk the given modules, then every journey and design, and return the whole
  * index of self-check questions. `modules` is the reader's visible set, so the
  * caller decides what is in scope.
@@ -104,37 +129,28 @@ export function buildReviewIndex(modules: readonly PlacedModule[]): ReviewCheck[
 	for (const mod of modules) {
 		const doc = loadDoc(mod.id);
 		if (!doc) continue;
-		add(
-			checksIn(
-				doc.html,
-				`Module ${mod.id} · ${mod.title}`,
-				`/${mod.track.slug}/${mod.slug}`,
-				mod.track.slug,
-				mod.track.title,
-			),
-		);
+		const label = `Module ${mod.id} · ${mod.title}`;
+		const href = `/${mod.track.slug}/${mod.slug}`;
+		add(checksIn(doc.html, label, href, mod.track.slug, mod.track.title));
+		add(quizzesIn(doc.quizzes, label, href, mod.track.slug, mod.track.title));
 	}
 
 	for (const journey of journeys) {
 		const doc = loadJourney(journey.slug);
 		if (!doc) continue;
-		add(
-			checksIn(doc.html, `Journey · ${journey.title}`, `/journeys/${journey.slug}`, 'journeys', 'Journeys'),
-		);
+		const label = `Journey · ${journey.title}`;
+		const href = `/journeys/${journey.slug}`;
+		add(checksIn(doc.html, label, href, 'journeys', 'Journeys'));
+		add(quizzesIn(doc.quizzes, label, href, 'journeys', 'Journeys'));
 	}
 
 	for (const design of designs) {
 		const doc = loadDesign(design.slug);
 		if (!doc) continue;
-		add(
-			checksIn(
-				doc.html,
-				`Design · ${design.title}`,
-				`/design/${design.slug}`,
-				'designs',
-				'System designs',
-			),
-		);
+		const label = `Design · ${design.title}`;
+		const href = `/design/${design.slug}`;
+		add(checksIn(doc.html, label, href, 'designs', 'System designs'));
+		add(quizzesIn(doc.quizzes, label, href, 'designs', 'System designs'));
 	}
 
 	return index;

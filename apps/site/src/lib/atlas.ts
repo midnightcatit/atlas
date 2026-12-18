@@ -1,4 +1,13 @@
-import { designs, findDesign, journeys, projects, tracks, type DesignKind } from '@m2m/curriculum';
+import {
+	designs,
+	findDesign,
+	findModule,
+	journeys,
+	projects,
+	tracks,
+	type DesignKind,
+	type PlacedModule,
+} from '@m2m/curriculum';
 import { GLOSSARY } from './glossary';
 import { CLOUD_EQUIVALENTS, equivalentSearchTerms, equivalentSummary } from './cloud-equivalents';
 import { isGatedPath } from './gated';
@@ -67,15 +76,34 @@ export function atlasGroups(allowed = false): AtlasGroup[] {
 					// Cloud modules carry a provider equivalents table, shown as a data
 					// line and matched in full by the atlas filter.
 					const rows = track.slug === 'cloud' ? CLOUD_EQUIVALENTS[m.id] : undefined;
-					const search = rows
-						? `${m.quantLens} ${equivalentSearchTerms(rows)}`
-						: m.quantLens;
+					// A module's prerequisites, named and matched only for the pages the
+					// reader may open, so a gated floor never leaks into an atlas row.
+					const prereqs = (m.requires ?? [])
+						.map((id) => findModule(id))
+						.filter(
+							(p): p is PlacedModule => p != null && (allowed || !isGatedPath(`/${p.track.slug}/${p.slug}`)),
+						);
+					const search = [
+						m.quantLens,
+						rows ? equivalentSearchTerms(rows) : '',
+						prereqs.map((p) => p.title).join(' '),
+					]
+						.filter(Boolean)
+						.join(' ');
+					const extra = [
+						rows ? equivalentSummary(rows) : '',
+						prereqs.length
+							? `Read first: ${prereqs.map((p) => `${p.id} ${p.title.split(':')[0]}`).join(', ')}`
+							: '',
+					]
+						.filter(Boolean)
+						.join(' · ');
 					return {
 						title: `${m.id} ${m.title.split(':')[0]}`,
 						text: m.summary,
 						href: `/${track.slug}/${m.slug}`,
 						search,
-						...(rows ? { extra: equivalentSummary(rows) } : {}),
+						...(extra ? { extra } : {}),
 					};
 				}),
 		});

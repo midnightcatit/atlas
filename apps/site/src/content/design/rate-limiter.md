@@ -64,6 +64,8 @@ A small control surface lets an operator read and set a budget: `GET /limits/{ke
 
 The limiter sits in the request path, in front of the handler.
 
+:::figure[build-rate-limiter]
+
 1. The request reaches the gateway and is authenticated, so the identity is known.
 2. The gateway builds the limit key from scope, identity, and route.
 3. It runs the [[token bucket]] check against the counter store, in one step.

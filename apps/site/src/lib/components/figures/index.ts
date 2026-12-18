@@ -269,6 +269,8 @@ import BuildAndMirror from './BuildAndMirror.svelte';
 import TheStackLayers from './TheStackLayers.svelte';
 import RuntimeStackMap from './RuntimeStackMap.svelte';
 import InterviewAnswerArc from './InterviewAnswerArc.svelte';
+import BuildRateLimiter from './BuildRateLimiter.svelte';
+import BuildCache from './BuildCache.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 00
 	'full-adder': FullAdderExplorer,
@@ -606,6 +608,9 @@ export const FIGURES: Record<string, Component> = {
 	'the-stack-layers': TheStackLayers,
 	// module 71 (the drill)
 	'interview-answer-arc': InterviewAnswerArc,
+	// build-your-own exercises
+	'build-rate-limiter': BuildRateLimiter,
+	'build-cache': BuildCache,
 };
 
 export function figureFor(slug: string): Component | null {

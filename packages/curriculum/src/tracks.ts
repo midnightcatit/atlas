@@ -8,8 +8,83 @@ import type { Track } from './types';
 export const tracks: Track[] = [
 	{
 		id: 'track-0',
-		slug: 'foundations',
+		slug: 'on-ramp',
 		index: 0,
+		title: 'On-ramp',
+		level: 'foundations',
+		lede: 'For the reader who has never written a program. Six short modules on what a computer does, what a program is, memory, networks, servers, and latency, in plain words and with real numbers. Each one ends at the module where the idea gets real, so read these first if module 00 looks like a wall.',
+		modules: [
+			{
+				id: '-06',
+				slug: 'what-a-computer-does',
+				title: 'What a computer does',
+				summary: 'Input, rules, and output, and how a light switch becomes a decision.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'Every order a firm sends is a rule being followed at full speed, and the machine is literal: a rule that is wrong is wrong quickly.',
+			},
+			{
+				id: '-05',
+				slug: 'what-a-program-is',
+				title: 'What a program is',
+				summary:
+					'A program is a list of exact steps in order, written in a human language first and translated for the machine.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'A trading strategy is a program, and reading one starts with seeing a list of exact steps rather than a conversation.',
+			},
+			{
+				id: '-04',
+				slug: 'memory',
+				title: 'Memory: the numbered shelf',
+				summary:
+					'A program stores a value at an address and loads it back later, and the farther the shelf, the longer the wait.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'A cache miss on the hot path is a memory read, so the distance to the shelf is the first number that decides speed.',
+			},
+			{
+				id: '-03',
+				slug: 'what-a-network-is',
+				title: 'What a network is',
+				summary:
+					'Two machines with addresses passing numbered envelopes, and why a network is a postal service rather than a wire you own.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'Market data arrives as packets and an exchange answer is a round trip, so the envelope is the unit of every remote cost.',
+			},
+			{
+				id: '-02',
+				slug: 'what-a-server-is',
+				title: 'What a server is',
+				summary:
+					'A server is a program that waits for asks and answers them, on a machine that stays on and has an address.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'A gateway is a server waiting on asks, and its queue is where a slow strategy turns into a missed fill.',
+			},
+			{
+				id: '-01',
+				slug: 'what-latency-is',
+				title: 'What latency is, and why it matters',
+				summary:
+					'Latency is the wait for one request, throughput is the crowd, and quick enough is a deadline with real numbers behind it.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'Every latency budget is this idea with a deadline attached: one ask end to end, and the worst asks decide whether you were in time.',
+			},
+		],
+	},
+	{
+		id: 'track-1',
+		slug: 'foundations',
+		index: 1,
 		title: 'Foundations',
 		level: 'foundations',
 		lede: 'The ground floor. A bit as a voltage, a gate as a switch, and how switches compose into something that computes. Everything above rests here, so a gap here shows up everywhere.',
@@ -64,6 +139,7 @@ export const tracks: Track[] = [
 					'The trade is latency for safety at every clock-domain crossing: a synchronizer spends at least two destination clocks to make a metastable value settle, and that is a real number on a hot path.',
 					'You meet it when a design runs one clock everywhere it can, because every crossing is a tax in nanoseconds you cannot wish away.',
 				],
+				requires: ['01'],
 			},
 			{
 				id: '03',
@@ -82,6 +158,7 @@ export const tracks: Track[] = [
 					'The trade is area for depth again: a ripple carry is linear, a carry lookahead is logarithmic, and a multiplier is a grid of ANDs and a tree of adders. Depth is the budget.',
 					'You meet it in trading, where price and quantity are integers or fixed point, and determinism across two machines is worth more than the range floating point buys.',
 				],
+				requires: ['01', '02'],
 			},
 			{
 				id: '04',
@@ -176,9 +253,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-1',
+		id: 'track-2',
 		slug: 'systems',
-		index: 1,
+		index: 2,
 		title: 'Systems',
 		level: 'systems',
 		lede: 'The machine with an operating system and a network on top. This is where the abstractions you use every day actually live, and where their costs are set.',
@@ -308,13 +385,14 @@ export const tracks: Track[] = [
 					'The wins that pay most are not tricks but plain facts about the machine: better memory layout, fewer instructions, and no unintended sharing between cores.',
 					'You meet it in false sharing, where two threads writing different variables on one cache line ping-pong it forever, and the fix costs a few bytes.',
 				],
+				requires: ['06'],
 			},
 		],
 	},
 	{
-		id: 'track-2',
+		id: 'track-3',
 		slug: 'low-latency',
-		index: 2,
+		index: 3,
 		title: 'Low-latency systems',
 		level: 'low-latency',
 		lede: 'The systems track pointed at a hard deadline. These topics are quant-native, but they are systems problems first: data structures, memory placement, and hardware.',
@@ -411,9 +489,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-3',
+		id: 'track-4',
 		slug: 'quant',
-		index: 3,
+		index: 4,
 		title: 'Quant foundations',
 		level: 'quant',
 		lede: 'The lens at the end. These are the models and mechanisms the trading side is written in, kept last so the systems underneath are already in place.',
@@ -451,6 +529,7 @@ export const tracks: Track[] = [
 					'The trade is range for exactness: floating point spends its precision relative to the magnitude, so it covers a huge range in 64 bits, and it is not reproducible across machines the way fixed point is.',
 					'You meet it when a naive running sum drops small contributions once the total is large, which is the default behavior of a running mean or variance computed naively.',
 				],
+				requires: ['03'],
 			},
 			{
 				id: '23',
@@ -508,9 +587,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-4',
+		id: 'track-5',
 		slug: 'physical',
-		index: 4,
+		index: 5,
 		title: 'The physical world',
 		level: 'foundations',
 		lede: 'The layers below the wire: how a bit becomes an electromagnetic wave and comes back, over copper, radio, and light. Everything above assumes the signal arrives. This track is how, and what the medium costs.',
@@ -622,9 +701,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-5',
+		id: 'track-6',
 		slug: 'software',
-		index: 5,
+		index: 6,
 		title: 'Software engineering',
 		level: 'systems',
 		lede: 'The other half of building software: the ideas and tools that are not about the machine but about the code. Algorithms, design, testing, data, distribution, security, and how to run a service. This track turns "understand computers" into "build anything".',
@@ -811,9 +890,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-6',
+		id: 'track-7',
 		slug: 'cloud',
-		index: 6,
+		index: 7,
 		title: 'Cloud foundations',
 		level: 'systems',
 		lede: 'The primitives of cloud computing, provider-agnostic. Not "this is how AWS works", but the concepts that are true across AWS, GCP, Cloudflare and Azure, each with its equivalents. Object storage is object storage wherever you rent it.',
@@ -998,9 +1077,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-7',
+		id: 'track-8',
 		slug: 'mental-model',
-		index: 7,
+		index: 8,
 		title: 'Foundations of the field',
 		level: 'foundations',
 		lede: 'The connective layer the whole site rests on: the few numbers, the few trade-offs, the abstraction stack, and the reasoning method that generate everything else. Learn these and the field stops hiding things, because you can derive the rest.',
@@ -1098,9 +1177,9 @@ export const tracks: Track[] = [
 		],
 	},
 	{
-		id: 'track-8',
+		id: 'track-9',
 		slug: 'runtime',
-		index: 8,
+		index: 9,
 		title: 'Runtimes and accelerators',
 		level: 'systems',
 		lede: 'The machinery between a model and the silicon. A program becomes a graph, a compiler rewrites that graph for a target, one interface carries the result to whatever accelerator is plugged in, and buffers move the data across the boundary. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware, and for the interview where that gap is the whole question.',
