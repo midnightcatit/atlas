@@ -27,7 +27,10 @@ describe('curriculum spine', () => {
 	});
 
 	it('links neighbours across track boundaries', () => {
-		expect(neighbours('00').prev).toBeNull();
+		const first = allModules[0]!;
+		expect(neighbours(first.id).prev).toBeNull();
+		expect(neighbours(first.id).next?.id).toBe('-05');
+		expect(neighbours('00').prev?.id).toBe('-01');
 		expect(neighbours('00').next?.id).toBe('01');
 		const last = allModules[allModules.length - 1]!;
 		expect(neighbours(last.id).next).toBeNull();
