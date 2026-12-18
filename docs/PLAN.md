@@ -525,9 +525,9 @@ than fifteen subjects, and it makes the journeys the artifact story with every h
 that explains it. HELD for its own pass.
 
 **In flight (2026-12-18).**
-- Prerequisites: a  list on a module, rendered as Read first, so no reader starts above their floor.
-- A third register, Like I am new, driven by a  block, beside Full read and In a hurry.
-- Quizzes: a  block, a question with options and an explanation, counted as a review item like a check.
+- Prerequisites: a `requires` list on a module, rendered as Read first, so no reader starts above their floor.
+- A third register, Like I am new, driven by a `:::new` block, beside Full read and In a hurry.
+- Quizzes: a `:::quiz` block, a question with options and an explanation, counted as a review item like a check.
 - The on-ramp: a short track before the spine (what a computer does, a program, memory, a network, a server, latency), each with a tiny lab.
 - Build your own: an interactive builder (place, wire, label) reusing the role shapes, with a goal and a plain pass or fail, on the rate limiter design and on module 06.
 
