@@ -20,7 +20,7 @@ A two-socket server where local memory has about 80 nanoseconds of latency and r
 
 ## Where you meet it
 
-You meet NUMA on any machine with more than one socket, and in the tools that manage it: numactl binds a process to a node, lstopo draws the machine topology, and Linux reports per-node counts under /sys/devices/system/node. Databases, the JVM and low-latency trading systems all expose settings for it, because ignoring it quietly costs time.
+You meet NUMA on any machine with more than one socket, and in the tools that manage it: [[numactl|numactl]] binds a process to a node, lstopo draws the machine topology, and Linux reports per-node counts under /sys/devices/system/node. Databases, the JVM and low-latency trading systems all expose settings for it, because ignoring it quietly costs time.
 
 ## Related terms
 

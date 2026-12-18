@@ -19,7 +19,7 @@ TLS is the protocol that makes a network connection private and verifiable. It s
 
 ## A concrete example
 
-A browser connects to a server. In the handshake they agree on TLS 1.3, the server sends its certificate, and the browser checks it against a trusted authority. They use a key exchange such as X25519 to derive a shared secret, and from then on each record is encrypted with AES or ChaCha20. The handshake adds about one round trip, roughly 50 milliseconds across an ocean, and TLS 1.3 removed an older extra trip.
+A browser connects to a server. In the handshake they agree on TLS 1.3, the server sends its certificate, and the browser checks it against a trusted authority. They use a key exchange such as X25519 to derive a shared secret, and from then on each record is encrypted with [[aes|AES]] or ChaCha20. The handshake adds about one round trip, roughly 50 milliseconds across an ocean, and TLS 1.3 removed an older extra trip.
 
 ## Where you meet it
 

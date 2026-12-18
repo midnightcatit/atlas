@@ -19,7 +19,7 @@ A client calls a service that is briefly overloaded. On the first timeout it wai
 
 ## Where you meet it
 
-You meet retries in every network client library: gRPC and HTTP retry policies, the AWS SDK's exponential backoff, and database drivers. Service meshes such as Envoy and Istio can retry for you at the proxy. A retry storm, where every service retries and multiplies load, is a common reason an outage gets worse.
+You meet retries in every network client library: gRPC and HTTP retry policies, the AWS SDK's [[exponential backoff|exponential backoff]], and database drivers. Service meshes such as Envoy and Istio can retry for you at the proxy. A retry storm, where every service retries and multiplies load, is a common reason an outage gets worse.
 
 ## Related terms
 

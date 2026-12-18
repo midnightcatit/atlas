@@ -20,7 +20,7 @@ A stock whose daily returns have a standard deviation of 1.5 percent moves about
 
 ## Where you meet it
 
-You meet standard deviation in every statistics textbook, in risk reports where it is called volatility, in quality control, where six sigma is about standard deviations, and in code through numpy.std or the equivalent in any language. The Sharpe ratio is built from it, and so is much of portfolio risk management.
+You meet standard deviation in every statistics textbook, in risk reports where it is called volatility, in quality control, where six sigma is about standard deviations, and in code through numpy.std or the equivalent in any language. The [[sharpe ratio|Sharpe ratio]] is built from it, and so is much of portfolio risk management.
 
 ## Related terms
 

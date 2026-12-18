@@ -12,7 +12,7 @@ Quadrature amplitude modulation: a scheme that uses both amplitude and phase, so
 ## In plain terms
 
 :::plain[In plain terms]
-QAM sends bits by changing both the strength, called amplitude, and the timing, called phase, of a carrier wave at the same time. Each combination of amplitude and phase is one symbol, and a symbol carries several bits. The possible symbols form a grid, and the more points the grid has, the more bits each symbol carries.
+[[qam|QAM]] sends bits by changing both the strength, called amplitude, and the timing, called phase, of a [[carrier wave|carrier wave]] at the same time. Each combination of amplitude and phase is one symbol, and a symbol carries several bits. The possible symbols form a grid, and the more points the grid has, the more bits each symbol carries.
 :::
 
 ## A concrete example

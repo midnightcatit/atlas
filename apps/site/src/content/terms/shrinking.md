@@ -16,7 +16,7 @@ Shrinking is what a property-based test does after it finds an input that fails:
 
 ## A concrete example
 
-A property test generates a random list of 500 integers that breaks a sort function. The shrinker tries removing elements, halves the list, and lowers values, each time checking the property still fails. It ends with the two-element list [3, -1], which shows at a glance that negative numbers break the comparison. Instead of debugging 500 values, the developer has the exact failing case.
+A [[property test|property test]] generates a random list of 500 integers that breaks a sort function. The shrinker tries removing elements, halves the list, and lowers values, each time checking the property still fails. It ends with the two-element list [3, -1], which shows at a glance that negative numbers break the comparison. Instead of debugging 500 values, the developer has the exact failing case.
 
 ## Where you meet it
 

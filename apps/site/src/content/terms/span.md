@@ -19,7 +19,7 @@ A checkout request that takes 250 milliseconds produces a trace: the root span i
 
 ## Where you meet it
 
-You meet spans in distributed tracing tools: OpenTelemetry produces them, and Jaeger, Tempo and Datadog display them. A trace ID travels in the request headers so each service adds its spans to the same tree. A service without instrumentation shows up as a gap in the trace, which is why teams add spans to their critical paths.
+You meet spans in [[distributed tracing|distributed tracing]] tools: OpenTelemetry produces them, and Jaeger, Tempo and Datadog display them. A trace ID travels in the request headers so each service adds its spans to the same tree. A service without instrumentation shows up as a gap in the trace, which is why teams add spans to their critical paths.
 
 ## Related terms
 

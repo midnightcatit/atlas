@@ -20,7 +20,7 @@ A service with an RTO of 15 minutes must detect the failure and switch to a stan
 
 ## Where you meet it
 
-You meet RTO in disaster recovery plans, in the failover settings of managed databases and load balancers, and in chaos engineering exercises that measure whether the real recovery time matches the promise. It is often paired with RPO, and both appear in service contracts as commitments.
+You meet RTO in disaster recovery plans, in the failover settings of managed databases and load balancers, and in [[chaos engineering|chaos engineering]] exercises that measure whether the real recovery time matches the promise. It is often paired with RPO, and both appear in service contracts as commitments.
 
 ## Related terms
 

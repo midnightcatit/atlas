@@ -11,7 +11,7 @@ Spreading a signal over a much wider band than its data needs, so narrow interfe
 ## In plain terms
 
 :::plain[In plain terms]
-Spread spectrum takes a signal that needs only a narrow band and spreads it across a much wider one. The data is still there, but each bit is spread using a code, and the receiver uses the same code to gather it back. Because the signal is spread thin, a narrow interferer damages only a small part of it, and because the code is needed to recover it, the link is harder to detect or jam.
+[[spread spectrum|Spread spectrum]] takes a signal that needs only a narrow band and spreads it across a much wider one. The data is still there, but each bit is spread using a code, and the receiver uses the same code to gather it back. Because the signal is spread thin, a narrow interferer damages only a small part of it, and because the code is needed to recover it, the link is harder to detect or jam.
 :::
 
 ## A concrete example

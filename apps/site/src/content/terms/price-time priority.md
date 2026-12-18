@@ -20,7 +20,7 @@ Three buy orders rest at 100.00: 200 shares placed at 09:00:00.100, 500 at 09:00
 
 ## Where you meet it
 
-You meet price-time priority in the rulebooks of most stock and crypto exchanges and in the matching engine that enforces it. Nasdaq, the NYSE and Binance all fill this way for the main book. A trading strategy's whole design depends on it, because being early at a price is worth more than being large there, the opposite of a pro-rata market.
+You meet price-time priority in the rulebooks of most stock and crypto exchanges and in the matching engine that enforces it. Nasdaq, the NYSE and Binance all fill this way for the main book. A trading strategy's whole design depends on it, because being early at a price is worth more than being large there, the opposite of a pro-rata market. This rule belongs to [[market microstructure]], the study of how the order book behaves.
 
 ## Related terms
 

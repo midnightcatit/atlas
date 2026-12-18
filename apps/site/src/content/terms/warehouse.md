@@ -10,7 +10,7 @@ A database built for large analytical scans over history, such as Snowflake or B
 ## In plain terms
 
 :::plain[In plain terms]
-A data warehouse is a database built to answer analytical questions over large amounts of history: totals, trends and joins across millions or billions of rows. It stores data in a column-oriented form and reads whole columns at once, which suits scans far better than the row-by-row lookups an application database does. It is usually kept separate from the database that runs the app, fed by a pipeline.
+A [[data warehouse|data warehouse]] is a database built to answer analytical questions over large amounts of history: totals, trends and joins across millions or billions of rows. It stores data in a column-oriented form and reads whole columns at once, which suits scans far better than the row-by-row lookups an application database does. It is usually kept separate from the database that runs the app, fed by a pipeline.
 :::
 
 ## A concrete example

@@ -20,7 +20,7 @@ You rest a buy order for 100 shares at 100.00 when 400 shares are already ahead.
 
 ## Where you meet it
 
-You meet queue position in any market with an order book under price-time priority, and in the low-latency strategies built to win it: colocated systems, order-book feeds such as ITCH, and cancel-replace logic that tries to keep a place. It also appears in matching-engine code as the per-level FIFO list.
+You meet queue position in any market with an order book under price-time priority, and in the low-latency strategies built to win it: colocated systems, order-book feeds such as ITCH, and cancel-replace logic that tries to keep a place. It also appears in matching-engine code as the per-level FIFO list. This rule belongs to [[market microstructure]], the study of how the order book behaves.
 
 ## Related terms
 

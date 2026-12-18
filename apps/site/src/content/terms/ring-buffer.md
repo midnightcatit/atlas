@@ -19,7 +19,7 @@ A ring of 1,024 slots passes network packets from a receiver thread to a process
 
 ## Where you meet it
 
-You meet ring buffers in audio and networking drivers, in the LMAX Disruptor for low-latency trading, in Linux's io_uring and perf buffers, and in log libraries such as log4j2. They also sit inside lock-free queues and metrics collectors that aggregate over a fixed window.
+You meet ring buffers in audio and networking drivers, in the LMAX Disruptor for low-latency trading, in Linux's io_uring and [[perf|perf]] buffers, and in log libraries such as log4j2. They also sit inside lock-free queues and metrics collectors that aggregate over a fixed window.
 
 ## Related terms
 

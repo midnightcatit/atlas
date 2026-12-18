@@ -11,7 +11,7 @@ Keeping more than one copy of data, or fragments that can rebuild it, so one fai
 ## In plain terms
 
 :::plain[In plain terms]
-Redundancy means not having a single copy of anything that matters. The data is stored or computed more than once, so when one copy or one machine fails, another can take over with no loss. The copies can be full duplicates, or pieces that can be reassembled, as in erasure coding. Redundancy is the raw material that availability and durability are built from.
+Redundancy means not having a single copy of anything that matters. The data is stored or computed more than once, so when one copy or one machine fails, another can take over with no loss. The copies can be full duplicates, or pieces that can be reassembled, as in [[erasure coding|erasure coding]]. Redundancy is the raw material that availability and durability are built from.
 :::
 
 ## A concrete example

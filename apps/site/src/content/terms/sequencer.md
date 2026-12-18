@@ -20,7 +20,7 @@ A feed handler receives message 1,002 and then 1,004. The sequencer sees the gap
 
 ## Where you meet it
 
-You meet a sequencer inside every exchange feed handler and market data client, where it is the code that guards correctness. The same idea appears in Kafka consumers tracking offsets and in log processors tracking a position. The exchange side also runs a sequencer that assigns the numbers in the first place.
+You meet a sequencer inside every exchange feed handler and market data client, where it is the code that guards correctness. The same idea appears in Kafka consumers tracking offsets and in log processors tracking a position. The exchange side also runs a sequencer that assigns the numbers in the first place. This rule belongs to [[market microstructure]], the study of how the order book behaves.
 
 ## Related terms
 

@@ -20,7 +20,7 @@ A program that reads elements scattered across a 1 GB array misses the cache oft
 
 ## Where you meet it
 
-You meet stalls in the performance counters a profiler shows, in the stalled-cycles metric of tools such as perf and VTune, and in the analysis behind a slow program. Databases, game engines and numerical code are all shaped by avoiding them. The whole memory hierarchy, from cache to prefetcher, exists to reduce stalls.
+You meet stalls in the performance counters a profiler shows, in the stalled-cycles metric of tools such as [[perf|perf]] and VTune, and in the analysis behind a slow program. Databases, game engines and numerical code are all shaped by avoiding them. The whole memory hierarchy, from cache to prefetcher, exists to reduce stalls.
 
 ## Related terms
 

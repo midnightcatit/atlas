@@ -21,7 +21,7 @@ A server receiving 40 million packets a second spends a large share of its CPU j
 
 ## Where you meet it
 
-You meet SmartNICs in cloud data centers, where providers use them to run their virtual network and storage offloads, and in the NVIDIA BlueField, AMD Pensando and Intel cards. They also appear in storage arrays and firewalls. The idea overlaps with DPDK and kernel bypass, except the offload runs on the card rather than the host.
+You meet SmartNICs in cloud data centers, where providers use them to run their virtual network and storage offloads, and in the NVIDIA BlueField, AMD Pensando and Intel cards. They also appear in storage arrays and firewalls. The idea overlaps with [[dpdk|DPDK]] and kernel bypass, except the offload runs on the card rather than the host.
 
 ## Related terms
 

@@ -19,7 +19,7 @@ The best ask is 100.02 and a trader sends a buy market order. It trades at once 
 
 ## Where you meet it
 
-You meet maker and taker in every exchange's fee schedule, in crypto exchanges where the maker-taker spread is explicit, and in the design of execution algorithms. A strategy's fee tier depends on how much volume it takes against how much it makes. Market makers aim to be the maker on most trades and take only when they must.
+You meet maker and taker in every exchange's fee schedule, in crypto exchanges where the maker-taker spread is explicit, and in the design of execution algorithms. A strategy's fee tier depends on how much volume it takes against how much it makes. Market makers aim to be the maker on most trades and take only when they must. This rule belongs to [[market microstructure]], the study of how the order book behaves.
 
 ## Related terms
 

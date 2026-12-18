@@ -20,7 +20,7 @@ A program computes a = load x, then b = a + 1, then c = load y, then d = c + 1. 
 
 ## Where you meet it
 
-You meet out-of-order execution in almost every modern CPU: Intel and AMD x86 chips, and Apple and Arm designs. The reorder buffer and register renaming are the parts that make it safe, and performance tools such as perf show the stalls it hides. In-order cores still exist where power matters more, such as small embedded chips.
+You meet out-of-order execution in almost every modern CPU: Intel and AMD x86 chips, and Apple and Arm designs. The [[reorder buffer|reorder buffer]] and [[register renaming|register renaming]] are the parts that make it safe, and performance tools such as [[perf|perf]] show the stalls it hides. In-order cores still exist where power matters more, such as small embedded chips.
 
 ## Related terms
 

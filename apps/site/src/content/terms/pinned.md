@@ -20,7 +20,7 @@ A network driver gives the card a buffer for incoming packets. If the kernel pag
 
 ## Where you meet it
 
-You meet pinning in device drivers, in RDMA and DMA code, and in low-latency trading where an engineer locks memory so a page fault cannot stall a hot path. C exposes mlock, Linux has a page hint, and databases pin their shared buffers so the buffer pool is never swapped.
+You meet pinning in device drivers, in [[rdma|RDMA]] and DMA code, and in low-latency trading where an engineer locks memory so a page fault cannot stall a hot path. C exposes mlock, Linux has a page hint, and databases pin their shared buffers so the buffer pool is never swapped.
 
 ## Related terms
 

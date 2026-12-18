@@ -15,7 +15,7 @@ A truth table lists every possible combination of a circuit's inputs and the out
 
 ## A concrete example
 
-An AND gate with inputs A and B has a truth table of four rows: 0,0 gives 0; 0,1 gives 0; 1,0 gives 0; 1,1 gives 1. A full adder, which adds two bits and a carry in, has three inputs and eight rows, and its outputs are the sum and the carry out. From the table you can write the output as a sum of the rows where it is 1, a form called sum of products, which leads straight to gates.
+An AND gate with inputs A and B has a truth table of four rows: 0,0 gives 0; 0,1 gives 0; 1,0 gives 0; 1,1 gives 1. A full adder, which adds two bits and a carry in, has three inputs and eight rows, and its outputs are the sum and the carry out. From the table you can write the output as a sum of the rows where it is 1, a form called [[sum of products|sum of products]], which leads straight to gates.
 
 ## Where you meet it
 

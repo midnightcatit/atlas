@@ -12,7 +12,7 @@ A connection that stays open after an HTTP upgrade, so the client and server can
 ## In plain terms
 
 :::plain[In plain terms]
-A WebSocket is a connection that starts as an HTTP request and then changes into a two-way channel. Once open, either side can send a small message at any time without the other asking first. This is what lets a chat app show a new message the instant it arrives, instead of the browser asking "anything new?" every few seconds.
+A [[websocket|WebSocket]] is a connection that starts as an HTTP request and then changes into a two-way channel. Once open, either side can send a small message at any time without the other asking first. This is what lets a chat app show a new message the instant it arrives, instead of the browser asking "anything new?" every few seconds.
 :::
 
 ## A concrete example

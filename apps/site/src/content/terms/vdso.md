@@ -11,7 +11,7 @@ A small page the kernel maps into every process so some system calls, such as re
 ## In plain terms
 
 :::plain[In plain terms]
-A system call normally means a trap into the kernel, which is far slower than an ordinary function call. Some calls, though, only read data the kernel has already put where a program can see it, such as the current time. The vDSO is a small piece of kernel code mapped into every process, so calls like reading the clock run as a normal function call with no trap at all.
+A system call normally means a trap into the kernel, which is far slower than an ordinary function call. Some calls, though, only read data the kernel has already put where a program can see it, such as the current time. The [[vdso|vDSO]] is a small piece of kernel code mapped into every process, so calls like reading the clock run as a normal function call with no trap at all.
 :::
 
 ## A concrete example

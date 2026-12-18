@@ -17,7 +17,7 @@ XLA is a compiler for machine-learning computations. A framework hands it a grap
 
 ## A concrete example
 
-A model does an add, then a multiply, then a relu, each as a separate operation with its own kernel launch and memory round trip. XLA fuses them into one kernel that reads the inputs once, does all three steps in registers, and writes the result once. On a GPU where each launch costs microseconds and memory traffic dominates, that fusion turns three passes over a large array into one, cutting both time and energy.
+A model does an add, then a multiply, then a relu, each as a separate operation with its own [[kernel launch|kernel launch]] and memory round trip. XLA fuses them into one kernel that reads the inputs once, does all three steps in registers, and writes the result once. On a GPU where each launch costs microseconds and memory traffic dominates, that fusion turns three passes over a large array into one, cutting both time and energy.
 
 ## Where you meet it
 

@@ -20,7 +20,7 @@ You see the best ask at 100.02 and send a buy order for 1,000 shares, expecting 
 
 ## Where you meet it
 
-You meet slippage in every trading desk's execution reports, in backtests where ignoring it flatters the strategy, and in tools that compare arrival price to fill price. Brokers report it as implementation shortfall, and large orders use algorithms such as VWAP or TWAP to spread the trade and cut the impact.
+You meet slippage in every trading desk's execution reports, in backtests where ignoring it flatters the strategy, and in tools that compare arrival price to fill price. Brokers report it as implementation shortfall, and large orders use algorithms such as [[vwap|VWAP]] or [[twap|TWAP]] to spread the trade and cut the impact. This rule belongs to [[market microstructure]], the study of how the order book behaves.
 
 ## Related terms
 

@@ -15,7 +15,7 @@ A search index is a store built to answer free-text queries by relevance rather 
 
 ## A concrete example
 
-A site with 50 million product pages builds an inverted index over their titles and descriptions. A query for "blue running shoes" looks up each word's posting list, intersects them, scores each candidate by how often the words appear and how rare they are, using a method such as BM25, and returns the top 20 in a few milliseconds. A product added a second ago may not appear yet, because indexing runs behind the write.
+A site with 50 million product pages builds an inverted index over their titles and descriptions. A query for "blue running shoes" looks up each word's [[posting list|posting list]], intersects them, scores each candidate by how often the words appear and how rare they are, using a method such as [[bm25|BM25]], and returns the top 20 in a few milliseconds. A product added a second ago may not appear yet, because indexing runs behind the write.
 
 ## Where you meet it
 

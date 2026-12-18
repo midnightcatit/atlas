@@ -11,7 +11,7 @@ The half of a key pair that anyone may hold, used to encrypt to the owner or to 
 ## In plain terms
 
 :::plain[In plain terms]
-A public key is the half of a key pair that is meant to be shared. Anyone can use it to encrypt a message that only the matching private key can open, or to check a signature that only the private key could have made. Publishing a public key is safe, because it cannot be used to work out the private one. It is usually wrapped in a certificate that ties it to a name.
+A public key is the half of a key pair that is meant to be shared. Anyone can use it to encrypt a message that only the matching [[private key|private key]] can open, or to check a signature that only the private key could have made. Publishing a public key is safe, because it cannot be used to work out the private one. It is usually wrapped in a certificate that ties it to a name.
 :::
 
 ## A concrete example
@@ -20,7 +20,7 @@ You connect to a website and its server sends a certificate holding its public k
 
 ## Where you meet it
 
-You meet public keys in TLS certificates, in SSH authorized_keys files, in GPG keyrings and in app and package signing. A certificate authority's job is to vouch that a given public key belongs to a given name. Package managers and operating systems use these keys to prove an update really came from the vendor.
+You meet public keys in TLS certificates, in SSH authorized_keys files, in GPG keyrings and in app and package signing. A [[certificate authority|certificate authority]]'s job is to vouch that a given public key belongs to a given name. Package managers and operating systems use these keys to prove an update really came from the vendor.
 
 ## Related terms
 
