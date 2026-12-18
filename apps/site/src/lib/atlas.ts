@@ -9,6 +9,7 @@ import {
 	type PlacedModule,
 } from '@m2m/curriculum';
 import { GLOSSARY } from './glossary';
+import { TERM_PAGE_SLUGS } from './term-pages';
 import { CLOUD_EQUIVALENTS, equivalentSearchTerms, equivalentSummary } from './cloud-equivalents';
 import { isGatedPath } from './gated';
 
@@ -115,7 +116,14 @@ export function atlasGroups(allowed = false): AtlasGroup[] {
 		entries: Object.entries(GLOSSARY)
 			.map(([key, definition]) => {
 				const term = displayTerm(key);
-				return { title: term, text: definition, href: `/glossary#${term.charAt(0).toLowerCase()}` };
+				// A term with a page of its own goes to that page; otherwise the row
+				// lands on the term's letter in the index.
+				const slug = TERM_PAGE_SLUGS.get(key);
+				return {
+					title: term,
+					text: definition,
+					href: slug ? `/glossary/${slug}` : `/glossary#${term.charAt(0).toLowerCase()}`,
+				};
 			})
 			.sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' })),
 	});
