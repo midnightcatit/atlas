@@ -40,6 +40,7 @@
 		type LayoutPositions,
 	} from './layout';
 	import { placeEdgeLabels, type Box, type LabelEdge, type Point } from './labelPlacement';
+	import { placeAnnotation } from './annotationPlacement';
 	import SystemMapNode from './SystemMapNode.svelte';
 	import SystemEdge from './SystemEdge.svelte';
 	import GraphLayoutBridge from './GraphLayoutBridge.svelte';
@@ -108,6 +109,13 @@
 
 	let root = $state<HTMLElement | null>(null);
 	let canvasW = $state(900);
+	// The canvas height, set from the drawn content once the map is laid out, so
+	// a short graph gets a short canvas and a tall one stops at the ceiling. Null
+	// until the first fit, when the CSS fallback clamp holds.
+	let canvasH = $state<number | null>(null);
+	const CANVAS_MIN = 12 * 16;
+	const CANVAS_MAX = 46 * 16;
+	const CANVAS_MARGIN = 28;
 
 	$effect(() => {
 		const el = root;
@@ -120,6 +128,22 @@
 		ro.observe(el);
 		return () => ro.disconnect();
 	});
+
+	/**
+	 * Size the canvas to the content it holds. The fit scales the drawn bounds to
+	 * the canvas width, so the height the drawing needs is its own height times
+	 * that scale; a short graph then gets a short canvas instead of a band of
+	 * empty space, and a tall one stops at the ceiling. The bridge re-fits when
+	 * the height changes, so the drawing always fills the canvas.
+	 */
+	function setCanvasFromBounds(bounds: { width: number; height: number }) {
+		if (bounds.width <= 0 || bounds.height <= 0) return;
+		const scale = canvasW / bounds.width;
+		const target = Math.round(
+			Math.min(CANVAS_MAX, Math.max(CANVAS_MIN, bounds.height * scale + CANVAS_MARGIN * 2)),
+		);
+		if (canvasH === null || Math.abs(target - canvasH) > 1) canvasH = target;
+	}
 
 	const NODE_W = 200;
 	const maxZoom = $derived(Math.max(1.4, (0.8 * canvasW) / NODE_W));
@@ -346,7 +370,10 @@
 		sizes = sizeMap;
 
 		// The annotation nodes are free text beside a store, not steps in the
-		// flow, so they are held out of the layout and placed next to their store.
+		// flow, so they are held out of the layout. They are placed beside their
+		// store only where that spot is clear of every node: the old fixed offset
+		// landed on a node in the next band. If no side clears, the annotation
+		// moves past the whole graph, so it can never overlap a node.
 		const byId = new Map(graph.nodes.map((node) => [node.id, node]));
 		const real = measured.filter((node) => !annotationIds.has(node.id));
 		const input: LayoutInput = {
@@ -374,21 +401,31 @@
 		const result = await runner.layout(input);
 		const next: LayoutPositions = { ...result.positions };
 
+		const boxes: Box[] = [];
+		for (const node of real) {
+			const p = next[node.id];
+			const s = sizeMap[node.id];
+			if (p && s) boxes.push({ x: p.x, y: p.y, w: s.w, h: s.h });
+		}
 		for (const node of measured) {
 			if (!annotationIds.has(node.id)) continue;
 			const targetId = byId.get(node.id)?.beside;
-			const targetPos = targetId ? next[targetId] : undefined;
-			const targetSize = targetId ? sizeMap[targetId] : undefined;
-			const ownHeight = sizeMap[node.id]?.h ?? 0;
-			if (targetPos && targetSize) {
-				// Beside the store, its top and bottom centred on the store's.
-				next[node.id] = {
-					x: targetPos.x + targetSize.w + 44,
-					y: targetPos.y + (targetSize.h - ownHeight) / 2,
-				};
-			} else {
+			const storePos = targetId ? next[targetId] : undefined;
+			const storeSize = targetId ? sizeMap[targetId] : undefined;
+			const own = sizeMap[node.id];
+			if (!storePos || !storeSize || !own) {
 				next[node.id] = { x: 0, y: 0 };
+				continue;
 			}
+			const spot = placeAnnotation(
+				{ x: storePos.x, y: storePos.y, w: storeSize.w, h: storeSize.h },
+				own,
+				boxes,
+			);
+			next[node.id] = spot;
+			// The placed annotation is an obstacle too, so a second annotation
+			// beside the same store never lands on the first.
+			boxes.push({ x: spot.x, y: spot.y, w: own.w, h: own.h });
 		}
 
 		positions = next;
@@ -425,7 +462,9 @@
 		class="sm-graph"
 		class:sm-locked={!interactive}
 		class:sm-fullscreen={fullscreen}
-		style="{graphVars(theme.current)};{xyflowVars(theme.current)}"
+		style="{graphVars(theme.current)};{xyflowVars(theme.current)};{canvasH === null
+			? ''
+			: `--sm-canvas-h:${canvasH}px`}"
 		data-engine={engine ?? 'pending'}
 		role="group"
 		aria-label="System design map. Click to interact: scroll to zoom, drag to pan."
@@ -476,6 +515,8 @@
 					focusedId={null}
 					fitIds={[]}
 					{layoutKey}
+					sizeKey={`${canvasW}:${canvasH ?? 0}`}
+					onBounds={setCanvasFromBounds}
 					container={root}
 					onMeasured={handleMeasured}
 				/>
@@ -503,9 +544,35 @@
 							onclick={toggleFull}
 						>
 							{#if fullscreen}
-								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" /></svg>
+								<svg
+									width="14"
+									height="14"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									><path
+										d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"
+									/></svg
+								>
 							{:else}
-								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+								<svg
+									width="14"
+									height="14"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									><path
+										d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+									/></svg
+								>
 							{/if}
 						</button>
 					</div>
@@ -524,7 +591,12 @@
 
 	{#if stops.length > 1}
 		<div class="sm-trace">
-			<TraceMap steps={traceSteps} bind:index={traceIndex} onstep={onTraceStep} label="Trace the request path" />
+			<TraceMap
+				steps={traceSteps}
+				bind:index={traceIndex}
+				onstep={onTraceStep}
+				label="Trace the request path"
+			/>
 		</div>
 	{/if}
 </div>
@@ -538,7 +610,9 @@
 	.sm-graph {
 		position: relative;
 		width: 100%;
-		height: clamp(24rem, 62svh, 46rem);
+		/* The height follows the drawn content, set once the map is laid out;
+		   the clamp is only the fallback before the first fit. */
+		height: var(--sm-canvas-h, clamp(24rem, 62svh, 46rem));
 		border: 1px solid var(--g-hairline);
 		border-radius: var(--radius-lg);
 		background: var(--g-surface);
