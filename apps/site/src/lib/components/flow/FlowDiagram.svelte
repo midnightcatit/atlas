@@ -14,12 +14,18 @@
 		height = 460,
 		caption = '',
 		onNode,
+		stops = [],
+		request = null,
 	}: {
 		graph: import('$lib/components/flow/types').FlowGraph;
 		highlight?: string[];
 		height?: number;
 		caption?: string;
 		onNode?: (node: import('$lib/components/diagram/types').GraphNode) => void;
+		/** A trace's camera stops, when the figure carries a play control. */
+		stops?: import('$lib/components/diagram/cameraPath').CameraStop[];
+		/** A one-shot camera move, fired when the reader steps the trace. */
+		request?: import('$lib/components/diagram/cameraPath').MoveRequest | null;
 	} = $props();
 
 	type SystemGraphComponent = typeof import('$lib/components/diagram/SystemGraph.svelte')['default'];
@@ -48,7 +54,7 @@
 	{#if SystemGraph}
 		{@const SG = SystemGraph}
 		<div class="host" style={`height: ${height}px`}>
-			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} fill />
+			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} {stops} {request} fill />
 		</div>
 	{:else}
 		<div class="fallback" style={`min-height: ${height}px`}>

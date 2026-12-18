@@ -9,7 +9,32 @@
  *
  * Pure and I/O-free: give it a graph, get the stops. No layout, no DOM.
  */
-import type { DesignGraph, DesignGraphNode } from '@m2m/curriculum';
+/**
+ * The least a graph needs to be walked in flow order. A design's `DesignGraph`
+ * fits, and so does a journey's graph, so the same walk drives both maps.
+ */
+export interface TraceNode {
+	id: string;
+	label: string;
+	/** The node's role or kind, shown in the stop's detail line. */
+	role?: string;
+	/** A journey node's kind, used when it carries no role. */
+	kind?: string;
+	annotation?: boolean;
+	note?: string;
+	responsibilities?: string[];
+	partition?: number;
+}
+
+export interface TraceEdge {
+	from: string;
+	to: string;
+}
+
+export interface TraceGraph {
+	nodes: TraceNode[];
+	edges: TraceEdge[];
+}
 
 /** One stop on the walk: a node, and the edges the flow arrives on. */
 export interface TraceStop {
@@ -30,7 +55,7 @@ export function edgeKey(from: string, to: string, i: number): string {
 /** The band a node sits in: its `partition`, or the band after its incoming
  *  neighbours when it carries none, so an unpartitioned node still reads after
  *  the flow that leads to it. Relaxed with a pass cap so a cycle cannot spin. */
-function bands(nodes: DesignGraphNode[], edges: DesignGraph['edges']): Map<string, number> {
+function bands(nodes: TraceNode[], edges: TraceGraph['edges']): Map<string, number> {
 	const band = new Map<string, number>();
 	const unset = new Set<string>();
 	for (const node of nodes) {
@@ -65,12 +90,12 @@ function firstArrival(edges: { to: string; i: number }[], id: string): number {
 }
 
 /**
- * Walk a design's graph in flow order. Annotation nodes are free text beside a
- * store, not steps, so they are left out. A node whose incoming edges all point
+ * Walk a graph in flow order. Annotation nodes are free text beside a store,
+ * not steps, so they are left out. A node whose incoming edges all point
  * forward lights the ones that have already been visited, the flow that brought
  * the walk to it.
  */
-export function traceStops(graph: DesignGraph): TraceStop[] {
+export function traceStops(graph: TraceGraph): TraceStop[] {
 	const nodes = graph.nodes.filter((node) => !node.annotation);
 	if (nodes.length === 0) return [];
 	const present = new Set(nodes.map((node) => node.id));
@@ -101,7 +126,7 @@ export function traceStops(graph: DesignGraph): TraceStop[] {
 		stops.push({
 			nodeId: node.id,
 			title: node.label,
-			detail: [node.role ?? 'service', node.note ?? node.responsibilities?.[0]]
+			detail: [node.role ?? node.kind ?? 'service', node.note ?? node.responsibilities?.[0]]
 				.filter(Boolean)
 				.join(' · '),
 			edgeIds: arriving,

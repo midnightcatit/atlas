@@ -43,6 +43,8 @@
 	import SystemMapNode from './SystemMapNode.svelte';
 	import SystemEdge from './SystemEdge.svelte';
 	import GraphLayoutBridge from './GraphLayoutBridge.svelte';
+	import TraceCamera from './TraceCamera.svelte';
+	import type { CameraStop, MoveRequest } from './cameraPath';
 
 	type MapNodeData = { node: DesignGraph['nodes'][number] };
 
@@ -76,6 +78,19 @@
 	const traceEdgeIds = $derived(new Set(currentStop?.edgeIds ?? []));
 	// The play control walks the stops; each step names its node and what happens.
 	const traceSteps = $derived(stops.map((stop) => ({ title: stop.title, detail: stop.detail })));
+	// What the camera rides to. A stop's first arrival edge is the line the flow
+	// comes in on; the opening box has none, so the camera just centres it.
+	const cameraStops = $derived<CameraStop[]>(
+		stops.map((stop) => ({ nodeId: stop.nodeId, edgeId: stop.edgeIds[0] ?? null })),
+	);
+	// Each reader step or play is a one-shot move request; the nonce makes a
+	// repeated request still register. A reader pan or zoom bumps the cancel key.
+	let moveReq = $state<MoveRequest>({ index: 0, nonce: 0 });
+	let userMoveTick = $state(0);
+	let camera = $state<{ focusNode: (id: string) => void } | null>(null);
+	function onTraceStep(index: number) {
+		moveReq = { index, nonce: moveReq.nonce + 1 };
+	}
 
 	// The label bounds are measured against the real font, so re-measure once it
 	// is loaded and the derived anchors rebuild.
@@ -434,6 +449,8 @@
 				forceColorMode={theme.current}
 				onnodepointerenter={({ node }) => (hoveredId = node.id)}
 				onnodepointerleave={({ node }) => (hoveredId = hoveredId === node.id ? null : hoveredId)}
+				onnodeclick={({ node }) => camera?.focusNode(node.id)}
+				onmovestart={() => (userMoveTick += 1)}
 				nodesDraggable={false}
 				nodesConnectable={false}
 				elementsSelectable={false}
@@ -461,6 +478,15 @@
 					{layoutKey}
 					container={root}
 					onMeasured={handleMeasured}
+				/>
+				<TraceCamera
+					bind:this={camera}
+					stops={cameraStops}
+					request={moveReq}
+					{reduced}
+					container={root}
+					{laidOut}
+					cancelKey={userMoveTick}
 				/>
 				<Panel position="top-right">
 					<div class="sm-panel">
@@ -498,7 +524,7 @@
 
 	{#if stops.length > 1}
 		<div class="sm-trace">
-			<TraceMap steps={traceSteps} bind:index={traceIndex} label="Trace the request path" />
+			<TraceMap steps={traceSteps} bind:index={traceIndex} onstep={onTraceStep} label="Trace the request path" />
 		</div>
 	{/if}
 </div>

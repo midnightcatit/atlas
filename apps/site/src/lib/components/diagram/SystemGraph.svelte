@@ -40,6 +40,8 @@
 	} from './layout';
 	import GraphNodeCard from './GraphNodeCard.svelte';
 	import GraphLayoutBridge from './GraphLayoutBridge.svelte';
+	import TraceCamera from './TraceCamera.svelte';
+	import type { CameraStop, MoveRequest } from './cameraPath';
 
 	let {
 		view,
@@ -48,6 +50,8 @@
 		focusedId = null,
 		onClose,
 		fill = false,
+		stops = [],
+		request = null,
 	}: {
 		view: GraphView;
 		onNode: (node: GraphNode) => void;
@@ -58,6 +62,11 @@
 		/** Fill the parent's height instead of the inline clamp. Used by the
 		 * full-screen overlay, where the canvas should take the space left. */
 		fill?: boolean;
+		/** When a map carries a trace, the camera's stops; empty leaves the map
+		 *  as it was, with no camera wired. */
+		stops?: CameraStop[];
+		/** A one-shot camera move, fired when the reader steps the trace. */
+		request?: MoveRequest | null;
 	} = $props();
 
 	const theme = graphTheme();
@@ -88,6 +97,10 @@
 	let aspect = $state(1.6);
 	let canvasW = $state(900);
 	let dirMode = $state<'auto' | 'TB' | 'LR'>('auto');
+	// The camera is present only when the map carries a trace; the cancel key
+	// bumps on a reader pan or zoom, which stops a ride in flight.
+	let userMoveTick = $state(0);
+	let camera = $state<{ focusNode: (id: string) => void } | null>(null);
 
 	$effect(() => {
 		const el = root;
@@ -360,10 +373,19 @@
 			{edges}
 			{nodeTypes}
 			forceColorMode={theme.current}
-			onnodeclick={({ node }) => onNode(node.data.node)}
+			onnodeclick={({ node }) => {
+				// A traced map follows the box on click; a plain map keeps its
+				// own click handler, so the concept map and browse are untouched.
+				if (stops.length) {
+					camera?.focusNode(node.id);
+					return;
+				}
+				onNode(node.data.node);
+			}}
 			onpaneclick={() => onPane?.()}
 			onnodepointerenter={({ node }) => (hoveredId = node.id)}
 			onnodepointerleave={({ node }) => (hoveredId = hoveredId === node.id ? null : hoveredId)}
+			onmovestart={() => (userMoveTick += 1)}
 			nodesDraggable={false}
 			nodesConnectable={false}
 			elementsSelectable={false}
@@ -394,6 +416,17 @@
 				container={root}
 				onMeasured={handleMeasured}
 			/>
+			{#if stops.length}
+				<TraceCamera
+					bind:this={camera}
+					{stops}
+					{request}
+					{reduced}
+					container={root}
+					{laidOut}
+					cancelKey={userMoveTick}
+				/>
+			{/if}
 			<Panel position="top-right">
 				<div class="sg-panel">
 					<button
