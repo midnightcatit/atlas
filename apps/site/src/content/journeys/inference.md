@@ -21,7 +21,7 @@ A language model does not answer all at once. It reads your whole prompt, which 
 
 :::figure[stack]
 
-The lit rungs are the application and the managed services, because the interesting work happens at the top of this stack, not the bottom. The GPU is a rung of its own, module 19, and it dwarfs the network and the storage beneath it.
+The lit rungs are the application and the managed services, because the interesting work happens at the top of this stack, not the bottom. The GPU is a rung of its own, module 25, and it dwarfs the network and the storage beneath it.
 
 ## The request, step by step
 
@@ -38,9 +38,9 @@ The GPU bars are so much longer than everything else that they set the whole exp
 ## What the services really are
 
 - **The gateway and the router.** An [[api gateway]] authenticates and rate limits, and a router sends the request to a cluster with free capacity, the same load-balancing idea as the SaaS journey, aimed at expensive workers.
-- **The vector store.** A [[vector store]] is a database that finds the nearest vectors to a query, so the model can be handed the paragraphs most likely to be relevant. That is [[retrieval augmented generation]], and underneath it is a similarity search over arrays, which is module 15's SIMD and cache work, not a language model.
-- **The GPU.** A [[gpu]] is thousands of simple cores built for the same operation over a lot of data at once, which is what matrix multiply is. It is module 19, and it is the reason a model can run at all.
-- **Batching.** The scheduler runs several requests through the model at once, so the expensive chip is never idle. It is the same throughput-for-latency trade as a pipeline in module 05, applied to a batch of users.
+- **The vector store.** A [[vector store]] is a database that finds the nearest vectors to a query, so the model can be handed the paragraphs most likely to be relevant. That is [[retrieval augmented generation]], and underneath it is a similarity search over arrays, which is module 21's SIMD and cache work, not a language model.
+- **The GPU.** A [[gpu]] is thousands of simple cores built for the same operation over a lot of data at once, which is what matrix multiply is. It is module 25, and it is the reason a model can run at all.
+- **Batching.** The scheduler runs several requests through the model at once, so the expensive chip is never idle. It is the same throughput-for-latency trade as a pipeline in module 11, applied to a batch of users.
 
 ## Where this bites
 

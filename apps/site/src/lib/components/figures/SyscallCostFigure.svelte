@@ -96,7 +96,7 @@
 		what the crossings add, at 70 cycles each. One call per iteration turns a loop of ten-cycle
 		iterations into one that spends most of its time entering and leaving the kernel. A blocking call
 		would add a switch of 900 cycles on top, which is why the discipline of avoiding the boundary, the
-		subject of module 13, exists.
+		subject of module 19, exists.
 	</figcaption>
 </figure>
 

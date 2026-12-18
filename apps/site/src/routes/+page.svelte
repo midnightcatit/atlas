@@ -61,7 +61,7 @@
 			<span class="stat-n tabular">{built}</span>
 			<span class="eyebrow">built</span>
 		</div>
-		<a class="start" href="/foundations/bits-and-gates">Start at 00: bits and gates →</a>
+		<a class="start" href="/on-ramp/what-a-computer-does">Start at 00: what a computer does →</a>
 	</div>
 </section>
 

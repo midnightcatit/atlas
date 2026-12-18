@@ -27,28 +27,28 @@ export const stack: StackRung[] = [
 		name: 'Power and silicon',
 		what: 'Electricity switching transistors at a clock, gates doing boolean.',
 		latency: 'tens of picoseconds per gate',
-		modules: ['00', '01', '02', '03'],
+		modules: ['06', '07', '08', '09'],
 	},
 	{
 		id: 'core',
 		name: 'The core',
 		what: 'The instruction set, the pipeline, caches, and virtual memory.',
 		latency: 'a cycle to a few hundred cycles',
-		modules: ['04', '05', '06', '07', '08'],
+		modules: ['10', '11', '12', '13', '14'],
 	},
 	{
 		id: 'kernel',
 		name: 'The kernel',
 		what: 'System calls, the scheduler, and how memory is handed out.',
 		latency: 'a fraction of a microsecond to a few',
-		modules: ['09', '10', '11'],
+		modules: ['15', '16', '17'],
 	},
 	{
 		id: 'wire',
 		name: 'The wire',
 		what: 'Packets, sockets, and the network stack, in the kernel or beside it.',
 		latency: 'tens of microseconds to tens of milliseconds',
-		modules: ['12', '13'],
+		modules: ['18', '19'],
 	},
 	{
 		id: 'edge',
@@ -211,7 +211,7 @@ export const journeys: Journey[] = [
 			{ actor: 'Queue', action: 'Enqueue the async fan-out job', us: 800, kind: 'queue' },
 			{ actor: 'Browser', action: 'Render the response to a frame', us: 16000, kind: 'render' },
 		],
-		modules: ['09', '12', '13'],
+		modules: ['15', '18', '19'],
 		concepts: [
 			{
 				slug: 'load-balancer',
@@ -305,7 +305,7 @@ export const journeys: Journey[] = [
 			{ actor: 'NIC', action: 'Send toward the exchange', us: 1, kind: 'net' },
 			{ actor: 'Exchange', action: 'Half round trip to the matching engine', us: 30, kind: 'net' },
 		],
-		modules: ['04', '05', '06', '12', '13'],
+		modules: ['10', '11', '12', '18', '19'],
 		concepts: [
 			{
 				slug: 'matching-engine',
@@ -378,7 +378,7 @@ export const journeys: Journey[] = [
 			{ actor: 'GPU', action: 'Decode one token', us: 30000, kind: 'gpu' },
 			{ actor: 'Stream', action: 'Send the token to the client', us: 5000, kind: 'net' },
 		],
-		modules: ['19'],
+		modules: ['25'],
 		concepts: [
 			{
 				slug: 'api-gateway',

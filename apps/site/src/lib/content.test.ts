@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { allModules, designs, journeys } from '@m2m/curriculum';
+import { readdirSync, readFileSync } from 'node:fs';
+import { allModules, designs, journeys, projects, stack } from '@m2m/curriculum';
 import { hasContent, loadDesign, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, type Quiz } from './content';
 import { buildReviewIndex } from './review-index';
 import { parseFrontmatter } from './frontmatter';
@@ -45,19 +45,19 @@ describe('module content', () => {
 	});
 
 	it('turns [[term]] into a plain-English popover', () => {
-		const html = loadDoc('02')?.html ?? '';
+		const html = loadDoc('08')?.html ?? '';
 		expect(html).toContain('class="term"');
 		expect(html).toContain('class="term-def"');
 	});
 
 	it('turns :::plain blocks into a plain-terms callout', () => {
-		const html = loadDoc('02')?.html ?? '';
+		const html = loadDoc('08')?.html ?? '';
 		expect(html).toContain('class="plain"');
 		expect(html).toContain('In plain terms');
 	});
 
 	it('splits :::figure[slug] markers into figure segments', () => {
-		const slugs = (loadDoc('02')?.segments ?? [])
+		const slugs = (loadDoc('08')?.segments ?? [])
 			.filter((s) => s.kind === 'figure')
 			.map((s) => (s.kind === 'figure' ? s.slug : ''));
 		expect(slugs).toContain('state-machine');
@@ -131,7 +131,7 @@ describe('teaching mechanics guards', () => {
 	});
 
 	it('counts a quiz as a review item the same way a check is', () => {
-		const doc = loadDoc('02');
+		const doc = loadDoc('08');
 		expect(doc?.quizzes.length ?? 0).toBeGreaterThan(0);
 		const question = doc!.quizzes[0]!.question;
 		const index = buildReviewIndex(allModules);
@@ -141,8 +141,51 @@ describe('teaching mechanics guards', () => {
 	});
 });
 
+describe('module reference guard', () => {
+	const ids = new Set(allModules.map((m) => m.id));
+
+	/** Every `labs/<id>-` path written in the markdown under src/content. */
+	function labRefsInContent(): { where: string; id: string }[] {
+		const out: { where: string; id: string }[] = [];
+		const walk = (dir: URL, prefix: string) => {
+			for (const entry of readdirSync(dir, { withFileTypes: true })) {
+				if (entry.isDirectory()) {
+					walk(new URL(`${entry.name}/`, dir), `${prefix}${entry.name}/`);
+				} else if (entry.name.endsWith('.md')) {
+					const text = readFileSync(new URL(entry.name, dir), 'utf8');
+					for (const match of text.matchAll(/labs\/(-?\d{2})-/g)) {
+						out.push({ where: `content/${prefix}${entry.name}`, id: match[1]! });
+					}
+				}
+			}
+		};
+		walk(new URL('../content/', import.meta.url), '');
+		return out;
+	}
+
+	it('names a module that exists everywhere a module number is written', () => {
+		const refs: { where: string; id: string }[] = [];
+		for (const d of designs) for (const id of d.modules) refs.push({ where: `design ${d.slug}`, id });
+		for (const p of projects) for (const id of p.modules) refs.push({ where: `project ${p.slug}`, id });
+		for (const j of journeys) for (const id of j.modules) refs.push({ where: `journey ${j.slug}`, id });
+		for (const rung of stack)
+			for (const id of rung.modules) refs.push({ where: `stack rung ${rung.id}`, id });
+		for (const m of allModules) {
+			for (const id of m.requires ?? []) refs.push({ where: `requires of ${m.id}`, id });
+			const labId = m.lab ? /^(\d{2})-/.exec(m.lab)?.[1] : undefined;
+			if (labId) refs.push({ where: `lab field of ${m.id}`, id: labId });
+		}
+		refs.push(...labRefsInContent());
+
+		expect(refs.length, 'no module references found to guard').toBeGreaterThan(0);
+		for (const { where, id } of refs) {
+			expect(ids.has(id), `${where} names module ${id}, which is not on the spine`).toBe(true);
+		}
+	});
+});
+
 describe('loadGatedDoc', () => {
-	const raw = readFileSync(new URL('../private/71.md', import.meta.url), 'utf8');
+	const raw = readFileSync(new URL('../private/77.md', import.meta.url), 'utf8');
 
 	function stubFetch(response: Response) {
 		const original = globalThis.fetch;

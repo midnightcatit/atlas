@@ -41,15 +41,15 @@ The names are new; the mechanisms are not. Each one is the spine, wrapped in a s
 
 ### Object storage, S3 and GCS
 
-[[object storage]] is a name for a fleet of servers with disks and a network. When you write an object, bytes cross a network card, land on a disk on some machine, and a metadata service records where. It is cheap and durable and slow to search, which is why it holds exports, images, and logs, not the row you are reading on a page. Underneath, it is modules 08 and 12: a disk, a bus, and a protocol.
+[[object storage]] is a name for a fleet of servers with disks and a network. When you write an object, bytes cross a network card, land on a disk on some machine, and a metadata service records where. It is cheap and durable and slow to search, which is why it holds exports, images, and logs, not the row you are reading on a page. Underneath, it is modules 14 and 18: a disk, a bus, and a protocol.
 
 ### The cache, Redis
 
-[[redis]] is one process with a hash table and a single-threaded loop, kept in memory so a lookup is a memory access, not a disk read. It is fast because it is simple and because it holds only what it can fit. Underneath, it is modules 06 and 09: a cache, and a process the kernel schedules.
+[[redis]] is one process with a hash table and a single-threaded loop, kept in memory so a lookup is a memory access, not a disk read. It is fast because it is simple and because it holds only what it can fit. Underneath, it is modules 12 and 15: a cache, and a process the kernel schedules.
 
 ### The database and the warehouse
 
-The application reads and writes rows in a database like Postgres, a process that keeps its data on a disk and its hot pages in memory. Analytics run on a [[warehouse]] like Snowflake instead, which is columnar files in object storage plus compute rented by the second, built for scanning history rather than serving one row. Underneath both is modules 06 and 08: the memory hierarchy and the disk.
+The application reads and writes rows in a database like Postgres, a process that keeps its data on a disk and its hot pages in memory. Analytics run on a [[warehouse]] like Snowflake instead, which is columnar files in object storage plus compute rented by the second, built for scanning history rather than serving one row. Underneath both is modules 12 and 14: the memory hierarchy and the disk.
 
 ### The queue
 
@@ -60,4 +60,4 @@ A [[message queue]] is a buffer that lets the app answer the user now and do the
 - **The first request is the slow one.** DNS and TLS are cold; measure the cold path, not the warm one from your laptop.
 - **Caching is the first optimization.** A cache in front of the database removes the most expensive bar in the chart, and it is usually a configuration change, not a rewrite.
 - **Push work to a queue.** The user does not need the export done before the response; the queue is how you keep the response fast without losing the work.
-- **The floor is the hardware.** However many services you stack, a read is still a network hop to a process that faults pages. Module 06 sets the floor, module 09 explains the process, module 12 the hop.
+- **The floor is the hardware.** However many services you stack, a read is still a network hop to a process that faults pages. Module 12 sets the floor, module 15 explains the process, module 18 the hop.

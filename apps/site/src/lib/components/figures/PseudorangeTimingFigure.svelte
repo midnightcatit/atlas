@@ -53,7 +53,7 @@
 
 	<figcaption>
 		The lock is sharp because the code is long, which is the same spread spectrum property from
-		module 26: a weak signal still gives an accurate timing edge. What the receiver cannot tell
+		module 32: a weak signal still gives an accurate timing edge. What the receiver cannot tell
 		from the code alone is how many whole milliseconds passed on the way, so the range it measures
 		is the truth folded into a one millisecond window with a clock offset on top.
 	</figcaption>

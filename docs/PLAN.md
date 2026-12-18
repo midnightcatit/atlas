@@ -56,18 +56,18 @@ same rules. This is enforced by grep before every commit.
 
 ### 5.1 The spine today (42 modules, tracks 0 to 5)
 
-- **Track 0 Foundations (00 to 08):** bits and gates, combinational logic, sequential logic,
+- **Track 0 Foundations (06 to 14):** bits and gates, combinational logic, sequential logic,
   arithmetic, ISA, microarchitecture, memory hierarchy, virtual memory, storage and I/O. All
-  built, Rust and Python labs, C++ for 00 to 08.
-- **Track 1 Systems (09 to 15):** OS, concurrency and the memory model, systems programming,
+  built, Rust and Python labs, C++ for 06 to 14.
+- **Track 1 Systems (15 to 21):** OS, concurrency and the memory model, systems programming,
   networking, kernel bypass, compilers and runtimes, performance engineering. Built.
-- **Track 2 Low-latency (16 to 20):** measuring time, lock-free ring buffer, NUMA and memory
+- **Track 2 Low-latency (22 to 26):** measuring time, lock-free ring buffer, NUMA and memory
   pools, hardware acceleration, the trading path. Built.
-- **Track 3 Quant (21 to 25):** probability and stochastic processes, numerical methods, market
+- **Track 3 Quant (27 to 31):** probability and stochastic processes, numerical methods, market
   microstructure, matching engines, backtesting and execution. Built.
-- **Track 4 The physical world (26 to 31):** radio and signals, ethernet and the PHY, WiFi,
+- **Track 4 The physical world (32 to 37):** radio and signals, ethernet and the PHY, WiFi,
   Bluetooth, cellular, GPS and positioning. Built.
-- **Track 5 Software engineering (32 to 41):** algorithms and data structures, complexity,
+- **Track 5 Software engineering (38 to 47):** algorithms and data structures, complexity,
   software design, testing and correctness, version control and builds, databases, distributed
   systems, security and cryptography, web and APIs, operating a service. Built.
 
@@ -91,13 +91,13 @@ whiteboard answer. Planned additions in section 7.8.
 URL shortener, key-value store, tiny compiler, matching engine, inference service. Guides today;
 runnable starters are a gap (section 7.9).
 
-### 5.5 Foundations of the field (the connective layer) — BUILT (52 to 56)
+### 5.5 Foundations of the field (the connective layer) — BUILT (58 to 62)
 
-The connective layer is built: 52 (the numbers), 53 to 56 (the trade-offs, the
+The connective layer is built: 58 (the numbers), 59 to 62 (the trade-offs, the
 abstraction stack, the reasoning method, the master pipeline). Section 7.1 has the
 spec and the small remainder.
 
-### 5.6 Cloud foundations — BUILT (42 to 51)
+### 5.6 Cloud foundations — BUILT (48 to 57)
 
 Ten provider-agnostic modules, each with an equivalents table (AWS, GCP,
 Cloudflare, Azure). Section 7.2 has the spec.
@@ -127,7 +127,7 @@ Two flagship demos exist (Big O, speed of light) on `/lab`. `/lab` is a preview,
 
 Each has a status and a definition of done. This is the list of what is left.
 
-### 7.1 Foundations of the field (the connective layer) — DONE (52 to 56 built)
+### 7.1 Foundations of the field (the connective layer) — DONE (58 to 62 built)
 
 The rules the whole site rests on. A new section (or track) with:
 
@@ -145,7 +145,7 @@ The rules the whole site rests on. A new section (or track) with:
 Done when: the five pages exist, each with at least one interactive, linked into the atlas, and
 the reasoning method is applied in every system design.
 
-### 7.2 Cloud foundations track (10 modules) — DONE (42 to 51 built)
+### 7.2 Cloud foundations track (10 modules) — DONE (48 to 57 built)
 
 Provider-agnostic concepts, each with an equivalents table (AWS, GCP, Cloudflare, Azure):
 
@@ -229,16 +229,16 @@ and a test, matching its guide.
 
 Done when: every project has a starter that builds and runs.
 
-### 7.10 Content review pass — DONE (09 to 41, then 42 to 56 and the newer designs)
+### 7.10 Content review pass — DONE (15 to 47, then 48 to 62 and the newer designs)
 
-Read every subagent-built module (09 to 41) for accuracy, voice, and figure correctness. Fix what
+Read every subagent-built module (15 to 47) for accuracy, voice, and figure correctness. Fix what
 is wrong.
 
 Done when: every built module has been read and either fixed or confirmed.
 
-### 7.11 Labs — DONE (C++ for 21 to 41; pnpm labs runs every lab, 156 green)
+### 7.11 Labs — DONE (C++ for 27 to 47; pnpm labs runs every lab, 156 green)
 
-Rust and Python for all 42; C++ for 00 to 20. Still to do: C++ for 21 to 41; and a way to run the
+Rust and Python for all 42; C++ for 06 to 26. Still to do: C++ for 27 to 47; and a way to run the
 Rust and C++ labs (a local script and, eventually, CI).
 
 Done when: every module has C++, Rust, and Python labs that build, and a script runs them all.
@@ -424,31 +424,31 @@ and around: TFRT, counters, instrumentation. 7 Performance: load tracking, tunin
 page, and the spine maps a work claim to the concept a reader needs to defend it.
 
 **Batch plan.** Batches, each a PR on the CI gate with CodeRabbit resolved.
-- **Batch 1 (done):** the first rungs as four modules in the new `runtime` track: 57
-  `compiler-and-runtime`, 58 `xla-and-hlo`, 59 `pjrt-the-plugin-interface`, 60
+- **Batch 1 (done):** the first rungs as four modules in the new `runtime` track: 63
+  `compiler-and-runtime`, 64 `xla-and-hlo`, 65 `pjrt-the-plugin-interface`, 66
   `buffers-and-the-c-api`. The buffers module folds in the spec's `memory-and-transfer` page, so
   device memory, memory spaces, transfer, donation, and external references land here with the C
   API and the buffer, which is the rung the resume leans on.
-- **Batch 2 (done):** nine modules, ids 61 to 69, each with a figure and the module shape. The
-  seven spec rungs: 61 `execution-and-shapes`, 62 `sharding-and-collectives`, 63
-  `backends-tpu-and-gpu`, 64 `tfrt-underneath`, 65 `instrumentation-and-counters`, 66
-  `shedding-and-tuning`, and 67 `defend-your-work` (the interview page). Plus two pages on the
-  internal stack the work sat on, taught from public sources only: 68
-  `the-stack-build-and-version-control` and 69 `the-stack-clusters-monitoring-and-storage`.
+- **Batch 2 (done):** nine modules, ids 67 to 75, each with a figure and the module shape. The
+  seven spec rungs: 67 `execution-and-shapes`, 68 `sharding-and-collectives`, 69
+  `backends-tpu-and-gpu`, 70 `tfrt-underneath`, 71 `instrumentation-and-counters`, 72
+  `shedding-and-tuning`, and 73 `defend-your-work` (the interview page). Plus two pages on the
+  internal stack the work sat on, taught from public sources only: 74
+  `the-stack-build-and-version-control` and 75 `the-stack-clusters-monitoring-and-storage`.
 - **Batch 3 (done):** closes the interview-fluency gap with two new modules and a deepening, all
-  from public sources. New at the top of the track: 57 `the-runtime-work`, the overview that tells
+  from public sources. New at the top of the track: 63 `the-runtime-work`, the overview that tells
   the whole story in one pass (the problem the work was about, where the compiler ends and the
   runtime begins, how the modules fit together in order, and one honest line on the role). New at
-  the end: 71 `interview-drill`, the rehearsal, where each question an interviewer asks has a short
+  the end: 77 `interview-drill`, the rehearsal, where each question an interviewer asks has a short
   model answer and the public source beside it. Deepened in place: `buffers-and-the-c-api`, which
   now carries the C surface specifics in one page (the versioned struct of function pointers, a
   minor against a major version bump, ownership and lifetime across the boundary, and the transfer,
-  donation, and external-reference paths). Opening a slot at id 57 for the overview shifted the
-  existing runtime modules by one: `compiler-and-runtime` is now 58, `xla-and-hlo` 59,
-  `pjrt-the-plugin-interface` 60, `buffers-and-the-c-api` 61, `execution-and-shapes` 62,
-  `sharding-and-collectives` 63, `backends-tpu-and-gpu` 64, `tfrt-underneath` 65,
-  `instrumentation-and-counters` 66, `shedding-and-tuning` 67, `defend-your-work` 68,
-  `the-stack-build-and-version-control` 69, and `the-stack-clusters-monitoring-and-storage` 70.
+  donation, and external-reference paths). Opening a slot at id 63 for the overview shifted the
+  existing runtime modules by one: `compiler-and-runtime` is now 64, `xla-and-hlo` 65,
+  `pjrt-the-plugin-interface` 66, `buffers-and-the-c-api` 67, `execution-and-shapes` 68,
+  `sharding-and-collectives` 69, `backends-tpu-and-gpu` 70, `tfrt-underneath` 71,
+  `instrumentation-and-counters` 72, `shedding-and-tuning` 73, `defend-your-work` 74,
+  `the-stack-build-and-version-control` 75, and `the-stack-clusters-monitoring-and-storage` 76.
   Slugs are unchanged, so no URL moved.
 - **Remaining:** a pass that links the section into the spine wherever a foundation already
   exists (compilation, memory hierarchy, ILP) instead of repeating it.
@@ -529,7 +529,7 @@ that explains it. HELD for its own pass.
 - A third register, Like I am new, driven by a `:::new` block, beside Full read and In a hurry.
 - Quizzes: a `:::quiz` block, a question with options and an explanation, counted as a review item like a check.
 - The on-ramp: a short track before the spine (what a computer does, a program, memory, a network, a server, latency), each with a tiny lab.
-- Build your own: an interactive builder (place, wire, label) reusing the role shapes, with a goal and a plain pass or fail, on the rate limiter design and on module 06.
+- Build your own: an interactive builder (place, wire, label) reusing the role shapes, with a goal and a plain pass or fail, on the rate limiter design and on module 12.
 
 **Also planned.**
 - Explain like I am new as content on every module, not only the register.

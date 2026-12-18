@@ -485,7 +485,7 @@ export const GLOSSARY: Record<string, string> = {
 		'A full copy of the order book at a point in time, used to rebuild after a gap too large to fill by replay.',
 	ptp:
 		'Precision Time Protocol, IEEE 1588: synchronises clocks across a local network to sub-microsecond accuracy, often with hardware timestamping in the NIC.',
-	// module 21
+	// module 27
 	'random variable':
 		'A number whose value depends on an outcome you cannot predict, such as the payoff of a coin toss or the return of tomorrow.',
 	distribution:
@@ -527,7 +527,7 @@ export const GLOSSARY: Record<string, string> = {
 	'monte carlo':
 		'Estimating a quantity by simulating many random draws and averaging, with error shrinking like one over the square root of the count.',
 	lognormal: 'The distribution of a variable whose logarithm is normal. A standard model for a positive price.',
-	// module 22
+	// module 28
 	'ieee 754': 'The standard that fixes how almost every machine stores and rounds floating-point numbers.',
 	'floating point':
 		'A number stored as a sign, an exponent, and a fraction, so it covers a huge range at the cost of exact representation.',
@@ -561,7 +561,7 @@ export const GLOSSARY: Record<string, string> = {
 	'finite difference': 'Approximating a derivative with a small difference of function values.',
 	'fused multiply add':
 		'An operation that computes a times b plus c with a single rounding, keeping one more bit of accuracy.',
-	// module 23
+	// module 29
 	'limit order book':
 		'Two sorted lists of resting orders, buys and sells, with a rule for who fills first when they meet.',
 	bid: 'A resting order to buy at or below a stated price. The best bid is the highest one.',
@@ -593,7 +593,7 @@ export const GLOSSARY: Record<string, string> = {
 	aggressor: 'The order that crosses the spread and triggers a trade, as opposed to the resting order it fills.',
 	'dark pool': 'A venue that does not display quotes, so large orders can trade without showing their hand.',
 	'crossing': 'When an incoming order is marketable against a resting order and the two trade.',
-	// module 24
+	// module 30
 	'matching engine':
 		'The exchange component that applies incoming orders one at a time against the book and produces the resulting trades.',
 	gateway:
@@ -623,7 +623,7 @@ export const GLOSSARY: Record<string, string> = {
 	'round trip': 'The full path from sending an order to receiving its result, the sum of every stage in between.',
 	session: 'A connection between two parties with its own state, such as a FIX session with sequence numbers.',
 	heartbeat: 'A periodic keepalive message that shows a connection is still alive and both sides agree on state.',
-	// module 25
+	// module 31
 	backtest:
 		'Replaying history to pretend you traded a signal, so you can see how it would have done before risking real money.',
 	'look-ahead bias':
@@ -648,7 +648,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Tuning on one window of data and testing on the next, rolling forward, so the test is always out of sample.',
 	'paper trading':
 		'Running a strategy live against real data with no orders sent, to exercise the whole path before risking capital.',
-	// module 26
+	// module 32
 	'carrier wave':
 		'A single pure tone that a transmitter wiggles to carry data. The wiggle, not the tone, holds the bits.',
 	modulation:
@@ -698,7 +698,7 @@ export const GLOSSARY: Record<string, string> = {
 	duplex: 'How a link carries both directions at once, either on separate frequencies or by taking turns in time.',
 	multiplexing:
 		'Sharing one medium among several signals, by splitting it in frequency, in time, or in code.',
-	// module 27
+	// module 33
 	'line code':
 		'The rule that turns bits into a voltage or light pattern on a wire, chosen so the receiver can recover the clock and the signal stays centered.',
 	preamble:
@@ -754,7 +754,7 @@ export const GLOSSARY: Record<string, string> = {
 	crosstalk: 'Signal from one pair or channel leaking into another and adding interference.',
 	'mac address':
 		'A six-byte hardware address burned into a network interface, used to deliver a frame on one local link.',
-	// module 28
+	// module 34
 	'csma/ca':
 		'Carrier sense multiple access with collision avoidance: listen before sending, wait a random pause, and back off further after a failure. The wireless rule, because a sender cannot hear a collision over its own signal.',
 	dcf: 'The distributed coordination function: the default 802.11 method where every station contends for the medium with no central scheduler.',
@@ -781,7 +781,7 @@ export const GLOSSARY: Record<string, string> = {
 	roaming: 'Moving a client from one access point to another, which is a leave and rejoin rather than a seamless handover.',
 	'co-channel interference': 'Another network using the same channel, which your own configuration cannot remove.',
 	goodput: 'The useful data rate an application actually gets, after headers, retries, and protocol overhead.',
-	// module 29
+	// module 35
 	piconet:
 		'A Bluetooth network of one master and up to seven active slaves, the classic name for the small star.',
 	central: 'In BLE, the device that owns the clock and starts the connection, usually a phone or a hub.',
@@ -812,7 +812,7 @@ export const GLOSSARY: Record<string, string> = {
 	'duty cycle': 'The fraction of time a radio is transmitting or receiving, which is most of a low-power design.',
 	'supervision timeout':
 		'The maximum time a Bluetooth link may go without a successful exchange before it is declared lost.',
-	// module 30
+	// module 36
 	ue: 'User equipment: the phone or modem on a cellular network.',
 	'base station':
 		'The fixed radio that serves phones in its cell, an eNodeB in LTE and a gNodeB in 5G.',
@@ -843,7 +843,7 @@ export const GLOSSARY: Record<string, string> = {
 	mmtc: 'Massive machine type communication: a cellular mode for very many small, low-power devices.',
 	'nb-iot': 'Narrowband IoT: a slow, deep-coverage cellular mode for long-lived sensors.',
 	'lte-m': 'The low-power, lower-rate LTE variant for battery-powered devices.',
-	// module 31
+	// module 37
 	gnss: 'Global navigation satellite system: the general name for GPS, Galileo, GLONASS, BeiDou, and their kin.',
 	gps: 'The United States global positioning system, a constellation of satellites that broadcast time for positioning.',
 	pseudorange:
@@ -882,7 +882,7 @@ export const GLOSSARY: Record<string, string> = {
 	meo: 'Medium Earth orbit, the band around 20,000 kilometres where navigation satellites fly, giving about a twelve hour period.',
 	'time transfer':
 		'Using a timing signal such as GNSS to synchronise clocks at two places, which is how much of the world\'s precise time is kept.',
-	// module 32
+	// module 38
 	'data structure':
 		'A way of arranging data in memory so the operations a program performs most often are cheap.',
 	array:
@@ -927,7 +927,7 @@ export const GLOSSARY: Record<string, string> = {
 		'A sort that learns only by comparing pairs of elements. The best any of them can do is time proportional to n log n.',
 	amortized:
 		'An average cost per operation over a long run, used when a rare expensive step is spread across many cheap ones.',
-	// module 33
+	// module 39
 	'time complexity':
 		'How the running time of an algorithm grows as the size of its input grows, described in big O notation.',
 	'big o':
@@ -942,7 +942,7 @@ export const GLOSSARY: Record<string, string> = {
 		'An array that grows itself when full, usually by doubling, so appends cost constant time on average despite an occasional copy.',
 	recurrence:
 		'An equation that defines a cost in terms of the same cost on a smaller input, used for divide-and-conquer algorithms such as merge sort.',
-	// module 34
+	// module 40
 	abstraction:
 		'A name that stands for a job and hides the details behind it, so the caller and the implementation can change independently.',
 	interface:
@@ -967,7 +967,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Making both the high-level and the low-level code depend on an interface the high-level code owns, so the concrete thing can be swapped.',
 	seam:
 		'A place in the code where a piece can be replaced or tested on its own, usually a boundary created by a good interface.',
-	// module 35
+	// module 41
 	'unit test':
 		'A test that checks one function or class in isolation, fast to run and precise about what broke.',
 	'integration test':
@@ -994,7 +994,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Reducing a failing input step by step to the smallest one that still fails, so the bug is easy to see.',
 	'mutation testing':
 		'Injecting small faults into the code and checking whether the tests notice, which measures how much the tests really check.',
-	// module 36
+	// module 42
 	'version control':
 		'A system that records every change to the source, so you can move between versions, compare them, and combine work from several people.',
 	commit:
@@ -1023,7 +1023,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Building and testing every change automatically on every push, so the main branch is always known to be good.',
 	artifact:
 		'The output of a build, such as a binary, a package, or a bundle of files, that is shipped or deployed.',
-	// module 37
+	// module 43
 	'relational model':
 		'A way to store data as tables of rows and columns, where tables relate to each other by key, and a query asks for the rows that match.',
 	schema:
@@ -1058,7 +1058,7 @@ export const GLOSSARY: Record<string, string> = {
 		'A store that holds one value under one key and answers lookups by key, with no schema and no joins.',
 	'document store':
 		'A store that keeps a whole nested record as one document, read and written as a unit, usually without cross-document joins.',
-	// module 38
+	// module 44
 	replication:
 		'Keeping copies of the same data on several machines, so the data survives one of them failing and reads can be served close by.',
 	leader:
@@ -1099,7 +1099,7 @@ export const GLOSSARY: Record<string, string> = {
 		'If writes stop, all copies converge on the same value eventually, with no promise about when.',
 	failover:
 		'Moving the leader role to another node when the current leader stops responding.',
-	// module 39
+	// module 45
 	'preimage resistance':
 		'Given a digest, no one can find an input that produces it. Costs about 2^n tries for an n-bit digest.',
 	'collision resistance':
@@ -1142,7 +1142,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Multi-factor authentication: proving identity with more than one kind of factor, such as a password plus a code from a device.',
 	jwt:
 		'A JSON Web Token: a signed, often readable token carrying claims, which the holder presents as proof of a prior login. Signed, not secret.',
-	// module 40
+	// module 46
 	http:
 		'The request and response protocol of the web: a method, a path, headers, and a body out, and a status code, headers, and a body back.',
 	header:
@@ -1175,7 +1175,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Splitting a large list into pages, by an offset or, more stably, by a cursor naming the last item seen.',
 	'rate limit':
 		'A cap on how many requests a client may make in a window, usually answered with a 429 and a Retry-After.',
-	// module 41
+	// module 47
 	deploy:
 		'Putting a built version of the software into the environment where it runs and serves traffic.',
 	immutable:
@@ -1275,7 +1275,7 @@ export const GLOSSARY: Record<string, string> = {
 		'In auth, the signed credential a client presents. In a model, the unit of text it reads and writes.',
 	rbac:
 		'Role-based access control: permissions grouped into roles, and roles assigned to identities, instead of per-user rules.',
-	// module 42
+	// module 48
 	region:
 		'A named geographic area a provider runs data centres in, such as us-east-1, and the unit you pick when you create a resource.',
 	'availability zone':
@@ -1299,7 +1299,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Another tenant on the same hardware whose heavy work competes for memory, network, or disk and moves your latency.',
 	'api token':
 		'A credential a service presents to prove who it is, usually a long random string you can scope and revoke.',
-	// module 43
+	// module 49
 	container:
 		'A packaged app and its dependencies that run on a shared host kernel, started in a second or two.',
 	'container image':
@@ -1320,7 +1320,7 @@ export const GLOSSARY: Record<string, string> = {
 		'One running copy of a compute resource, whether that is a virtual machine, a container, or a function.',
 	orchestration:
 		'Software that decides where containers run, restarts the ones that fail, and scales them, such as Kubernetes.',
-	// module 44
+	// module 50
 	durability:
 		'The chance your data is not lost over a period, usually stated as a number of nines over a year.',
 	availability:
@@ -1339,7 +1339,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Data leaving a provider to the internet, which is billed on most providers and free on Cloudflare R2.',
 	'retrieval fee':
 		'A charge for reading data out of a cold storage tier, on top of the storage price.',
-	// module 45
+	// module 51
 	vpc:
 		'A private network you define inside a cloud provider, with your own address range, that the internet cannot reach directly.',
 	subnet:
@@ -1356,7 +1356,7 @@ export const GLOSSARY: Record<string, string> = {
 		'A private address for a managed service, or a private connection between two networks, so traffic skips the open internet.',
 	anycast:
 		'Advertising one address from many locations so each user reaches the nearest one, the trick behind a global edge network.',
-	// module 46
+	// module 52
 	'relational database':
 		'A store of rows in tables that can be filtered and joined, answering an ad-hoc query with a plan the engine chooses.',
 	'wide-column store':
@@ -1371,7 +1371,7 @@ export const GLOSSARY: Record<string, string> = {
 		'What a read is allowed to see: the latest write, or a value that may be a moment behind.',
 	'source of truth':
 		'The one store that holds the correct value, which every cache and replica is only a copy of.',
-	// module 47
+	// module 53
 	'message broker':
 		'The system in the middle of a queue: it accepts produced messages, stores them, and hands them to consumers on request.',
 	'pub/sub':
@@ -1392,7 +1392,7 @@ export const GLOSSARY: Record<string, string> = {
 		'A consumer position in an append-only log, a number that marks how far that consumer has read. Each consumer keeps its own.',
 	'fan-out':
 		'One message delivered to many subscribers, the pattern publish-subscribe provides and a plain work queue does not.',
-	// module 48
+	// module 54
 	authentication:
 		'Proving an identity, such as a password plus a code from a device, so the system knows who is making a request.',
 	authorization:
@@ -1418,7 +1418,7 @@ export const GLOSSARY: Record<string, string> = {
 		'The system that authenticates a user or workload and issues a signed assertion the cloud is configured to trust.',
 	'zero trust':
 		'Making every request prove identity and be authorized, on the assumption the network is hostile, so being inside the perimeter buys nothing.',
-	// module 49
+	// module 55
 	'structured log':
 		'A log line written as named fields rather than a sentence, so it can be queried and aggregated by field instead of parsed by eye.',
 	counter:
@@ -1437,7 +1437,7 @@ export const GLOSSARY: Record<string, string> = {
 		'An alert that fires on something a user would notice, such as failing requests, rather than on a guessed cause such as high CPU.',
 	'configuration as code':
 		'Keeping the settings a system runs with in versioned files, reviewed and rolled back like code, instead of changed by hand in a console.',
-	// module 50
+	// module 56
 	rpo:
 		'Recovery point objective: how much data you may lose, measured as the age of the newest copy you can restore to.',
 	rto:
@@ -1458,7 +1458,7 @@ export const GLOSSARY: Record<string, string> = {
 		'Breaking things on purpose, in a controlled way, to find out whether the redundancy and the failover actually work.',
 	'game day':
 		'A rehearsed failure, with the people who would respond to a real one, so the plan meets reality before an incident does.',
-	// module 51
+	// module 57
 	ingress:
 		'Data coming in to a cloud, usually free. The trap is that the free direction is in and the billed direction is out.',
 	idle:
@@ -1477,29 +1477,29 @@ export const GLOSSARY: Record<string, string> = {
 		'Attributing a bill to the teams, services, or features that caused it, usually through tags, so the cost has an owner and a fix.',
 	'unit-economics':
 		'Cost per request, per user, or per transaction. A total that grows is fine if the unit cost falls with scale, and a problem if it rises.',
-	// module 53
+	// module 59
 	pacelc:
 		'A rule that extends CAP: if the network is partitioned, choose between availability and consistency; else, in normal operation, choose between latency and consistency.',
 	'read-your-writes':
 		'A consistency promise that a user sees their own writes after making them, without promising that everyone else does.',
 	'pipeline depth':
 		'How many stages a pipeline has, so several operations are in flight at once. More depth does more work per second with less area, at the cost of latency and hazard handling.',
-	// module 54
+	// module 60
 	'leaky abstraction':
 		'A promise to hide some detail that stops holding when the detail underneath forces itself on you, such as a remote call that is slow or a cache that misses.',
 	virtualization:
 		'Hiding the physical machine behind a layer of software, so a host can run several isolated guests. It hides the hardware until a shared resource is contended.',
-	// module 55
+	// module 61
 	'back-of-envelope':
 	'A rough estimate from a few known numbers, kept to one significant figure, to find the order of magnitude before any design is chosen.',
 	'non-functional requirements':
 		'The requirements that are not the features: scale, latency, availability, consistency, durability, and cost. They decide the architecture.',
-	// module 56
+	// module 62
 	bit:
 		'The smallest unit of information, a single 0 or 1, held in hardware as a voltage above or below a threshold.',
 	byte:
 		'Eight bits, the unit a machine usually addresses and moves together.',
-	// runtime track (57 to 60)
+	// runtime track (63 to 66)
 	compiler:
 		'A program that reads a program and writes a faster or smaller one for a target machine. It does its work before the program runs.',
 	tensor:
@@ -1590,7 +1590,7 @@ export const GLOSSARY: Record<string, string> = {
 		'The handle PJRT hands across its boundary, naming a block of device memory by its shape, its type, and its place.',
 	interconnect:
 		'The fast link that joins the chips in a cluster, over which collectives move their data.',
-	// the stack underneath the runtime (69 to 70)
+	// the stack underneath the runtime (75 to 76)
 	borgmon:
 		'The early monitoring system that collected counters from jobs and evaluated rules over them, before Monarch.',
 	monarch:

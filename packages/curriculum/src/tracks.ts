@@ -12,10 +12,10 @@ export const tracks: Track[] = [
 		index: 0,
 		title: 'On-ramp',
 		level: 'foundations',
-		lede: 'For the reader who has never written a program. Six short modules on what a computer does, what a program is, memory, networks, servers, and latency, in plain words and with real numbers. Each one ends at the module where the idea gets real, so read these first if module 00 looks like a wall.',
+		lede: 'For the reader who has never written a program. Six short modules on what a computer does, what a program is, memory, networks, servers, and latency, in plain words and with real numbers. Each one ends at the module where the idea gets real, so read these first if module 06 looks like a wall.',
 		modules: [
 			{
-				id: '-06',
+				id: '00',
 				slug: 'what-a-computer-does',
 				title: 'What a computer does',
 				summary: 'Input, rules, and output, and how a light switch becomes a decision.',
@@ -25,7 +25,7 @@ export const tracks: Track[] = [
 					'Every order a firm sends is a rule being followed at full speed, and the machine is literal: a rule that is wrong is wrong quickly.',
 			},
 			{
-				id: '-05',
+				id: '01',
 				slug: 'what-a-program-is',
 				title: 'What a program is',
 				summary:
@@ -36,7 +36,7 @@ export const tracks: Track[] = [
 					'A trading strategy is a program, and reading one starts with seeing a list of exact steps rather than a conversation.',
 			},
 			{
-				id: '-04',
+				id: '02',
 				slug: 'memory',
 				title: 'Memory: the numbered shelf',
 				summary:
@@ -47,7 +47,7 @@ export const tracks: Track[] = [
 					'A cache miss on the hot path is a memory read, so the distance to the shelf is the first number that decides speed.',
 			},
 			{
-				id: '-03',
+				id: '03',
 				slug: 'what-a-network-is',
 				title: 'What a network is',
 				summary:
@@ -58,7 +58,7 @@ export const tracks: Track[] = [
 					'Market data arrives as packets and an exchange answer is a round trip, so the envelope is the unit of every remote cost.',
 			},
 			{
-				id: '-02',
+				id: '04',
 				slug: 'what-a-server-is',
 				title: 'What a server is',
 				summary:
@@ -69,7 +69,7 @@ export const tracks: Track[] = [
 					'A gateway is a server waiting on asks, and its queue is where a slow strategy turns into a missed fill.',
 			},
 			{
-				id: '-01',
+				id: '05',
 				slug: 'what-latency-is',
 				title: 'What latency is, and why it matters',
 				summary:
@@ -90,7 +90,7 @@ export const tracks: Track[] = [
 		lede: 'The ground floor. A bit as a voltage, a gate as a switch, and how switches compose into something that computes. Everything above rests here, so a gap here shows up everywhere.',
 		modules: [
 			{
-				id: '00',
+				id: '06',
 				slug: 'bits-and-gates',
 				title: 'Bits and gates: from a switch to a working machine',
 				summary:
@@ -107,7 +107,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '01',
+				id: '07',
 				slug: 'combinational-logic',
 				title: 'Boolean algebra and combinational logic',
 				summary:
@@ -124,7 +124,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '02',
+				id: '08',
 				slug: 'sequential-logic',
 				title: 'Sequential logic: clocks, latches, flip-flops, state machines',
 				summary:
@@ -139,11 +139,11 @@ export const tracks: Track[] = [
 					'The trade is latency for safety at every clock-domain crossing: a synchronizer spends at least two destination clocks to make a metastable value settle, and that is a real number on a hot path.',
 					'You meet it when a design runs one clock everywhere it can, because every crossing is a tax in nanoseconds you cannot wish away.',
 				],
-				requires: ['01'],
+				requires: ['07'],
 			},
 			{
-				id: '03',
-				lab: '03-number-systems',
+				id: '09',
+				lab: '09-number-systems',
 				slug: 'arithmetic-circuits',
 				title: 'Number systems and arithmetic circuits',
 				summary:
@@ -158,11 +158,11 @@ export const tracks: Track[] = [
 					'The trade is area for depth again: a ripple carry is linear, a carry lookahead is logarithmic, and a multiplier is a grid of ANDs and a tree of adders. Depth is the budget.',
 					'You meet it in trading, where price and quantity are integers or fixed point, and determinism across two machines is worth more than the range floating point buys.',
 				],
-				requires: ['01', '02'],
+				requires: ['07', '08'],
 			},
 			{
-				id: '04',
-				lab: '04-isa',
+				id: '10',
+				lab: '10-isa',
 				slug: 'instruction-set-architecture',
 				title: "Instruction set architecture: the machine's contract",
 				summary:
@@ -179,8 +179,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '05',
-				lab: '05-pipeline',
+				id: '11',
+				lab: '11-pipeline',
 				slug: 'microarchitecture',
 				title: 'Microarchitecture: pipelines, hazards, out of order',
 				summary:
@@ -197,8 +197,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '06',
-				lab: '06-cache',
+				id: '12',
+				lab: '12-cache',
 				slug: 'memory-hierarchy',
 				title: 'The memory hierarchy: caches, locality, the latency gap',
 				summary:
@@ -215,8 +215,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '07',
-				lab: '07-vm',
+				id: '13',
+				lab: '13-vm',
 				slug: 'virtual-memory',
 				title: 'Virtual memory: pages, TLB, protection',
 				summary:
@@ -233,8 +233,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '08',
-				lab: '08-io',
+				id: '14',
+				lab: '14-io',
 				slug: 'storage-and-io',
 				title: 'Storage and I/O: disks, SSDs, DMA, buses',
 				summary:
@@ -261,8 +261,8 @@ export const tracks: Track[] = [
 		lede: 'The machine with an operating system and a network on top. This is where the abstractions you use every day actually live, and where their costs are set.',
 		modules: [
 			{
-				id: '09',
-				lab: '09-operating-system',
+				id: '15',
+				lab: '15-operating-system',
 				slug: 'operating-system',
 				title: 'The operating system: processes, threads, scheduling, syscalls',
 				summary:
@@ -279,8 +279,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '10',
-				lab: '10-concurrency-and-memory-model',
+				id: '16',
+				lab: '16-concurrency-and-memory-model',
 				slug: 'concurrency-and-memory-model',
 				title: 'Concurrency and the memory model',
 				summary:
@@ -297,8 +297,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '11',
-				lab: '11-systems-programming',
+				id: '17',
+				lab: '17-systems-programming',
 				slug: 'systems-programming',
 				title: 'Systems programming in C and Rust',
 				summary:
@@ -315,8 +315,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '12',
-				lab: '12-networking',
+				id: '18',
+				lab: '18-networking',
 				slug: 'networking',
 				title: 'Networking: from wires to sockets',
 				summary:
@@ -333,8 +333,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '13',
-				lab: '13-kernel-bypass',
+				id: '19',
+				lab: '19-kernel-bypass',
 				slug: 'kernel-bypass',
 				title: 'The kernel network stack and kernel bypass',
 				summary:
@@ -351,8 +351,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '14',
-				lab: '14-compilers-and-runtimes',
+				id: '20',
+				lab: '20-compilers-and-runtimes',
 				slug: 'compilers-and-runtimes',
 				title: 'Compilers, linkers, and runtimes',
 				summary:
@@ -369,8 +369,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '15',
-				lab: '15-performance-engineering',
+				id: '21',
+				lab: '21-performance-engineering',
 				slug: 'performance-engineering',
 				title: 'Performance engineering',
 				summary:
@@ -385,7 +385,7 @@ export const tracks: Track[] = [
 					'The wins that pay most are not tricks but plain facts about the machine: better memory layout, fewer instructions, and no unintended sharing between cores.',
 					'You meet it in false sharing, where two threads writing different variables on one cache line ping-pong it forever, and the fix costs a few bytes.',
 				],
-				requires: ['06'],
+				requires: ['12'],
 			},
 		],
 	},
@@ -398,8 +398,8 @@ export const tracks: Track[] = [
 		lede: 'The systems track pointed at a hard deadline. These topics are quant-native, but they are systems problems first: data structures, memory placement, and hardware.',
 		modules: [
 			{
-				id: '16',
-				lab: '16-measuring-time',
+				id: '22',
+				lab: '22-measuring-time',
 				slug: 'measuring-time',
 				title: 'Measuring time',
 				summary:
@@ -416,8 +416,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '17',
-				lab: '17-lock-free-ring-buffer',
+				id: '23',
+				lab: '23-lock-free-ring-buffer',
 				slug: 'lock-free-ring-buffer',
 				title: 'Lock-free data structures and the ring buffer',
 				summary:
@@ -434,8 +434,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '18',
-				lab: '18-numa-and-memory-pools',
+				id: '24',
+				lab: '24-numa-and-memory-pools',
 				slug: 'numa-and-memory-pools',
 				title: 'NUMA, memory pools, and allocation-free paths',
 				summary:
@@ -452,8 +452,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '19',
-				lab: '19-hardware-acceleration',
+				id: '25',
+				lab: '25-hardware-acceleration',
 				slug: 'hardware-acceleration',
 				title: 'Hardware acceleration: FPGAs, SmartNICs, GPUs',
 				summary: 'When to move work off the CPU, and the shape of a hardware pipeline.',
@@ -469,8 +469,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '20',
-				lab: '20-trading-path',
+				id: '26',
+				lab: '26-trading-path',
 				slug: 'trading-path',
 				title: 'The trading path: feed handlers, gateways, sequencing',
 				summary:
@@ -497,8 +497,8 @@ export const tracks: Track[] = [
 		lede: 'The lens at the end. These are the models and mechanisms the trading side is written in, kept last so the systems underneath are already in place.',
 		modules: [
 			{
-				id: '21',
-				lab: '21-probability',
+				id: '27',
+				lab: '27-probability',
 				slug: 'probability-and-stochastic-processes',
 				title: 'Probability and stochastic processes',
 				summary: 'The tools the rest of quant is written in, motivated by prices.',
@@ -514,8 +514,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '22',
-				lab: '22-numerics',
+				id: '28',
+				lab: '28-numerics',
 				slug: 'numerical-methods',
 				title: 'Numerical methods and floating point',
 				summary: 'IEEE 754, error, stability, and why the naive formula is often the wrong one.',
@@ -529,11 +529,11 @@ export const tracks: Track[] = [
 					'The trade is range for exactness: floating point spends its precision relative to the magnitude, so it covers a huge range in 64 bits, and it is not reproducible across machines the way fixed point is.',
 					'You meet it when a naive running sum drops small contributions once the total is large, which is the default behavior of a running mean or variance computed naively.',
 				],
-				requires: ['03'],
+				requires: ['09'],
 			},
 			{
-				id: '23',
-				lab: '23-order-book',
+				id: '29',
+				lab: '29-order-book',
 				slug: 'market-microstructure',
 				title: 'Market microstructure and order books',
 				summary:
@@ -550,8 +550,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '24',
-				lab: '24-matching-engine',
+				id: '30',
+				lab: '30-matching-engine',
 				slug: 'matching-engines',
 				title: 'Matching engines and exchange protocols',
 				summary:
@@ -568,8 +568,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '25',
-				lab: '25-backtest',
+				id: '31',
+				lab: '31-backtest',
 				slug: 'backtesting-and-execution',
 				title: 'Backtesting, execution, and risk systems',
 				summary: 'Turning a signal into orders without fooling yourself.',
@@ -595,8 +595,8 @@ export const tracks: Track[] = [
 		lede: 'The layers below the wire: how a bit becomes an electromagnetic wave and comes back, over copper, radio, and light. Everything above assumes the signal arrives. This track is how, and what the medium costs.',
 		modules: [
 			{
-				id: '26',
-				lab: '26-signals',
+				id: '32',
+				lab: '32-signals',
 				slug: 'radio-and-signals',
 				title: 'Radio and signals: bits in the air',
 				summary:
@@ -613,8 +613,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '27',
-				lab: '27-ethernet',
+				id: '33',
+				lab: '33-ethernet',
 				slug: 'ethernet-and-phy',
 				title: 'Ethernet and the physical layer',
 				summary:
@@ -631,8 +631,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '28',
-				lab: '28-wifi',
+				id: '34',
+				lab: '34-wifi',
 				slug: 'wifi',
 				title: 'WiFi and 802.11',
 				summary: 'Contention, the MAC, channels, and why wireless latency is bursty.',
@@ -648,8 +648,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '29',
-				lab: '29-ble',
+				id: '35',
+				lab: '35-ble',
 				slug: 'bluetooth',
 				title: 'Bluetooth and BLE',
 				summary: 'Classic Bluetooth, BLE, connection intervals, and duty-cycled links.',
@@ -665,8 +665,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '30',
-				lab: '30-cellular',
+				id: '36',
+				lab: '36-cellular',
 				slug: 'cellular',
 				title: 'Cellular: 4G, 5G, and the radio access network',
 				summary: 'Scheduling, OFDMA, handover, and the structure of a mobile network.',
@@ -682,8 +682,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '31',
-				lab: '31-gnss',
+				id: '37',
+				lab: '37-gnss',
 				slug: 'positioning-and-satellite',
 				title: 'GPS, satellite, and positioning',
 				summary: 'GNSS signals, pseudoranges, trilateration, and satellite timing.',
@@ -709,8 +709,8 @@ export const tracks: Track[] = [
 		lede: 'The other half of building software: the ideas and tools that are not about the machine but about the code. Algorithms, design, testing, data, distribution, security, and how to run a service. This track turns "understand computers" into "build anything".',
 		modules: [
 			{
-				id: '32',
-				lab: '32-algorithms',
+				id: '38',
+				lab: '38-algorithms',
 				slug: 'algorithms-and-data-structures',
 				title: 'Algorithms and data structures',
 				summary:
@@ -727,8 +727,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '33',
-				lab: '33-complexity',
+				id: '39',
+				lab: '39-complexity',
 				slug: 'complexity',
 				title: 'Complexity and the cost of code',
 				summary:
@@ -745,8 +745,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '34',
-				lab: '34-software-design',
+				id: '40',
+				lab: '40-software-design',
 				slug: 'software-design',
 				title: 'Software design: abstraction, modules, interfaces',
 				summary:
@@ -763,8 +763,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '35',
-				lab: '35-testing',
+				id: '41',
+				lab: '41-testing',
 				slug: 'testing-and-correctness',
 				title: 'Testing and correctness',
 				summary:
@@ -781,8 +781,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '36',
-				lab: '36-version-control',
+				id: '42',
+				lab: '42-version-control',
 				slug: 'version-control-and-builds',
 				title: 'Version control, builds, and dependencies',
 				summary:
@@ -798,8 +798,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '37',
-				lab: '37-databases',
+				id: '43',
+				lab: '43-databases',
 				slug: 'databases',
 				title: 'Databases and data modeling',
 				summary:
@@ -816,8 +816,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '38',
-				lab: '38-distributed-systems',
+				id: '44',
+				lab: '44-distributed-systems',
 				slug: 'distributed-systems',
 				title: 'Distributed systems',
 				summary:
@@ -834,8 +834,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '39',
-				lab: '39-security-and-cryptography',
+				id: '45',
+				lab: '45-security-and-cryptography',
 				slug: 'security-and-cryptography',
 				title: 'Security and cryptography',
 				summary:
@@ -852,8 +852,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '40',
-				lab: '40-web-and-apis',
+				id: '46',
+				lab: '46-web-and-apis',
 				slug: 'web-and-apis',
 				title: 'Web, APIs, and protocols',
 				summary:
@@ -870,8 +870,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '41',
-				lab: '41-operating-a-service',
+				id: '47',
+				lab: '47-operating-a-service',
 				slug: 'operating-a-service',
 				title: 'Operating a service',
 				summary:
@@ -898,8 +898,8 @@ export const tracks: Track[] = [
 		lede: 'The primitives of cloud computing, provider-agnostic. Not "this is how AWS works", but the concepts that are true across AWS, GCP, Cloudflare and Azure, each with its equivalents. Object storage is object storage wherever you rent it.',
 		modules: [
 			{
-				id: '42',
-				lab: '42-cloud-model',
+				id: '48',
+				lab: '48-cloud-model',
 				slug: 'cloud-model',
 				title: 'The cloud model',
 				summary:
@@ -916,8 +916,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '43',
-				lab: '43-cloud-compute',
+				id: '49',
+				lab: '49-cloud-compute',
 				slug: 'cloud-compute',
 				title: 'Compute: VMs, containers, serverless',
 				summary: 'The three shapes of compute, when each fits, and what each hides from you.',
@@ -933,8 +933,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '44',
-				lab: '44-cloud-storage',
+				id: '50',
+				lab: '50-cloud-storage',
 				slug: 'cloud-storage',
 				title: 'Storage: object, block, file',
 				summary:
@@ -951,8 +951,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '45',
-				lab: '45-cloud-networking',
+				id: '51',
+				lab: '51-cloud-networking',
 				slug: 'cloud-networking',
 				title: 'Cloud networking',
 				summary:
@@ -969,8 +969,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '46',
-				lab: '46-managed-data',
+				id: '52',
+				lab: '52-managed-data',
 				slug: 'managed-data',
 				title: 'Managed data stores',
 				summary:
@@ -987,8 +987,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '47',
-				lab: '47-messaging-and-streaming',
+				id: '53',
+				lab: '53-messaging-and-streaming',
 				slug: 'messaging-and-streaming',
 				title: 'Messaging and streaming',
 				summary:
@@ -1005,8 +1005,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '48',
-				lab: '48-identity-and-secrets',
+				id: '54',
+				lab: '54-identity-and-secrets',
 				slug: 'identity-and-secrets',
 				title: 'Identity and secrets',
 				summary: 'IAM, roles, service accounts, and where the keys actually live.',
@@ -1022,8 +1022,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '49',
-				lab: '49-observability-and-ops',
+				id: '55',
+				lab: '55-observability-and-ops',
 				slug: 'observability-and-ops',
 				title: 'Observability and operations',
 				summary:
@@ -1040,8 +1040,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '50',
-				lab: '50-reliability-and-dr',
+				id: '56',
+				lab: '56-reliability-and-dr',
 				slug: 'reliability-and-dr',
 				title: 'Reliability and disaster recovery',
 				summary:
@@ -1058,8 +1058,8 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '51',
-				lab: '51-cloud-cost',
+				id: '57',
+				lab: '57-cloud-cost',
 				slug: 'cloud-cost',
 				title: 'Cost as a design constraint',
 				summary: 'The pricing models, where the money goes, and how cost shapes architecture.',
@@ -1085,13 +1085,13 @@ export const tracks: Track[] = [
 		lede: 'The connective layer the whole site rests on: the few numbers, the few trade-offs, the abstraction stack, and the reasoning method that generate everything else. Learn these and the field stops hiding things, because you can derive the rest.',
 		modules: [
 			{
-				id: '52',
+				id: '58',
 				slug: 'the-numbers',
 				title: 'The numbers that define everything',
 				summary:
 					'Latency and throughput from a register to a network round trip, and the speed of light, each with an interactive.',
 				languages: ['rust', 'python'],
-				lab: '52-the-numbers',
+				lab: '58-the-numbers',
 				status: 'built',
 				quantLens:
 					'Almost every "it is slow" and "it is fast" reduces to a handful of numbers and how many of them a path spends.',
@@ -1103,13 +1103,13 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '53',
+				id: '59',
 				slug: 'the-tradeoffs',
 				title: 'The trade-offs',
 				summary:
 					'Consistency versus availability, latency versus throughput, cost versus durability, area versus depth. You always pay for one with another.',
 				languages: ['rust', 'python'],
-				lab: '53-tradeoffs',
+				lab: '59-tradeoffs',
 				status: 'built',
 				quantLens:
 					'A design is a set of choices about which cost to pay, and the interview is watching you name them.',
@@ -1121,13 +1121,13 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '54',
+				id: '60',
 				slug: 'the-abstraction-stack',
 				title: 'The abstraction stack',
 				summary:
 					'From electricity to a distributed system, what each layer hides and what it costs, in one figure linked to the modules.',
 				languages: ['rust', 'python'],
-				lab: '54-abstraction-stack',
+				lab: '60-abstraction-stack',
 				status: 'built',
 				quantLens:
 					'Every abstraction is a promise about what you may ignore and a bill for when the promise breaks.',
@@ -1139,13 +1139,13 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '55',
+				id: '61',
 				slug: 'the-reasoning-method',
 				title: 'The reasoning method',
 				summary:
 					'A repeatable way to answer any design question, worked once in full: requirements, estimates, API, data model, scaling, failure, trade-offs.',
 				languages: ['rust', 'python'],
-				lab: '55-reasoning-method',
+				lab: '61-reasoning-method',
 				status: 'built',
 				quantLens:
 					'The method is the difference between recalling an answer and deriving one, which is what makes you unshakeable.',
@@ -1157,13 +1157,13 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '56',
+				id: '62',
 				slug: 'the-master-pipeline',
 				title: 'The master pipeline',
 				summary:
 					'The whole field as one linear view, from a bit to a distributed request, so nothing is unmapped.',
 				languages: ['rust', 'python'],
-				lab: '56-master-pipeline',
+				lab: '62-master-pipeline',
 				status: 'built',
 				quantLens:
 					'The map is the model: when you can place any new thing on it, you are never lost.',
@@ -1185,7 +1185,7 @@ export const tracks: Track[] = [
 		lede: 'The machinery between a model and the silicon. A program becomes a graph, a compiler rewrites that graph for a target, one interface carries the result to whatever accelerator is plugged in, and buffers move the data across the boundary. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware, and for the interview where that gap is the whole question.',
 		modules: [
 			{
-				id: '57',
+				id: '63',
 				slug: 'the-runtime-work',
 				title: 'The runtime work: the whole story in one pass',
 				summary:
@@ -1202,7 +1202,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '58',
+				id: '64',
 				slug: 'compiler-and-runtime',
 				title: 'The compiler and the runtime: where the boundary sits',
 				summary:
@@ -1219,7 +1219,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '59',
+				id: '65',
 				slug: 'xla-and-hlo',
 				title: 'XLA and HLO: a program as a graph',
 				summary:
@@ -1236,7 +1236,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '60',
+				id: '66',
 				slug: 'pjrt-the-plugin-interface',
 				title: 'PJRT, the plugin interface',
 				summary:
@@ -1253,7 +1253,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '61',
+				id: '67',
 				slug: 'buffers-and-the-c-api',
 				title: 'Buffers and the C API',
 				summary:
@@ -1270,7 +1270,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '62',
+				id: '68',
 				slug: 'execution-and-shapes',
 				title: 'Execution and shapes',
 				summary:
@@ -1287,7 +1287,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '63',
+				id: '69',
 				slug: 'sharding-and-collectives',
 				title: 'Sharding and collectives',
 				summary:
@@ -1304,7 +1304,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '64',
+				id: '70',
 				slug: 'backends-tpu-and-gpu',
 				title: 'Two backends: TPU and GPU',
 				summary:
@@ -1321,7 +1321,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '65',
+				id: '71',
 				slug: 'tfrt-underneath',
 				title: 'The runtime underneath',
 				summary:
@@ -1338,7 +1338,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '66',
+				id: '72',
 				slug: 'instrumentation-and-counters',
 				title: 'Counters and instrumentation',
 				summary:
@@ -1355,7 +1355,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '67',
+				id: '73',
 				slug: 'shedding-and-tuning',
 				title: 'Shedding and tuning',
 				summary:
@@ -1372,7 +1372,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '68',
+				id: '74',
 				slug: 'defend-your-work',
 				title: 'Defend your work',
 				summary:
@@ -1389,7 +1389,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '69',
+				id: '75',
 				slug: 'the-stack-build-and-version-control',
 				title: 'The stack underneath: build and version control',
 				summary:
@@ -1406,7 +1406,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '70',
+				id: '76',
 				slug: 'the-stack-clusters-monitoring-and-storage',
 				title: 'The stack underneath: clusters, monitoring, and storage',
 				summary:
@@ -1423,7 +1423,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '71',
+				id: '77',
 				slug: 'interview-drill',
 				title: 'The interview drill: the questions and the answers',
 				summary:

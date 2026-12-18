@@ -50,4 +50,4 @@ A separate **warehouse** handles analytics, so a heavy report does not slow the 
 
 ## Where the time goes
 
-A point lookup on an index is a handful of pages, a few milliseconds on the journey. A table scan is tens of milliseconds to seconds. The database is the heaviest bar in the SaaS journey, and index choice is the lever. Underneath it is module 06's cache and module 08's disk, and the buffer pool is just a cache you do not control.
+A point lookup on an index is a handful of pages, a few milliseconds on the journey. A table scan is tens of milliseconds to seconds. The database is the heaviest bar in the SaaS journey, and index choice is the lever. Underneath it is module 12's cache and module 14's disk, and the buffer pool is just a cache you do not control.

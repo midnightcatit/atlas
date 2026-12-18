@@ -130,7 +130,7 @@ enum Op {
 
 :::figure[pass-effects]
 
-The stack effects are the contract: `Constant` pushes one, `Add` pops two and pushes one, `Print` pops one. A stack machine is the shape of the bytecode inside the JVM and the Python interpreter, and it is the same model as the accumulator machine in module 04, with the operand stack made explicit.
+The stack effects are the contract: `Constant` pushes one, `Add` pops two and pushes one, `Print` pops one. A stack machine is the shape of the bytecode inside the JVM and the Python interpreter, and it is the same model as the accumulator machine in module 10, with the operand stack made explicit.
 
 ## Step 5: Compile the tree to bytecode
 
@@ -215,4 +215,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 14 for the full pipeline, optimization passes, linking, and what the compiler is allowed to assume; and module 32 for the data structures, the tree and the stack, that every stage is built from.
+Read module 20 for the full pipeline, optimization passes, linking, and what the compiler is allowed to assume; and module 38 for the data structures, the tree and the stack, that every stage is built from.

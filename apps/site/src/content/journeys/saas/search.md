@@ -49,4 +49,4 @@ The hard part is **freshness versus speed**. A batch rebuild is simple and slow;
 
 ## Where the time goes
 
-A well-built index answers a simple query in single-digit milliseconds, nearly all of it memory and posting-list traversal, not ranking. It is the same cache-and-SIMD work as any other structure, in module 32, wearing a text-search hat. The ranking model is the part that costs, which is why the first version uses BM25 and not a neural re-ranker.
+A well-built index answers a simple query in single-digit milliseconds, nearly all of it memory and posting-list traversal, not ranking. It is the same cache-and-SIMD work as any other structure, in module 38, wearing a text-search hat. The ranking model is the part that costs, which is why the first version uses BM25 and not a neural re-ranker.

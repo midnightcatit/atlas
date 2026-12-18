@@ -272,267 +272,267 @@ import InterviewAnswerArc from './InterviewAnswerArc.svelte';
 import BuildRateLimiter from './BuildRateLimiter.svelte';
 import BuildCache from './BuildCache.svelte';
 export const FIGURES: Record<string, Component> = {
-	// module 00
+	// module 06
 	'full-adder': FullAdderExplorer,
 	'ripple-carry': RippleCarrySchematic,
-	// module 01
+	// module 07
 	karnaugh: KarnaughMap,
 	mux: MuxSchematic,
-	// module 02
+	// module 08
 	'flip-flop-timing': SequentialTiming,
 	'latch-schematic': LatchSchematic,
 	'flip-flop-schematic': FlipFlopSchematic,
 	synchronizer: SynchronizerSchematic,
 	'state-machine': StateMachineFigure,
 	'clock-budget': ClockBudget,
-	// module 03
+	// module 09
 	'twos-complement': TwosComplementFigure,
 	'fixed-point': FixedPointFigure,
 	'adder-delay': AdderDelayChart,
 	'array-multiplier': ArrayMultiplierSchematic,
-	// module 04
+	// module 10
 	'isa-encoding': IsaEncodingFigure,
 	'programmers-model': ProgrammersModelFigure,
 	'addressing-modes': AddressingModesFigure,
 	'instruction-mix': InstructionMixFigure,
-	// module 05
+	// module 11
 	'pipeline-diagram': PipelineDiagram,
 	'pipeline-explorer': PipelineExplorer,
 	'pipeline-depth': PipelineDepthChart,
 	'branch-predictor': BranchPredictor,
-	// module 06
+	// module 12
 	'memory-hierarchy': MemoryHierarchyFigure,
 	'cache-geometry': CacheGeometryFigure,
 	'cache-simulator': CacheSimulator,
 	'cache-sandbox': SandboxFigure,
 	locality: LocalityChart,
-	// module 07
+	// module 13
 	'address-translation': AddressTranslationFigure,
 	'page-walk': PageWalkFigure,
 	'tlb-coverage': TlbCoverageChart,
 	'page-table-explorer': PageTableExplorer,
-	// module 08
+	// module 14
 	'io-latency': IoLatencyChart,
 	'io-path': IoPathFigure,
 	dma: DmaSchematic,
 	'interrupt-vs-polling': InterruptVsPollingFigure,
 	'disk-scheduling': DiskSchedulingFigure,
-	// module 09
+	// module 15
 	'process-address-space': ProcessAddressSpaceFigure,
 	'syscall-path': SyscallPathFigure,
 	'scheduler-timeline': SchedulerTimelineFigure,
 	'syscall-cost': SyscallCostChart,
 	'syscall-slowdown': SyscallCostFigure,
-	// module 10
+	// module 16
 	'happens-before': HappensBeforeFigure,
 	'memory-ordering': MemoryOrderingFigure,
 	'atomic-cost': AtomicCostChart,
 	'store-buffer': StoreBufferFigure,
-	// module 11
+	// module 17
 	'memory-lifetime': MemoryLifetimeFigure,
 	'ownership-move': OwnershipMoveFigure,
 	'ub-taxonomy': UbTaxonomyFigure,
 	'lifetime-arena': LifetimeFigure,
-	// module 12
+	// module 18
 	'packet-encapsulation': PacketEncapsulationFigure,
 	'tcp-handshake': TcpHandshakeFigure,
 	'socket-lifecycle': SocketLifecycleFigure,
 	'network-latency': NetworkLatencyChart,
 	'header-tax': HeaderTaxFigure,
-	// module 13
+	// module 19
 	'kernel-receive-path': KernelReceivePathFigure,
 	'copy-count': CopyCountChart,
 	'bypass-spectrum': BypassSpectrumFigure,
 	'batch-poll': BatchPollFigure,
-	// module 14
+	// module 20
 	'compiler-pipeline': CompilerPipelineFigure,
 	'pass-effects': PassEffectsFigure,
 	linking: LinkingFigure,
 	'constant-fold': ConstantFoldFigure,
-	// module 15
+	// module 21
 	'perf-workflow': PerfWorkflowFigure,
 	'stride-effects': StrideEffectsChart,
 	'false-sharing': FalseSharingFigure,
 	'simd-speedup': SimdSpeedupChart,
 	'amdahl-speedup': AmdahlFigure,
-	// module 16
+	// module 22
 	'clock-sources': ClockSourcesFigure,
 	'latency-histogram': LatencyHistogram,
 	'percentile-curve': PercentileCurve,
 	'percentile-trace': TraceMapFigure,
 	'measurement-loop': MeasurementLoop,
-	// module 17
+	// module 23
 	'ring-buffer': RingBufferSchematic,
 	'spsc-sequence': SpscSequenceFigure,
 	'throughput-compare': ThroughputCompare,
 	'spsc-ring-explorer': SpscRingExplorer,
-	// module 18
+	// module 24
 	'numa-topology': NumaTopologyFigure,
 	'first-touch': FirstTouchFigure,
 	'numa-latency': NumaLatencyChart,
 	'memory-pool': MemoryPoolFigure,
 	'first-touch-placement': FirstTouchPlacementFigure,
-	// module 19
+	// module 25
 	'accelerator-taxonomy': AcceleratorTaxonomyFigure,
 	'fpga-pipeline': FpgaPipelineFigure,
 	'batch-latency': BatchLatencyChart,
 	'device-timeline': DeviceTimeline,
 	'batch-tradeoff': BatchTradeoffFigure,
-	// module 20
+	// module 26
 	'trading-path': TradingPathFigure,
 	'feed-pipeline': FeedPipelineFigure,
 	'stage-budget': StageBudgetChart,
 	'sequence-gap': SequenceGap,
 	'sequencer-gaps': SequencerExplorer,
-	// module 21
+	// module 27
 	'distribution-tails': DistributionTails,
 	'random-walk-paths': RandomWalkPaths,
 	'markov-chain': MarkovChainFigure,
 	'mc-convergence': McConvergence,
-	// module 22
+	// module 28
 	'ieee754-layout': Ieee754Layout,
 	'float-gaps': FloatGaps,
 	'cancellation-error': CancellationError,
 	'kahan-error': KahanError,
 	'root-finder-race': RootFinderFigure,
-	// module 23
+	// module 29
 	'order-book-ladder': OrderBookLadder,
 	'book-builder': BookBuilderFigure,
 	'spread-chart': SpreadChart,
 	'order-book-flow': OrderBookFlow,
 	'price-impact': PriceImpact,
-	// module 24
+	// module 30
 	'matching-engine-flow': MatchingEngineFlow,
 	'fifo-vs-prorata': FifoVsProrata,
 	'trade-lifecycle': TradeLifecycle,
 	'protocol-latency': ProtocolLatency,
 	'crossing-the-book': CrossingTheBookFigure,
-	// module 25
+	// module 31
 	'backtest-loop': BacktestLoop,
 	'equity-curve': EquityCurve,
 	'loss-distribution': LossDistribution,
 	'risk-check-path': RiskCheckPath,
-	// module 26
+	// module 32
 	'modulation-chain': ModulationChainFigure,
 	'sine-phase': SinePhaseFigure,
 	'qam-constellation': QamConstellationFigure,
 	'shannon-capacity': ShannonCapacityChart,
-	// module 27
+	// module 33
 	'ethernet-frame': EthernetFrameFigure,
 	'line-coding': LineCodingFigure,
 	'ethernet-speeds': EthernetSpeedsChart,
 	'ethernet-latency': EthernetLatencyChart,
-	// module 28
+	// module 34
 	'csma-ca': CsmaCaFigure,
 	'wifi-timeline': WifiTimelineFigure,
 	'wifi-channels': WifiChannelsChart,
 	'wifi-contention': WifiContentionChart,
-	// module 29
+	// module 35
 	'bluetooth-topology': BluetoothTopologyFigure,
 	'ble-connection-interval': BleConnectionIntervalFigure,
 	'ble-events': BleEventsChart,
 	'ble-phy-rates': BlePhyRatesChart,
-	// module 30
+	// module 36
 	'ran-architecture': RanArchitectureFigure,
 	'handover': HandoverFigure,
 	'resource-grid': ResourceGridFigure,
 	'cellular-latency': CellularLatencyChart,
-	// module 31
+	// module 37
 	'gnss-segments': GnssSegmentsFigure,
 	'pseudorange-timing': PseudorangeTimingFigure,
 	'gps-trilateration': GpsTrilaterationFigure,
 	'gnss-accuracy': GnssAccuracyChart,
-	// module 32
+	// module 38
 	'hash-table': HashTableFigure,
 	'tree-balance': TreeBalanceFigure,
 	'graph-search': GraphSearchFigure,
 	'structure-costs': StructureCostsChart,
-	// module 33
+	// module 39
 	'latency-vs-n': LatencyVsNChart,
 	'amortized-array': AmortizedArrayChart,
-	// module 34
+	// module 40
 	'module-dependency': ModuleDependencyFigure,
 	'coupling-cohesion': CouplingCohesionFigure,
 	'design-state-machine': DesignStateMachineFigure,
-	// module 35
+	// module 41
 	'test-pyramid': TestPyramidFigure,
 	'coverage-curve': CoverageCurveChart,
 	'property-flow': PropertyFlowFigure,
-	// module 36
+	// module 42
 	'git-dag': GitDagFigure,
 	'build-pipeline': BuildPipelineFigure,
 	'semver-rules': SemverRulesFigure,
-	// module 37
+	// module 43
 	'query-plan': QueryPlanFigure,
 	'btree-page': BtreePage,
 	'index-cost': IndexCostChart,
 	'storage-families': StorageFamiliesFigure,
-	// module 38
+	// module 44
 	'replication-topology': ReplicationTopologyFigure,
 	'raft-election': RaftElectionFigure,
 	'quorum-bars': QuorumBars,
 	'hashing-ring': HashingRingFigure,
-	// module 39
+	// module 45
 	'tls-handshake': TlsHandshakeFigure,
 	'block-cipher-round': BlockCipherRound,
 	'hash-attack-cost': HashAttackCost,
 	'key-exchange': KeyExchangeFigure,
-	// module 40
+	// module 46
 	'http-request-path': HttpRequestPathFigure,
 	'http-versions': HttpVersionsChart,
 	'rest-vs-rpc': RestVsRpcFigure,
 	'status-codes': StatusCodesFigure,
-	// module 41
+	// module 47
 	'deploy-pipeline': DeployPipelineFigure,
 	'golden-signals': GoldenSignalsFigure,
 	'slo-error-budget': SloErrorBudget,
 	'canary-rollout': CanaryRollout,
-	// module 42
+	// module 48
 	'region-topology': RegionTopologyFigure,
 	'zone-failure-curve': ZoneFailureCurve,
 	'provision-timeline': ProvisionTimeline,
 	'shared-responsibility': SharedResponsibilityFigure,
-	// module 43
+	// module 49
 	'compute-shapes': ComputeShapesFigure,
 	'compute-cost-curve': ComputeCostCurve,
 	'isolation-layers': IsolationLayersFigure,
 	'cold-start-latency': ColdStartLatency,
-	// module 44
+	// module 50
 	'storage-primitives': StoragePrimitivesFigure,
 	'tier-cost-curve': TierCostCurve,
 	'durability-nines': DurabilityNines,
 	'object-vs-block-race': ObjectVsBlockRace,
-	// module 45
+	// module 51
 	'vpc-topology': VpcTopologyFigure,
 	'request-hops': RequestHops,
 	'network-hop-latency': NetworkHopLatency,
 	'regional-race': RegionalRace,
-	// module 46
+	// module 52
 	'store-selection': StoreSelectionFigure,
 	'store-latency': StoreLatency,
 	'write-path': WritePath,
 	'scale-curve': ScaleCurve,
-	// module 47
+	// module 53
 	'queue-vs-log': QueueVsLog,
 	'delivery-semantics': DeliverySemantics,
 	'stream-partitions': StreamPartitions,
 	backpressure: Backpressure,
-	// module 48
+	// module 54
 	'authn-authz': AuthnAuthz,
 	'policy-evaluator': PolicyEvaluator,
 	'least-privilege': LeastPrivilege,
 	'secret-rotation': SecretRotation,
-	// module 49
+	// module 55
 	'cardinality-cost': CardinalityCost,
 	'three-pillars': ThreePillars,
 	'trace-waterfall': TraceWaterfall,
 	'burn-rate-alert': BurnRateAlert,
-	// module 50
+	// module 56
 	'redundancy-ladder': RedundancyLadder,
 	'rpo-rto': RpoRto,
 	'failover-timeline': FailoverTimeline,
 	'backup-3-2-1': Backup321,
-	// module 51
+	// module 57
 	'cost-stack': CostStack,
 	'egress-model': EgressModel,
 	'idle-cost': IdleCost,
@@ -541,20 +541,20 @@ export const FIGURES: Record<string, Component> = {
 	'big-o-growth': BigOGrowth,
 	'speed-of-light': SpeedOfLight,
 	'latency-ladder': LatencyLadder,
-	// module 53
+	// module 59
 	'cap-explorer': CapExplorer,
 	'latency-throughput-race': LatencyThroughputRace,
 	'queueing-tail': QueueingTail,
 	'consistency-ladder': ConsistencyLadder,
-	// module 54
+	// module 60
 	'abstraction-stack': AbstractionStack,
 	'layer-cost-budget': LayerCostBudget,
 	'recurring-patterns': RecurringPatterns,
-	// module 55
+	// module 61
 	'method-stepper': MethodStepper,
 	'estimate-storage': EstimateStorage,
 	'requirements-to-design': RequirementsToDesign,
-	// module 56
+	// module 62
 	'master-pipeline': MasterPipeline,
 	'pipeline-timeline': PipelineTimeline,
 	'latency-budget': LatencyBudget,
@@ -578,35 +578,35 @@ export const FIGURES: Record<string, Component> = {
 	'http-idempotency': HttpIdempotencyFigure,
 	'slo-budget': SloBudgetFigure,
 
-	// module 57 (the overview)
+	// module 63 (the overview)
 	'runtime-stack-map': RuntimeStackMap,
-	// module 58
-	'compiler-runtime-boundary': CompilerRuntimeBoundary,
-	// module 59
-	'xla-graph-fusion': XlaGraphFusion,
-	// module 60
-	'pjrt-layers': PjrtLayers,
-	// module 61
-	'buffer-lifetime': BufferLifetime,
-	// module 62
-	'execution-and-shapes': ExecutionAndShapes,
-	// module 63
-	'sharding-collectives': ShardingCollectives,
 	// module 64
-	'tpu-vs-gpu': TpuVsGpu,
+	'compiler-runtime-boundary': CompilerRuntimeBoundary,
 	// module 65
-	'tfrt-layers': TfrtLayers,
+	'xla-graph-fusion': XlaGraphFusion,
 	// module 66
-	'counters-and-percentiles': CountersAndPercentiles,
+	'pjrt-layers': PjrtLayers,
 	// module 67
-	'load-versus-throughput': LoadVersusThroughput,
+	'buffer-lifetime': BufferLifetime,
 	// module 68
-	'claims-to-concepts': ClaimsToConcepts,
+	'execution-and-shapes': ExecutionAndShapes,
 	// module 69
-	'build-and-mirror': BuildAndMirror,
+	'sharding-collectives': ShardingCollectives,
 	// module 70
+	'tpu-vs-gpu': TpuVsGpu,
+	// module 71
+	'tfrt-layers': TfrtLayers,
+	// module 72
+	'counters-and-percentiles': CountersAndPercentiles,
+	// module 73
+	'load-versus-throughput': LoadVersusThroughput,
+	// module 74
+	'claims-to-concepts': ClaimsToConcepts,
+	// module 75
+	'build-and-mirror': BuildAndMirror,
+	// module 76
 	'the-stack-layers': TheStackLayers,
-	// module 71 (the drill)
+	// module 77 (the drill)
 	'interview-answer-arc': InterviewAnswerArc,
 	// build-your-own exercises
 	'build-rate-limiter': BuildRateLimiter,

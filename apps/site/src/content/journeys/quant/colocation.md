@@ -31,9 +31,9 @@ The speed of light sets the floor on step 1 and 2: a round trip of one hundred m
 
 ## Engineering the edge
 
-- **The same firmware and a tuned OS.** Jitter is as bad as latency here, so the machines are identical and the kernel is trimmed (module 13).
-- **Hardware timestamping.** The network card stamps incoming packets, so the receive time is exact and not a software estimate (module 16).
-- **Precision time.** GPS and PTP keep every machine on the same clock, so timestamps are comparable across the fleet (module 31).
+- **The same firmware and a tuned OS.** Jitter is as bad as latency here, so the machines are identical and the kernel is trimmed (module 19).
+- **Hardware timestamping.** The network card stamps incoming packets, so the receive time is exact and not a software estimate (module 22).
+- **Precision time.** GPS and PTP keep every machine on the same clock, so timestamps are comparable across the fleet (module 37).
 
 ## Failure modes
 

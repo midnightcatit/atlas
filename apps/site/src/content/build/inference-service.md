@@ -127,7 +127,7 @@ Rejecting with `503` is the correct behaviour, not a failure. Google's overload 
 
 Load the model once at startup, run a few dummy batches through it, and keep it in memory for the life of the process. The first call into an accelerator is slow: it allocates, compiles, and touches memory for the first time. If you let that happen on a user request, the first user pays for everyone. Warm up on boot, before the service reports itself ready.
 
-This is the point of module 19. Handing work to an accelerator has a fixed cost, the [[kernel launch]], and the cost is paid per call, not per item. That fixed cost is exactly why batching wins: one launch over a hundred rows amortizes the setup across all of them. The same reasoning drives the fixed cost of a [[dma]] transfer and the reason a [[gpu]] wants large, uniform work.
+This is the point of module 25. Handing work to an accelerator has a fixed cost, the [[kernel launch]], and the cost is paid per call, not per item. That fixed cost is exactly why batching wins: one launch over a hundred rows amortizes the setup across all of them. The same reasoning drives the fixed cost of a [[dma]] transfer and the reason a [[gpu]] wants large, uniform work.
 
 ## Step 5: Measure the right things
 
@@ -162,4 +162,4 @@ The failure modes worth trying on purpose:
 
 ## Where to go next
 
-Read module 19 for why work moves off the CPU onto an accelerator, the fixed cost of a launch, and when batching or an [[fpga]] or a [[smartnic]] is the right move; and module 41 for operating the service, with service level objectives, observability, overload handling, and the incident practice that keeps it up.
+Read module 25 for why work moves off the CPU onto an accelerator, the fixed cost of a launch, and when batching or an [[fpga]] or a [[smartnic]] is the right move; and module 47 for operating the service, with service level objectives, observability, overload handling, and the incident practice that keeps it up.

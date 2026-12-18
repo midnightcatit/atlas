@@ -17,7 +17,7 @@ export interface ReviewCheck {
 	question: string;
 	/** The answer, tags stripped. */
 	answer: string;
-	/** Where it came from, e.g. "Module 16 · Measuring time". */
+	/** Where it came from, e.g. "Module 22 · Measuring time". */
 	label: string;
 	/** The page it lives on. */
 	href: string;

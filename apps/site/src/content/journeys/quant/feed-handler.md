@@ -46,4 +46,4 @@ There is no JSON, no parsing of variable strings, and no branch the CPU cannot p
 
 ## Where the time goes
 
-Receive, decode, and book update together are about one and a half microseconds in the journey. The dominant cost is the network card and the wire, not the parsing. The whole discipline, module 13 and module 17, exists to keep the handler off the kernel and off the allocator so this number stays flat.
+Receive, decode, and book update together are about one and a half microseconds in the journey. The dominant cost is the network card and the wire, not the parsing. The whole discipline, module 19 and module 23, exists to keep the handler off the kernel and off the allocator so this number stays flat.
