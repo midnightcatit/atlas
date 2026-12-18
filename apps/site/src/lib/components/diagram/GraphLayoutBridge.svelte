@@ -22,6 +22,8 @@
 		layoutKey,
 		container,
 		onMeasured,
+		sizeKey = undefined,
+		onBounds = undefined,
 	}: {
 		view: T;
 		laidOut: boolean;
@@ -32,6 +34,10 @@
 		layoutKey: string;
 		container: HTMLElement | null;
 		onMeasured: (view: T, sizes: LayoutNode[]) => void;
+		/** Changes when the canvas it fits into changes size, so the fit re-runs. */
+		sizeKey?: string | number;
+		/** Reports the drawn extent (flow coordinates) just before a whole-graph fit. */
+		onBounds?: (bounds: { width: number; height: number }) => void;
 	} = $props();
 
 	const initialized = useNodesInitialized();
@@ -60,9 +66,11 @@
 		const key = layoutKey;
 		const focus = focusedId;
 		const ids = fitIds;
+		const size = sizeKey;
 		const duration = reduced ? 0 : 320;
 		const el = container;
 		void key;
+		void size;
 		const frame = requestAnimationFrame(() => {
 			// A second frame: the new positions have to be committed to the store
 			// before the bounds can be measured, or the graph clips at the edges.
@@ -107,6 +115,7 @@
 					void flow.fitView({ padding: 0.2, duration });
 					return;
 				}
+				if (!target) onBounds?.({ width: maxX - minX, height: maxY - minY });
 				void flow.fitBounds(
 					{ x: minX, y: minY, width: maxX - minX, height: maxY - minY },
 					{ padding: 0.12, duration },
