@@ -510,3 +510,34 @@ The site is done when a reader can start at the beginning with no inherited mode
 in order, follow a journey to see how a system fits, work a design problem with the method, build
 a project, and look anything up in the atlas, and finish with the feeling that nothing in the
 field is hidden from them, because they can derive it from the rules.
+
+### 7.18 Teaching a reader with no CS floor — IN PROGRESS
+
+The site is a good ladder with no ground floor and no handrail. This workstream fixes both, so a reader
+who has never programmed can start, and a reader with gaps stops blaming themselves at the first
+undefined noun.
+
+**The one change that carries it: thread one artifact through every layer.** Pick a single concrete
+object (a click that becomes a request, the price of one instrument) and revisit it at every level, from
+the gates to the accelerator, so each layer says "here is the same object one level down, and here is
+what changed about it". It dissolves the fog because the reader learns one object fifteen ways rather
+than fifteen subjects, and it makes the journeys the artifact story with every hop linking the module
+that explains it. HELD for its own pass.
+
+**In flight (2026-12-18).**
+- Prerequisites: a `requires` list on a module, rendered as Read first, so no reader starts above their floor.
+- A third register, Like I am new, driven by a `:::new` block, beside Full read and In a hurry.
+- Quizzes: a `:::quiz` block, a question with options and an explanation, counted as a review item like a check.
+- The on-ramp: a short track before the spine (what a computer does, a program, memory, a network, a server, latency), each with a tiny lab.
+- Build your own: an interactive builder (place, wire, label) reusing the role shapes, with a goal and a plain pass or fail, on the rate limiter design and on module 06.
+
+**Also planned.**
+- Explain like I am new as content on every module, not only the register.
+- One artifact threaded through the spine, and the journeys rebuilt as its story.
+- A comprehension guard in CI: no undefined noun on first use in a module, checkable against the glossary.
+- A cold read per track, one page handed to someone with no CS, and every place they stop recorded.
+
+Done when a reader who has never programmed can start at the on-ramp and reach the runtime track without
+hitting a noun the site never explained, and a reader with gaps can see what to read first at every step.
+
+## 9. What we will do
