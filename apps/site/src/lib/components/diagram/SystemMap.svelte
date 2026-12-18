@@ -78,7 +78,11 @@
 	const currentStop = $derived(traceIndex >= 0 ? stops[traceIndex] : undefined);
 	const traceEdgeIds = $derived(new Set(currentStop?.edgeIds ?? []));
 	// The play control walks the stops; each step names its node and what happens.
-	const traceSteps = $derived(stops.map((stop) => ({ title: stop.title, detail: stop.detail })));
+	// The node id keys the step, since a design can have several nodes whose label
+	// repeats, such as three followers or three participants.
+	const traceSteps = $derived(
+		stops.map((stop) => ({ id: stop.nodeId, title: stop.title, detail: stop.detail })),
+	);
 	// What the camera rides to. A stop's first arrival edge is the line the flow
 	// comes in on; the opening box has none, so the camera just centres it.
 	const cameraStops = $derived<CameraStop[]>(

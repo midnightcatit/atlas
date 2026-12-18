@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { onDestroy } from 'svelte';
 	import { prefersReducedMotion } from './motion';
+	import { traceStepKey } from './traceStepKey';
 
 	/**
 	 * The trace map primitive. A sequence of steps you play, pause, step, and scrub
@@ -12,6 +13,8 @@
 	 * a snippet the caller supplies.
 	 */
 	export interface TraceStep {
+		/** A stable, unique key for the step. Omit it to fall back to the index. */
+		id?: string;
 		title: string;
 		detail: string;
 		/** A short label for the step's state, or a snippet that draws it. */
@@ -125,7 +128,7 @@
 	onkeydown={onKeydown}
 >
 	<ol class="map">
-		{#each steps as s, i (s.title)}
+		{#each steps as s, i (traceStepKey(s, i))}
 			<li>
 				<button
 					type="button"
