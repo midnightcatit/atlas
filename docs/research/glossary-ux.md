@@ -33,7 +33,26 @@ its "open the page" action are built for that second.
 
 ---
 
+## Revisions (December 2026)
+
+Two decisions below changed after the first build. They are recorded here, and again in place, rather
+than folded into the original text, so the doc shows both what was decided and what moved.
+
+- **D1, revised.** A term without a page still opens something. Every term is clickable, and every
+  click shows the term's detail in a modal. A term that has a page shows a "Full page" action in that
+  modal, which drills to the page. No term is a dead end. The original D1 said a stub stays a popover
+  with no page and linked only to a letter anchor; that is no longer true.
+- **D3, revised.** The tier is visible to the reader as a quiet chip on the row and on the term's
+  detail. The index keeps its letter navigation but moves it to a sticky top bar, not a side rail, and
+  the filtering is exhaustive: the search and the facets narrow the whole list, not letters and
+  numbers only. The original D3 put the letters in a rail and the tier was implicit.
+
+---
+
 ## D1. The term page: one shape, three tiers
+
+**Revision.** A stub is not a dead end. Every term opens its detail in a modal, and the modal offers a
+"Full page" action only when the term has a page. The page itself is unchanged below.
 
 **Decision.** A term page is one measured column of panels, the same shape as a design spine
 (`routes/design/[slug]/+page.svelte`), with a supporting rail. The panels, in order, with a word
@@ -163,6 +182,10 @@ reason plus the 120-word panel rule. (c) The tiered shape above. Recommended.
   "incoming links" [8].
 
 ## D3. The index: a page, not a workspace
+
+**Revision.** The tier is shown to the reader as a quiet chip on every row and on the term's detail.
+The letter navigation stays but moves from a side rail to a sticky top bar, and the filtering is
+exhaustive: the search and the facets narrow the whole list, not letters and numbers only.
 
 **Decision.** `/glossary` stays a single scrolling page with a facet rail and a list, and does not
 adopt the fixed-height browse workspace (facet rail, list pane, master-detail) from `/design`.
