@@ -75,6 +75,38 @@ export function refusalPage(email: string | null | undefined, env: Env): Respons
 	});
 }
 
+/**
+ * The refusal for a signed-in reader who is not an admin, on an admin-only page
+ * like the runtime track. It says access is restricted and carries nothing of the
+ * page. Shown when a session's address is allowed but not an admin, and when a
+ * non-admin requests the admin-only content API.
+ */
+export function restrictedPage(): Response {
+	const html = `<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>This part of the site is restricted</title>
+	</head>
+	<body style="${PAGE_STYLE}">
+		<main style="${CARD_STYLE}">
+			<h1 style="margin:0 0 12px;font-size:1.125rem;">This part of the site is restricted</h1>
+			<p style="margin:0 0 20px;font-size:0.9375rem;line-height:1.5;">
+				This page is open to the site owner only. Your account can read the private pages, but it is
+				not an admin.
+			</p>
+			<a href="/" style="display:inline-block;color:#e9e5dc;text-decoration:underline;font-size:0.9375rem;">Back to the site</a>
+		</main>
+	</body>
+</html>`;
+	return new Response(html, {
+		status: 403,
+		headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+	});
+}
+
 /** The refusal for a signed-in, allowed user who is not an admin, on /admin. */
 export function forbiddenPage(): Response {
 	const html = `<!doctype html>

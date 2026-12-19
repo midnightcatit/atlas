@@ -22,7 +22,7 @@
 	let lastMessage = $state('');
 
 	$effect(() => {
-		const mods = visibleModules(session.allowed);
+		const mods = visibleModules(session);
 		let live = true;
 		buildReviewIndex(mods).then((items) => {
 			if (live) index = items;

@@ -5,7 +5,7 @@
 
 	// Rebuilt from the session, so the rows and the filter behind them hold only
 	// what the reader may open.
-	const groups = $derived(atlasGroups(session.allowed));
+	const groups = $derived(atlasGroups(session));
 	const total = $derived(countEntries(groups));
 
 	const kindCounts = $derived([

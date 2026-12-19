@@ -9,7 +9,7 @@
 	// The home list, its counts and the progress chart all read the visible
 	// curriculum, so nothing on the page names a private module to a reader who
 	// may not open it.
-	const navTracks = $derived(visibleTracks(session.allowed));
+	const navTracks = $derived(visibleTracks(session));
 	const built = $derived(
 		navTracks.reduce((n, t) => n + t.modules.filter((m) => m.status === 'built').length, 0),
 	);

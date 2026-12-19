@@ -6,7 +6,7 @@
 
 	// Rebuilt from the id and the session, so the map reflects what the reader
 	// may see rather than what the prerender froze at build time.
-	const view = $derived(findView(page.params.id ?? '', session.allowed));
+	const view = $derived(findView(page.params.id ?? '', session));
 	const isCourse = $derived(view?.id === 'course');
 </script>
 

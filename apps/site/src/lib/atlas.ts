@@ -11,7 +11,10 @@ import {
 import { GLOSSARY } from './glossary';
 import { TERM_PAGE_SLUGS } from './term-pages';
 import { CLOUD_EQUIVALENTS, equivalentSearchTerms, equivalentSummary } from './cloud-equivalents';
-import { isGatedPath } from './gated';
+import { mayViewPath, type Viewer } from './gated';
+
+/** The viewer used when none is given: no session, so every private page hides. */
+const NO_VIEWER: Viewer = { allowed: false, admin: false };
 
 export interface AtlasEntry {
 	title: string;
@@ -64,50 +67,52 @@ function designSearchText(d: (typeof designs)[number]): string {
  * reader's session is allowed, so they never enter the rows or the search index
  * behind them.
  */
-export function atlasGroups(allowed = false): AtlasGroup[] {
+export function atlasGroups(viewer: Viewer = NO_VIEWER): AtlasGroup[] {
 	const groups: AtlasGroup[] = [];
 
 	for (const track of tracks) {
-		groups.push({
-			id: `track-${track.slug}`,
-			title: `Track ${track.index} · ${track.title}`,
-			entries: track.modules
-				.filter((m) => allowed || !isGatedPath(`/${track.slug}/${m.slug}`))
-				.map((m) => {
-					// Cloud modules carry a provider equivalents table, shown as a data
-					// line and matched in full by the atlas filter.
-					const rows = track.slug === 'cloud' ? CLOUD_EQUIVALENTS[m.id] : undefined;
-					// A module's prerequisites, named and matched only for the pages the
-					// reader may open, so a gated floor never leaks into an atlas row.
-					const prereqs = (m.requires ?? [])
-						.map((id) => findModule(id))
-						.filter(
-							(p): p is PlacedModule => p != null && (allowed || !isGatedPath(`/${p.track.slug}/${p.slug}`)),
-						);
-					const search = [
-						m.quantLens,
-						rows ? equivalentSearchTerms(rows) : '',
-						prereqs.map((p) => p.title).join(' '),
-					]
-						.filter(Boolean)
-						.join(' ');
-					const extra = [
-						rows ? equivalentSummary(rows) : '',
-						prereqs.length
-							? `Read first: ${prereqs.map((p) => `${p.id} ${p.title.split(':')[0]}`).join(', ')}`
-							: '',
-					]
-						.filter(Boolean)
-						.join(' · ');
-					return {
-						title: `${m.id} ${m.title.split(':')[0]}`,
-						text: m.summary,
-						href: `/${track.slug}/${m.slug}`,
-						search,
-						...(extra ? { extra } : {}),
-					};
-				}),
-		});
+		const entries = track.modules
+			.filter((m) => mayViewPath(`/${track.slug}/${m.slug}`, viewer))
+			.map((m) => {
+				// Cloud modules carry a provider equivalents table, shown as a data
+				// line and matched in full by the atlas filter.
+				const rows = track.slug === 'cloud' ? CLOUD_EQUIVALENTS[m.id] : undefined;
+				// A module's prerequisites, named and matched only for the pages the
+				// reader may open, so a gated floor never leaks into an atlas row.
+				const prereqs = (m.requires ?? [])
+					.map((id) => findModule(id))
+					.filter(
+						(p): p is PlacedModule =>
+							p != null && mayViewPath(`/${p.track.slug}/${p.slug}`, viewer),
+					);
+				const search = [
+					m.quantLens,
+					rows ? equivalentSearchTerms(rows) : '',
+					prereqs.map((p) => p.title).join(' '),
+				]
+					.filter(Boolean)
+					.join(' ');
+				const extra = [
+					rows ? equivalentSummary(rows) : '',
+					prereqs.length
+						? `Read first: ${prereqs.map((p) => `${p.id} ${p.title.split(':')[0]}`).join(', ')}`
+						: '',
+				]
+					.filter(Boolean)
+					.join(' · ');
+				return {
+					title: `${m.id} ${m.title.split(':')[0]}`,
+					text: m.summary,
+					href: `/${track.slug}/${m.slug}`,
+					search,
+					...(extra ? { extra } : {}),
+				};
+			});
+		// A track with no entry the reader may open drops whole, so its title never
+		// names it: the whole runtime track is admin only, so it leaves no heading
+		// behind for a reader who is not an admin.
+		if (entries.length === 0) continue;
+		groups.push({ id: `track-${track.slug}`, title: `Track ${track.index} · ${track.title}`, entries });
 	}
 
 	groups.push({

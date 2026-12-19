@@ -15,9 +15,10 @@
 	const path = $derived(page.url.pathname);
 	const isActive = (href: string) => path === href;
 
-	// The rail shows only the modules the reader may open; the private ones come
-	// back when the session is allowed.
-	const navTracks = $derived(visibleTracks(session.allowed));
+	// The rail shows only the modules the reader may open; a private one comes
+	// back only when the session meets its page's tier, so the runtime track stays
+	// hidden from an allowed reader who is not an admin.
+	const navTracks = $derived(visibleTracks(session));
 
 	let searchQ = $state('');
 	let searchEl = $state<HTMLInputElement | null>(null);

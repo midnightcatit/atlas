@@ -1,15 +1,15 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { isGatedPath } from '$lib/gated';
+	import { pathTier } from '$lib/gated';
 	import { session } from '$lib/session.svelte';
 
 	/**
 	 * The client side of the gate. A client-side navigation never reaches the
-	 * Worker, so this is what stops a private page showing to a reader without a
-	 * session: it wraps the page content once, in the layout, and renders the
-	 * sign-in screen in its place when the route is private and the session is
-	 * absent or not allowed. One wrapper covers every gated route, so a new one
-	 * needs no per-page work.
+	 * Worker, so this is what stops a private page showing to a reader who may not
+	 * open it: it wraps the page content once, in the layout, and renders a refusal
+	 * in its place when the route is private and the session does not meet the
+	 * route's tier. An allowed reader who is not an admin is refused the whole
+	 * runtime track, the same as the Worker refuses them on a reload.
 	 */
 	let { path, children }: { path: string; children: Snippet } = $props();
 
@@ -17,23 +17,42 @@
 		session.load();
 	});
 
-	const gated = $derived(isGatedPath(path));
+	const tier = $derived(pathTier(path));
+	const needsAdmin = $derived(tier === 'admin');
+	const isPrivate = $derived(tier !== 'public');
 	// Unknown while the one fetch is in flight: show neither the content nor a
 	// flash of it until the answer is in.
-	const pending = $derived(gated && !session.ready);
-	const blocked = $derived(gated && session.ready && !session.allowed);
+	const pending = $derived(isPrivate && !session.ready);
+	const blocked = $derived(
+		isPrivate && session.ready && (needsAdmin ? !session.admin : !session.allowed),
+	);
 	const loginHref = $derived(`/auth/login?redirect=${encodeURIComponent(path)}`);
 </script>
 
 {#if blocked}
 	<section class="gate" aria-labelledby="gate-title">
 		<p class="eyebrow">Private</p>
-		<h1 id="gate-title">This page is private</h1>
-		<p class="lede">
-			It is open to a signed-in reader on the list. Sign in with the Google account that has access,
-			and you will come straight back here.
-		</p>
-		<a class="signin" href={loginHref} data-sveltekit-reload>Sign in with Google</a>
+		{#if needsAdmin}
+			<h1 id="gate-title">This part of the site is restricted</h1>
+			<p class="lede">
+				The runtime track is material about the author's own work, so it is open to the site owner
+				only.
+				{#if !session.email}
+					Sign in with the Google account that has access and you will come straight back here.
+				{/if}
+			</p>
+		{:else}
+			<h1 id="gate-title">This page is private</h1>
+			<p class="lede">
+				It is open to a signed-in reader on the list. Sign in with the Google account that has access,
+				and you will come straight back here.
+			</p>
+		{/if}
+		{#if session.email}
+			<a class="signin" href="/" data-sveltekit-reload>Back to the site</a>
+		{:else}
+			<a class="signin" href={loginHref} data-sveltekit-reload>Sign in with Google</a>
+		{/if}
 	</section>
 {:else if pending}
 	<div class="pending" aria-hidden="true"></div>

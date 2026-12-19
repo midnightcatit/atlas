@@ -5,15 +5,15 @@ import { hasContent, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, type Qu
 import { loadDesign } from './design';
 import { buildReviewIndex } from './review-index';
 import { parseFrontmatter } from './frontmatter';
-import { isGatedPath } from './gated';
+import { isPrivatePath } from './gated';
 
 describe('module content', () => {
 	it('gives every built module that is open on the site content that matches the spine', () => {
 		for (const m of allModules) {
 			if (m.status !== 'built') continue;
-			// A gated module has no client content on purpose; its markdown lives in
+			// A private module has no client content on purpose; its markdown lives in
 			// src/private and is served by the Worker. The next test covers those.
-			if (isGatedPath(`/${m.track.slug}/${m.slug}`)) continue;
+			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
 			const doc = loadDoc(m.id);
 			expect(doc, `module ${m.id} is built but has no content`).not.toBeNull();
 			expect(doc!.meta.status).toBe('built');
@@ -23,12 +23,12 @@ describe('module content', () => {
 		}
 	});
 
-	it('keeps each gated module out of the client glob, with valid content held aside', () => {
+	it('keeps each private module out of the client glob, with valid content held aside', () => {
 		for (const m of allModules) {
-			if (!isGatedPath(`/${m.track.slug}/${m.slug}`)) continue;
+			if (!isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
 			expect(m.status).toBe('built');
 			// The content is not in the eager glob, so the client can never render it.
-			expect(loadDoc(m.id), `module ${m.id} is gated but leaked into the client glob`).toBeNull();
+			expect(loadDoc(m.id), `module ${m.id} is private but leaked into the client glob`).toBeNull();
 			expect(hasContent(m.id)).toBe(false);
 			// It still exists, valid, in the private directory the Worker bundles.
 			const raw = readFileSync(new URL(`../private/${m.id}.md`, import.meta.url), 'utf8');
@@ -124,7 +124,7 @@ describe('teaching mechanics guards', () => {
 			for (const quiz of doc.quizzes) quizzes.push({ where, quiz });
 		};
 		for (const m of allModules) {
-			if (isGatedPath(`/${m.track.slug}/${m.slug}`)) continue;
+			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
 			collect(`module ${m.id}`, loadDoc(m.id));
 		}
 		for (const j of journeys) collect(`journey ${j.slug}`, loadJourney(j.slug));
@@ -156,7 +156,7 @@ describe('click thread guard', () => {
 	it('gives every click panel non-empty body text, and does not require one on every module', () => {
 		let panels = 0;
 		for (const m of allModules) {
-			if (isGatedPath(`/${m.track.slug}/${m.slug}`)) continue;
+			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
 			const doc = loadDoc(m.id);
 			if (!doc) continue;
 			const match = /<aside class="click"[\s\S]*?<\/aside>/.exec(doc.html);

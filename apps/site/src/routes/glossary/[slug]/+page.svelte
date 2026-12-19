@@ -6,6 +6,8 @@
 	 * the shorter set, and both render exactly what the record holds.
 	 */
 	import { TIER_LABELS } from '$lib/terms';
+	import { redactGatedLinks } from '$lib/gated';
+	import { session } from '$lib/session.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -38,7 +40,7 @@
 			{#each record.panels as panel (panel.id)}
 				<section class="panel">
 					{#if panel.title}<h2 id={panel.id}>{panel.title}</h2>{/if}
-					<div class="prose">{@html panel.html}</div>
+					<div class="prose">{@html redactGatedLinks(panel.html, session)}</div>
 				</section>
 			{/each}
 		</div>
