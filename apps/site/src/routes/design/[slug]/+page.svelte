@@ -35,15 +35,17 @@
 		production: 'Production detail',
 	};
 
-	// The reading register: the long version by default, or "In a hurry", which
-	// keeps the map, the spine headings, the Know-this rung, the five-sentence
-	// explainer and the failure anchor. Same mechanism as a module deep dive.
-	let register = $state<'full' | 'hurry'>('full');
+	// The reading register: three complete ways to read the design. The full read
+	// lays out every spine panel; the in-a-hurry read and the from-zero read are
+	// authored reads of their own. A design with no authored read for a register
+	// shows the full read rather than a thinned subset of it. The choice is
+	// remembered.
+	let register = $state<'full' | 'hurry' | 'beginner'>('full');
 
 	$effect(() => {
 		try {
 			const saved = localStorage.getItem('m2m-design-register');
-			if (saved === 'full' || saved === 'hurry') register = saved;
+			if (saved === 'full' || saved === 'hurry' || saved === 'beginner') register = saved;
 		} catch {
 			// Storage can be unavailable; the default stands.
 		}
@@ -56,6 +58,16 @@
 			// Same deal on write.
 		}
 	});
+
+	// The register read on screen: the design's authored read when it has one, else
+	// null so the spine panels below render (the full read).
+	const registerSegs = $derived(
+		register === 'hurry' && data.hurry
+			? data.hurry.segments
+			: register === 'beginner' && data.beginner
+				? data.beginner.segments
+				: null,
+	);
 </script>
 
 <svelte:head>
@@ -64,7 +76,7 @@
 </svelte:head>
 
 {#if newTemplate}
-	<article class="design" class:in-a-hurry={register === 'hurry'}>
+	<article class="design">
 		<a class="crumb" href="/design">← System design</a>
 
 		{#if parents.length}
@@ -105,7 +117,16 @@
 					aria-pressed={register === 'hurry'}
 					onclick={() => (register = 'hurry')}>In a hurry</button
 				>
+				<button
+					type="button"
+					class:active={register === 'beginner'}
+					aria-pressed={register === 'beginner'}
+					onclick={() => (register = 'beginner')}>Like I'm new</button
+				>
 			</div>
+			<p class="register-note">
+				Three complete reads: the full design, a self-contained summary, or a from-zero walkthrough.
+			</p>
 		</header>
 
 		{#if graph}
@@ -115,11 +136,69 @@
 		{/if}
 
 		<div class="spine">
-			{#each data.panels as panel, i (i)}
-				{#if panel.title}
-					<section class="panel">
-						<h2 id={panel.id}>{panel.title}</h2>
-						<div class="panel-body">
+			{#if registerSegs}
+				{#each registerSegs as seg, j (j)}
+					{#if seg.kind === 'html'}
+						<div class="prose"><GatedProse html={seg.html} /></div>
+					{:else}
+						{@const Fig = FIGURES[seg.slug]}
+						{#if Fig}
+							<div class="figure-bleed"><Fig /></div>
+						{:else}
+							<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+						{/if}
+					{/if}
+				{/each}
+			{:else}
+				{#each data.panels as panel, i (i)}
+					{#if panel.title}
+						<section class="panel">
+							<h2 id={panel.id}>{panel.title}</h2>
+							<div class="panel-body">
+								{#each panel.segments as seg, j (j)}
+									{#if seg.kind === 'html'}
+										<div class="prose"><GatedProse html={seg.html} /></div>
+									{:else}
+										{@const Fig = FIGURES[seg.slug]}
+										{#if Fig}
+											<div class="figure-bleed"><Fig /></div>
+										{:else}
+											<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+										{/if}
+									{/if}
+								{/each}
+							</div>
+
+							{#if /deep dive/i.test(panel.title)}
+								<ol class="ladder">
+									{#each design.levels as level (level.rung)}
+										<li class="rung" class:rung-long={level.rung !== 'know'}>
+											<div class="rung-head">
+												<span class="rung-name">{rungName[level.rung] ?? level.rung}</span>
+												<span class="chip seniority">{level.seniority}</span>
+											</div>
+											<p class="rung-text">{level.text}</p>
+										</li>
+									{/each}
+								</ol>
+								<table class="rung-table">
+									<thead>
+										<tr><th>Rung</th><th>Seniority</th><th>Detail</th></tr>
+									</thead>
+									<tbody>
+										{#each design.levels as level (level.rung)}
+											<tr>
+												<td>{rungName[level.rung] ?? level.rung}</td>
+												<td class="tabular">{level.seniority}</td>
+												<td>{level.text}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							{/if}
+						</section>
+					{:else}
+						<div class="intro">
 							{#each panel.segments as seg, j (j)}
 								{#if seg.kind === 'html'}
 									<div class="prose"><GatedProse html={seg.html} /></div>
@@ -133,52 +212,9 @@
 								{/if}
 							{/each}
 						</div>
-
-						{#if /deep dive/i.test(panel.title)}
-							<ol class="ladder">
-								{#each design.levels as level (level.rung)}
-									<li class="rung" class:rung-long={level.rung !== 'know'}>
-										<div class="rung-head">
-											<span class="rung-name">{rungName[level.rung] ?? level.rung}</span>
-											<span class="chip seniority">{level.seniority}</span>
-										</div>
-										<p class="rung-text">{level.text}</p>
-									</li>
-								{/each}
-							</ol>
-							<table class="rung-table">
-								<thead>
-									<tr><th>Rung</th><th>Seniority</th><th>Detail</th></tr>
-								</thead>
-								<tbody>
-									{#each design.levels as level (level.rung)}
-										<tr>
-											<td>{rungName[level.rung] ?? level.rung}</td>
-											<td class="tabular">{level.seniority}</td>
-											<td>{level.text}</td>
-										</tr>
-									{/each}
-								</tbody>
-							</table>
-						{/if}
-					</section>
-				{:else}
-					<div class="intro">
-						{#each panel.segments as seg, j (j)}
-							{#if seg.kind === 'html'}
-								<div class="prose"><GatedProse html={seg.html} /></div>
-							{:else}
-								{@const Fig = FIGURES[seg.slug]}
-								{#if Fig}
-									<div class="figure-bleed"><Fig /></div>
-								{:else}
-									<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
-								{/if}
-							{/if}
-						{/each}
-					</div>
-				{/if}
-			{/each}
+					{/if}
+				{/each}
+			{/if}
 
 			{#if usedBy.length}
 				<section class="panel used-by">
@@ -669,12 +705,12 @@
 		max-width: 40rem;
 	}
 
-	/* "In a hurry": keep the map, the spine headings, the Know-this rung, the
-	   five-sentence explainer and the failure anchor; drop the rest. */
-	.in-a-hurry .panel-body,
-	.in-a-hurry .rung-table,
-	.in-a-hurry .rung-long,
-	.in-a-hurry .anchor-where {
-		display: none;
+	/* A one-line note that names the three registers as three whole reads, so the
+	   toggle does not read as a length filter. */
+	.register-note {
+		margin: 0.5rem 0 0;
+		font-size: 0.82rem;
+		color: var(--steel);
+		max-width: 40rem;
 	}
 </style>

@@ -28,8 +28,8 @@ export async function loadDesign(slug: string): Promise<Doc | null> {
 	const load = loaderFor(slug);
 	if (!load) return null;
 	const { meta, body } = parseFrontmatter(await load());
-	const { html, segments, headings, quizzes } = renderMarkdown(body);
-	return { meta, html, segments, headings, quizzes };
+	const { html, segments, headings, quizzes, hurry, beginner } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes, hurry, beginner };
 }
 
 /** The rendered spine panels for a design, or null when it has none yet. */

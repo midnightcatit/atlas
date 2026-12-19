@@ -1032,36 +1032,59 @@ a.card:hover,
 }
 
 /*
- * The plain register. A module can be read two ways: the full deep dive, or the
- * plain path. In the plain path everything that is not a plain box, a heading
- * framing one, or a figure is hidden, so the asides become the whole read.
+ * The register reads. "In a hurry" and "Like I'm new" are not filters over the
+ * deep dive: each is its own authored read, pulled out of the body and shown on
+ * its own, so the callout is the read and the figures and click panel carry the
+ * rest. A register with no authored read shows the full read instead.
  */
-.plain-only
-	.prose
-	> :not(.plain):not(.plain-read):not(.click):not(h2):not(h3):not(h4):not(figure):not(.figure-bleed) {
-	display: none;
+.hurry {
+	background: var(--wash);
+	border: 1px solid color-mix(in oklab, var(--signal) 35%, var(--hairline));
+	border-left: 3px solid var(--signal);
+	border-radius: var(--radius-lg);
+	padding: 1.1rem 1.25rem;
+	margin: 0 0 1.6rem;
 }
-.plain-only .prose > h2,
-.plain-only .prose > h3 {
-	margin-top: 2rem;
+.hurry-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	font-weight: 500;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--signal);
+	margin: 0 0 0.5rem;
 }
-.plain-only .prose > .plain,
-.plain-only .prose > .plain-read {
-	border-left-width: 3px;
+.hurry p {
+	font-size: 1.02rem;
+	line-height: 1.75;
+}
+.hurry p:last-child {
+	margin-bottom: 0;
 }
 
-/*
- * The from-zero register, "Like I'm new". In this register the from-zero
- * callouts, the figures and the quizzes are the whole read: the dense prose, the
- * plain callouts and the self-checks are hidden, so a reader with no floor gets
- * the analogy and a question to check it, not the wall.
- */
-.new-only .prose > :not(.new):not(.quiz):not(.click):not(h2):not(h3):not(h4):not(figure):not(.figure-bleed) {
-	display: none;
+.beginner {
+	background: color-mix(in oklab, var(--clock) 8%, var(--die));
+	border: 1px solid color-mix(in oklab, var(--clock) 40%, var(--hairline));
+	border-left: 3px solid var(--clock);
+	border-radius: var(--radius-lg);
+	padding: 1.1rem 1.25rem;
+	margin: 0 0 1.6rem;
 }
-.new-only .prose > h2,
-.new-only .prose > h3 {
-	margin-top: 2rem;
+.beginner-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	font-weight: 500;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--clock);
+	margin: 0 0 0.5rem;
+}
+.beginner p {
+	font-size: 1.02rem;
+	line-height: 1.75;
+}
+.beginner p:last-child {
+	margin-bottom: 0;
 }
 @media (max-width: 1400px) {
 	.module-grid {

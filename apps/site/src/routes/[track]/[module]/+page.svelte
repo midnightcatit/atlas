@@ -11,4 +11,6 @@
 	segments={data.segments}
 	headings={data.headings}
 	quizzes={data.quizzes}
+	hurry={data.hurry}
+	beginner={data.beginner}
 />

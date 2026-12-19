@@ -5,7 +5,14 @@
 	import { FIGURES } from '$lib/components/figures';
 	import { trackColor } from '$lib/tokens';
 	import { session } from '$lib/session.svelte';
-	import { loadGatedDoc, type Doc, type Heading, type Quiz, type Segment } from '$lib/content';
+	import {
+		loadGatedDoc,
+		type Doc,
+		type Heading,
+		type Quiz,
+		type RegisterRead,
+		type Segment,
+	} from '$lib/content';
 	import type { DocMeta } from '$lib/frontmatter';
 	import { findModule, type PlacedModule } from '@m2m/curriculum';
 	import { visibleModules, visibleNeighbours } from '$lib/visible';
@@ -23,6 +30,8 @@
 		segments = [],
 		headings = [],
 		quizzes = [],
+		hurry = null,
+		beginner = null,
 		gated = false,
 	}: {
 		mod: PlacedModule;
@@ -30,6 +39,8 @@
 		segments?: Segment[];
 		headings?: Heading[];
 		quizzes?: Quiz[];
+		hurry?: RegisterRead | null;
+		beginner?: RegisterRead | null;
 		gated?: boolean;
 	} = $props();
 
@@ -57,6 +68,10 @@
 	const viewSegments = $derived(gated ? (fetched?.segments ?? []) : segments);
 	const viewHeadings = $derived(gated ? (fetched?.headings ?? []) : headings);
 	const viewQuizzes = $derived(gated ? (fetched?.quizzes ?? []) : quizzes);
+	// The two authored register reads, public or fetched the same way. Each is null
+	// when the module has no block for that register.
+	const viewHurry = $derived(gated ? (fetched?.hurry ?? null) : hurry);
+	const viewBeginner = $derived(gated ? (fetched?.beginner ?? null) : beginner);
 
 	// The pager walks the modules the reader may see, so it never names a private
 	// neighbour.
@@ -80,15 +95,20 @@
 		python: 'Python',
 	};
 
-	// The reading register: the full deep dive, the plain path through it, or the
-	// from-zero path for a reader with no floor yet. The choice is remembered, and
-	// the filtering itself is CSS on the rendered body.
-	let register = $state<'full' | 'plain' | 'new'>('full');
+	// The reading register. Three complete ways to read the module: the full deep
+	// dive, the in-a-hurry summary, or the from-zero walkthrough. The last two are
+	// authored reads of their own; when a module has no block for a register, that
+	// register shows the full read rather than a thinned subset of it. The choice
+	// is remembered.
+	let register = $state<'full' | 'hurry' | 'beginner'>('full');
 
 	$effect(() => {
 		try {
 			const saved = localStorage.getItem('m2m-register');
-			if (saved === 'plain' || saved === 'full' || saved === 'new') register = saved;
+			if (saved === 'full' || saved === 'hurry' || saved === 'beginner') register = saved;
+			// Older stored choices map onto the renamed registers.
+			else if (saved === 'plain') register = 'hurry';
+			else if (saved === 'new') register = 'beginner';
 		} catch {
 			// Storage can be unavailable; the default stands.
 		}
@@ -101,6 +121,17 @@
 			// Same deal on write.
 		}
 	});
+
+	// The read on screen: the register's authored read when it has one, otherwise
+	// the full read. A register read carries no quizzes, so it shows none.
+	const activeSegments = $derived(
+		register === 'hurry' && viewHurry
+			? viewHurry.segments
+			: register === 'beginner' && viewBeginner
+				? viewBeginner.segments
+				: viewSegments,
+	);
+	const activeQuizzes = $derived(register === 'full' ? viewQuizzes : []);
 </script>
 
 <svelte:head>
@@ -108,12 +139,7 @@
 	<meta name="description" content={mod.summary} />
 </svelte:head>
 
-<article
-	class="module"
-	class:plain-only={register === 'plain'}
-	class:new-only={register === 'new'}
-	style={`--track: ${hue}`}
->
+<article class="module" style={`--track: ${hue}`}>
 	<a class="crumb" href="/">← Curriculum</a>
 
 	<header class="head">
@@ -152,17 +178,21 @@
 			>
 			<button
 				type="button"
-				class:active={register === 'plain'}
-				aria-pressed={register === 'plain'}
-				onclick={() => (register = 'plain')}>In a hurry</button
+				class:active={register === 'hurry'}
+				aria-pressed={register === 'hurry'}
+				onclick={() => (register = 'hurry')}>In a hurry</button
 			>
 			<button
 				type="button"
-				class:active={register === 'new'}
-				aria-pressed={register === 'new'}
-				onclick={() => (register = 'new')}>Like I'm new</button
+				class:active={register === 'beginner'}
+				aria-pressed={register === 'beginner'}
+				onclick={() => (register = 'beginner')}>Like I'm new</button
 			>
 		</div>
+		<p class="register-note">
+			Three complete reads: the full deep dive, a self-contained summary, or a from-zero
+			walkthrough.
+		</p>
 
 		{#if prerequisites.length}
 			<nav class="requires" aria-label="Read first">
@@ -181,7 +211,7 @@
 		{/if}
 	</header>
 
-	{#if viewSegments.length}
+	{#if activeSegments.length}
 		<div class="module-grid">
 			{#if viewHeadings.length > 1}
 				<nav class="outline" aria-label="On this page">
@@ -195,9 +225,9 @@
 					</ul>
 				</nav>
 			{/if}
-			{#each viewSegments as seg, i (i)}
+			{#each activeSegments as seg, i (i)}
 				{#if seg.kind === 'html'}
-					<div class="prose"><GatedProse html={seg.html} quizzes={viewQuizzes} /></div>
+					<div class="prose"><GatedProse html={seg.html} quizzes={activeQuizzes} /></div>
 				{:else}
 					{@const Fig = FIGURES[seg.slug]}
 					{#if Fig}
@@ -258,8 +288,7 @@
 			<div class="empty card">
 				<p class="eyebrow">Unavailable</p>
 				<p>
-					This page could not be loaded. Reload to try again, and sign in again if it keeps
-					failing.
+					This page could not be loaded. Reload to try again, and sign in again if it keeps failing.
 				</p>
 			</div>
 		{:else}
@@ -499,6 +528,14 @@
 	.register button.active {
 		background: var(--ink);
 		color: var(--substrate);
+	}
+	/* A one-line note that names the three registers as three whole reads, so the
+	   toggle does not read as a length filter. */
+	.register-note {
+		margin: 0.5rem 0 0;
+		font-size: 0.82rem;
+		color: var(--steel);
+		max-width: 40rem;
 	}
 
 	.empty {
