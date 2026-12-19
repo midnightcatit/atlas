@@ -20,7 +20,8 @@ import { renderMarkdown, type Doc } from './render';
  * design.ts, so the browse workspace never carries every design.
  *
  * The conventions the pipeline applies (`[[term]]`, `:::plain`, `:::new`, `:::quiz`,
- * `:::check`, `:::figure`, `:::click`) are documented in render.ts.
+ * `:::check`, `:::figure`, `:::click`, `:::hurry`, `:::beginner`) are documented in
+ * render.ts.
  */
 const files = import.meta.glob('../content/*.md', {
 	query: '?raw',
@@ -56,8 +57,8 @@ export function loadDoc(id: string): Doc | null {
 	const raw = rawFor(id);
 	if (raw == null) return null;
 	const { meta, body } = parseFrontmatter(raw);
-	const { html, segments, headings, quizzes } = renderMarkdown(body);
-	return { meta, html, segments, headings, quizzes };
+	const { html, segments, headings, quizzes, hurry, beginner } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes, hurry, beginner };
 }
 
 /** Whether a module has authored content. */
@@ -78,8 +79,8 @@ export async function loadGatedDoc(trackSlug: string, moduleSlug: string): Promi
 	if (!res.ok) return null;
 	const raw = await res.text();
 	const { meta, body } = parseFrontmatter(raw);
-	const { html, segments, headings, quizzes } = renderMarkdown(body);
-	return { meta, html, segments, headings, quizzes };
+	const { html, segments, headings, quizzes, hurry, beginner } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes, hurry, beginner };
 }
 
 /** Parse and render a journey's content, or null when it has none yet. */
@@ -87,8 +88,8 @@ export function loadJourney(slug: string): Doc | null {
 	const entry = Object.entries(journeyFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings, quizzes } = renderMarkdown(body);
-	return { meta, html, segments, headings, quizzes };
+	const { html, segments, headings, quizzes, hurry, beginner } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes, hurry, beginner };
 }
 
 /** Parse and render a journey concept drill-down, or null when it has none yet. */
@@ -98,8 +99,8 @@ export function loadJourneyConcept(journey: string, concept: string): Doc | null
 	);
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings, quizzes } = renderMarkdown(body);
-	return { meta, html, segments, headings, quizzes };
+	const { html, segments, headings, quizzes, hurry, beginner } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes, hurry, beginner };
 }
 
 /** Parse and render a guided project, or null when it has none yet. */
@@ -107,8 +108,8 @@ export function loadProject(slug: string): Doc | null {
 	const entry = Object.entries(projectFiles).find(([path]) => path.endsWith(`/${slug}.md`));
 	if (!entry) return null;
 	const { meta, body } = parseFrontmatter(entry[1]);
-	const { html, segments, headings, quizzes } = renderMarkdown(body);
-	return { meta, html, segments, headings, quizzes };
+	const { html, segments, headings, quizzes, hurry, beginner } = renderMarkdown(body);
+	return { meta, html, segments, headings, quizzes, hurry, beginner };
 }
 
 // The pure pipeline is re-exported here so the many importers that already reach
@@ -124,5 +125,6 @@ export {
 	type Segment,
 	type Heading,
 	type Doc,
+	type RegisterRead,
 	type DesignPanel,
 } from './render';

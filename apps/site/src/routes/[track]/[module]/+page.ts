@@ -29,5 +29,7 @@ export const load: PageLoad = ({ params }) => {
 		segments: doc?.segments ?? [],
 		headings: doc?.headings ?? [],
 		quizzes: doc?.quizzes ?? [],
+		hurry: doc?.hurry ?? null,
+		beginner: doc?.beginner ?? null,
 	};
 };

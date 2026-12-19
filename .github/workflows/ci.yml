@@ -33,6 +33,7 @@ jobs:
       - run: pnpm -r --if-present run test
       - run: pnpm check:design-lengths
       - run: pnpm check:first-use
+      - run: pnpm check:registers
       - run: pnpm build
       - name: Bundle the Worker
         run: cd apps/site && npx wrangler deploy --dry-run
