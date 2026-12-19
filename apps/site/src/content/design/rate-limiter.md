@@ -12,6 +12,10 @@ references:
 
 A [[rate limiter]] is the smallest distributed system that still has every hard part in it. Hold a caller to a budget over a window, and three problems arrive at once: the counter has to be shared across every server, the servers do not agree on the time, and the check sits on the request path where a network hop is the one cost you cannot hide.
 
+:::hurry[In a hurry]
+A rate limiter is the smallest distributed system that still has every hard part in it. Hold a caller to a budget over a window, and three problems arrive at once: the counter has to be shared across every server, the servers do not agree on the time, and the check sits on the request path where a network hop is the one cost you cannot hide. The refill and the take have to be one [[atomic]] step, because a read, a compute, and a write in three calls let two concurrent requests both see the same last token and both take it. The fix is a small script the store runs on its own thread, so nothing happens between the read and the write. Keep the script small, keep a persistent connection to the store, and place the limiter in the same region as the store. The limiter is middleware that keys the limit on a caller, enforces it across the whole fleet so adding servers does not add allowance, and refuses an over-budget request with a clear status and a retry hint.
+:::
+
 :::plain[In plain terms]
 A rate limiter answers one question for each request: has this caller used up their allowance for now? The count has to be one shared number across every server, and that shared count is the thing to design around.
 :::
@@ -77,6 +81,18 @@ The limiter sits in the request path, in front of the handler.
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a busy office with a single ledger of how many times each visitor has come today. Many receptionists across the building answer the door, but they all write in the one ledger, so a visitor cannot get a fresh allowance by walking to a different desk. The trick is that the rule must be the same everywhere and the count must be exact. That is a rate limiter, and it is a small system that contains every hard part of a big one.
+
+The first idea is the shared count. If each receptionist kept their own tally, a visitor could go desk to desk and each one would think the day was fresh. Adding receptionists would secretly raise the limit. So the count has to be one number that everyone reads and writes.
+
+The second idea is the timing problem. Two receptionists can look at the ledger at the same instant, both see one visit left, and both let a visitor through. The fix is to do the whole update in a single motion, as one instruction the ledger runs by itself, so nothing can happen between reading the count and lowering it.
+
+The third idea is the refill. Instead of resetting the count at a clock boundary, which lets a visitor spend a whole allowance at the end of one period and again at the start of the next, the ledger adds allowance back slowly over time and holds a little spare for a burst. That matches real traffic.
+
+The last idea is where this sits: it is middleware, in the request path, in front of the work. So it must be fast, in the same place as its counter, and it must key the limit on something that really means one caller. The one idea: one shared, exact count, updated in a single step, placed right in front of the work.
+:::
 
 The refill and the take have to be one [[atomic]] step. If the code reads the bucket, computes the refill, and writes it back in three calls, two concurrent requests both see the same last token and both take it. The fix is a small script the store runs on its own thread, so nothing happens between the read and the write.
 
