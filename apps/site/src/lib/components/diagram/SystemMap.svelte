@@ -581,6 +581,19 @@
 						</button>
 					</div>
 				</Panel>
+				{#if stops.length > 1}
+					<Panel position="bottom-center">
+						<div class="sm-trace">
+							<TraceMap
+								compact
+								steps={traceSteps}
+								bind:index={traceIndex}
+								onstep={onTraceStep}
+								label="Trace the request path"
+							/>
+						</div>
+					</Panel>
+				{/if}
 			</SvelteFlow>
 		</div>
 		{#if !interactive && laidOut && graph.nodes.length > 0}
@@ -592,17 +605,6 @@
 			<p class="sm-status" role="status">Laying out the map</p>
 		{/if}
 	</div>
-
-	{#if stops.length > 1}
-		<div class="sm-trace">
-			<TraceMap
-				steps={traceSteps}
-				bind:index={traceIndex}
-				onstep={onTraceStep}
-				label="Trace the request path"
-			/>
-		</div>
-	{/if}
 </div>
 
 <style>
@@ -682,6 +684,11 @@
 	:global(.sm-graph .svelte-flow__panel) {
 		z-index: 6;
 	}
+	/* The trace panel sits above the "Click to interact" chip at the bottom
+	   centre, so both stay readable and neither covers the other. */
+	:global(.sm-graph .svelte-flow__panel.bottom.center) {
+		margin-bottom: 3.1rem;
+	}
 	.sm-stage {
 		position: absolute;
 		inset: 0;
@@ -700,10 +707,13 @@
 		font-size: 0.8125rem;
 	}
 	.sm-trace {
-		padding: 0.9rem 1rem 1rem;
+		width: min(34rem, 88vw);
+		padding: 0.6rem 0.75rem 0.7rem;
 		border: 1px solid var(--g-hairline);
 		border-radius: var(--radius-lg);
-		background: var(--g-surface);
+		background: color-mix(in oklab, var(--g-surface) 94%, transparent);
+		backdrop-filter: blur(4px);
+		box-shadow: 0 6px 18px rgba(15, 18, 24, 0.08);
 	}
 	.sm-legend {
 		display: flex;

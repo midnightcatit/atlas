@@ -65,26 +65,16 @@
 	}
 </script>
 
+{#snippet trace()}
+	<TraceMap compact steps={steps} bind:index onstep={onStep} label="Follow the click" />
+{/snippet}
+
 <FlowDiagram
 	{graph}
 	height={440}
 	stops={cameraStops}
 	{request}
-	caption="Boxes are services, arrows are calls, and the groups are boundaries: what is yours, what is the edge, and what is rented. Drag to pan and scroll to zoom, click a box to move the view to it, and step the trace below to follow the click down the layers. The stations list opens each layer's module."
+	trace={steps.length > 1 ? trace : undefined}
+	caption="Boxes are services, arrows are calls, and the groups are boundaries: what is yours, what is the edge, and what is rented. Drag to pan and scroll to zoom, click a box to move the view to it, and use the trace control on the map to follow the click down the layers. The stations list opens each layer's module."
 />
 
-{#if steps.length > 1}
-	<div class="trace">
-		<TraceMap steps={steps} bind:index onstep={onStep} label="Follow the click" />
-	</div>
-{/if}
-
-<style>
-	.trace {
-		margin-top: 0.9rem;
-		padding: 0.9rem 1rem 1rem;
-		border: 1px solid var(--hairline);
-		border-radius: var(--radius-lg);
-		background: var(--die);
-	}
-</style>

@@ -12,6 +12,7 @@
 	 * root so a theme change is one string swap and no node is rebuilt.
 	 */
 	import { setContext } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import {
 		SvelteFlow,
@@ -52,6 +53,7 @@
 		fill = false,
 		stops = [],
 		request = null,
+		trace = undefined,
 	}: {
 		view: GraphView;
 		onNode: (node: GraphNode) => void;
@@ -67,6 +69,9 @@
 		stops?: CameraStop[];
 		/** A one-shot camera move, fired when the reader steps the trace. */
 		request?: MoveRequest | null;
+		/** The trace control, drawn inside the canvas so it stays reachable in
+		 *  fullscreen, where the canvas is the fullscreen element. */
+		trace?: Snippet;
 	} = $props();
 
 	const theme = graphTheme();
@@ -457,6 +462,11 @@
 					{/if}
 				</div>
 			</Panel>
+			{#if trace}
+				<Panel position="bottom-center">
+					<div class="sg-trace">{@render trace()}</div>
+				</Panel>
+			{/if}
 		</SvelteFlow>
 		{/key}
 	</div>
@@ -540,6 +550,22 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
+	}
+
+	/* The trace control, drawn inside the canvas so fullscreen keeps it. */
+	.sg-trace {
+		width: min(34rem, 88vw);
+		padding: 0.6rem 0.75rem 0.7rem;
+		border: 1px solid var(--g-hairline);
+		border-radius: 10px;
+		background: color-mix(in oklab, var(--g-surface) 94%, transparent);
+		backdrop-filter: blur(4px);
+		box-shadow: 0 6px 18px rgba(15, 18, 24, 0.08);
+	}
+
+	/* Sit above the "Click to interact" chip so the two never overlap. */
+	:global(.sg-graph .svelte-flow__panel.bottom.center) {
+		margin-bottom: 3.1rem;
 	}
 
 	.sg-btn {
