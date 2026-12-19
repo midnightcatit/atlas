@@ -53,6 +53,7 @@
 		fill = false,
 		stops = [],
 		request = null,
+		fullscreen = $bindable(false),
 		trace = undefined,
 	}: {
 		view: GraphView;
@@ -69,7 +70,10 @@
 		stops?: CameraStop[];
 		/** A one-shot camera move, fired when the reader steps the trace. */
 		request?: MoveRequest | null;
-		/** The trace control, drawn inside the canvas so it stays reachable in
+		/** The fullscreen state, bindable so a caller can hide its below-canvas
+		 *  trace control while this map owns the screen. */
+		fullscreen?: boolean;
+		/** The fullscreen trace row, drawn inside the canvas and shown only in
 		 *  fullscreen, where the canvas is the fullscreen element. */
 		trace?: Snippet;
 	} = $props();
@@ -88,7 +92,6 @@
 	let engineByView = $state.raw<Record<string, 'elk' | 'fallback'>>({});
 	let hoveredId = $state<string | null>(null);
 	let localFocusId = $state<string | null>(null);
-	let fullscreen = $state(false);
 	/**
 	 * The canvas does not capture the wheel until the reader clicks it. Scrolling
 	 * past a map should scroll the page, not zoom the map by accident; the overlay
@@ -462,9 +465,9 @@
 					{/if}
 				</div>
 			</Panel>
-			{#if trace}
+			{#if fullscreen && trace}
 				<Panel position="bottom-center">
-					<div class="sg-trace">{@render trace()}</div>
+					{@render trace()}
 				</Panel>
 			{/if}
 		</SvelteFlow>
@@ -552,20 +555,10 @@
 		gap: 6px;
 	}
 
-	/* The trace control, drawn inside the canvas so fullscreen keeps it. */
-	.sg-trace {
-		width: min(34rem, 88vw);
-		padding: 0.6rem 0.75rem 0.7rem;
-		border: 1px solid var(--g-hairline);
-		border-radius: 10px;
-		background: color-mix(in oklab, var(--g-surface) 94%, transparent);
-		backdrop-filter: blur(4px);
-		box-shadow: 0 6px 18px rgba(15, 18, 24, 0.08);
-	}
-
-	/* Sit above the "Click to interact" chip so the two never overlap. */
+	/* The fullscreen trace row sits above the "Click to interact" chip at the
+	   bottom centre, so both stay readable and neither covers the other. */
 	:global(.sg-graph .svelte-flow__panel.bottom.center) {
-		margin-bottom: 3.1rem;
+		margin-bottom: 2.5rem;
 	}
 
 	.sg-btn {

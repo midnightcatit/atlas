@@ -24,27 +24,26 @@
 	let {
 		steps,
 		index = $bindable(0),
+		playing = $bindable(false),
 		stepMs = 1400,
 		label = 'Trace',
-		compact = false,
 		onstep,
 	}: {
 		steps: TraceStep[];
 		/** The current step, bindable so a caller can read or set it. */
 		index?: number;
+		/** Whether the walk is playing, bindable so a caller can read it or drive
+		 *  it from a second control. */
+		playing?: boolean;
 		/** Dwell per step while playing, in milliseconds. */
 		stepMs?: number;
 		/** Accessible name for the control group. */
 		label?: string;
-		/** A tighter form for a small canvas: the controls, the scrubber, and the
-		 *  current step, with the step dots dropped. The behaviour is the same. */
-		compact?: boolean;
 		/** Called whenever the step changes from a reader action, so a map can
 		 *  follow it. Not called for the initial step. */
 		onstep?: (index: number) => void;
 	} = $props();
 
-	let playing = $state(false);
 	let timer: ReturnType<typeof setInterval> | null = null;
 
 	const last = $derived(Math.max(0, steps.length - 1));
@@ -78,18 +77,23 @@
 		}, stepMs);
 	}
 
-	function toggle() {
+	/**
+	 * The play, step and reset actions are exported so a second control can drive
+	 * the same player. The fullscreen trace row is one such control: it calls
+	 * these so there is a single timer and a single walk, not two.
+	 */
+	export function toggle() {
 		if (playing) stop();
 		else play();
 	}
 
-	function stepBy(delta: number) {
+	export function stepBy(delta: number) {
 		stop();
 		index = Math.min(last, Math.max(0, index + delta));
 		onstep?.(index);
 	}
 
-	function goTo(i: number) {
+	export function goTo(i: number) {
 		stop();
 		index = Math.min(last, Math.max(0, i));
 		onstep?.(index);
@@ -126,43 +130,29 @@
 
 <div
 	class="tracemap"
-	class:compact
 	role="toolbar"
 	aria-label={label}
 	tabindex="0"
 	onkeydown={onKeydown}
 >
-	{#if compact}
-		<div class="compact-row">
-			{@render controlsRow()}
-			{@render stageBox()}
-		</div>
-		{@render scrubber()}
-	{:else}
-		<ol class="map">
-			{#each steps as s, i (traceStepKey(s, i))}
-				<li>
-					<button
-						type="button"
-						class="node"
-						class:active={i === index}
-						class:past={i < index}
-						aria-current={i === index ? 'step' : undefined}
-						onclick={() => goTo(i)}
-					>
-						<span class="dot"></span>
-						<span class="n tabular">{i + 1}</span>
-					</button>
-				</li>
-			{/each}
-		</ol>
-		{@render stageBox()}
-		{@render scrubber()}
-		{@render controlsRow()}
-	{/if}
-</div>
+	<ol class="map">
+		{#each steps as s, i (traceStepKey(s, i))}
+			<li>
+				<button
+					type="button"
+					class="node"
+					class:active={i === index}
+					class:past={i < index}
+					aria-current={i === index ? 'step' : undefined}
+					onclick={() => goTo(i)}
+				>
+					<span class="dot"></span>
+					<span class="n tabular">{i + 1}</span>
+				</button>
+			</li>
+		{/each}
+	</ol>
 
-{#snippet stageBox()}
 	<div class="stage" aria-live="polite">
 		{#if current}
 			<p class="step-title">{current.title}</p>
@@ -178,9 +168,7 @@
 			{/if}
 		{/if}
 	</div>
-{/snippet}
 
-{#snippet scrubber()}
 	<label class="scrub">
 		<span class="sr-only">Step</span>
 		<input
@@ -192,9 +180,7 @@
 			oninput={(e) => goTo(e.currentTarget.valueAsNumber)}
 		/>
 	</label>
-{/snippet}
 
-{#snippet controlsRow()}
 	<div class="controls">
 		<button type="button" onclick={() => stepBy(-1)} disabled={index === 0}>Back</button>
 		<button type="button" onclick={toggle} aria-pressed={playing}>
@@ -204,54 +190,13 @@
 		<button type="button" onclick={() => goTo(0)}>Reset</button>
 		<span class="count tabular">{index + 1}/{steps.length}</span>
 	</div>
-{/snippet}
+</div>
 
 <style>
 	.tracemap {
 		display: flex;
 		flex-direction: column;
 		gap: 0.7rem;
-	}
-	/* The compact form sits on a canvas, so it is a single row: the controls and
-	   the current step side by side, with the scrubber under them. It is never
-	   wider than the room it is given, and it stays short so it clears the nodes. */
-	.tracemap.compact {
-		gap: 0.4rem;
-		width: 100%;
-	}
-	.tracemap.compact .compact-row {
-		display: flex;
-		align-items: center;
-		gap: 0.7rem;
-		flex-wrap: wrap;
-	}
-	.tracemap.compact .controls {
-		flex: 0 0 auto;
-		gap: 0.35rem;
-	}
-	.tracemap.compact .controls button {
-		padding: 0.24rem 0.62rem;
-		font-size: 0.76rem;
-	}
-	.tracemap.compact .count {
-		font-size: 0.75rem;
-	}
-	.tracemap.compact .stage {
-		flex: 1 1 13rem;
-		min-height: 0;
-		padding: 0.3rem 0.6rem;
-	}
-	.tracemap.compact .step-title {
-		font-size: 0.85rem;
-	}
-	.tracemap.compact .step-detail {
-		margin-top: 0.05rem;
-		font-size: 0.75rem;
-		display: -webkit-box;
-		-webkit-line-clamp: 1;
-		line-clamp: 1;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
 	}
 	.map {
 		display: flex;

@@ -27,6 +27,7 @@
 	import '@xyflow/svelte/dist/style.css';
 	import type { DesignGraph, NodeRole } from '@m2m/curriculum';
 	import TraceMap from '$lib/components/interactive/TraceMap.svelte';
+	import TraceMini from '$lib/components/interactive/TraceMini.svelte';
 	import { GRAPH_FOCUS, type GraphFocus } from './focus';
 	import { GRAPH_TRACE, type GraphTrace } from './traceContext';
 	import { edgeKey, traceStops } from './trace';
@@ -93,6 +94,15 @@
 	let moveReq = $state<MoveRequest>({ index: 0, nonce: 0 });
 	let userMoveTick = $state(0);
 	let camera = $state<{ focusNode: (id: string) => void } | null>(null);
+	// The below-canvas trace control, and its playing state. The fullscreen row
+	// drives the same control through these, so the walk and the timer stay one.
+	type TraceControl = {
+		toggle: () => void;
+		stepBy: (delta: number) => void;
+		goTo: (i: number) => void;
+	};
+	let traceControl = $state<TraceControl | null>(null);
+	let tracePlaying = $state(false);
 	function onTraceStep(index: number) {
 		moveReq = { index, nonce: moveReq.nonce + 1 };
 	}
@@ -581,17 +591,18 @@
 						</button>
 					</div>
 				</Panel>
-				{#if stops.length > 1}
+				{#if fullscreen && stops.length > 1}
 					<Panel position="bottom-center">
-						<div class="sm-trace">
-							<TraceMap
-								compact
-								steps={traceSteps}
-								bind:index={traceIndex}
-								onstep={onTraceStep}
-								label="Trace the request path"
-							/>
-						</div>
+						<TraceMini
+							index={traceIndex}
+							last={traceSteps.length - 1}
+							playing={tracePlaying}
+							label="Trace the request path"
+							current={traceSteps[traceIndex]}
+							ontoggle={() => traceControl?.toggle()}
+							onstep={(delta) => traceControl?.stepBy(delta)}
+							ongoTo={(i) => traceControl?.goTo(i)}
+						/>
 					</Panel>
 				{/if}
 			</SvelteFlow>
@@ -605,6 +616,19 @@
 			<p class="sm-status" role="status">Laying out the map</p>
 		{/if}
 	</div>
+
+	{#if stops.length > 1}
+		<div class="sm-trace" inert={fullscreen ? true : undefined}>
+			<TraceMap
+				bind:this={traceControl}
+				steps={traceSteps}
+				bind:index={traceIndex}
+				bind:playing={tracePlaying}
+				onstep={onTraceStep}
+				label="Trace the request path"
+			/>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -684,10 +708,10 @@
 	:global(.sm-graph .svelte-flow__panel) {
 		z-index: 6;
 	}
-	/* The trace panel sits above the "Click to interact" chip at the bottom
-	   centre, so both stay readable and neither covers the other. */
+	/* The fullscreen trace row sits above the "Click to interact" chip at the
+	   bottom centre, so both stay readable and neither covers the other. */
 	:global(.sm-graph .svelte-flow__panel.bottom.center) {
-		margin-bottom: 3.1rem;
+		margin-bottom: 2.5rem;
 	}
 	.sm-stage {
 		position: absolute;
@@ -707,13 +731,10 @@
 		font-size: 0.8125rem;
 	}
 	.sm-trace {
-		width: min(34rem, 88vw);
-		padding: 0.6rem 0.75rem 0.7rem;
+		padding: 0.9rem 1rem 1rem;
 		border: 1px solid var(--g-hairline);
 		border-radius: var(--radius-lg);
-		background: color-mix(in oklab, var(--g-surface) 94%, transparent);
-		backdrop-filter: blur(4px);
-		box-shadow: 0 6px 18px rgba(15, 18, 24, 0.08);
+		background: var(--g-surface);
 	}
 	.sm-legend {
 		display: flex;

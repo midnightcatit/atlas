@@ -17,6 +17,7 @@
 		onNode,
 		stops = [],
 		request = null,
+		fullscreen = $bindable(false),
 		trace = undefined,
 	}: {
 		graph: import('$lib/components/flow/types').FlowGraph;
@@ -28,8 +29,10 @@
 		stops?: import('$lib/components/diagram/cameraPath').CameraStop[];
 		/** A one-shot camera move, fired when the reader steps the trace. */
 		request?: import('$lib/components/diagram/cameraPath').MoveRequest | null;
-		/** The trace control, drawn inside the canvas so it stays reachable in
-		 *  fullscreen. Passed straight through to the map. */
+		/** The map's fullscreen state, passed through so a caller can hide its
+		 *  below-canvas trace control while the map owns the screen. */
+		fullscreen?: boolean;
+		/** The fullscreen trace row, passed straight through to the map. */
 		trace?: Snippet;
 	} = $props();
 
@@ -59,7 +62,7 @@
 	{#if SystemGraph}
 		{@const SG = SystemGraph}
 		<div class="host" style={`height: ${height}px`}>
-			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} {stops} {request} {trace} fill />
+			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} {stops} {request} bind:fullscreen {trace} fill />
 		</div>
 	{:else}
 		<div class="fallback" style={`min-height: ${height}px`}>
