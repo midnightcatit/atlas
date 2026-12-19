@@ -153,14 +153,14 @@ describe('pattern module 12 register shape', () => {
 		expect(beginner).toBeGreaterThanOrEqual(BEGINNER_MIN_WORDS);
 	});
 
-	it('falls back to the full read for a module with no authored block', async () => {
-		const { loadDoc } = await import('./content');
-		// Module 22 is not authored for the registers yet, so both reads are null and
-		// the page shows the full read there rather than a thinned subset.
-		const doc = loadDoc('22');
-		expect(doc).not.toBeNull();
-		expect(doc!.hurry).toBeNull();
-		expect(doc!.beginner).toBeNull();
+	it('falls back to the full read for a document with no authored block', async () => {
+		const { extractRegisterBlocks } = await import('./render');
+		// Synthetic, so the test does not depend on which documents are authored yet:
+		// a body with no register blocks yields null for both, and the page then shows
+		// the full read there rather than a thinned subset.
+		const { hurry, beginner } = extractRegisterBlocks('## A section\n\nJust prose, with no register blocks.');
+		expect(hurry).toBeNull();
+		expect(beginner).toBeNull();
 	});
 
 	async function raw(id: string): Promise<string> {
