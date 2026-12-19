@@ -9,6 +9,10 @@ references:
 
 An [[API gateway]] is the single entry point in front of a set of services. A request arrives, the gateway decides which service handles it, checks that the caller is allowed, and forwards it. Every service behind it can then assume the token was checked and the route decided.
 
+:::hurry[In a hurry]
+An API gateway is the single entry point in front of a set of services. Every request arrives there, and the gateway decides which service handles it, checks that the caller is allowed, and forwards it, so each service behind it can assume the token was already verified and the route was decided. It centralizes the concerns a service would otherwise repeat: [[TLS]] termination, [[authentication]], rate limiting and quota, and request validation. It stays stateless and scales by adding instances, because every request crosses it and it holds no session. Two things must be right. Every call needs a deadline shorter than the client waits and a trace id that follows it, so a slow service has an owner. A retry is safe only on an idempotent call, because retrying a payment that already went through charges it twice. The gateway is also the natural place for a canary and for enforcing a quota before any work starts. The trade-off is that the gateway is a shared bottleneck, so it must hold no state and pass through quickly.
+:::
+
 :::plain[In plain terms]
 One door in front of many services. The gateway reads each request, works out which service should handle it, checks the caller is allowed, and passes it on, so no service repeats that work.
 :::
@@ -47,6 +51,16 @@ Authorization: Bearer <token>
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+An API gateway is one front door for many services. A client makes one call to a public address, and the gateway works out which service should handle it, checks the caller is allowed, and passes the request on. The services behind it never repeat that checking, because it already happened at the door.
+
+Why put a door in front instead of letting clients call services directly? Because the same jobs show up in every service: confirming who the caller is, limiting how often they call, ending the connection, and checking the request is well formed. Doing those once, in one place, keeps each service small and keeps the rules consistent. The gateway also hides the shape of the system, so the client learns one address and not the whole layout.
+
+Two details make it safe in practice. Every call gets a deadline shorter than the time the client is willing to wait, plus a tag that stays with it, so when something is slow there is a record to follow. And a request is only sent again when sending it again is harmless; resending a payment that already went through would charge the customer twice, so only a safe call is retried.
+
+Think of the front desk of an office building. Visitors sign in once at the desk, the desk sends them to the right floor, and the staff upstairs do not each check credentials at their own doors. The one idea to carry: check and route once, keep the door fast and stateless, and be careful with retries.
+:::
 1. The client sends an HTTPS request to the gateway.
 2. The gateway terminates TLS and verifies the token.
 3. It matches a route and picks the upstream service.

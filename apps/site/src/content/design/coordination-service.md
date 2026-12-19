@@ -9,6 +9,10 @@ references:
 
 A [[coordination service]] is a small cluster that agrees on a few facts: who is in the group, which node is the leader, and the current configuration. It holds very little data and serves it consistently, because everything else relies on that agreement being correct.
 
+:::hurry[In a hurry]
+A coordination service is a small cluster that agrees on a few facts: who is in the group, which node is the leader, and the current configuration. It holds very little data and serves it consistently, because everything else relies on that agreement. The agreement is consensus, usually [[Raft]]: a write is proposed, the leader appends it to a [[replicated log]], a majority must acknowledge it, and then it is committed and applied. An odd number of nodes, three or five, means a majority survives one or two failures. The failure that bites is a lost quorum: the cluster correctly refuses writes to avoid a [[split brain]], and every service that reads its configuration stalls at once, which is why the store is kept small and rarely on the hot path. A heartbeat that is too tight is the other sharp edge, since it declares a healthy but slow node dead and forces an election. It holds coordination data, never application rows.
+:::
+
 :::plain[In plain terms]
 A coordination service is a small set of machines that all agree on the same few facts, like who is alive and who is in charge. Other systems read those facts and trust them.
 :::
@@ -47,6 +51,14 @@ watch  /members
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A coordination service is a small cluster whose whole job is to agree on a few small facts, like which machines are currently alive, which one is in charge, and what the shared settings are. It is not where the real data lives; it is where the group agrees on who and what, so every other part of the system can rely on the same answer.
+
+The way it agrees is consensus. One node acts as the leader, and when someone wants to change a fact, the leader writes it into a shared log and waits until a majority of the nodes have a copy before calling it final. Because most nodes must agree, two halves of the cluster cannot both decide different things. The cluster size is odd, three or five, so a majority still exists after one or two machines fail.
+
+Two things make it delicate. If the cluster loses its majority, it correctly stops accepting changes so the two sides cannot drift apart, but that also means every service reading its settings stalls, so it is kept small and out of the busy request path. And it watches the health of its members with a heartbeat; if that is set too tight, a slow but healthy node is wrongly declared dead and an election starts. Think of a small committee that keeps the official roster and the rules: everyone trusts its record, so it must never give two versions of the truth. The one idea to carry: a tiny, careful cluster for the facts everyone agrees on, and nothing else.
+:::
 1. A client opens a session to any member.
 2. A write is proposed and the leader appends it to the log.
 3. A majority of members acknowledge the append.

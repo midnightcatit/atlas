@@ -9,6 +9,10 @@ references:
 
 A [[distributed cache]] spreads the same idea as a single-node cache, hot data in memory, across many machines, so capacity and read throughput grow with the fleet. It takes the read spike off a database and answers from a node near the caller.
 
+:::hurry[In a hurry]
+A distributed cache keeps hot data in memory across many nodes, so capacity and read throughput grow past one machine. Each key is hashed to one node, so a read that hits it never touches disk, and [[consistent hashing]] is what keeps a node join or loss from reshuffling every key. Each shard keeps a replica, so one lost node is not a lost slice. The cache runs [[cache-aside]]: the app reads the cache, and on a miss reads the database and fills the entry, which fails safe because the cache holds no source of truth. The failure that bites is a stampede: a cold or lost shard, or a hot key, sends every miss to the origin at once, and the origin, sized for a fraction of the real read volume, falls over. So a lock on the miss, [[stale-while-revalidate]], or request coalescing stands in front of it. The hot key is the one thing the hash cannot fix, since whatever the function the key lands on one shard, so it is split or cached separately.
+:::
+
 :::plain[In plain terms]
 One machine's memory runs out. A distributed cache puts hot data in memory across many machines, so you cache far more and serve far more reads, and each key lives on one machine chosen by a hash.
 :::
@@ -48,6 +52,14 @@ The client library holds the shard map, so a miss is routed, not broadcast.
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A distributed cache is a shared, fast place to keep data that is read often, spread across many machines so it can hold more and serve more than any single machine could. It sits in front of a slow database, and its whole job is to answer repeat reads without troubling the database.
+
+The way it spreads out is by hashing each key to one machine, so a given key always lives on the same node and a read can go straight to it. The hashing is chosen so that when a machine is added or removed, only its own share of keys moves, rather than every key. Each machine keeps a backup of its keys on another, so losing one machine does not lose its slice of the cache; the traffic just shifts to the backup.
+
+The usual way it is used is simple: look in the cache, and if the value is not there, read it from the database and put a copy in the cache for next time. The trouble comes when many readers miss at the same moment, which happens when a machine is lost or a very popular value expires: they all rush to the database at once, and it can be overwhelmed. So a single reader is allowed to rebuild while the others wait a moment, and a value that is too popular to fit on one machine is split up or kept in a few places. Think of a set of local libraries sharing books: a copy in each branch saves trips to the central archive, but if every branch asks at once, the archive is swamped. The one idea to carry: spread the keys, keep a backup, and stop every reader from rebuilding at once.
+:::
 1. The application asks the cache for a key.
 2. A client library hashes the key and picks one node.
 3. That node reads its shard from memory and replies, hit or miss.

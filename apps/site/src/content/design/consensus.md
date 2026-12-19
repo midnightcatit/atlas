@@ -11,6 +11,10 @@ references:
 
 Consensus gets a set of unreliable nodes to agree on one value or one order. It is the machinery under [[leader election]] and the [[replicated log]], and it is what lets a group of machines behave like one that does not lose data.
 
+:::hurry[In a hurry]
+Consensus gets a set of unreliable nodes to agree on one value or one order, even when some are slow or dead, and it is the basis of leader election and the replicated log. The usual shape is a leader that proposes, a majority that accepts, and a log that records the agreed order; a value is committed once a majority has it, so a minority cannot change it alone. A term number rejects a leader that has been superseded. The safety core is the majority rule: any two majorities overlap on at least one node, so two leaders cannot each commit a conflicting value. The failure that bites is a partition that lets two nodes each believe they lead and both commit, so the log diverges and the copies cannot be merged without discarding one side. The cost is a round trip per commit, because every value waits for a majority, which is why a consensus group stays small, three or five nodes, and off the request hot path.
+:::
+
 :::plain[In plain terms]
 In plain terms, [[consensus]] gets a set of unreliable nodes to agree on one value or one order, which is what leader election and the [[replicated log]] are built on.
 :::
@@ -30,6 +34,14 @@ In plain terms, [[consensus]] gets a set of unreliable nodes to agree on one val
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Consensus is how a group of machines agrees on something when any of them might be slow or broken. A single machine has one order for everything it does, for free. A group does not: two halves that lose contact can each carry on and end up with different answers, and there is no clean way to merge them afterwards. Consensus is the machinery that gives the group a single order anyway.
+
+The usual way is to elect one node as the leader. The leader decides the order, writes each decision into a shared log, and counts a decision as final only once a majority of the nodes have a copy of it. Because any two majorities of the same group share at least one node, two leaders cannot both push through conflicting decisions. A number, the term, rises with each election, so a leader that has been replaced can be told to stand down.
+
+That majority rule is also the cost: every decision waits for a round trip to a majority, which is slower than writing to one machine. So the group is kept small, three or five nodes, and it is used for the few decisions that must be agreed, like who is in charge or what the configuration is, not for ordinary traffic. Think of a committee where a decision is final only when most members sign it, so two small groups cannot both claim a ruling. The one idea to carry: one leader, a majority to confirm, and a rising term to retire the old leader.
+:::
 A leader accepts a value, assigns it the next log index, and sends it to the followers. Once a majority has the entry, it is committed, and the leader tells the client. Every node applies the log in the same order, so all of them reach the same state.
 
 A new leader is elected by a majority and carries a higher term, so an old leader is rejected.

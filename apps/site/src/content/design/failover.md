@@ -11,6 +11,10 @@ references:
 
 Failover moves the work to a standby when the primary fails; [[disaster recovery]] is the plan for losing a whole site. Both come down to two numbers: how much data you may lose ([[RPO]]) and how long you may be down ([[RTO]]).
 
+:::hurry[In a hurry]
+Failover moves the work to a standby when the primary fails, and disaster recovery is the plan for losing a whole site. The plan is defined by two numbers the business can state: RPO, how much data may be lost, and RTO, how long the product may be down. A hotter standby replicates continuously and is ready in seconds, which lowers both numbers and costs more; a warm standby replicates less often, takes minutes, and loses more, so the tier is a budget decision as much as a technical one. The failure that bites is a plan that has never been rehearsed, which fails on a forgotten credential or DNS record the first time it is needed, so rehearsing it on a schedule and timing it is part of the pattern. The other failure is [[split brain]]: a partition can fail the health check while the old primary still accepts writes, so promoting on the check alone makes two writers. A lease, a generation number, or a [[fencing token]] has to stop the old primary from serving.
+:::
+
 :::plain[In plain terms]
 In plain terms, [[failover]] hands the work to a standby when the primary fails, and [[rpo]] and [[rto]] say how much data and time that costs.
 :::
@@ -30,6 +34,14 @@ In plain terms, [[failover]] hands the work to a standby when the primary fails,
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Failover is how a system keeps running when its main machine fails: a standby takes over. Disaster recovery is the wider plan for losing an entire location. Both come down to two questions a business has to answer in plain numbers: how much data are we willing to lose, and how long are we willing to be down.
+
+Those two answers set the cost. A standby that is kept fully up to date can take over in seconds and lose almost nothing, but it costs almost as much as the main machine, since it runs all the time. A cheaper standby is updated less often, takes minutes to take over, and loses more recent data. So the choice is a budget decision, not just a technical one.
+
+The trap is a plan that exists on paper and is never tried. When the real failure comes, it usually breaks on a small forgotten step, a password or a network setting nobody updated, so the plan has to be practised on a schedule and timed. There is also a sharp edge when the old main machine comes back: it may still think it is in charge and accept changes, so two machines write at once and their data splits apart. A guard, a lease or a rising number the old machine cannot satisfy, has to stop it from serving. Think of a shop with a backup manager: you want the handover quick and tested, and you want the old manager to stop giving orders when they return. The one idea to carry: state the two numbers, practise the switch, and fence off the old leader.
+:::
 A hot standby replicates continuously and takes over in seconds, at higher cost. A warm standby replicates less often and takes minutes. The choice sets the RPO and RTO: a hotter standby lowers both and costs more.
 
 Health checks and a promotion step move traffic to the standby when the primary fails.

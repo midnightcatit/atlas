@@ -529,6 +529,8 @@
 					focusedId={null}
 					fitIds={[]}
 					{layoutKey}
+					{fullscreen}
+					{maxZoom}
 					sizeKey={`${canvasW}:${canvasH ?? 0}`}
 					onBounds={setCanvasFromBounds}
 					container={root}
@@ -541,6 +543,7 @@
 					{reduced}
 					container={root}
 					{laidOut}
+					{maxZoom}
 					cancelKey={userMoveTick}
 				/>
 				<Panel position="top-right">

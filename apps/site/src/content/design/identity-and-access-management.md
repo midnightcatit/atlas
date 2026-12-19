@@ -9,6 +9,10 @@ references:
 
 [[Identity and access management]] is the one trusted source of who a user is and what they may do. It authenticates the user, issues a signed token, and every service checks that token instead of keeping its own user table.
 
+:::hurry[In a hurry]
+Identity and access management is the one trusted source of who a user is and what they may do. It authenticates the user, often through a federated login such as OAuth2 or OIDC so one provider holds the password, and issues a signed token with claims and a short expiry. Every service then verifies that token instead of keeping its own user table, so no service stores users and no call trusts the client. Authentication and authorization are separate: proving who someone is and deciding what they may do are different questions, so the check is made at the resource. The failure that bites is a token that cannot be revoked: a long-lived [[JWT]] is valid until it expires, so a stolen token keeps working after the account is locked, which is why the access token is kept short and the refresh path is guarded. The trade-off is that revocation is approximated by a short lifetime, not exact.
+:::
+
 :::plain[In plain terms]
 Identity and access management is the login system for a whole product. It checks who you are, hands you a token, and each service trusts that token instead of checking your password itself.
 :::
@@ -47,6 +51,14 @@ Authorization: Bearer <access_token>
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Identity and access management is the part of a system that answers two questions: who is this person, and what are they allowed to do. It is the single place everyone trusts for the answer, so no other part has to keep its own list of users.
+
+The first question is about proving who someone is, and it is often handed to a login provider, so the password lives in one place. When the person is verified, the provider gives back a signed token, a small note that says who they are and when it expires, along with a longer-lived ticket to get a fresh token later. Every service the person talks to checks that signed note rather than asking for a password or looking up a user table. The second question is separate: the system also decides what that verified person may do, and that check is made where the resource is, not only at the door.
+
+The weak spot is taking access away. A signed note is valid until it expires, and the system cannot reach out and cancel it, so if it is stolen it keeps working until its time runs out. The way around this is to make the note short-lived and guard the ticket used to renew it. Think of a building pass stamped with a date: the desk checks the stamp at every door, but a stolen pass works until the date passes. The one idea to carry: one trusted source, a short-lived signed token checked everywhere, and a guarded way to renew it.
+:::
 1. The user signs in to the identity provider.
 2. The provider authenticates and issues a signed token.
 3. The user calls a service with the token.

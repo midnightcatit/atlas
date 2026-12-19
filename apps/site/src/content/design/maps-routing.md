@@ -12,6 +12,10 @@ references:
 
 Maps routing computes routes over a huge road graph with live traffic. The graph has hundreds of millions of nodes, and a naive shortest-path search over it is far too slow for a query that must answer in milliseconds. The design preprocesses the graph so a route query explores a tiny fraction of it, then adjusts edge weights with live traffic.
 
+:::hurry[In a hurry]
+Maps routing computes a route over a huge road graph with live traffic. A naive shortest-path search over hundreds of millions of nodes is far too slow, so the graph is preprocessed into an overlay of shortcuts and a query explores thousands of nodes instead of millions. The graph is partitioned by region, so a query reads only the regions it crosses. Traffic is applied as a bounded weight adjustment, and the overlay is rebuilt on a slow cycle, because a shortcut depends on the weights it was built from. The failure that bites is a traffic shift that invalidates the overlay, so routes degrade until the next rebuild, which means a route can be stale by up to one rebuild interval. The trade-off is freshness for speed: the overlay is what makes an instant answer possible, and the slow rebuild is the price of keeping it roughly true. A shorter rebuild cycle keeps routes fresher, at the cost of reprocessing the graph more often.
+:::
+
 :::plain[In plain terms]
 A map app finds the fastest way from A to B. The road network is enormous, so searching all of it would take too long. Instead the map is prepared in advance so a query only looks at the roads that could matter, and the current traffic slows or speeds the edges it does look at.
 :::
@@ -47,6 +51,14 @@ The query gives two points, which are snapped to the nearest graph nodes. The re
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A maps routing service answers the question, what is the quickest way from here to there. It has a map of roads, with intersections as points and roads as connections between them, and the answer is a path through that map. The catch is the size: a country's road network has hundreds of millions of points, and searching all of them for every request would be far too slow.
+
+The way to make it fast is to prepare the map ahead of time. The service builds a smaller map of important shortcuts, so a long trip can hop between major junctions instead of visiting every small street. When someone asks for a route, the search uses this smaller map and looks at a few thousand points instead of millions. The map is also split into regions, so a query only reads the regions the trip passes through, not the whole country.
+
+Live traffic is layered on top by adjusting how long each road takes, and the prepared shortcuts are rebuilt on a slow schedule, because a shortcut was chosen based on the traffic at the time it was built. If traffic shifts a lot before the next rebuild, some routes are a little worse than they could be, which is the price of answering instantly. Think of planning a long drive with a motorway atlas: the main routes are already drawn, so you plan quickly, and you only update it when the roads change. The one idea to carry: prepare a smaller map of shortcuts, read only the regions you cross, and rebuild it slowly.
+:::
 1. The road graph is ingested from map data and cleaned.
 2. A preprocessing step builds an overlay that shortcuts the graph, done offline.
 3. Live traffic updates edge weights on a short cycle.

@@ -12,6 +12,10 @@ references:
 
 Search autocomplete takes what a user has typed so far, a few characters, and returns a short ranked list of likely completions, fast enough to update between two keystrokes. It looks like a search box, but the query is the opposite kind: it matches a prefix, not a whole term, and has to answer in the gap between keystrokes.
 
+:::hurry[In a hurry]
+Search autocomplete turns a few typed characters into a short ranked list of likely completions, fast enough to refresh between two keystrokes. The read is the whole constraint: it happens on every keystroke and must return in a few milliseconds, so the prefix structure is held in memory and the hot prefixes are cached at the edge. The ranking signal is popularity, how often each completion is picked, and the scores are rebuilt offline from a query log, so the read path never writes and the ranking can lag reality by minutes while the answer cannot lag the typing. The prefix index is sharded, and hot prefixes are replicated, because one popular prefix can take most of the traffic. The failure that bites is a client with no debounce or cancellation: a fast typist fires a request for every key, the service floods, and the suggestions fall behind the typing. The trade-off is offline freshness for instant answers.
+:::
+
 :::plain[In plain terms]
 As you type "distr", the box guesses "distributed systems" and a few others. The system stores prefixes with how often each is picked, so it can rank the guesses. The answer has to arrive in the few milliseconds before your next key, so it lives in memory, not on disk.
 :::
@@ -48,6 +52,14 @@ The client debounces keystrokes, cancels an in-flight request when a new key arr
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Autocomplete is the dropdown under a search box. As you type, it guesses the whole thing you are about to type, so the box has to answer in the sliver of time before your next key. That timing sets everything else: the answer must come out of memory, close to you, in a few milliseconds.
+
+The way to hold it is to store prefixes with a score. Each time someone picks a suggestion, that completion gets a little more popular, and the score says how likely it is. The system keeps these prefixes and their top suggestions together, so a lookup is a short walk from the letters you typed to the best guesses, and not a search through every query ever made. Because the score only needs to be roughly current, it is updated in the background from the log of accepted searches, so the fast read path never has to stop and write.
+
+Two things make it hard. The same popular prefix is asked for over and over, so those answers are kept near the user and copied, instead of asking the same machine every time. And a quick typist sends a request for every key, which can swamp the service, so the client should wait a beat and drop a request once a newer key arrives. Think of a shop that keeps a short list of the most wanted things right by the till and refreshes that list from last week's sales. The one idea to carry: precompute the guesses, keep them close, and never let the typing outrun the answer.
+:::
 1. Accepted queries flow into a [[distributed log]] as they happen.
 2. A batch job aggregates counts and rebuilds the prefix index with fresh scores.
 3. The index is published and loaded into memory on the serving nodes.

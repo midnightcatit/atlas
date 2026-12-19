@@ -1,9 +1,12 @@
 /**
  * The geometry behind the trace camera. When the reader steps the trace or
- * presses play, the map rides the line the flow arrives on: these helpers turn
- * that line into the points the camera visits, and cap the ride so a wrapped or
- * very long edge never drags. Pure and I/O-free, so the ride math is cheap to
- * test and easy to read.
+ * presses play, the map rides the line the flow arrives on. These helpers turn
+ * that line into the point the camera sits on, given how far through the ride
+ * the clock has run, and pick the read zoom and the ride time from the node and
+ * the viewport. The ride advances by time along the line's arc length under an
+ * ease, so distance per unit time is steady and a dropped frame only moves the
+ * camera a little further rather than skipping a whole segment. Pure and
+ * I/O-free, so the ride math is cheap to test and easy to read.
  */
 
 export interface Point {
@@ -24,32 +27,6 @@ export interface CameraStop {
 export interface MoveRequest {
 	index: number;
 	nonce: number;
-}
-
-/** How the camera crosses a line: fast enough to read, capped so a long or
- *  wrapped edge never drags, with a floor so a tiny edge is not a flicker. */
-export interface RideOptions {
-	/** Flow units the camera covers per millisecond. */
-	speed: number;
-	/** The longest a ride may run, in milliseconds. */
-	capMs: number;
-	/** A floor on a short ride, in milliseconds. */
-	minMs: number;
-	/** How much time one sample stands for, in milliseconds. */
-	frameMs: number;
-	/** When the line is longer than the cap can ride, how much of the cap is
-	 *  spent on the straight leg to the destination, in milliseconds. */
-	straightMs: number;
-}
-
-export interface Ride {
-	/** Camera centres, one per sample; the last is the destination. */
-	centers: Point[];
-	/** How long the ride runs, in milliseconds. */
-	ms: number;
-	/** True when the line was longer than the cap could ride, so the tail is
-	 *  a straight move to the destination rather than a continuation of the line. */
-	capped: boolean;
 }
 
 function dedupe(points: Point[]): Point[] {
@@ -198,92 +175,120 @@ export function cornersFromPath(d: string): Point[] {
 	return out;
 }
 
-/** Re-space a polyline into exactly `count` points, ends included. */
-function resampleCount(points: Point[], count: number): Point[] {
-	const corners = dedupe(points);
-	if (corners.length <= 1) return corners.slice();
-	const n = Math.max(2, Math.floor(count));
-	return samplePolyline(corners, polylineLength(corners) / (n - 1));
-}
-
-/** The sub-polyline up to `length` along the line, so a rider stops at the cap. */
-function prefixToLength(points: Point[], length: number): Point[] {
-	const out: Point[] = [points[0]!];
-	let travelled = 0;
-	for (let i = 1; i < points.length; i++) {
-		const a = points[i - 1]!;
-		const b = points[i]!;
-		const seg = segmentLength(a, b);
-		if (travelled + seg <= length) {
-			out.push(b);
-			travelled += seg;
-			continue;
-		}
-		const t = (length - travelled) / seg;
-		out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-		break;
-	}
-	return out;
+/**
+ * A symmetric ease-in-out over [0, 1]: slow at the ends, fastest in the middle,
+ * so the camera starts and stops gently rather than snapping in or out. The
+ * progress is clamped, so a clock that lands before the ride starts or past its
+ * end reads a real fraction.
+ */
+export function easeInOut(t: number): number {
+	const p = !(t > 0) ? 0 : t > 1 ? 1 : t;
+	return p * p * (3 - 2 * p);
 }
 
 /**
- * The camera ride along a line. Within the cap the camera visits the whole line,
- * evenly and never faster than `speed`, so the move reads as following the flow.
- * Past the cap the line is too long to ride in time: the camera rides the part
- * it can, then cuts straight to the destination over `straightMs`, so a wrapped
- * or very long edge arrives on time instead of dragging.
+ * The point at `progress` of the way along a polyline by arc length, both ends
+ * included. The distance is measured corner to corner, so the point rides the
+ * bends of the line rather than cutting across them. A non-finite or
+ * out-of-range progress is clamped to the line's ends, and an empty line reads
+ * the origin, so a missing path is never an undefined point.
  */
-export function cameraRide(points: Point[], opts: RideOptions): Ride {
+export function pointAtProgress(points: Point[], progress: number): Point {
 	const corners = dedupe(points);
-	if (corners.length < 2) {
-		return { centers: corners.length ? corners.slice() : [{ x: 0, y: 0 }], ms: 0, capped: false };
-	}
+	if (corners.length === 0) return { x: 0, y: 0 };
+	const first = corners[0]!;
+	if (corners.length === 1) return { ...first };
 	const total = polylineLength(corners);
-	if (total <= 0) return { centers: [corners[0]!], ms: 0, capped: false };
-
-	const frameMs = opts.frameMs > 0 ? opts.frameMs : 16;
-	const maxLen = opts.speed * opts.capMs;
-	const destination = corners[corners.length - 1]!;
-
-	if (total <= maxLen) {
-		const ms = Math.min(opts.capMs, Math.max(opts.minMs, total / opts.speed));
-		const count = Math.max(2, Math.round(ms / frameMs) + 1);
-		return { centers: resampleCount(corners, count), ms, capped: false };
+	if (total <= 0) return { ...first };
+	const p = !(progress > 0) ? 0 : progress > 1 ? 1 : progress;
+	const target = p * total;
+	let travelled = 0;
+	for (let i = 1; i < corners.length; i++) {
+		const a = corners[i - 1]!;
+		const b = corners[i]!;
+		const seg = segmentLength(a, b);
+		if (seg <= 0) continue;
+		if (travelled + seg >= target) {
+			const t = (target - travelled) / seg;
+			return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+		}
+		travelled += seg;
 	}
+	return { ...corners[corners.length - 1]! };
+}
 
-	// The line is longer than the cap. Ride what fits, then go straight in.
-	const lineMs = Math.max(0, opts.capMs - opts.straightMs);
-	const lineLen = opts.speed * lineMs;
-	const prefix = prefixToLength(corners, lineLen);
-	const count = Math.max(2, Math.round(lineMs / frameMs) + 1);
-	const centers = resampleCount(prefix, count);
-	const from = centers[centers.length - 1]!;
-	const legCount = Math.max(2, Math.round(opts.straightMs / frameMs) + 1);
-	for (let k = 1; k < legCount; k++) {
-		const t = k / (legCount - 1);
-		centers.push({ x: from.x + (destination.x - from.x) * t, y: from.y + (destination.y - from.y) * t });
-	}
-	const end = centers[centers.length - 1]!;
-	if (end.x !== destination.x || end.y !== destination.y) centers.push(destination);
-	return { centers, ms: opts.capMs, capped: true };
+/** How a ride is timed. */
+export interface RideTiming {
+	/** How long the ride runs, in milliseconds. */
+	ms: number;
+	/** How long the zoom takes, in milliseconds; it leads the pan by `zoomLead`. */
+	zoomMs: number;
+}
+
+export interface RideTimingOptions {
+	/** The shortest a ride may run, so a short hop is a settle, not a flicker. */
+	minMs: number;
+	/** The longest a ride may run, so a long edge never drags. */
+	maxMs: number;
+	/** Milliseconds added per flow unit of pan. */
+	msPerUnit: number;
+	/** Milliseconds added per unit of zoom change. */
+	msPerZoom: number;
+	/** The fraction of the ride the zoom finishes ahead of the pan. */
+	zoomLead: number;
+}
+
+export const RIDE_TIMING_DEFAULTS: RideTimingOptions = {
+	minMs: 320,
+	maxMs: 900,
+	msPerUnit: 1.8,
+	msPerZoom: 90,
+	zoomLead: 0.15,
+};
+
+/**
+ * How long a ride runs, from how far the camera pans and how much the zoom
+ * changes: a short hop settles near `minMs`, a long one is capped at `maxMs`.
+ * The zoom runs on its own clock, `zoomLead` shorter than the pan, so the two
+ * do not finish on the same frame.
+ */
+export function rideTiming(
+	distance: number,
+	zoomChange: number,
+	opts: Partial<RideTimingOptions> = {},
+): RideTiming {
+	const o = { ...RIDE_TIMING_DEFAULTS, ...opts };
+	const d = Number.isFinite(distance) && distance > 0 ? distance : 0;
+	const z = Number.isFinite(zoomChange) ? Math.abs(zoomChange) : 0;
+	const ms = Math.min(o.maxMs, Math.max(o.minMs, d * o.msPerUnit + z * o.msPerZoom));
+	const lead = o.zoomLead > 0 ? Math.min(1, o.zoomLead) : 0;
+	return { ms, zoomMs: Math.max(1, ms * (1 - lead)) };
+}
+
+export interface FocusZoomOptions {
+	/** The node's measured width, in flow units. */
+	nodeWidth: number;
+	/** The canvas width, in screen pixels. */
+	canvasWidth: number;
+	/** The share of the canvas the node's box should take. Defaults to a third. */
+	fraction?: number;
+	/** The smallest read zoom, so a tiny node stays readable. Defaults to 1. */
+	min?: number;
+	/** The largest zoom, matching the map's own. */
+	max: number;
 }
 
 /**
- * One sample of a ride at a given progress: the two centres to blend and the
- * factor between them. The progress is clamped to [0, 1], so a frame whose clock
- * lands before the ride starts, or past its end, reads a real centre rather than
- * an undefined one. A non-finite or non-positive progress reads the first centre.
- * An empty ride has no sample.
+ * The read zoom for a step: choose it so the node's box takes about `fraction`
+ * of the canvas width, then hold it between `min` and the map's `max`. A wider
+ * canvas gives a larger zoom for the same node, the fullscreen win: the map uses
+ * the room it has rather than a fixed zoom. A node with no measured width falls
+ * back to the floor rather than a divide by zero.
  */
-export function rideSample(
-	centers: Point[],
-	progress: number,
-): { from: Point; to: Point; t: number } | null {
-	const count = centers.length;
-	if (count === 0) return null;
-	const p = !(progress > 0) ? 0 : progress > 1 ? 1 : progress;
-	const at = p * (count - 1);
-	const i0 = Math.min(count - 1, Math.max(0, Math.floor(at)));
-	const i1 = Math.min(count - 1, i0 + 1);
-	return { from: centers[i0]!, to: centers[i1]!, t: at - i0 };
+export function focusZoom(opts: FocusZoomOptions): number {
+	const fraction = opts.fraction ?? 1 / 3;
+	const min = opts.min ?? 1;
+	if (!(opts.nodeWidth > 0) || !(opts.canvasWidth > 0)) return min;
+	const target = (opts.canvasWidth * fraction) / opts.nodeWidth;
+	return Math.max(min, Math.min(opts.max, target));
 }

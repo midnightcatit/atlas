@@ -12,6 +12,10 @@ references:
 
 An AI chatbot serves streaming model completions with conversation state and rate limits. The model call is slow, seconds long, and expensive, so the design streams tokens to the user as they arrive, keeps the conversation so the next turn has context, and limits how often each user can call. The hard parts are the slow backend, the cost, and the state.
 
+:::hurry[In a hurry]
+An AI chatbot answers a message with a model completion, and three facts shape the design: the model call is slow, the model is expensive, and the conversation is stateful. The backend takes seconds, so the reply is streamed token by token and the user sees it appear instead of waiting for the whole answer. The conversation is stored per user so the next turn has context, and the context window is bounded, so older turns are summarized or dropped rather than growing without limit. Calls are [[rate limit]]ed per user and per key, because one caller in a loop can burn the whole token budget, which is the failure that bites. When the backend degrades a [[circuit breaker]] opens, returning a clear error rather than piling up calls that will time out. The trade-off is that the reply starts in about a second but cannot be corrected mid-stream, and the context is capped even when a user wants to keep all of it.
+:::
+
 :::plain[In plain terms]
 You type a message, and the bot answers a word at a time, so you see it appear instead of waiting. The model runs on a slow, costly backend, so the system streams the reply, remembers the conversation, and stops one user from overloading the service. Much of the work is queueing and limits, not the model itself.
 :::
@@ -45,6 +49,14 @@ The client opens a stream and sends a message; the server streams tokens back an
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A chatbot looks like a chat box, but the hard work behind it is not the wording, it is the wait and the cost. The model that writes the answer runs on a separate, expensive machine and takes seconds to reply. If the chat waited for the whole answer it would feel broken, so the answer is sent out word by word as the model produces it, and the reader sees progress almost at once.
+
+The system also has to remember the conversation, because the next reply depends on what came before. It keeps the turns for each user, but a conversation cannot grow forever: older parts are shortened or dropped once the history is long, so the model is never handed more than it can handle. Each request is also counted, per user and per key, so no single caller can run up an unbounded bill.
+
+Think of a busy help desk with one slow expert behind it. Callers should hear the answer forming rather than silence, the queue should be bounded so it cannot grow forever, and one caller who keeps redialing should be cut off so the desk stays open for everyone. When the expert is overwhelmed, a switch trips and new callers get a clear try again instead of being left hanging. The one idea to carry: stream the reply, cap the memory, and limit the calls, because the model is the slow, costly part.
+:::
 1. The message is rate limited and appended to the conversation.
 2. The conversation context is assembled and sent to the model backend.
 3. The model streams tokens, which are forwarded to the client as they arrive.
