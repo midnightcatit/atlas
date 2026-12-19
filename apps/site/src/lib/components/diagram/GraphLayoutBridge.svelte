@@ -24,6 +24,8 @@
 		onMeasured,
 		sizeKey = undefined,
 		onBounds = undefined,
+		fullscreen = false,
+		maxZoom = 4,
 	}: {
 		view: T;
 		laidOut: boolean;
@@ -38,7 +40,14 @@
 		sizeKey?: string | number;
 		/** Reports the drawn extent (flow coordinates) just before a whole-graph fit. */
 		onBounds?: (bounds: { width: number; height: number }) => void;
+		/** When the map owns the screen, the whole-graph fit uses the height too. */
+		fullscreen?: boolean;
+		/** The map's own maximum zoom, so the fullscreen fit never exceeds it. */
+		maxZoom?: number;
 	} = $props();
+
+	/** A little breathing room left around the drawing in the fullscreen fit. */
+	const FIT_MARGIN = 0.92;
 
 	const initialized = useNodesInitialized();
 	const nodes = useNodes();
@@ -67,6 +76,8 @@
 		const focus = focusedId;
 		const ids = fitIds;
 		const size = sizeKey;
+		const isFull = fullscreen;
+		const maxZ = maxZoom;
 		const duration = reduced ? 0 : 320;
 		const el = container;
 		void key;
@@ -115,11 +126,30 @@
 					void flow.fitView({ padding: 0.2, duration });
 					return;
 				}
-				if (!target) onBounds?.({ width: maxX - minX, height: maxY - minY });
-				void flow.fitBounds(
-					{ x: minX, y: minY, width: maxX - minX, height: maxY - minY },
-					{ padding: 0.12, duration },
-				);
+				const bounds = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+				if (!target) onBounds?.({ width: bounds.width, height: bounds.height });
+
+				// The whole-graph fit on a wide map fits to the width and leaves the
+				// height empty. In fullscreen, raise the zoom to fill the height
+				// instead, capped at the map's max zoom, so the drawing uses the room
+				// it has and nodes read larger than in the page. A focused fit stays
+				// a plain contain, so a single node's neighbourhood is not cropped.
+				if (!target && isFull && el) {
+					const vw = el.clientWidth;
+					const vh = el.clientHeight;
+					if (vw > 0 && vh > 0) {
+						const cover = Math.max(vw / bounds.width, vh / bounds.height) * FIT_MARGIN;
+						const zoom = Math.min(maxZ, cover);
+						const cx = bounds.x + bounds.width / 2;
+						const cy = bounds.y + bounds.height / 2;
+						void flow.setViewport(
+							{ x: vw / 2 - cx * zoom, y: vh / 2 - cy * zoom, zoom },
+							{ duration },
+						);
+						return;
+					}
+				}
+				void flow.fitBounds(bounds, { padding: 0.12, duration });
 			});
 		});
 		return () => cancelAnimationFrame(frame);

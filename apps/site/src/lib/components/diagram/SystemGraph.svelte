@@ -421,6 +421,8 @@
 				{focusedId}
 				{fitIds}
 				layoutKey={viewKey}
+				{fullscreen}
+				{maxZoom}
 				container={root}
 				onMeasured={handleMeasured}
 			/>
@@ -432,6 +434,7 @@
 					{reduced}
 					container={root}
 					{laidOut}
+					{maxZoom}
 					cancelKey={userMoveTick}
 				/>
 			{/if}
