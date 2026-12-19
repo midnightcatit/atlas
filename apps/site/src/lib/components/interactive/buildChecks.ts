@@ -6,7 +6,7 @@
  */
 import type { BuildLink, BuildState, CheckResult, PaletteKind } from './buildModel';
 
-interface Chain {
+export interface Chain {
 	/** The piece ids along the path, in order. */
 	nodes: string[];
 	/** The link between each consecutive pair. */
@@ -36,7 +36,11 @@ function linkBetween(state: BuildState, from: string, to: string): BuildLink | u
  * nodes and drawn links. With `requireLabels`, every link on the path must carry
  * a non-empty interface. Returns null when no such path exists.
  */
-function findChain(state: BuildState, kinds: PaletteKind[], requireLabels: boolean): Chain | null {
+export function findChain(
+	state: BuildState,
+	kinds: PaletteKind[],
+	requireLabels: boolean,
+): Chain | null {
 	const nodes: string[] = [];
 	const links: BuildLink[] = [];
 

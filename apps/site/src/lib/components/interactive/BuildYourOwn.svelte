@@ -36,13 +36,21 @@
 		removePiece,
 		setLinkLabel,
 		setPieceLabel,
-		type BuildExercise,
 		type BuildState,
+		type CanvasExercise,
 		type CheckResult,
 		type PaletteKind,
 	} from './buildModel';
 
-	let { exercise }: { exercise: BuildExercise } = $props();
+	let {
+		exercise,
+		onResult,
+	}: {
+		exercise: CanvasExercise;
+		/** Told the check result after each Check, and null on Reset. A page uses
+		    it to know the reader met the goal; the canvas itself does not need it. */
+		onResult?: (result: CheckResult | null) => void;
+	} = $props();
 
 	const uid = `byo-${++byoCount}`;
 
@@ -306,6 +314,7 @@
 
 	function runCheck() {
 		result = exercise.check(board);
+		onResult?.(result);
 	}
 
 	function reset() {
@@ -313,6 +322,7 @@
 		clearModes();
 		selectedId = null;
 		result = null;
+		onResult?.(null);
 		announce('Canvas cleared.');
 	}
 

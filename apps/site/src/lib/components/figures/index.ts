@@ -269,7 +269,6 @@ import BuildAndMirror from './BuildAndMirror.svelte';
 import TheStackLayers from './TheStackLayers.svelte';
 import RuntimeStackMap from './RuntimeStackMap.svelte';
 import InterviewAnswerArc from './InterviewAnswerArc.svelte';
-import BuildRateLimiter from './BuildRateLimiter.svelte';
 import BuildCache from './BuildCache.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
@@ -609,7 +608,6 @@ export const FIGURES: Record<string, Component> = {
 	// module 77 (the drill)
 	'interview-answer-arc': InterviewAnswerArc,
 	// build-your-own exercises
-	'build-rate-limiter': BuildRateLimiter,
 	'build-cache': BuildCache,
 };
 

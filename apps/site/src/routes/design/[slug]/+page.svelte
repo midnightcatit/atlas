@@ -3,12 +3,17 @@
 	import { FIGURES } from '$lib/components/figures';
 	import GatedProse from '$lib/components/GatedProse.svelte';
 	import SystemMap from '$lib/components/diagram/SystemMap.svelte';
+	import DesignPractice from '$lib/components/interactive/DesignPractice.svelte';
+	import { exerciseFor } from '$lib/components/interactive/designExercises';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const design = $derived(data.design);
 	const meta = $derived(data.meta);
 	const graph = $derived(design.graph ?? null);
+	// A product design may carry a try-it-yourself exercise, keyed by slug. A
+	// component or a pattern has none, and its page renders as it always has.
+	const exercise = $derived(exerciseFor(design.slug));
 	// A pattern has no map of its own, so it renders the spine, the ladder and the
 	// anchors with no hero. Everything with a graph, and every pattern, uses the
 	// new template; the rest keep the older prose page.
@@ -129,32 +134,77 @@
 			</p>
 		</header>
 
-		{#if graph}
-			<div class="hero">
-				<SystemMap {graph} />
-			</div>
-		{/if}
+		<DesignPractice {exercise}>
+			{#if graph}
+				<div class="hero">
+					<SystemMap {graph} />
+				</div>
+			{/if}
 
-		<div class="spine">
-			{#if registerSegs}
-				{#each registerSegs as seg, j (j)}
-					{#if seg.kind === 'html'}
-						<div class="prose"><GatedProse html={seg.html} /></div>
-					{:else}
-						{@const Fig = FIGURES[seg.slug]}
-						{#if Fig}
-							<div class="figure-bleed"><Fig /></div>
+			<div class="spine">
+				{#if registerSegs}
+					{#each registerSegs as seg, j (j)}
+						{#if seg.kind === 'html'}
+							<div class="prose"><GatedProse html={seg.html} /></div>
 						{:else}
-							<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+							{@const Fig = FIGURES[seg.slug]}
+							{#if Fig}
+								<div class="figure-bleed"><Fig /></div>
+							{:else}
+								<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+							{/if}
 						{/if}
-					{/if}
-				{/each}
-			{:else}
-				{#each data.panels as panel, i (i)}
-					{#if panel.title}
-						<section class="panel">
-							<h2 id={panel.id}>{panel.title}</h2>
-							<div class="panel-body">
+					{/each}
+				{:else}
+					{#each data.panels as panel, i (i)}
+						{#if panel.title}
+							<section class="panel">
+								<h2 id={panel.id}>{panel.title}</h2>
+								<div class="panel-body">
+									{#each panel.segments as seg, j (j)}
+										{#if seg.kind === 'html'}
+											<div class="prose"><GatedProse html={seg.html} /></div>
+										{:else}
+											{@const Fig = FIGURES[seg.slug]}
+											{#if Fig}
+												<div class="figure-bleed"><Fig /></div>
+											{:else}
+												<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
+											{/if}
+										{/if}
+									{/each}
+								</div>
+
+								{#if /deep dive/i.test(panel.title)}
+									<ol class="ladder">
+										{#each design.levels as level (level.rung)}
+											<li class="rung" class:rung-long={level.rung !== 'know'}>
+												<div class="rung-head">
+													<span class="rung-name">{rungName[level.rung] ?? level.rung}</span>
+													<span class="chip seniority">{level.seniority}</span>
+												</div>
+												<p class="rung-text">{level.text}</p>
+											</li>
+										{/each}
+									</ol>
+									<table class="rung-table">
+										<thead>
+											<tr><th>Rung</th><th>Seniority</th><th>Detail</th></tr>
+										</thead>
+										<tbody>
+											{#each design.levels as level (level.rung)}
+												<tr>
+													<td>{rungName[level.rung] ?? level.rung}</td>
+													<td class="tabular">{level.seniority}</td>
+													<td>{level.text}</td>
+												</tr>
+											{/each}
+										</tbody>
+									</table>
+								{/if}
+							</section>
+						{:else}
+							<div class="intro">
 								{#each panel.segments as seg, j (j)}
 									{#if seg.kind === 'html'}
 										<div class="prose"><GatedProse html={seg.html} /></div>
@@ -168,148 +218,105 @@
 									{/if}
 								{/each}
 							</div>
+						{/if}
+					{/each}
+				{/if}
 
-							{#if /deep dive/i.test(panel.title)}
-								<ol class="ladder">
-									{#each design.levels as level (level.rung)}
-										<li class="rung" class:rung-long={level.rung !== 'know'}>
-											<div class="rung-head">
-												<span class="rung-name">{rungName[level.rung] ?? level.rung}</span>
-												<span class="chip seniority">{level.seniority}</span>
-											</div>
-											<p class="rung-text">{level.text}</p>
-										</li>
-									{/each}
-								</ol>
-								<table class="rung-table">
-									<thead>
-										<tr><th>Rung</th><th>Seniority</th><th>Detail</th></tr>
-									</thead>
-									<tbody>
-										{#each design.levels as level (level.rung)}
-											<tr>
-												<td>{rungName[level.rung] ?? level.rung}</td>
-												<td class="tabular">{level.seniority}</td>
-												<td>{level.text}</td>
-											</tr>
-										{/each}
-									</tbody>
-								</table>
-							{/if}
-						</section>
-					{:else}
-						<div class="intro">
-							{#each panel.segments as seg, j (j)}
-								{#if seg.kind === 'html'}
-									<div class="prose"><GatedProse html={seg.html} /></div>
-								{:else}
-									{@const Fig = FIGURES[seg.slug]}
-									{#if Fig}
-										<div class="figure-bleed"><Fig /></div>
-									{:else}
-										<div class="prose"><p><em>Missing figure: {seg.slug}</em></p></div>
-									{/if}
-								{/if}
-							{/each}
+				{#if usedBy.length}
+					<section class="panel used-by">
+						<h2>Used by</h2>
+						<div class="panel-body">
+							<p class="used-by-lede">
+								Every design that names this {design.kind === 'pattern' ? 'pattern' : 'component'} in
+								its components or patterns.
+							</p>
+							<ul class="used-by-list">
+								{#each usedBy as d (d.id)}
+									<li>
+										<a href={`/design/${d.slug}`}>
+											<span class="ub-title">{d.title}</span>
+											<span class="ub-kind">{d.kind}</span>
+										</a>
+									</li>
+								{/each}
+							</ul>
 						</div>
-					{/if}
-				{/each}
+					</section>
+				{/if}
+			</div>
+
+			{#if design.finalGraph}
+				<section class="panel" aria-label="The full system">
+					<h2 id="the-full-system">The full system, as one map</h2>
+					<div class="hero">
+						<SystemMap graph={design.finalGraph} />
+					</div>
+				</section>
 			{/if}
 
-			{#if usedBy.length}
-				<section class="panel used-by">
-					<h2>Used by</h2>
-					<div class="panel-body">
-						<p class="used-by-lede">
-							Every design that names this {design.kind === 'pattern' ? 'pattern' : 'component'} in its
-							components or patterns.
-						</p>
-						<ul class="used-by-list">
-							{#each usedBy as d (d.id)}
+			<section class="anchors" aria-label="Anchors">
+				<div class="anchor anchor-where">
+					<h2>Where this runs</h2>
+					<p>{design.anchors.whereItRuns}</p>
+				</div>
+				<div class="anchor anchor-five">
+					<h2>Explain it in five sentences</h2>
+					<ol>
+						{#each design.anchors.explainInFive as line, i (i)}
+							<li>{line}</li>
+						{/each}
+					</ol>
+				</div>
+				<div class="anchor anchor-failure">
+					<h2>The failure that happens in production</h2>
+					<p>{design.anchors.productionFailure}</p>
+				</div>
+				{#if design.anchors.why?.length}
+					<div class="anchor anchor-why">
+						<h2>Why it is built this way</h2>
+						<ul>
+							{#each design.anchors.why as line, i (i)}
+								<li>{line}</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
+			</section>
+
+			<aside class="rail">
+				{#if links.length}
+					<div class="rail-block">
+						<p class="eyebrow">Modules it draws on</p>
+						<ul class="links">
+							{#each links as m (m.id)}
 								<li>
-									<a href={`/design/${d.slug}`}>
-										<span class="ub-title">{d.title}</span>
-										<span class="ub-kind">{d.kind}</span>
+									<a href={`/${m.track.slug}/${m.slug}`}>
+										<span class="mid tabular">{m.id}</span>
+										{m.title.split(':')[0]}
 									</a>
 								</li>
 							{/each}
 						</ul>
 					</div>
-				</section>
-			{/if}
-		</div>
+				{/if}
+				{#if meta?.references?.length}
+					<div class="rail-block">
+						<p class="eyebrow">References</p>
+						<ol class="refs">
+							{#each meta.references as ref, i (i)}
+								<li>{ref}</li>
+							{/each}
+						</ol>
+					</div>
+				{/if}
+			</aside>
 
-		{#if design.finalGraph}
-			<section class="panel" aria-label="The full system">
-				<h2 id="the-full-system">The full system, as one map</h2>
-				<div class="hero">
-					<SystemMap graph={design.finalGraph} />
-				</div>
-			</section>
-		{/if}
-
-		<section class="anchors" aria-label="Anchors">
-			<div class="anchor anchor-where">
-				<h2>Where this runs</h2>
-				<p>{design.anchors.whereItRuns}</p>
-			</div>
-			<div class="anchor anchor-five">
-				<h2>Explain it in five sentences</h2>
-				<ol>
-					{#each design.anchors.explainInFive as line, i (i)}
-						<li>{line}</li>
-					{/each}
-				</ol>
-			</div>
-			<div class="anchor anchor-failure">
-				<h2>The failure that happens in production</h2>
-				<p>{design.anchors.productionFailure}</p>
-			</div>
-			{#if design.anchors.why?.length}
-				<div class="anchor anchor-why">
-					<h2>Why it is built this way</h2>
-					<ul>
-						{#each design.anchors.why as line, i (i)}
-							<li>{line}</li>
-						{/each}
-					</ul>
-				</div>
+			{#if backTo}
+				<nav class="pager" aria-label="Back">
+					<a href={`/design/${backTo.slug}`}>← Back to {backTo.title}</a>
+				</nav>
 			{/if}
-		</section>
-
-		<aside class="rail">
-			{#if links.length}
-				<div class="rail-block">
-					<p class="eyebrow">Modules it draws on</p>
-					<ul class="links">
-						{#each links as m (m.id)}
-							<li>
-								<a href={`/${m.track.slug}/${m.slug}`}>
-									<span class="mid tabular">{m.id}</span>
-									{m.title.split(':')[0]}
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
-			{#if meta?.references?.length}
-				<div class="rail-block">
-					<p class="eyebrow">References</p>
-					<ol class="refs">
-						{#each meta.references as ref, i (i)}
-							<li>{ref}</li>
-						{/each}
-					</ol>
-				</div>
-			{/if}
-		</aside>
-
-		{#if backTo}
-			<nav class="pager" aria-label="Back">
-				<a href={`/design/${backTo.slug}`}>← Back to {backTo.title}</a>
-			</nav>
-		{/if}
+		</DesignPractice>
 	</article>
 {:else}
 	<article class="design">
