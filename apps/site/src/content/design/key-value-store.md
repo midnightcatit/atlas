@@ -12,6 +12,10 @@ references:
 
 A [[key-value store]] maps a key to an opaque value with very low latency, and the design question is how to scale that map past one machine. The hard part is not the get and the put; it is agreeing what a get returns when replicas disagree, and keeping the cluster usable when a node dies.
 
+:::hurry[In a hurry]
+A key-value store is a distributed map from a key to an opaque value, built from a single node up to a replicated cluster. Keys are placed on a ring with [[consistent hashing]], so adding a node moves only a slice, and each key is replicated to a few nodes. The caller picks how many replicas must agree for a read and a write: when R + W > N, a read meets at least one replica that saw the latest acknowledged write, so lowering W trades freshness for write availability. A version on every write is what lets a stale replica be told from a fresh one, and a [[vector clock]] keeps both sides of a concurrent write instead of dropping one. The failure that bites is a hot key, which hashes to one node and takes the traffic of the whole fleet, so it is detected and split or cached. The trade-off is repair: replicas are reconciled in the background, since a node that was down has missed writes.
+:::
+
 :::plain[In plain terms]
 A key-value store is a giant dictionary: give it a key, get back a value. One machine holds only so much, so the keys are split across many machines. Because copies live on more than one machine, the store must decide how many copies agree before a read or write counts, and how to fix copies that drift apart.
 :::
@@ -50,6 +54,14 @@ The caller sets `R` and `W`. When `R + W > N`, a read touches at least one repli
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A key-value store is a large shared map: you give it a name, it gives you back a value, and it spreads those pairs across many machines so it can hold more and serve more than one machine could. The simplest version keeps each pair on the machine chosen by its name, with a copy on another machine for safety.
+
+The interesting choice is how many copies must agree. When you write a value, it can be written to a few machines; when you read, you can ask a few. If the numbers you ask to read and to write add up to more than the number of copies, then any read is guaranteed to meet at least one machine that saw the latest write, so you get a fresh value. Asking fewer on the write side makes writes fast but lets a read return an old value. So the same store can be tuned to favour speed or to favour freshness, per request.
+
+Two things make this hold together. Every write carries a version, so the store can tell which of two copies is newer, and if two writes happened at the same time it keeps both rather than silently dropping one. And copies that fell behind, on a machine that was briefly down, are brought up to date in the background. The thing that hurts is a single popular name: it lives on one machine and can take the traffic of the whole fleet, so it is spotted and either split or cached. Think of a set of lockers with a rule for how many must confirm a change before it counts. The one idea to carry: spread the names, let each read and write choose how many copies must agree, and repair the copies quietly.
+:::
 1. Hash the key onto a ring with [[consistent hashing]], so each node owns a range.
 2. Replicate each key to the next `N` nodes on the ring for durability.
 3. A write goes to all replicas; it succeeds when `W` of them acknowledge.
