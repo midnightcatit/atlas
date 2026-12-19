@@ -9,6 +9,10 @@ references:
 
 A [[CDN]] is a network of cache servers placed around the world. A request for an asset is answered by a server near the user instead of one far away, which cuts latency and takes most of the load off the origin, because most requests never reach it.
 
+:::hurry[In a hurry]
+A CDN is a network of cache servers placed around the world, so a request for an asset is answered by a server near the user instead of the origin far away. That cuts latency and takes most of the read load off the origin, because a hit never travels the whole way. The design turns on the cache key: include every header the response varies on and a copy for one user never reaches another, include too few and nothing is ever a hit, and the two pull in opposite directions. The hard part is invalidation. A versioned URL makes a deploy a new key, so the old copy simply ages out, while a shared URL needs a purge, which is slow and global. So the advice is a long TTL on a versioned URL and a small key. A miss storm is the other risk: a popular key that expires on thousands of edges at once hits the origin together, so the big CDNs keep a shield cache in front of it.
+:::
+
 :::plain[In plain terms]
 A CDN keeps copies of your files on servers in many cities, so a visitor downloads from a machine close to them instead of one across the world. Faster for the visitor, and much less work for your own server.
 :::
@@ -48,6 +52,14 @@ Cache-Control: private, no-store
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A CDN is a way to put copies of a website's files close to the people who ask for them. Without it, every request for an image or a script travels to one far-away server, and the further it is, the longer it waits. With it, the same file sits in many places around the world, and a request is answered by the nearest one.
+
+The way it works is caching. The first time an edge asks the main server for a file, it keeps a copy. The next request for the same file is answered from that copy, without troubling the main server at all. Because most requests are for the same handful of popular files, the main server ends up handling a small fraction of the traffic.
+
+Two details decide whether this works or breaks. The first is the cache key, which is what the edge uses to decide whether two requests want the same thing. If the key ignores something the answer depends on, one user's copy can be served to another; if the key includes too much, every request looks different and nothing is ever reused. The second is how to deal with a file that changes. The clean trick is to give a changed file a new name, so it is a new key and needs no cleanup, while a file that keeps its name has to be cleared from every edge at once, which is slow. Think of a chain of shops each keeping a copy of the day's menu: a new dish gets a new name and spreads on its own, while changing a dish under the same name means telling every shop to throw out the old one. The one idea to carry: copies near the reader, a key that is just right, and a new name for a changed file.
+:::
 1. The user requests an asset from the nearest edge.
 2. The edge checks its cache key and serves a fresh hit.
 3. On a miss, the edge fetches from the origin and fills the copy.

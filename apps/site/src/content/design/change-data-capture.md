@@ -9,6 +9,10 @@ references:
 
 [[Change data capture]] turns the log a database already writes into a stream of change events. A connector tails that log in commit order and publishes each insert, update, and delete, so a [[search index]] or a cache updates from the event instead of a second write in the application.
 
+:::hurry[In a hurry]
+Change data capture reads the log a database already writes for durability and turns each change into an event, so a downstream store updates from the event instead of a second write the application has to keep in sync. The database records every change in a [[write-ahead log]] before applying it, so the log is ordered and durable, and a connector tails it in commit order and publishes an insert, an update, or a delete. It is the reliable half of the transactional [[outbox]]. The hard parts are three. A new consumer needs a consistent snapshot and then the stream from that point, or it misses every write in between. A delete arrives as a tombstone, not as a missing event, so the consumer can tell a delete from a row it never saw. And a replication slot holds the source log open for the connector, so one that stops advancing fills the source disk until writes fail.
+:::
+
 :::plain[In plain terms]
 The database already records every change so it can recover from a crash. Change data capture reads that record and turns each change into an event other systems can follow, so nothing has to be written twice.
 :::
@@ -51,6 +55,14 @@ Each event carries the before and after image, so a consumer can apply it withou
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+When one system holds the main copy of some data and another holds a copy for a different purpose, the two can drift apart. The obvious fix, having the application write to both, fails the moment one write succeeds and the other does not. Change data capture avoids that by making the second copy follow the first, using a record the database already keeps.
+
+Every database writes down each change before it applies it, so that it can recover after a crash. That record, the log, is already ordered and already durable. A connector reads it and republishes each change as a small event: a row was inserted, a row was updated, a row was deleted. A search index, a cache, or a reporting store listens for those events and applies them, so it tracks the main copy without the application ever writing twice.
+
+Three things make it tricky. A new follower needs a picture of the data as it is now, plus every change after that moment, or it misses the changes in between. A deletion comes through as a marker, not as silence, so the follower can tell a real delete from a row it simply never saw. And the database holds its log open for a connector that falls behind, which is safe until the log fills the disk and the database cannot write. Think of a clerk who keeps a running diary of every change to a ledger, and another office that copies the diary entries as they are written instead of being handed each change by hand. The one idea to carry: follow the existing log, and never write twice.
+:::
 1. The application writes a row to the database.
 2. The database logs the change, then applies it.
 3. A connector tails the log and publishes one event per change.
