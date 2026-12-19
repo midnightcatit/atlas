@@ -12,6 +12,10 @@ references:
 
 An e-commerce storefront serves a catalog, a cart, and a checkout at scale. The catalog is read constantly and changes rarely; the cart is per-user and changes often; the checkout must be exactly right. Those three have different shapes, so the design gives each its own store and its own scaling, and joins them at the edges.
 
+:::hurry[In a hurry]
+An e-commerce storefront serves a catalog, a cart, and a checkout at scale. The catalog is read constantly and changes rarely; the cart is per-user and changes often; the checkout must be exactly right. Those three have different shapes, so the design gives each its own store and its own scaling, and joins them at the edges. The catalog and the checkout are separate systems on purpose. Catalog reads go to a [[search index]] behind a cache and a [[CDN]], so a product page is served without the database, and the index is fed by events. The cart is a key-value record, cheap and disposable. The contended resource is inventory: a checkout decrements it atomically, and the payment carries an [[idempotency key]] so a retry is safe. The failure that bites is the sale that sends a burst to one product: the inventory row becomes hot, so the count is held in memory and decremented there, with the relational store as the authority it is rebuilt from, and the checkout is decoupled from the browse path.
+:::
+
 :::plain[In plain terms]
 An online shop shows products, lets you add them to a cart, and takes payment. Browsing happens far more than buying, so the product pages are cached everywhere. The cart is small and personal, and checkout has to charge you once and not oversell, so it uses the careful tools.
 :::
@@ -61,6 +65,18 @@ The catalog read is cached; the cart write is small; the checkout is a transacti
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a shop with three very different jobs: the shelves everyone is browsing, your own little basket, and the till where money changes hands. Browsing happens constantly and the shelves rarely change, your basket is yours alone and changes as you shop, and the till has to be exact because a mistake costs real money. Because the three are so different, they are built separately and only meet at the edges. That is a storefront.
+
+The first idea is why the catalog can be loose. Product pages are read far more than anything changes, so they are copied to places near the reader and served from there, without touching the main database for every view. That makes browsing fast and lets it survive a crowd.
+
+The second idea is that the cart is cheap and small. It is a little personal record, easy to keep and easy to lose, so it does not need the heavy, careful machinery.
+
+The third idea is that checkout is the opposite. It has to reserve the item, charge once, and record the order, all without double-counting. So the reserve and the payment each carry a tag so that a retry, which is common when the network is flaky, cannot take stock twice or charge twice.
+
+The last idea is the sale that breaks it: a rush on a single product. That one inventory count becomes the hottest thing in the system. So the count is kept in fast memory and lowered there, with the main database as the authority to rebuild from, and the checkout traffic is kept away from the browsing path. The one idea: build the browse, the cart, and the till as three systems, cache the browse, tag the checkout so a retry is safe, and keep the hot count in memory.
+:::
 
 The catalog and the checkout are separate systems on purpose. Catalog reads go to a [[search index]] behind a cache and a [[cdn]], so a product page is served without the database, and the index is fed by events. The cart is a key-value record, cheap and disposable. The contended resource is inventory: a checkout decrements it atomically, and the payment carries an idempotency key so a retry is safe. The failure that bites is the sale that sends a burst to one product: the inventory row becomes hot, so the count is held in memory and decremented there, with the relational store as the authority it is rebuilt from, and the checkout is decoupled from the browse path.
 
