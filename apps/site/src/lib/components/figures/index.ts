@@ -270,6 +270,9 @@ import TheStackLayers from './TheStackLayers.svelte';
 import RuntimeStackMap from './RuntimeStackMap.svelte';
 import InterviewAnswerArc from './InterviewAnswerArc.svelte';
 import BuildCache from './BuildCache.svelte';
+import OrderPipeline from './OrderPipeline.svelte';
+import OrderMemory from './OrderMemory.svelte';
+import OrderPjrt from './OrderPjrt.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -609,6 +612,10 @@ export const FIGURES: Record<string, Component> = {
 	'interview-answer-arc': InterviewAnswerArc,
 	// build-your-own exercises
 	'build-cache': BuildCache,
+	// order-it exercises
+	'order-pipeline': OrderPipeline,
+	'order-memory': OrderMemory,
+	'order-pjrt': OrderPjrt,
 };
 
 export function figureFor(slug: string): Component | null {
