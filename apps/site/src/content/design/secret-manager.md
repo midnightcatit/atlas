@@ -65,7 +65,7 @@ Three rungs, from what to know to what actually bites in production.
 :::beginner[Like I'm new]
 Think of a safe in an office that holds everyone's keys, and a rule that anyone taking a key must sign the book. No key is written on a sticky note on a monitor; when a program needs its key, it asks the safe, proves who it is, and the safe writes down that it handed the key over. That is a secret manager, and its job is to keep the keys out of the code and to know who took what.
 
-The first idea is the second key, the one that locks the safe. The keys inside are themselves locked with a master key that lives elsewhere, so even someone who steals the whole safe gets nothing useful. Opening the safe is two steps: check whether this caller is allowed, then unlock.
+The first idea is the second key, the one that locks the safe. The keys inside are themselves locked with a master key that lives elsewhere, so even someone who steals the whole safe gets nothing useful. Getting a key out is two steps: check whether this caller is allowed, and only then open the safe.
 
 The second idea is keys that expire. A key copied off a machine is a disaster if it works forever. So the safe hands out keys that stop working after a while, and can be reissued on the spot, so a leak ages out on its own.
 
