@@ -155,9 +155,9 @@ describe('pattern module 12 register shape', () => {
 
 	it('falls back to the full read for a module with no authored block', async () => {
 		const { loadDoc } = await import('./content');
-		// Module 13 is not authored for the registers yet, so both reads are null and
+		// Module 22 is not authored for the registers yet, so both reads are null and
 		// the page shows the full read there rather than a thinned subset.
-		const doc = loadDoc('13');
+		const doc = loadDoc('22');
 		expect(doc).not.toBeNull();
 		expect(doc!.hurry).toBeNull();
 		expect(doc!.beginner).toBeNull();
