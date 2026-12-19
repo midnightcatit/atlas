@@ -12,6 +12,10 @@ references:
 
 A file sync service stores files and keeps many devices in sync without losing edits or clobbering them. The hard part is that the same file changes on two devices at once, offline, and both must be reconciled when they reconnect.
 
+:::hurry[In a hurry]
+A file sync service stores files and keeps many devices in sync without losing or clobbering an edit. It splits a file into blocks and stores each block by its content hash, so an edit uploads only the changed blocks and identical files take space once. A version chain records each file state, and each commit names its parent, so a concurrent edit becomes two children of one version, which is a conflict by construction. The failure that bites is an offline device that reconnects with a stale parent: its edit is checked against the current head, and a divergent branch is preserved as a conflict copy, never merged blindly, because silently dropping an edit is the one unacceptable outcome. The trade-off is that conflicts are surfaced as extra copies rather than resolved automatically, which the user has to tidy up.
+:::
+
 :::plain[In plain terms]
 You put a file in a folder and it appears on all your devices. If you edit it on a laptop and a phone at the same time, the service must notice and decide what to keep. It stores files by their content, so identical files take space once, and it keeps versions so an old copy is never lost.
 :::
@@ -46,6 +50,14 @@ A write uploads any missing blocks, then commits a new version that references t
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A file sync service keeps the same files on several devices and makes sure a change on one shows up on the others, without losing anyone's work. The hard part is not copying files, it is doing so safely when two devices change the same file while apart.
+
+The way it saves space and time is to break each file into small blocks and name each block by a summary of its contents. When a file changes a little, only the changed blocks are new, and the rest are recognised by their summaries and reused. Two files that share blocks share the stored copy.
+
+The hard part is keeping the order straight. Each saved version records which version it came from, forming a chain. If two devices each change the same version while apart, they come back with two different next versions, and that is exactly what a conflict is. Rather than quietly overwriting one of them, the service keeps both, usually by saving one as a separate conflict copy, so no one's work vanishes. When a device reconnects with an old starting point, its change is checked against the latest version, and a real clash is preserved instead of merged blindly. Think of two people editing the same document on paper in different rooms: when they meet, you keep both marked-up copies rather than guessing which changes to keep. The one idea to carry: split files into shared blocks, chain the versions, and never silently throw away an edit.
+:::
 1. The client splits a file into blocks and hashes each one.
 2. It uploads only blocks the server does not already have, checked by hash.
 3. It commits a new version that lists the block hashes and names the parent version.

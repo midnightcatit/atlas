@@ -11,6 +11,10 @@ references:
 
 A hot key is one key that takes far more traffic than the rest, so whichever shard holds it does all the work. Adding shards does not help, because the key still maps to one of them. The fix is to change the key or copy it, and the first job is to notice it.
 
+:::hurry[In a hurry]
+A hot key is one key that takes far more traffic than the rest, so whichever shard holds it does all the work. An even spread of keys is not an even spread of traffic, because one celebrity, tenant, or product can take far more requests than the rest, and adding shards does not help since the key still maps to one of them. The fix has to change how the key maps or how many places hold it: split the hot key into sub-keys that write to different shards and sum on read, or copy it to many nodes and let readers pick one. The failure that bites is one viral post or one large tenant pinning a single shard at full CPU while the rest sit idle, and every request for that key timing out. Detection is the first job and the average hides it, because the fleet looks healthy while one shard burns, so sampling is done per key rather than per server.
+:::
+
 :::plain[In plain terms]
 In plain terms, a hot key is one key that takes most of the traffic, so the shard that holds it does all the work.
 :::
@@ -30,6 +34,14 @@ In plain terms, a hot key is one key that takes most of the traffic, so the shar
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+When data is spread across many machines by a key, the machines are usually evenly loaded, because the keys are spread evenly. But an even spread of keys is not an even spread of traffic: one item can be far more popular than all the others, and every request for it goes to the one machine that holds it. That item is a hot key, and its machine does all the work while the others sit idle.
+
+The surprising part is that adding more machines does not help. The hot key still lands on exactly one of them, so the busy machine stays busy no matter how many others you add. The fix is not more capacity but a change in how the key is handled. One way is to split the key into several pieces that live on different machines, and add the pieces back together when someone reads. Another is to keep copies of the key on many machines and let each reader pick one, so the requests spread out.
+
+Finding the hot key is the first job, and it is easy to miss because the overall picture looks fine: the fleet as a whole is not busy, only one machine is. So the load has to be watched per key, not just per machine, and it has to be watched all the time, since a quiet key becomes hot the moment something goes viral. Think of a single popular item in a shop: adding more tills does not help if everyone wants the one thing kept behind a single counter. The one idea to carry: even keys are not even traffic, so split or copy the popular one.
+:::
 A hot key is found by sampling the traffic per key, not by looking at the average, which stays healthy while one shard burns. Once found, split it into sub-keys that write to different shards and sum on read, or copy it to many nodes and let readers pick one.
 
 For a counter, a write-sharded counter is the same idea: each shard adds to its own copy, and a reader sums them.
