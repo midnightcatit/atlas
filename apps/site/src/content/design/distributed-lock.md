@@ -9,6 +9,10 @@ references:
 
 A [[distributed lock]] lets one worker own a critical section across many machines, so two workers never run the same job at once. The lock is granted as a lease, with a token, and the resource that is guarded can tell a stale holder from the current one.
 
+:::hurry[In a hurry]
+A distributed lock lets one worker across many machines own a critical section, so two workers never do the same job at once. It is not a boolean but a lease: the holder gets a token with an expiry, so a worker that dies releases the lock when the lease runs out. The granting service must be strongly consistent, so a consensus-backed store such as etcd or ZooKeeper is the safe home. The dangerous failure is a paused holder: a worker freezes for a garbage-collection pause or a network stall, its lease expires, another worker takes the lock, and the first then wakes and acts too. The fix is a [[fencing token]]: each grant increments the token, and the guarded resource refuses any write with a token below the highest it has seen, so a stale holder becomes a rejected write instead of a corrupt one. A lock without fencing is a hope, not a guarantee, which is why Redlock on a plain cache carries caveats.
+:::
+
 :::plain[In plain terms]
 A distributed lock is a way for many machines to agree that only one of them may do something right now. It is a lease with an expiry, so a machine that dies does not hold it forever.
 :::
@@ -48,6 +52,14 @@ write(resource, token)   -> accepted only if 41 >= seen
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A distributed lock is a way to make sure only one machine does a particular job at a time, even though the machines cannot see each other's memory. Think of one person at a time being allowed to edit a shared file: the lock is the key to the room.
+
+The way to hold it is a lease rather than a plain flag. A worker asks for the lock and is given it for a limited time, along with a number. While it works it keeps renewing the lease, and if it dies the lease simply runs out and the lock is free for someone else, so a crashed worker does not hold the door shut forever. The service that hands out the lock has to be very reliable and agree with itself, so it is built on the same machinery that makes a small cluster agree on one truth.
+
+The subtle danger is a worker that pauses. A machine can freeze for a moment, long enough for its lease to expire and another worker to take the lock, and then wake up and carry on as if it still held it. Two workers then act at once, which is exactly what the lock was meant to stop. The cure is to give each grant a rising number and have the shared resource refuse any action that carries an older number, so a late worker's action is simply rejected. Think of a hotel room key that stops working when your stay ends, and a front desk that checks the booking number before letting anyone in. The one idea to carry: hand out a lease with a rising number, and make the resource check the number.
+:::
 1. The worker asks the lock service for the key.
 2. The service compares and sets the owner, with a lease.
 3. The worker acts, and renews the lease if the work is long.

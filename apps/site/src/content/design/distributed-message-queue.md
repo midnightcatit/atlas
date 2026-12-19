@@ -12,6 +12,10 @@ references:
 
 A distributed [[message queue]] stores an ordered, durable stream of records that many consumers read independently. It is the buffer that lets a producer and a consumer move at different speeds, and it is where the guarantees live: how many times a message is delivered, in what order, and what happens when a consumer dies mid-read.
 
+:::hurry[In a hurry]
+A distributed message queue stores an ordered, durable, replayable stream that many consumers read independently. A producer appends a record and gets an offset; a consumer reads at its own offset and commits as it processes, so the producer and the consumer move at different speeds. The topic is partitioned for scale, and order holds only within a partition, so the partition key is chosen to match the ordering a consumer needs. Records are replicated so a broker loss does not lose a write, and the acknowledgement setting is the dial that trades latency against the chance of losing a record. The hard part is that delivery is [[at-least-once]]: a consumer that processes a batch and dies before committing reprocesses it on restart and applies the same work twice, so every consumer is expected to be idempotent. Retention bounds the log, so a consumer that stops committing can fall behind the retained window and must reset.
+:::
+
 :::plain[In plain terms]
 A queue lets one service hand work to another without waiting. The producer appends messages to a log; consumers read them at their own pace and remember where they got to. Because the log is on disk and split into parts, it survives crashes, holds a burst, and lets many readers share the same stream.
 :::
@@ -51,6 +55,14 @@ The key decides the partition, so records with the same key keep their order. Th
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A distributed message queue is a shared, durable line of records that lets one program hand work to another without the two having to run at the same speed. The producer adds records to the end; consumers read them and keep their own place in the line, so a slow consumer does not hold up a fast one, and a reader can go back and read records again.
+
+The line is stored on disk and copied to several machines, so a crash does not lose records. It is split into parts so it can grow past one machine, and records are kept in order inside each part; when order matters, a record is sent to a part by a key so related records stay together. A consumer says how far it has got by writing down its position after it finishes a piece of work.
+
+That last detail is where the difficulty lives. If a consumer finishes some work and then crashes before writing down its position, it reads those records again when it restarts and may do the work twice. So consumers are built to be safe to run twice, which is the honest promise of the system: at least once, never lost, but possibly repeated. And since the queue keeps only a window of records, a consumer that falls too far behind can lose its place and have to start again. Think of a shared inbox where each worker takes a letter, does the task, and marks it done, but a crash before marking means doing it again. The one idea to carry: append durably, let each reader keep its own place, and make the work safe to repeat.
+:::
 1. A producer appends to a partition chosen by hash of the key.
 2. The broker writes the record to a segment file and fsyncs.
 3. It replicates the record to the follower brokers.
