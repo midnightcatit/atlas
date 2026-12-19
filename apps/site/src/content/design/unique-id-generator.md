@@ -12,6 +12,10 @@ references:
 
 Every record in a distributed system needs a name that is unique forever. One database with an auto-increment counter gives that, until you run more than one writer, and then two machines hand out the same number. A unique id generator lets every machine mint an id no other machine will mint, without a central round trip.
 
+:::hurry[In a hurry]
+Every record in a distributed system needs a name that is unique forever. One database with an auto-increment counter gives that, until you run more than one writer, and then two machines hand out the same number. A unique id generator lets every machine mint an id no other machine will mint, without a central round trip. The shape is a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. A node leases its id once at boot, so two nodes never share one, then mints ids locally with no network call, packing timestamp, node id, and sequence into one 64-bit integer. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from a time correction, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp.
+:::
+
 :::plain[In plain terms]
 Two servers both need to name new rows, and if they both just count up they will collide. The fix is to give each machine its own number and mix in a timestamp and a per-machine counter, so every id is unique without a central server, and ids still sort roughly in time order.
 :::
@@ -60,6 +64,18 @@ The caller gets a 64-bit integer. The node id is leased once at boot from a smal
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a workshop where every item needs a serial number stamped on it, and there is more than one stamp, so no two machines may ever stamp the same number. If each machine just counted up from one, they would collide almost at once. So each machine is given its own little number, and it builds the serial from that plus the exact time and a within-the-millisecond counter. That is a unique id generator.
+
+The first idea is why not one shared counter. A single counter would never collide, but every machine would have to ask it for each number, and that round trip is slow and becomes a single point of failure. Giving each machine its own slice removes the round trip entirely.
+
+The second idea is what goes into the number. The leading part is the time, so the serials sort roughly in the order they were made. The middle is the machine's own number, so two machines never produce the same one. The tail is a small counter, so a single machine can stamp several items in the same millisecond without repeating.
+
+The third idea is how the parts are sized. It is a trade: give more room to the time and the numbers last further into the future; give more room to the counter and a machine can stamp more per millisecond; the rest limits how many machines exist. You pick the split for your system.
+
+The last idea is the clock. If the time jumps backward, a machine would start reissuing numbers it already used, and a new item would silently overwrite an old one. So the generator watches the clock and simply refuses to stamp anything until time moves forward again. The one idea: time for order, machine number for uniqueness, a counter for burst, and a guard against a clock that goes backward.
+:::
 
 The shape is a [[id service]] in miniature: a timestamp for order, a node id for uniqueness, and a sequence for rate within a millisecond. The bit budget is the whole trade: more timestamp bits last longer, more sequence bits allow more ids per millisecond, and node bits cap the fleet. The failure that bites is a clock that steps backward, from an NTP correction or a leap, which makes a node reissue ids it already used, so a write silently overwrites another row. The guard is to refuse to mint while the clock is behind the last timestamp. Where a central counter is acceptable, [[Redis]] `INCR` or a database sequence is the simpler alternative.
 

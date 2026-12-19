@@ -9,6 +9,10 @@ references:
 
 A [[stream processor]] reads events as they arrive and computes over them in flight, so a number is live, not an hour old. It holds state, counts and joins over a window, and checkpoints that state so a crash can replay. It turns a firehose into aggregates and alerts.
 
+:::hurry[In a hurry]
+A stream processor reads events as they arrive and computes over them in flight, so a number is live, not an hour old. It holds state, counts and joins over a window, and checkpoints that state so a crash can replay, which turns a firehose of events into live aggregates and alerts. Everything hangs on state and time. Key the stream so one entity's events reach one operator, hold that operator's state between events, and checkpoint the state together with the source offset, so a restart resumes at the right place without replaying from the very start. Event time is when the event happened, not when it arrived, so [[watermark|watermarks]] wait a bounded time for stragglers and drop the rest. Claim [[exactly-once]] only with an idempotent sink or a real transaction, never by wishful thinking. Expire state with the window, and watch a hot key that piles up one operator's memory and one partition's work.
+:::
+
 :::plain[In plain terms]
 A stream processor does the math while the events flow, not after the fact. It keeps a running total for each key over a window and updates the answer as each event lands.
 :::
@@ -61,6 +65,18 @@ The same operators run on each partition of the keyed stream.
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a running scoreboard that updates the instant a point is scored, rather than tallying everything after the match. It keeps a running total for each player, and the total is correct to this second. That is a stream processor: it does the arithmetic while events flow, not from a stored pile afterward.
+
+The first idea is that the process must keep a memory between events. A running total only makes sense if the total from the last event is still around when the next one lands. So the state is grouped by a key, like a player, so one key's events all reach one worker that holds that key's total.
+
+The second idea is that time is slippery. Events arrive late, out of order, jumbled by the network. The time that matters is when the event really happened, not when it showed up. So the processor waits a bounded while for the stragglers and then closes the window and drops whatever comes even later, rather than waiting forever.
+
+The third idea is surviving a crash. While it computes, the processor also saves its totals and its place in the stream, side by side. On restart it picks up from that saved place, so it neither loses a count nor counts the same event again.
+
+The last idea is honesty about guarantees. A result is exactly-once only when the place it is written is itself careful, either able to ignore a repeat or wrapped in a real transaction. Otherwise a crash and replay can count an event twice, and no amount of cleverness upstream fixes that. The one idea: keep state per key, judge time by when events happened, save state with your place in the stream, and never claim more than the sink can keep.
+:::
 
 Everything hangs on state and time. Key the stream so one entity's events reach one operator, hold that operator's state, and checkpoint state with the source offset so a restart resumes without replaying from the start. Event time is when the event happened, not when it arrived, so use watermarks to wait a bounded time for stragglers and drop the rest. Claim [[exactly-once]] only with an idempotent sink or a real transaction. Expire state with the window, and watch a hot key that piles one operator's memory and one partition's work.
 

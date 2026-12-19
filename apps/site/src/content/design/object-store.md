@@ -12,6 +12,10 @@ references:
 
 An [[object store]] keeps immutable blobs under a key, durable and cheap, with no database in the path. Files, images, and video are far too large and too numerous for a relational store, and they are written once and read many times, so the design is a flat namespace of keys mapped to chunks spread across many disks.
 
+:::hurry[In a hurry]
+An object store keeps immutable blobs under a key, durable and cheap, with no database in the path. Files, images, and video are too large and too numerous for a relational store, so the design is a flat namespace of keys mapped to chunks spread across many disks. The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can itself be a [[key-value store]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader sees either the old object or the new one. A PUT is idempotent by key, so the same bytes again leave one object, while a different body replaces it, and a GET streams the bytes with an [[ETag]] a client can cache against. The failure that bites is a partial upload that leaves orphaned chunks and no record, so uploads stage durably and commit on the metadata write, and a collector reclaims unreferenced chunks only after a grace period longer than any in-flight read.
+:::
+
 :::plain[In plain terms]
 An object store is a place to put files and get them back by name. The files are big and there are billions of them, so no single machine holds them. The store chops each file into pieces, spreads the pieces across many disks, and keeps a small map of which pieces make up which file. A file never changes once written.
 :::
@@ -64,6 +68,16 @@ The `PUT` is idempotent by key: sending the same bytes again leaves the same one
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Picture a library where books can only be shelved, never scribbled in, and a single librarian keeps a card for each book saying which shelves hold its pages. You bring a book, the library copies its pages onto several shelves so a fire on one shelf cannot destroy it, and only then does the librarian write the card. To read a book you show its title, the librarian reads the card, and the pages are gathered from their shelves. That is an object store.
+
+The first idea is that the pages and the card are kept apart. The pages are big and many, so they are spread over countless shelves and copied for safety. The card is small, and there is exactly one current card per title, kept in a tidy index. Splitting them is what lets the collection grow to billions of books: the heavy part is spread wide, and the small part stays easy to look up.
+
+The second idea is that a book never changes once shelved. There are no edits and no renames inside it. To replace a book you shelve a fresh set of pages and swap its card, so a reader sees either the whole old book or the whole new one, never a half-written mess. That is what makes reads simple.
+
+The third idea is what happens when an upload is interrupted. If pages are shelved but the card is never written, the book does not exist and nobody can find its pages. So the write is not done until the card is written, and a clean-up pass waits a good while before reclaiming any leftover pages, in case a slow reader is still using them. The one idea: keep the small index and the big bytes apart, never edit in place, and make a write finish only when the index says so.
+:::
 
 The design separates the bytes from the metadata. The bytes are chunks on many disks, replicated or erasure-coded so a disk loss is survivable, and the metadata is a small, strongly consistent map that can be its own [[key-value store]]. Immutability is the simplifying choice: an object's chunks never change, so a write is a new set of chunks and one metadata swap, and a reader either sees the old object or the new one. The failure that bites is a partial upload that leaves orphaned chunks and no metadata record, so uploads stage durably and commit by the metadata write, and a collector reclaims unreferenced chunks only after a grace period longer than any in-flight read.
 

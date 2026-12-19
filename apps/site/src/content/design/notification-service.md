@@ -12,6 +12,10 @@ references:
 
 A notification service takes an event, such as a new message or a payment, and delivers it to the right people over the channels they use: app push, email, SMS, and an in-app note. The event is one; the recipients are millions; the channels are several, each owned by a different provider with its own [[rate limit]] and its own way of failing.
 
+:::hurry[In a hurry]
+A notification service takes one event and delivers it to the right people over the channels they use: push, email, SMS, and an in-app note. The event is one, the recipients are millions, and the channels belong to other companies, each with its own [[rate limit]] and its own way of failing. An event arrives on a [[distributed log]] keyed by recipient so a user's notifications stay ordered, a worker resolves the user's preferences and builds one message per channel, and each message is queued per channel so a slow provider cannot block the others. Each sender calls its provider and records a receipt, a failed send is retried with backoff, and one that keeps failing goes to a [[dead letter queue]]. Delivery is [[at-least-once]], so every message carries an event id and the receiver dedupes; a retry after a timeout must not send the same email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing. Backoff and a [[circuit breaker]] per provider keep one channel's trouble from spreading.
+:::
+
 :::plain[In plain terms]
 One event, like "your ride arrived", has to reach a person on whatever channel they use. The service decides who gets it and how, hands each message to the provider that owns that channel, and retries without sending the same thing twice. The channels are other companies' systems, so delivery is at best once.
 :::
@@ -62,6 +66,16 @@ The inbound call is an event; the outbound calls are to APNs, FCM, Twilio, and a
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Imagine a front desk that has to tell many people about one thing, like a flight gate change, and each person wants to hear it their own way: a phone alert, an email, a text, or a note in an app. The desk does not deliver anything itself. It decides who should hear the news and how, then hands each copy to the company that runs that channel. That is a notification service.
+
+The first idea is that one event becomes many messages. A single gate change might become an alert for some, an email for others, and nothing at all for people who opted out or are asleep. So the service reads each person's preferences and makes one message per person per channel, then sends each channel down its own line. Keeping the channels apart means a slow text provider cannot hold up the phone alerts.
+
+The second idea is that the channels are other companies, so delivery goes wrong in ways you cannot see. A phone alert the device never receives looks, from the desk's side, just like success. So the service records a receipt from each provider and, when a channel cannot confirm, falls back to one that can, usually email.
+
+The third idea is doing this without sending twice. If a handoff times out, the service does not know whether the message went out, so a retry can duplicate, and the receiver uses the event id to ignore the repeat. And when a provider starts failing slowly, the service spreads the retries out instead of hammering it, so one channel's trouble does not fill the queue and stall the rest. The one idea: fan one event out per channel, confirm each delivery, and keep a bad channel from dragging the others down.
+:::
 
 The [[fan-out]] runs through a [[notification gateway]] that hides each provider behind one interface, so adding a channel does not touch the core. Per-channel queues isolate providers, and each has its own retry policy and rate limit, because APNs, FCM, and Twilio fail differently. Delivery is at-least-once, so every message carries the event id and the receiver dedupes; a retry after a timeout must not send the email twice. The failure that bites is a provider that starts failing slowly: without backoff the retries pile up, the queue saturates, and unrelated notifications stop flowing too. Backoff and a [[circuit breaker]] per provider keep one channel's trouble from spreading.
 

@@ -11,6 +11,10 @@ references:
 
 Partitioning splits the data across many nodes so the working set is not bounded by one machine. The whole design turns on the key: the key decides where every row lands, which writes stay together, and which queries can avoid a [[fan-out]].
 
+:::hurry[In a hurry]
+Partitioning splits the data across many nodes so the working set is not bounded by one machine, and the whole design turns on the key. The key decides where every row lands, which writes stay together, and which queries can avoid a [[fan-out]]. Each row is assigned to a shard by its key, a write goes to the shard that owns the key, and a read that names the key goes to that same shard while a read that does not must query every shard and merge. The key is the design: a key chosen by the query keeps reads local, and a key chosen by convenience often does not. The classic mistake is a timestamp under range partitioning, because a value that always increases lands every new write at the end of one range while the rest sit idle, though a hash of it still spreads the values. So choose a high-[[cardinality]] key that spreads the writes, plan the rebalance before a shard fills because moving a live shard is its own problem, and where a common query does not fit the key, keep a secondary index or a denormalised copy shaped for it and accept that it lags.
+:::
+
 :::plain[In plain terms]
 In plain terms, [[partition|partitioning]] splits the data across machines by a key, so no single machine holds it all. The key decides where every row lands and which reads stay local.
 :::
@@ -39,6 +43,16 @@ The key is the design. A key chosen by the query keeps reads local; a key chosen
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Imagine one library that has grown so large no single building can hold it, so the books are split across many branches. The question is how to decide which book goes where. One rule is enough: each book is filed by its title, and the same rule tells you which branch to visit for any title. That is partitioning: split the data across machines by a key, so no machine holds it all, and the key decides where everything lives.
+
+The first idea is that the key does two jobs at once. It places each record on a machine, and it decides which questions stay cheap. A question that names the key goes straight to one branch, quick. A question that does not must visit every branch and stitch the answers together, which is slow and grows as you add branches.
+
+The second idea is that some keys are bad. Filing by the date a book arrived seems tidy, but new books always arrive now, so they all pile into today's branch while the rest sit empty. The fix is to scramble the date, or the key, so arrivals spread out. A key with lots of different values spreads the load; a key with only a few does not.
+
+The third idea is growth. Eventually a branch fills and its shelf must move to a new branch, and moving a shelf that people are still using is its own hard problem. So you plan the move before the branch is full, not after. And when a common question does not match the key, you keep a small extra copy arranged for that question and accept that it trails slightly behind. The one idea: pick a key that spreads the writes and answers the common read in one place, and plan the reshuffle before it is forced.
+:::
 
 A timestamp makes a poor key under range partitioning, because a monotonically increasing value lands every new write at the end of one range while the rest sit idle; a hash of it can still spread those values. Choose a high-[[cardinality]] key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
 

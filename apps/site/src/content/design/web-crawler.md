@@ -12,6 +12,10 @@ references:
 
 A web crawler starts from a few seed pages, follows the links it finds, and downloads page after page, building a copy of the web. The hard parts are not the download. They are deciding what to fetch next, not fetching the same page twice, not hammering one site, and coming back to the pages that changed.
 
+:::hurry[In a hurry]
+A web crawler starts from a few seed pages, follows the links it finds, and downloads page after page, building a copy of the web. The hard parts are not the download. They are deciding what to fetch next, not fetching the same page twice, not hammering one site, and coming back to the pages that changed. The frontier is a queue too large for memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget. Seen urls live in a compact set, such as a partitioned hash set or a [[Bloom filter]], checked before a url is enqueued, so a page is not fetched twice. Pages go to an [[object storage]], and re-crawl priority comes from an observed change rate. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop becomes a storm.
+:::
+
 :::plain[In plain terms]
 A crawler is a robot that reads web pages, writes down the links on each one, and follows them. The tricky parts are not reading a page: they are not reading the same page twice, not flooding one site with requests, and deciding which pages to revisit because they probably changed.
 :::
@@ -63,6 +67,18 @@ The frontier is the queue that everything reads and writes. A fetch is a single 
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a person exploring a huge building by following corridors from room to room. There are far more rooms than they can hold in mind, so they keep a list of doors they have not opened yet, and a note of which rooms they have already seen so they do not double back. They also must not rattle every door in one wing at once, or the caretaker throws them out. That is a web crawler: it follows links, refuses to repeat itself, and stays polite.
+
+The first idea is the to-do list, which is bigger than memory. The list of pages to visit cannot fit in one machine's head, so it is spread across many. It is grouped by site, so all the pages of one site are handled together by one worker, which makes it easy to go slowly enough for that site.
+
+The second idea is not repeating yourself. With billions of pages, remembering every address you have seen is expensive, so a compact structure answers, have I seen this already? It may occasionally say yes when the answer is no, which only means a page is skipped, and skipping is cheaper than fetching the same page twice.
+
+The third idea is politeness, which is not optional. Flooding one site gets the crawler blocked, and then retries pile up into even more traffic, making it worse. So each site has a budget, and the crawler never exceeds it.
+
+The last idea is revisiting. Pages change, so the crawler returns to them, more often to the ones that change a lot and rarely to the ones that do not, judged by how often past visits found something new. The one idea: keep a huge to-do list grouped by site, remember what you have seen compactly, stay within each site's budget, and revisit by how often a page changes.
+:::
 
 The frontier is a queue too large for memory. It is partitioned by host, so one host's queue is drained by one worker under its own rate budget. Seen urls live in a compact set, a partitioned hash set or a [[Bloom filter]], checked before a url is enqueued; a false positive only skips a page, and a scheduled re-crawl enters through a separate revisit path that bypasses the seen check. Pages go to an [[object storage]], and re-crawl priority comes from an observed change rate, the share of past fetches that found a change. The failure that bites is a crawler that ignores per-host limits: it floods one site, gets blocked, and the retry loop becomes a storm.
 

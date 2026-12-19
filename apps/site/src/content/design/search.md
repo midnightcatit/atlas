@@ -13,6 +13,10 @@ references:
 
 A web search engine turns a corpus of documents into an index, keeps the index fresh as documents change, and answers a query with a ranked list in milliseconds. The index is the whole idea: instead of scanning documents to find a word, it maps each word to the documents that contain it, so a query is a lookup and a merge, not a scan.
 
+:::hurry[In a hurry]
+A web search engine turns a corpus of documents into an index, keeps the index fresh as documents change, and answers a query with a ranked list in milliseconds. The index is the whole idea: instead of scanning documents to find a word, it maps each word to the documents that contain it, so a query is a lookup and a merge, not a scan. The index has two halves that must stay in step: the [[document store]] holds the full pages, and the [[search index]] holds the postings. Writes go through a log, and the indexer builds new segments, which are made visible atomically, so a live query never sees a half-built index. A reindex is built behind an alias and swapped. Ranking is tuned against recall, because a perfect ranking of the wrong candidate set is useless. The failure that bites is a mapping change or a reindex run against the live index, which slows or breaks every query because there was no alias to swap behind.
+:::
+
 :::plain[In plain terms]
 Searching a word across the whole web by reading every page would take forever. Instead the engine builds a lookup table: for each word, the list of pages that contain it. A query looks up a few words, merges their lists, and ranks the results. Keeping that table fresh and fast is the whole job.
 :::
@@ -60,6 +64,18 @@ The query is parsed into terms and operators, matched against the [[inverted ind
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a giant library where the goal is to answer a question in a blink. Reading every book to find a word would take forever, so instead the library builds a card for each word listing every book that uses it. A question looks up its words, merges their cards, and shows the best books first. That is a web search engine, and the card system is the whole idea.
+
+The first idea is the word-to-books map. Finding by word becomes a lookup, not a walk through the shelves. That map is what turns a search from minutes into milliseconds, and most of the engineering goes into keeping it fast and current.
+
+The second idea is two halves that must match. One place holds the full books; another holds the word cards. When a book changes, the cards have to change too, and they are updated from a single stream of changes rather than by two separate writes that can disagree.
+
+The third idea is staying reachable while the cards are rebuilt. Rebuilding the whole map in place would slow or break every question. So a fresh map is built off to the side and switched in at once, so no one ever sees a half-finished set of cards.
+
+The last idea is what ranking is for. A list of everything that matches is not an answer; the answer is the best few, ordered by how relevant they are. The quality of that ordering is measured by whether it surfaces the right documents at all, because a perfect order of the wrong set is worthless. The one idea: map words to documents, keep the two halves in step off one stream, swap a rebuilt index in atomically, and rank for relevance.
+:::
 
 The index is the design, and it has two halves that must stay in step. The [[document store]] holds the full pages; the [[search index]] holds the postings. Writes go through a log, and the indexer builds new segments, which are made visible atomically. A reindex is built behind an alias and swapped, so a live query never sees a half-built index. Ranking is tuned against recall, because a perfect ranking of the wrong candidate set is useless. The failure that bites is a mapping change or a reindex run against the live index, which slows or breaks every query because there was no alias to swap behind.
 

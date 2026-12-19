@@ -12,6 +12,10 @@ references:
 
 A ticketing system sells a seat to exactly one buyer under a flash crowd. When tickets go on sale, millions of people hit the same event and want the same few seats. The design prevents double-selling without serializing all traffic, so it holds a seat for a short time while the buyer pays.
 
+:::hurry[In a hurry]
+A ticketing system sells a seat to exactly one buyer under a flash crowd. When tickets go on sale, millions of people hit the same event and want the same few seats. The design prevents double-selling without serializing all traffic, so it holds a seat for a short time while the buyer pays. The design separates the approximate read from the exact write. Availability is served from a cache and may be a second stale, which is fine because the hold is what reserves the seat. The hold is a lease, not a lock held forever: it expires, so a buyer who abandons checkout does not strand a seat. The seat state lives in a store that takes the hold atomically, so two buyers cannot hold the same seat, and the sale commits only when payment succeeds. The failure that bites is the flash crowd: if every viewer hits the inventory, the store melts, so a virtual queue fronts the on-sale and lets a bounded number of buyers through.
+:::
+
 :::plain[In plain terms]
 When concert tickets go on sale, a huge crowd arrives at once, and no two people may buy the same seat. The system reserves a seat for you for a few minutes while you pay, and if you do not finish, it goes back to the pool. Most traffic never touches the seat inventory.
 :::
@@ -60,6 +64,18 @@ The hold is a lease with an expiry. The order converts the hold to a sale; if th
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a box office for a concert that is about to go on sale to a huge crowd. No two people may end up with the same seat, and at the on-sale moment millions tap at once. The trick is that the crowd mostly just looks; only a few dozen actually try to buy at any moment, and the seat is held for a buyer only briefly while they pay. That is a ticketing system.
+
+The first idea is splitting the look from the buy. Showing which seats are open is read constantly and can be a little behind, because a glance at availability is harmless. The actual reservation is the exact part. Keeping those two apart means a flood of browsers never lands on the careful machinery.
+
+The second idea is a hold that expires. When a buyer picks a seat, it is set aside for them for a few minutes, not forever. If they finish paying, it becomes theirs. If they wander off, the hold runs out and the seat returns to the pool, so one slow buyer cannot freeze a seat for everyone.
+
+The third idea is taking the hold in one motion. Two buyers must never hold the same seat, so the store reserves it in a single step, with no gap where both could slip in. The sale itself only counts once the payment succeeds, and it is recorded in the same step as the payment, so a seat is never sold and refunded at the same time.
+
+The last idea is the wall of traffic at the on-sale. If every viewer hit the inventory at once, the store would melt, so a waiting line stands in front and lets a measured number of buyers through at a time. The one idea: let the crowd browse freely, hold a seat briefly and atomically, and sell it only when the money arrives, behind a line that keeps the rush off the inventory.
+:::
 
 The design separates the approximate read from the exact write. Availability is served from a cache and may be a second stale, which is fine because the hold is what reserves the seat. The hold is a lease, not a lock held forever: it expires, so a buyer who abandons checkout does not strand a seat. The seat state lives in a store that takes the hold atomically, so two buyers cannot hold the same seat, and the sale commits only when payment succeeds. The failure that bites is the flash crowd: if every viewer hits the inventory, the store melts, so a virtual queue fronts the on-sale and lets a bounded number of buyers through.
 
