@@ -5,8 +5,8 @@
 	import { session } from '$lib/session.svelte';
 	import { visibleTracks } from '$lib/visible';
 
-	const view = $derived(courseOverview(session.allowed));
-	const navTracks = $derived(visibleTracks(session.allowed));
+	const view = $derived(courseOverview(session));
+	const navTracks = $derived(visibleTracks(session));
 </script>
 
 <svelte:head>

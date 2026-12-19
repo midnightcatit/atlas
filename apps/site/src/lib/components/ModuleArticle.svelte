@@ -75,14 +75,14 @@
 
 	// The pager walks the modules the reader may see, so it never names a private
 	// neighbour.
-	const nav = $derived(visibleNeighbours(session.allowed, mod.id));
+	const nav = $derived(visibleNeighbours(session, mod.id));
 	const hue = $derived(trackColor(mod.track.slug));
 	const labDir = $derived(mod.lab ?? `${mod.id}-${mod.slug}`);
 
 	// The floor this module stands on. A gated prerequisite is named only to a
 	// reader whose session allows it, so "Read first" never leaks a private page.
 	const prerequisites = $derived.by(() => {
-		const visible = new Set(visibleModules(session.allowed).map((m) => m.id));
+		const visible = new Set(visibleModules(session).map((m) => m.id));
 		return (mod.requires ?? [])
 			.map((id) => findModule(id))
 			.filter((m): m is PlacedModule => m != null && visible.has(m.id));

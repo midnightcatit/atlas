@@ -1,7 +1,7 @@
 import type { Env } from './env';
-import { isAdminPath, isGatedPath } from '../src/lib/gated';
+import { isAdminOnlyPath, isAdminPath, isGatedPath, pathTier } from '../src/lib/gated';
 import { hasAccess, isAdmin, recordSignIn } from './access';
-import { forbiddenPage, handleAdminApi, refusalPage } from './admin';
+import { forbiddenPage, handleAdminApi, refusalPage, restrictedPage } from './admin';
 import { gatedMarkdown } from './gated-content';
 import {
 	buildGoogleAuthUrl,
@@ -222,7 +222,15 @@ async function handleGatedContent(request: Request, env: Env, url: URL): Promise
 
 	const session = await currentSession(request, env);
 	if (!session) return jsonNoStore({ error: 'no_session' }, 401);
-	if (!(await hasAccess(env, session.email))) return jsonNoStore({ error: 'forbidden' }, 403);
+	// The content carries the tier of its page. The runtime track is admin only, so
+	// an allowed reader who is not an admin is refused the markdown here too, not
+	// only on the page, so a direct request to this route leaks nothing.
+	const tier = pathTier(`/${track}/${slug}`);
+	if (tier === 'admin') {
+		if (!(await isAdmin(env, session.email))) return jsonNoStore({ error: 'forbidden' }, 403);
+	} else if (!(await hasAccess(env, session.email))) {
+		return jsonNoStore({ error: 'forbidden' }, 403);
+	}
 
 	return new Response(markdown, {
 		headers: {
@@ -297,8 +305,9 @@ export default {
 
 		const gated = isGatedPath(path);
 		const adminPath = isAdminPath(path);
+		const adminOnly = isAdminOnlyPath(path);
 
-		if (gated || adminPath) {
+		if (gated || adminPath || adminOnly) {
 			const session = await currentSession(request, env);
 			if (!session) {
 				// No valid session, so the page never leaves the Worker: start the
@@ -310,9 +319,14 @@ export default {
 			if (!(await hasAccess(env, session.email))) {
 				return refusalPage(session.email, env);
 			}
-			// The admin page is stricter still: only an admin, not any allowed user.
+			// The admin page and the admin-only runtime track are stricter still: only
+			// an admin, not any allowed user, may reach them. An allowed reader who is
+			// not an admin gets a plain refusal and never the page.
 			if (adminPath && !(await isAdmin(env, session.email))) {
 				return forbiddenPage();
+			}
+			if (adminOnly && !(await isAdmin(env, session.email))) {
+				return restrictedPage();
 			}
 			// The gate passed: hand back the page's assets (or the SPA fallback).
 			return serveGatedAssets(request, env);

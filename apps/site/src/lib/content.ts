@@ -7,12 +7,13 @@ import { renderMarkdown, type Doc } from './render';
  * static. Content is authored in this repo, so it is trusted and rendered without
  * sanitizing.
  *
- * The two gated modules are the exception. Their markdown lives in src/private/,
+ * The private modules are the exception. Their markdown lives in src/private/,
  * outside the glob below, so it never reaches this eager import and so never lands
  * in the built HTML or any client chunk. The Worker holds that content instead and
- * serves it from /api/gated/<track>/<slug> once a session is allowed; loadGatedDoc
- * fetches it in the browser and runs it through the same pipeline as any other
- * module.
+ * serves it from /api/gated/<track>/<slug> once a session meets the page's tier;
+ * loadGatedDoc fetches it in the browser and runs it through the same pipeline as
+ * any other module. The whole runtime track is private (admin only), not only the
+ * two pages that were gated before it.
  *
  * The markdown pipeline itself lives in render.ts, with no content glob, so a page
  * that shows one document can pull it in without this module's globs. A system
@@ -67,10 +68,10 @@ export function hasContent(id: string): boolean {
 }
 
 /**
- * Fetch a gated module's markdown from the Worker and render it, for a reader
- * the session allows. The content is not in the client bundle, so this is the
- * only way the page gets it; a non-ok response (no session, or not allowed)
- * yields null and the page shows the sign-in screen instead (see the Gate).
+ * Fetch a private module's markdown from the Worker and render it, for a reader
+ * whose session meets the page's tier. The content is not in the client bundle, so
+ * this is the only way the page gets it; a non-ok response (no session, or the
+ * wrong tier) yields null and the page shows the refusal instead (see the Gate).
  */
 export async function loadGatedDoc(trackSlug: string, moduleSlug: string): Promise<Doc | null> {
 	const res = await fetch(`/api/gated/${trackSlug}/${moduleSlug}`, {

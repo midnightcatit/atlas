@@ -1,6 +1,7 @@
 import type { GraphView } from '$lib/components/diagram/types';
 import { visibleModules, visibleTracks } from '$lib/visible';
 import { findModule } from '@m2m/curriculum';
+import type { Viewer } from '$lib/gated';
 
 /**
  * The concept-map views. Three layers, like the study atlas: the whole course,
@@ -11,8 +12,8 @@ import { findModule } from '@m2m/curriculum';
  */
 
 /** The course as one map: the eight tracks, with what feeds what. */
-export function courseOverview(allowed: boolean): GraphView {
-	const tracks = visibleTracks(allowed);
+export function courseOverview(viewer: Viewer): GraphView {
+	const tracks = visibleTracks(viewer);
 	const nodes = tracks.map((t) => {
 		const kind =
 			t.slug === 'foundations'
@@ -60,11 +61,11 @@ export function courseOverview(allowed: boolean): GraphView {
 }
 
 /** A track map: one track's modules, in spine order, each pointing at its page. */
-export function trackView(slug: string, allowed: boolean): GraphView | null {
-	const track = visibleTracks(allowed).find((t) => t.slug === slug);
+export function trackView(slug: string, viewer: Viewer): GraphView | null {
+	const track = visibleTracks(viewer).find((t) => t.slug === slug);
 	if (!track) return null;
 
-	const visibleIds = new Set(visibleModules(allowed).map((m) => m.id));
+	const visibleIds = new Set(visibleModules(viewer).map((m) => m.id));
 	const nodes = track.modules.map((m) => {
 		// The floor, on the node that opens the module, named only for a page the
 		// reader may open.
@@ -102,8 +103,8 @@ export function trackView(slug: string, allowed: boolean): GraphView | null {
 }
 
 /** Resolve a map id, as linked from a node's childGraphId. */
-export function findView(id: string, allowed: boolean): GraphView | null {
-	if (id === 'course') return courseOverview(allowed);
-	if (id.startsWith('track-')) return trackView(id.slice(6), allowed) ?? null;
+export function findView(id: string, viewer: Viewer): GraphView | null {
+	if (id === 'course') return courseOverview(viewer);
+	if (id.startsWith('track-')) return trackView(id.slice(6), viewer) ?? null;
 	return null;
 }

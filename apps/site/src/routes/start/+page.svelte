@@ -6,7 +6,7 @@
 
 	// The track list and its counts read the visible curriculum, so a private
 	// module is never counted or named to a reader who may not open it.
-	const navTracks = $derived(visibleTracks(session.allowed));
+	const navTracks = $derived(visibleTracks(session));
 	const moduleCount = $derived(navTracks.reduce((n, t) => n + t.modules.length, 0));
 	const built = $derived(
 		navTracks.reduce((n, t) => n + t.modules.filter((m) => m.status === 'built').length, 0),
