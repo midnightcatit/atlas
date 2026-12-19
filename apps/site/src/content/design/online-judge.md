@@ -12,6 +12,10 @@ references:
 
 An online judge runs untrusted code safely and scores it under load. A submission is a program written by a stranger, and it must run in a sandbox that cannot harm the host or reach the network, with a time and memory limit, against a set of test cases. The design is a queue of submissions, a pool of sandboxed runners, and a scoring step.
 
+:::hurry[In a hurry]
+An online judge runs untrusted code safely and scores it under load. A submission is a program written by a stranger, and it must run in a sandbox that cannot harm the host or reach the network, with a time and memory limit, against a set of test cases. The design is a queue of submissions, a pool of sandboxed runners, and a scoring step. The sandbox is the design, and it is a [[bulkhead]]: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout, so a runaway program is contained and killed. Runs are queued, because submissions burst during a contest, and the [[message queue]] absorbs the spike while a bounded pool of runners drains it. The failure that bites is the escape: a sandbox weakness lets code reach the host or another run, so the runners are themselves isolated, one per container, and the host is treated as untrusted. Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.
+:::
+
 :::plain[In plain terms]
 People submit code, and the site runs it against test cases to see if it passes. The code is from strangers, so it runs in a locked-down box that cannot touch the rest of the system or the internet, and it is stopped if it runs too long or uses too much memory.
 :::
@@ -59,6 +63,16 @@ The submission returns an id; the status is polled until the runs finish and the
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a public kitchen where strangers are allowed to cook. You do not hand them the keys to the building. Each cook gets a small, sealed kitchen with no door to the rest of the house, no outside phone line, and a timer: when the time runs out, the kitchen is closed and thrown away, and the next cook gets a fresh one. That is an online judge: it runs strangers' code in boxes that cannot harm anything else.
+
+The first idea is the sealed box. A program from a stranger could do anything a careless or hostile author wants, so it never runs on the real machine. It gets its own environment, cut off from the network, with a filesystem it cannot write to and a hard cap on how much processor and memory it may use. When it finishes, the box is destroyed, so nothing it did carries over to the next submission.
+
+The second idea is the queue. Submissions do not arrive at a steady rate; during a contest they pour in at once. So they line up, and a fixed pool of runners takes them one at a time. The line soaks up the burst, and the pool keeps the machine from being swamped.
+
+The third idea is treating your own machines as if they were hostile too. A clever program might find a hole in the sealed box and reach out. So the runners are boxed as well, one per container, each cut off from the others, and nothing trusts the machine it runs on. The limits on time and memory are set by the sealed box itself, never by the program, because a program cannot be trusted to stop on its own. The one idea: run untrusted code in a sealed, disposable box, queue the work to absorb the bursts, and trust nothing.
+:::
 
 The sandbox is the design, and it is a [[bulkhead]]: each run gets a fresh, disposable environment with no network, a read-only filesystem, a CPU and memory cap, and a wall-clock timeout, so a runaway program is contained and killed. Runs are queued, because submissions burst during a contest, and the queue absorbs the spike while a bounded pool of runners drains it. The failure that bites is the escape: a sandbox weakness lets code reach the host or another run, so the runners are themselves isolated, one per container or VM, and the host is treated as untrusted. Time and memory are enforced by the sandbox, not the program, because the program cannot be trusted to stop.
 
