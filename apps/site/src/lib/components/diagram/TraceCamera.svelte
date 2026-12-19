@@ -6,9 +6,17 @@
 	 * edge is drawn on, so the move reads as following the flow; the first box
 	 * has no incoming line, so it is centred straight away.
 	 *
-	 * The ride is capped, so a wrapped or very long edge never drags: past the
-	 * cap the camera stops riding the line and cuts straight to the destination.
-	 * A manual pan or zoom by the reader cancels the ride in flight; the next
+	 * The ride advances by time along the line's arc length under an ease, not by
+	 * stepping fixed samples: the camera starts slow, peaks, and eases into the
+	 * destination, so a dropped frame only moves it a little further and a bend
+	 * is followed rather than cut. Its length comes from how far the camera pans
+	 * and how much the zoom changes, so a short hop is quick and a long edge
+	 * still arrives; the zoom runs on its own, slightly shorter clock.
+	 *
+	 * The read zoom comes from the node's measured box and the canvas, so the box
+	 * takes about a third of the width: a wide fullscreen canvas makes a step
+	 * larger, and the camera travels less screen distance per step for the same
+	 * map. A manual pan or zoom by the reader cancels the ride in flight; the next
 	 * step or play starts a fresh one. Reduced motion makes every move instant,
 	 * with no riding.
 	 *
@@ -18,9 +26,12 @@
 	import { untrack } from 'svelte';
 	import { useNodes, useSvelteFlow } from '@xyflow/svelte';
 	import {
-		cameraRide,
 		cornersFromPath,
-		rideSample,
+		easeInOut,
+		focusZoom,
+		pointAtProgress,
+		polylineLength,
+		rideTiming,
 		type CameraStop,
 		type MoveRequest,
 		type Point,
@@ -33,6 +44,7 @@
 		container = null,
 		laidOut = false,
 		cancelKey = 0,
+		maxZoom = 4,
 	}: {
 		stops?: CameraStop[];
 		request?: MoveRequest | null;
@@ -40,25 +52,17 @@
 		container?: HTMLElement | null;
 		laidOut?: boolean;
 		cancelKey?: number;
+		/** The map's own maximum zoom, so the read zoom never exceeds it. */
+		maxZoom?: number;
 	} = $props();
 
 	const flow = useSvelteFlow();
 	const nodes = useNodes();
 
-	/** The read zoom a step settles at: close enough to read one box, not into it. */
-	const FOCUS_ZOOM = 1.2;
-	/** A slow, short ease onto a single box. */
+	/** A slow, short ease onto a single box when it has no arrival line. */
 	const FOCUS_MS = 400;
-	/** Flow units the camera covers per millisecond while riding a line. */
-	const RIDE_SPEED = 1.6;
-	/** The longest a ride may run before the tail is cut straight. */
-	const RIDE_CAP_MS = 450;
-	/** A floor so a tiny edge is a settle, not a flicker. */
-	const RIDE_MIN_MS = 180;
-	/** How much of a capped ride is spent on the straight leg to the destination. */
-	const STRAIGHT_MS = 140;
-	/** One sample stands for about a frame. */
-	const FRAME_MS = 16;
+	/** A node with no measured box still reads at a sensible width. */
+	const NODE_FALLBACK_W = 200;
 
 	let raf = 0;
 	let running = false;
@@ -69,6 +73,10 @@
 		running = false;
 	}
 
+	function clamp01(t: number): number {
+		return !(t > 0) ? 0 : t > 1 ? 1 : t;
+	}
+
 	/** The centre of a node's box, in flow coordinates, or null when it has none. */
 	function nodeCentre(id: string): Point | null {
 		const list = nodes.current as Array<{
@@ -76,7 +84,8 @@
 			position: Point;
 			measured?: { width: number; height: number };
 		}>;
-		const node = list.find((n) => n.id === id) ?? (flow.getNode(id) as (typeof list)[number] | undefined);
+		const node =
+			list.find((n) => n.id === id) ?? (flow.getNode(id) as (typeof list)[number] | undefined);
 		// A node can be found before it has a position or a measured box, so both
 		// are guarded: a missing box means the camera focuses nothing rather than
 		// reaching into an undefined point.
@@ -86,8 +95,28 @@
 		return { x: node.position.x + w / 2, y: node.position.y + h / 2 };
 	}
 
-	function setCentre(centre: Point, zoom: number) {
-		void flow.setCenter(centre.x, centre.y, { zoom, duration: 0 });
+	/** The measured width of a node's box, or 0 before it has one. */
+	function nodeWidth(id: string): number {
+		const list = nodes.current as Array<{
+			id: string;
+			measured?: { width: number; height: number };
+		}>;
+		const node =
+			list.find((n) => n.id === id) ?? (flow.getNode(id) as (typeof list)[number] | undefined);
+		return node?.measured?.width ?? 0;
+	}
+
+	/** The read zoom a step settles at, from the node's box and the viewport width. */
+	function readZoom(id: string): number {
+		return focusZoom({
+			nodeWidth: nodeWidth(id) || NODE_FALLBACK_W,
+			canvasWidth: container?.clientWidth ?? 0,
+			max: maxZoom,
+		});
+	}
+
+	function setCentre(centre: Point, zoom: number, duration = 0) {
+		void flow.setCenter(centre.x, centre.y, { zoom, duration });
 	}
 
 	/** Settle the camera on one box at read zoom. */
@@ -95,10 +124,7 @@
 		const centre = nodeCentre(id);
 		if (!centre) return;
 		cancel();
-		void flow.setCenter(centre.x, centre.y, {
-			zoom: FOCUS_ZOOM,
-			duration: reduced ? 0 : FOCUS_MS,
-		});
+		setCentre(centre, readZoom(id), reduced ? 0 : FOCUS_MS);
 	}
 
 	/** The corner points of the rendered path for an edge, or an empty list. */
@@ -116,47 +142,40 @@
 		return d ? cornersFromPath(d) : [];
 	}
 
-	/** Ride the arrival edge's line to the destination box, bending with it. */
+	/**
+	 * Ride the arrival edge's line to the destination box, bending with it. The
+	 * camera's point is a function of the clock alone, so a dropped frame is just
+	 * a little further along the same ease, never a skipped segment.
+	 */
 	function travelAlong(edgeId: string, toId: string) {
 		cancel();
 		const destination = nodeCentre(toId);
 		if (!destination) return;
+		const zoom = readZoom(toId);
 		const corners = edgeCorners(edgeId);
 		if (reduced || corners.length < 2) {
-			setCentre(destination, FOCUS_ZOOM);
+			setCentre(destination, zoom);
 			return;
 		}
-		const ride = cameraRide(corners, {
-			speed: RIDE_SPEED,
-			capMs: RIDE_CAP_MS,
-			minMs: RIDE_MIN_MS,
-			frameMs: FRAME_MS,
-			straightMs: STRAIGHT_MS,
-		});
 		const startZoom = flow.getViewport().zoom;
-		const ms = Math.max(1, ride.ms);
+		const { ms, zoomMs } = rideTiming(polylineLength(corners), zoom - startZoom);
 		const started = performance.now();
 		running = true;
 		const step = (now: number) => {
 			if (!running) return;
+			const elapsed = now - started;
 			// The animation-frame clock can land a hair before `started` was read,
-			// so progress is clamped to the ends. Left unclamped, a negative value
-			// would index before the first centre and read an undefined point.
-			const t = (now - started) / ms;
-			const p = !(t > 0) ? 0 : t > 1 ? 1 : t;
-			const sample = rideSample(ride.centers, p);
-			if (!sample) {
-				// No centres to ride: settle on the destination rather than throw.
-				running = false;
-				setCentre(destination, FOCUS_ZOOM);
-				return;
-			}
-			// Ramp the zoom from wherever the map sits to the read zoom, so the
-			// ride settles as it arrives rather than jumping scale at the start.
-			const zoom = startZoom + (FOCUS_ZOOM - startZoom) * p;
-			const { from, to, t: f } = sample;
-			setCentre({ x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f }, zoom);
-			if (p < 1) raf = requestAnimationFrame(step);
+			// so the progress is clamped to the ends. Left unclamped, a negative
+			// value would read a point outside the line.
+			const t = clamp01(elapsed / ms);
+			const zt = clamp01(elapsed / zoomMs);
+			const point = pointAtProgress(corners, easeInOut(t));
+			// Ramp the zoom from wherever the map sits to the read zoom on its own,
+			// slightly shorter clock, so the scale settles just before the pan and
+			// the two do not finish on the same frame.
+			const zoomNow = startZoom + (zoom - startZoom) * easeInOut(zt);
+			setCentre(point, zoomNow);
+			if (t < 1) raf = requestAnimationFrame(step);
 			else running = false;
 		};
 		raf = requestAnimationFrame(step);
