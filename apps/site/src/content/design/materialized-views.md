@@ -11,6 +11,10 @@ references:
 
 A [[materialized view]] stores the result of an expensive query, so a read returns a precomputed answer instead of running the query. It trades write cost and a little staleness for cheap reads, which is a good trade when the same heavy query runs often.
 
+:::hurry[In a hurry]
+A materialized view stores the answer to an expensive query ahead of time, so a read returns the stored result and skips the joins and the aggregation. The trade is plain: reads get cheap, but the stored result can fall behind the source, and something has to pay to keep it fresh. There are two ways to refresh. A full refresh rebuilds the whole view, which is simple but can cost as much as the query it replaced. An incremental refresh updates only what changed, and it is usually cheaper, but the cost does not track the change rate alone: one changed source row can touch many rows of a joined view, so the number of affected view rows matters too. Rebuilding on every single change is the naive start and is often slower than the original query. The other decision is staleness, and it belongs in the product, not only in the code: a view refreshed nightly serves yesterday's numbers, and a dashboard that shows them as live is worse than one that says as of last night. Pick the refresh by what the reader needs, keep the refresh cheaper than the query it replaces, and name the lag.
+:::
+
 :::plain[In plain terms]
 In plain terms, a materialized view stores the result of an expensive query ahead of time, so a read returns a precomputed answer.
 :::
@@ -38,6 +42,14 @@ The refresh schedule sets the staleness: often means fresh and costly, rarely me
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+A materialized view is a saved answer. Picture a shop that gets the same question all day: how much did we sell this week. Working it out from every receipt on each ask is slow. So instead you keep a sheet with the running total already added up, and when someone asks, you read the sheet. That sheet is the materialized view: the result of a slow calculation, stored, so the next person gets it at once.
+
+The first catch is freshness. The sheet is only right until the numbers change. If a sale comes in after you wrote the total, the sheet is behind until you update it. So there are two moving parts: the stored answer, and a job that keeps the answer close to the truth. The job can rebuild the whole sheet, which is easy to reason about, or patch only the changed parts, which is cheaper when just a little moved. Patching sounds better, and usually is, but a single change can touch many rows of the saved answer, so the amount of work follows what the change touches, not only how often changes arrive.
+
+The second catch is honesty. If the sheet is rebuilt once a night, then during the day it shows last night's total. That is fine as long as the page says so. The whole point of the view is speed; the price is a gap between the stored answer and the live data, and the design keeps that gap small enough for the reader and plainly labelled. The one idea: store the slow answer, refresh it against the source, and tell the reader how fresh it is.
+:::
 
 Rebuilding the whole view on every change is the naive start, and it is slower than the query it replaced. Refresh incrementally, but do not assume the cost tracks only the change rate: one changed source row can touch many rows of a joined view, so the number of affected view rows matters too.
 
