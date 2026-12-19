@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import type { GraphView } from '$lib/components/diagram/types';
 
 	/**
@@ -16,6 +17,8 @@
 		onNode,
 		stops = [],
 		request = null,
+		fullscreen = $bindable(false),
+		trace = undefined,
 	}: {
 		graph: import('$lib/components/flow/types').FlowGraph;
 		highlight?: string[];
@@ -26,6 +29,11 @@
 		stops?: import('$lib/components/diagram/cameraPath').CameraStop[];
 		/** A one-shot camera move, fired when the reader steps the trace. */
 		request?: import('$lib/components/diagram/cameraPath').MoveRequest | null;
+		/** The map's fullscreen state, passed through so a caller can hide its
+		 *  below-canvas trace control while the map owns the screen. */
+		fullscreen?: boolean;
+		/** The fullscreen trace row, passed straight through to the map. */
+		trace?: Snippet;
 	} = $props();
 
 	type SystemGraphComponent = typeof import('$lib/components/diagram/SystemGraph.svelte')['default'];
@@ -54,7 +62,7 @@
 	{#if SystemGraph}
 		{@const SG = SystemGraph}
 		<div class="host" style={`height: ${height}px`}>
-			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} {stops} {request} fill />
+			<SG {view} focusedId={highlight[0] ?? null} onNode={(node) => onNode?.(node)} {stops} {request} bind:fullscreen {trace} fill />
 		</div>
 	{:else}
 		<div class="fallback" style={`min-height: ${height}px`}>

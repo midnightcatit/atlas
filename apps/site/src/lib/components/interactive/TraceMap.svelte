@@ -24,6 +24,7 @@
 	let {
 		steps,
 		index = $bindable(0),
+		playing = $bindable(false),
 		stepMs = 1400,
 		label = 'Trace',
 		onstep,
@@ -31,6 +32,9 @@
 		steps: TraceStep[];
 		/** The current step, bindable so a caller can read or set it. */
 		index?: number;
+		/** Whether the walk is playing, bindable so a caller can read it or drive
+		 *  it from a second control. */
+		playing?: boolean;
 		/** Dwell per step while playing, in milliseconds. */
 		stepMs?: number;
 		/** Accessible name for the control group. */
@@ -40,7 +44,6 @@
 		onstep?: (index: number) => void;
 	} = $props();
 
-	let playing = $state(false);
 	let timer: ReturnType<typeof setInterval> | null = null;
 
 	const last = $derived(Math.max(0, steps.length - 1));
@@ -74,18 +77,23 @@
 		}, stepMs);
 	}
 
-	function toggle() {
+	/**
+	 * The play, step and reset actions are exported so a second control can drive
+	 * the same player. The fullscreen trace row is one such control: it calls
+	 * these so there is a single timer and a single walk, not two.
+	 */
+	export function toggle() {
 		if (playing) stop();
 		else play();
 	}
 
-	function stepBy(delta: number) {
+	export function stepBy(delta: number) {
 		stop();
 		index = Math.min(last, Math.max(0, index + delta));
 		onstep?.(index);
 	}
 
-	function goTo(i: number) {
+	export function goTo(i: number) {
 		stop();
 		index = Math.min(last, Math.max(0, i));
 		onstep?.(index);

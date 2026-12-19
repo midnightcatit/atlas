@@ -2,6 +2,7 @@
 	import { allModules, moduleHref, type Journey } from '@m2m/curriculum';
 	import FlowDiagram from '$lib/components/flow/FlowDiagram.svelte';
 	import TraceMap from '$lib/components/interactive/TraceMap.svelte';
+	import TraceMini from '$lib/components/interactive/TraceMini.svelte';
 	import { traceStops } from '$lib/components/diagram/trace';
 	import type { CameraStop, MoveRequest } from '$lib/components/diagram/cameraPath';
 	import type { FlowGraph } from '$lib/components/flow/types';
@@ -60,22 +61,56 @@
 	let index = $state(0);
 	// A one-shot camera move; the nonce makes a repeated request still register.
 	let request = $state<MoveRequest | null>(null);
+	// The below-canvas trace control and its playing state. The fullscreen row
+	// drives the same control, so the walk and the timer stay one. `mapFullscreen`
+	// is the map's fullscreen state, used to retire the below-canvas control while
+	// the map owns the screen.
+	type TraceControl = {
+		toggle: () => void;
+		stepBy: (delta: number) => void;
+		goTo: (i: number) => void;
+	};
+	let traceControl = $state<TraceControl | null>(null);
+	let tracePlaying = $state(false);
+	let mapFullscreen = $state(false);
 	function onStep(next: number) {
 		request = { index: next, nonce: (request?.nonce ?? 0) + 1 };
 	}
 </script>
+
+{#snippet trace()}
+	<TraceMini
+		{index}
+		last={steps.length - 1}
+		playing={tracePlaying}
+		label="Follow the click"
+		current={steps[index]}
+		ontoggle={() => traceControl?.toggle()}
+		onstep={(delta) => traceControl?.stepBy(delta)}
+		ongoTo={(i) => traceControl?.goTo(i)}
+	/>
+{/snippet}
 
 <FlowDiagram
 	{graph}
 	height={440}
 	stops={cameraStops}
 	{request}
+	bind:fullscreen={mapFullscreen}
+	trace={steps.length > 1 ? trace : undefined}
 	caption="Boxes are services, arrows are calls, and the groups are boundaries: what is yours, what is the edge, and what is rented. Drag to pan and scroll to zoom, click a box to move the view to it, and step the trace below to follow the click down the layers. The stations list opens each layer's module."
 />
 
 {#if steps.length > 1}
-	<div class="trace">
-		<TraceMap steps={steps} bind:index onstep={onStep} label="Follow the click" />
+	<div class="trace" inert={mapFullscreen ? true : undefined}>
+		<TraceMap
+			bind:this={traceControl}
+			{steps}
+			bind:index
+			bind:playing={tracePlaying}
+			onstep={onStep}
+			label="Follow the click"
+		/>
 	</div>
 {/if}
 

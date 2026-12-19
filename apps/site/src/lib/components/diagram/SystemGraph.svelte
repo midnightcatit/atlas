@@ -12,6 +12,7 @@
 	 * root so a theme change is one string swap and no node is rebuilt.
 	 */
 	import { setContext } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import {
 		SvelteFlow,
@@ -52,6 +53,8 @@
 		fill = false,
 		stops = [],
 		request = null,
+		fullscreen = $bindable(false),
+		trace = undefined,
 	}: {
 		view: GraphView;
 		onNode: (node: GraphNode) => void;
@@ -67,6 +70,12 @@
 		stops?: CameraStop[];
 		/** A one-shot camera move, fired when the reader steps the trace. */
 		request?: MoveRequest | null;
+		/** The fullscreen state, bindable so a caller can hide its below-canvas
+		 *  trace control while this map owns the screen. */
+		fullscreen?: boolean;
+		/** The fullscreen trace row, drawn inside the canvas and shown only in
+		 *  fullscreen, where the canvas is the fullscreen element. */
+		trace?: Snippet;
 	} = $props();
 
 	const theme = graphTheme();
@@ -83,7 +92,6 @@
 	let engineByView = $state.raw<Record<string, 'elk' | 'fallback'>>({});
 	let hoveredId = $state<string | null>(null);
 	let localFocusId = $state<string | null>(null);
-	let fullscreen = $state(false);
 	/**
 	 * The canvas does not capture the wheel until the reader clicks it. Scrolling
 	 * past a map should scroll the page, not zoom the map by accident; the overlay
@@ -457,6 +465,11 @@
 					{/if}
 				</div>
 			</Panel>
+			{#if fullscreen && trace}
+				<Panel position="bottom-center">
+					{@render trace()}
+				</Panel>
+			{/if}
 		</SvelteFlow>
 		{/key}
 	</div>
@@ -540,6 +553,12 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
+	}
+
+	/* The fullscreen trace row sits above the "Click to interact" chip at the
+	   bottom centre, so both stay readable and neither covers the other. */
+	:global(.sg-graph .svelte-flow__panel.bottom.center) {
+		margin-bottom: 2.5rem;
 	}
 
 	.sg-btn {

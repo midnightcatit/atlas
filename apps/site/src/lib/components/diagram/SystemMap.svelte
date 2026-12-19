@@ -27,6 +27,7 @@
 	import '@xyflow/svelte/dist/style.css';
 	import type { DesignGraph, NodeRole } from '@m2m/curriculum';
 	import TraceMap from '$lib/components/interactive/TraceMap.svelte';
+	import TraceMini from '$lib/components/interactive/TraceMini.svelte';
 	import { GRAPH_FOCUS, type GraphFocus } from './focus';
 	import { GRAPH_TRACE, type GraphTrace } from './traceContext';
 	import { edgeKey, traceStops } from './trace';
@@ -93,6 +94,15 @@
 	let moveReq = $state<MoveRequest>({ index: 0, nonce: 0 });
 	let userMoveTick = $state(0);
 	let camera = $state<{ focusNode: (id: string) => void } | null>(null);
+	// The below-canvas trace control, and its playing state. The fullscreen row
+	// drives the same control through these, so the walk and the timer stay one.
+	type TraceControl = {
+		toggle: () => void;
+		stepBy: (delta: number) => void;
+		goTo: (i: number) => void;
+	};
+	let traceControl = $state<TraceControl | null>(null);
+	let tracePlaying = $state(false);
 	function onTraceStep(index: number) {
 		moveReq = { index, nonce: moveReq.nonce + 1 };
 	}
@@ -581,6 +591,20 @@
 						</button>
 					</div>
 				</Panel>
+				{#if fullscreen && stops.length > 1}
+					<Panel position="bottom-center">
+						<TraceMini
+							index={traceIndex}
+							last={traceSteps.length - 1}
+							playing={tracePlaying}
+							label="Trace the request path"
+							current={traceSteps[traceIndex]}
+							ontoggle={() => traceControl?.toggle()}
+							onstep={(delta) => traceControl?.stepBy(delta)}
+							ongoTo={(i) => traceControl?.goTo(i)}
+						/>
+					</Panel>
+				{/if}
 			</SvelteFlow>
 		</div>
 		{#if !interactive && laidOut && graph.nodes.length > 0}
@@ -594,10 +618,12 @@
 	</div>
 
 	{#if stops.length > 1}
-		<div class="sm-trace">
+		<div class="sm-trace" inert={fullscreen ? true : undefined}>
 			<TraceMap
+				bind:this={traceControl}
 				steps={traceSteps}
 				bind:index={traceIndex}
+				bind:playing={tracePlaying}
 				onstep={onTraceStep}
 				label="Trace the request path"
 			/>
@@ -681,6 +707,11 @@
 	}
 	:global(.sm-graph .svelte-flow__panel) {
 		z-index: 6;
+	}
+	/* The fullscreen trace row sits above the "Click to interact" chip at the
+	   bottom centre, so both stay readable and neither covers the other. */
+	:global(.sm-graph .svelte-flow__panel.bottom.center) {
+		margin-bottom: 2.5rem;
 	}
 	.sm-stage {
 		position: absolute;
