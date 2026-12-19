@@ -27,6 +27,11 @@ import type { DocMeta } from './frontmatter';
  *   interactive charts are placed in the prose.
  * - `:::click[Where the click is]` ... `:::` becomes the click-thread panel, the
  *   compact note that says where one click has reached at this layer.
+ * - `:::hurry[In a hurry]` ... `:::` becomes the in-a-hurry register: a complete
+ *   summary of the whole document, about 150 to 250 words, pulled out of the full
+ *   read so the register can show it on its own.
+ * - `:::beginner[Like I'm new]` ... `:::` becomes the from-zero register: a
+ *   complete plain walkthrough, about 200 to 350 words, on one thread of reasoning.
  */
 
 function escapeHtml(s: string): string {
@@ -103,6 +108,77 @@ function renderClickBlocks(md: string): string {
 			return `\n\n<aside class="click" role="note"><p class="click-title"><span class="click-mark" aria-hidden="true"></span>${heading}</p>${inner}</aside>\n\n`;
 		},
 	);
+}
+
+/**
+ * The complete register reads. Each is a whole, self-contained read of the
+ * document, written for its register, not a filtered subset of the deep dive.
+ *
+ * - `:::hurry[In a hurry]` ... `:::` is the in-a-hurry read: a complete summary of
+ *   the whole document, about 150 to 250 words, that a reader can read on its own.
+ * - `:::beginner[Like I'm new]` ... `:::` is the from-zero read: a complete plain
+ *   walkthrough, about 200 to 350 words, on one thread of reasoning.
+ *
+ * Both allow `[[term]]`. A document carries at most one of each (the first wins),
+ * and both are pulled out of the body, so the full read is unchanged and the block
+ * never appears in the outline. A register with no block falls back to the full
+ * read (see the pages); these are the authored reads for the registers that have
+ * one.
+ */
+export interface RegisterRead {
+	/** The ordered content of one register: the authored block, then the figures,
+	 *  then the click panel, so a reader gets a complete read of the document. */
+	segments: Segment[];
+}
+
+/** Render one register block: block-level so its paragraphs survive, with terms. */
+function renderRegisterBlock(
+	kind: 'hurry' | 'beginner',
+	title: string | undefined,
+	body: string,
+): string {
+	const inner = marked.parse(inlineTerms(body.trim())) as string;
+	const heading = title ? `<p class="${kind}-title">${escapeHtml(title)}</p>` : '';
+	return `\n\n<aside class="${kind}" role="note">${heading}${inner}</aside>\n\n`;
+}
+
+export interface RegisterBlocks {
+	/** The body with both register blocks removed. */
+	md: string;
+	/** The rendered in-a-hurry read, or null when the body has none. */
+	hurry: string | null;
+	/** The rendered from-zero read, or null when the body has none. */
+	beginner: string | null;
+}
+
+/** Pull the `:::hurry` and `:::beginner` blocks out of a body, rendered. */
+export function extractRegisterBlocks(md: string): RegisterBlocks {
+	const found: { hurry: string | null; beginner: string | null } = {
+		hurry: null,
+		beginner: null,
+	};
+	const strip = (kind: 'hurry' | 'beginner') => {
+		return (_match: string, title: string | undefined, body: string) => {
+			if (found[kind] == null) found[kind] = renderRegisterBlock(kind, title, body);
+			return '';
+		};
+	};
+	const out = md
+		.replace(/:::hurry(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g, strip('hurry'))
+		.replace(/:::beginner(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g, strip('beginner'));
+	return { md: out, hurry: found.hurry, beginner: found.beginner };
+}
+
+/** Collect every rendered click panel, in order, as one html run. */
+function collectClickPanels(html: string): string {
+	return (html.match(/<aside class="click"[^>]*>[\s\S]*?<\/aside>/g) ?? []).join('\n');
+}
+
+/** Assemble one register read: the authored block, the figures, the click panel. */
+function buildRegisterRead(blockHtml: string, figures: Segment[], clickHtml: string): RegisterRead {
+	const segments: Segment[] = [{ kind: 'html', html: blockHtml }, ...figures];
+	if (clickHtml.trim()) segments.push({ kind: 'html', html: clickHtml });
+	return { segments };
 }
 
 /**
@@ -269,6 +345,10 @@ export interface Doc {
 	headings: Heading[];
 	/** The quizzes in the body, in document order, keyed by their marker index. */
 	quizzes: Quiz[];
+	/** The authored in-a-hurry read, or null when the body has no `:::hurry` block. */
+	hurry: RegisterRead | null;
+	/** The authored from-zero read, or null when the body has no `:::beginner` block. */
+	beginner: RegisterRead | null;
 }
 
 /** Render a markdown body to html plus ordered segments, applying every convention. */
@@ -277,15 +357,37 @@ export function renderMarkdown(body: string): {
 	segments: Segment[];
 	headings: Heading[];
 	quizzes: Quiz[];
+	hurry: RegisterRead | null;
+	beginner: RegisterRead | null;
 } {
-	const withMarkers = body.replace(/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm, '<!--figure:$1-->');
+	const {
+		md: registerStripped,
+		hurry: hurryHtml,
+		beginner: beginnerHtml,
+	} = extractRegisterBlocks(body);
+	const withMarkers = registerStripped.replace(
+		/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm,
+		'<!--figure:$1-->',
+	);
 	const { md: withQuizzes, quizzes } = extractQuizzes(withMarkers);
-	const withBlocks = renderClickBlocks(renderCheckBlocks(renderPlainRead(renderNewBlocks(withQuizzes))));
+	const withBlocks = renderClickBlocks(
+		renderCheckBlocks(renderPlainRead(renderNewBlocks(withQuizzes))),
+	);
 	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), {
 		async: false,
 	}) as string;
 	const { html, headings } = indexHeadings(rendered);
-	return { html, segments: splitFigures(html), headings, quizzes };
+	const segments = splitFigures(html);
+	const figures: Segment[] = segments.filter((s) => s.kind === 'figure');
+	const clickHtml = collectClickPanels(html);
+	return {
+		html,
+		segments,
+		headings,
+		quizzes,
+		hurry: hurryHtml ? buildRegisterRead(hurryHtml, figures, clickHtml) : null,
+		beginner: beginnerHtml ? buildRegisterRead(beginnerHtml, figures, clickHtml) : null,
+	};
 }
 
 /** One spine panel: an `## ` section of a design, rendered on its own. */

@@ -34,6 +34,8 @@ export const load: PageLoad = async ({ params }) => {
 		segments: doc?.segments ?? [],
 		headings: doc?.headings ?? [],
 		panels: (await loadDesignPanels(design.slug)) ?? [],
+		hurry: doc?.hurry ?? null,
+		beginner: doc?.beginner ?? null,
 		usedBy,
 		parents,
 	};
