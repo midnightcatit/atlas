@@ -66,6 +66,13 @@ export interface BuildExercise {
 	check: Predicate;
 }
 
+/**
+ * The part of an exercise the canvas itself reads: the goal, the palette, and the
+ * check. The id and title belong to the page that shows the exercise, so a page
+ * that has no need of them hands the canvas just this.
+ */
+export type CanvasExercise = Pick<BuildExercise, 'goal' | 'palette' | 'check'>;
+
 /** The canvas is a small grid. Four columns read as one left-to-right flow. */
 export const GRID_COLS = 4;
 export const GRID_ROWS = 3;
