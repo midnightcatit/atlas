@@ -12,6 +12,10 @@ references:
 
 An activity feed ingests activities, such as runs or rides, and shows a social feed and leaderboards over them. It is a news feed with a computation on the write: each activity carries numbers, so the feed shows not just "Alice ran" but the distance, the pace, and where she ranks this week. The feed and the leaderboards are two views of the same stream.
 
+:::hurry[In a hurry]
+An activity feed takes recorded efforts, like runs and rides, and shows two things over them: a follower feed, newest first, and weekly and all-time leaderboards. Both are built from one stream. Each activity is written once and published as an event to a [[distributed log]], and two consumers read that same log. A [[fan-out]] worker adds a reference to the activity into each follower's feed, so a feed read is a quick lookup and not a search. A [[stream processing]] job updates the leaderboard totals, so a rank query reads an aggregate rather than scanning activities, which makes the leaderboard a [[materialized view]]. The hard part is the burst: when thousands finish a race at once the stream backs up, both views lag, and rank ties jump between reads unless they break on a stable key. The trade-off is accepted on purpose. The feed is kept fresh, and the leaderboard is allowed to trail it by a few seconds, because a rank a few seconds stale is invisible to a reader.
+:::
+
 :::plain[In plain terms]
 People record a run or a ride, and their friends see it in a feed with the stats. There is also a leaderboard, so the system has to add up everyone's numbers over a week. Both the feed and the leaderboard are built from the same stream of activities, one item at a time.
 :::
@@ -49,6 +53,14 @@ The write carries the metrics; the feed and the leaderboards are reads over them
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Start with what the feed is for. People record a run or a ride, and their friends should see it, with the numbers and a place on a leaderboard. So there are two jobs: show each new activity to the people who follow the person who did it, and keep a running total so a board can say who is winning this week. The same activity feeds both.
+
+The way to hold it is one stream. When someone finishes, the system writes the activity once and publishes it to a log, a line of events that other parts can read at their own pace. Two readers follow that log. One copies a short reference to the activity into each follower's feed, so opening a feed is a quick read and not a search. The other adds the numbers into the totals that rank the leaderboard, so asking for a rank is one lookup rather than a scan of every activity ever recorded.
+
+Now picture a race, where a thousand runners cross the line in the same minute. Those events pile into the log, and the readers work through them as fast as they can. The feed catches up quickly, and the leaderboard is allowed to trail it by a few seconds, because nobody can tell whether a rank is a moment old. Ties are settled on a fixed rule, so the order does not flicker between two looks at the board. The one idea to carry: two views, one stream, and a log that absorbs the crowd.
+:::
 1. The client posts an activity.
 2. The service writes it and publishes an `activity.created` event to a [[distributed log]].
 3. A [[fan-out]] worker adds a reference to each follower's feed.

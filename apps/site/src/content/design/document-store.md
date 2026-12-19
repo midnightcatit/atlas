@@ -9,6 +9,10 @@ references:
 
 A [[document store]] keeps each record as one self-contained document, like JSON, with nested fields and arrays. You read and write the whole document, so the shape can change without a migration and an API object maps to one record.
 
+:::hurry[In a hurry]
+A document store keeps each record as one self-contained document, like JSON, with nested fields and arrays, and you read and write the whole document. That fits evolving data and an API object, and it avoids a join for nested data. It shards by a shard key, replicates each shard as a replica set, and indexes any field so a query does not scan. Because the document is the unit, a relation that is free in [[SQL]] becomes a choice: embed the child in the parent, or keep a reference and read it with a second query. The failure modes are three. An array that grows without limit makes the document, and every write to it, more expensive. A monotonically increasing shard key sends every insert to one shard. And a query on an unindexed field scans every document. So the arrays are capped, the shard key spreads, and the queried fields are indexed.
+:::
+
 :::plain[In plain terms]
 A document store keeps a whole record in one place, nested fields and all. You save and load the record as a unit, which fits data whose shape keeps changing and avoids joining tables.
 :::
@@ -47,6 +51,14 @@ db.users.updateOne({ _id: 42 }, { $set: { plan: "paid" } })
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A document store keeps each record as a single, self-contained bundle, much like a page of JSON with fields, nested objects, and lists. When you read a record you get the whole bundle, and when you write you replace the bundle, rather than joining several tidy tables together as a [[relational database]] would.
+
+That shape fits data whose fields change over time, and it fits an API object that a client reads and writes as one thing. The trade is that a relationship which a relational database handles for free becomes a choice you make: either put the related piece inside the bundle, so it comes with the record, or store a pointer to it and do a second read to fetch it. The store spreads records across machines by a shard key, keeps copies of each shard for safety, and can index any field so a query looks up that field instead of reading every record.
+
+Three things go wrong. A list inside a document that keeps growing makes the whole document, and every write to it, heavier and heavier. A shard key that always increases, like a timestamp, sends every new record to the same machine. And a query on a field you never indexed has to read every document in the collection. Think of a filing cabinet where each folder holds a complete case file: easy to pull one out whole, but a folder that keeps growing is a problem, and finding something by an unlabelled detail means opening every folder. The one idea to carry: one record, one bundle, with a spread key and the right indexes.
+:::
 1. The client reads or writes one document by key.
 2. A router hashes the shard key to a shard.
 3. The owning node reads or writes the document.

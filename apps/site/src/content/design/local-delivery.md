@@ -12,6 +12,10 @@ references:
 
 A local delivery service dispatches orders to nearby couriers and tracks them to the door. It combines two systems: a storefront that takes the order, and a dispatch that assigns a courier from a live pool. The courier moves, so the assignment must be made against current positions, and the delivery has a state that must survive a lost connection and a courier change.
 
+:::hurry[In a hurry]
+A local delivery service dispatches orders to nearby couriers and tracks them to the door. Courier positions change every few seconds and losing one is harmless, so they live in a live spatial index; the order is durable, because losing one mid-delivery is the failure that matters. Assignment is an offer, not an assignment, with a timeout that returns the order to the pool, so a courier who drops out does not strand a delivery. The failure that bites is the assignment race: two dispatchers offer the same courier two orders at once, and without a short lock on the courier both are accepted and one delivery is stranded. The accept marks the courier busy in the same step, so a second order cannot be offered once the first is taken. The trade-off is that a short lock and a timeout add a little coordination, which is what keeps one courier from being promised twice.
+:::
+
 :::plain[In plain terms]
 You order from a nearby shop, and the system finds a courier close by to pick it up and bring it. Couriers move, so the system tracks who is free and where. Once assigned, the order has a state, from accepted to picked up to delivered, that everyone follows.
 :::
@@ -49,6 +53,14 @@ The order returns an assignment and an eta. The courier's location updates overw
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A local delivery service takes an order, finds a courier near the pickup, and hands the order to them, then follows it until it reaches the customer. The hard part is not finding a courier, it is making sure one courier is not handed two orders at the same time, and that an order is not lost when a courier drops out.
+
+The way it holds up is to treat two kinds of information differently. Where the couriers are changes constantly and it does not matter if one position is a few seconds old, so those live in a fast, disposable index. The orders, on the other hand, must never be lost, so each one is stored durably and moves through a series of clear states, from placed to picked up to delivered.
+
+Handing an order to a courier is a two-step dance. The system offers the order to a courier, and the offer expires after a short time, so if the courier does not take it the order goes back to the pool for someone else. To stop two dispatchers from offering the same courier two orders at once, the offer takes a brief hold on the courier, and accepting marks the courier busy in the same step, so a second order cannot slip in. Think of a taxi dispatcher putting a passenger with the nearest free cab: the cab is marked busy the moment it is assigned, and if it does not answer, the passenger goes back in the queue. The one idea to carry: keep positions loose and orders durable, offer with a timeout, and hold the courier while the offer stands.
+:::
 1. The order is written durably with state `requested`.
 2. The dispatcher looks up available couriers near the pickup.
 3. It scores candidates by distance, current load, and direction.

@@ -12,6 +12,10 @@ references:
 
 An ad click aggregator counts and bills billions of ad clicks in near real time. The clicks arrive as a firehose, and the output is money: advertisers are billed on the count, so the numbers must be right and must be reproducible. The design is a stream that counts clicks per ad per window, with the raw events kept so a count can be recomputed.
 
+:::hurry[In a hurry]
+An ad click aggregator counts clicks per ad per time window and bills from the totals, so two things must hold: the counts must be right to the click, and they must be reproducible. The raw click stream is the stored truth, and the counts are a derived view built from it, so a change in the counting logic is a replay, not a correction to a number. Each click carries a client event id, and the counter dedupes by it, which is [[exactly-once]] written as an idempotent count: a retry after a lost response does not bill twice. Clicks are keyed by ad and time bucket into a [[distributed log]], so a hot ad spreads across partitions and the per-bucket counts merge later. The hard part is late and skewed input. A click can arrive after its window closed, so the window holds a grace period, and anything later becomes a billing adjustment against the settled total. When one ad takes a large share of the clicks the stream skews, so the key spreads it. The trade-off is a few seconds of lag for a count that can be trusted.
+:::
+
 :::plain[In plain terms]
 Every time someone clicks an ad, that click has to be counted and charged to an advertiser. Billions of clicks arrive, and the totals must match the raw records exactly, because they are a bill. The system counts clicks as they arrive and keeps the raw events so a total can be checked.
 :::
@@ -49,6 +53,14 @@ The click write appends to the stream. The client supplies `event_id`, so a retr
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Click an ad and someone pays for it, so every click has to be counted and charged to the right advertiser. Billions arrive, and the totals have to match the raw records exactly, because the totals are a bill. That is the whole design problem: count fast, and never be wrong.
+
+The way to hold it is to keep the raw clicks and compute the totals from them. Each click is written down once, as its own small record, and a counter reads the line of records and adds each one into the right bucket, which is this ad in this hour. The totals are then a summary of the records and not a separate truth, so if the counting rule ever changes the answer can be worked out again from the same records. Each click also carries a tag that says which click it is, so when the same click is sent twice the counter can tell and count it once.
+
+Two things make it hard. A click can show up late, after its hour is closed and totalled, so the design waits a short grace period before calling an hour final and treats anything after that as an adjustment. And one popular ad can take a huge share of the clicks, which would pile them all on one worker while the others sit idle, so the records are spread by a key and the pieces are added together at the end. The one idea to carry: keep the raw events, derive the totals, and make the count safe to repeat.
+:::
 1. A click is written to a [[distributed log]] keyed by ad id and a bucket, so a hot ad spreads across partitions and its per-bucket counts merge later.
 2. A [[stream processing]] job consumes the log and counts clicks per window.
 3. Counts are written to a [[data warehouse]] for fast reporting.

@@ -12,6 +12,10 @@ references:
 
 An analytics pipeline ingests events and answers analytical queries over all history. It is the opposite of a transactional store: the writes are a firehose of events, the reads are wide scans, and the questions are over months of data.
 
+:::hurry[In a hurry]
+An analytics pipeline ingests a firehose of events and answers wide analytical queries over all history. It is the opposite of a transactional store: the writes are constant, the reads are large scans over months of data, and the questions are aggregates. Events are landed as raw files in an [[object storage]], and a [[batch engine]] reads those files to build modeled tables in a [[data warehouse]] that is columnar and partitioned by date, so a query reads only the columns and partitions it names. The raw events stay the source of truth, so a bad model change or a new schema is a replay over the landing zone and not a loss. The pipeline is batch-first for that reason, with a small streaming layer for the few tables that must be fresh. The failure that bites is schema drift: events gain fields and change shape, and the model is rebuilt from the raw records. The trade-off is freshness for safety. Reports can lag by minutes, but no event is dropped.
+:::
+
 :::plain[In plain terms]
 Every action in an app is logged as an event, and later someone asks a big question: how many people did this last month. The system collects the events, tidies them into a shape that is easy to summarize, and answers by scanning a lot of data fast. It is built for reading history.
 :::
@@ -49,6 +53,16 @@ Events land as files; queries run over the modeled tables, scanning only the par
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+An analytics pipeline answers big questions about the past: how many people did something last month, how often, from where. The data arrives constantly as a stream of small events, and the answers are wide reads across a long history, so this is not the store you would use for a single fast lookup.
+
+The way to hold it is to keep the raw events and build the answers from them. Every event is written down and kept, exactly as it arrived, in cheap [[file storage]]. A large offline job then reads those files and arranges the data into tables that are easy to summarize, and those tables live in a warehouse built for wide reads. It stores each column together and splits the data by date, so a query for one month touches only that month's columns and skips the rest.
+
+Why keep the raw events at all? Because the shape of the data drifts. New fields appear, old ones change, and a rule for building a table can turn out wrong. If the raw events are kept, the fix is simply to run the build again over the same files, which is safe and repeatable. If only the tidy tables were kept, a bad change could lose the detail for good.
+
+Think of a library that keeps every receipt and, separately, a set of neat ledgers built from them. When the ledger format changes, the clerks go back to the receipts and rewrite the ledgers. The one idea to carry: keep the raw, derive the tidy, and make a rebuild a replay.
+:::
 1. Events are published to a [[distributed log]] and landed as files in an [[object storage]].
 2. A [[batch engine]] reads the landed files and builds modeled tables.
 3. The tables are stored in a [[data warehouse]], columnar and partitioned by date.
