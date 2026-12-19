@@ -4,7 +4,9 @@
 	 * it falls outside the fullscreen element and disappears when the map goes
 	 * fullscreen. This is a minimal second control, drawn inside the canvas and
 	 * shown only in fullscreen: a single row of icon buttons (back, play or pause,
-	 * forward, reset) and the step counter, no labels.
+	 * forward, reset), with no visible text. The step's title and detail stay on
+	 * the node itself; this row carries only an icon and an aria-label per button,
+	 * plus a screen-reader-only live region that announces the current step.
 	 *
 	 * It does not own the walk. It calls the actions the trace map exports, so
 	 * there is one timer and one walk, not two, and it reads the same playing
@@ -93,7 +95,6 @@
 	<button type="button" aria-label="Reset" title="Reset" onclick={() => ongoTo(0)}>
 		<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
 	</button>
-	<span class="count tabular">{index + 1} / {last + 1}</span>
 	<p class="sr-only" aria-live="polite">
 		{#if current}{index + 1} of {last + 1}. {current.title}. {current.detail}{/if}
 	</p>
@@ -133,13 +134,6 @@
 	.trace-mini button:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
-	}
-	.trace-mini .count {
-		padding: 0 7px 0 4px;
-		font-family: var(--font-data);
-		font-size: 0.72rem;
-		color: var(--g-note);
-		white-space: nowrap;
 	}
 	.sr-only {
 		position: absolute;
