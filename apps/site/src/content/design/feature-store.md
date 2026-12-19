@@ -9,6 +9,10 @@ references:
 
 A [[feature store]] is a shared, versioned place to keep the inputs a model uses. One feature, orders in the last 7 days, is computed once, stored, and read both when the model trains and when it serves, so the two sides see the same value.
 
+:::hurry[In a hurry]
+A [[feature store]] is a shared, versioned place to keep the inputs a model uses, so one feature is computed once and read both when the model trains and when it serves. That stops train/serve skew, the bug where the model is right offline and wrong in production because the two sides compute a feature differently. It keeps two copies: an offline history in the warehouse for training, and an online latest value in a [[key-value store]] for a fast lookup at serving time, both written from one definition. Training needs point-in-time correctness, the value as of the label time, or the model learns from the future and the offline metric is inflated. The trade-off is that the two copies can drift, so the lag between the offline and online write is watched, and a feature too expensive to compute on the serving path must be precomputed and kept fresh.
+:::
+
 :::plain[In plain terms]
 A feature store keeps the facts a model is fed, in one shared place, so the value used to train the model and the value used to run it are the same. It stops the model from seeing one thing in training and another in production.
 :::
@@ -48,6 +52,14 @@ get_online(["orders_7d"], entity=user)  -> { orders_7d: 12 }
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+When a machine learning model is trained, it learns from a set of inputs, the features. When it runs for real, it is fed those same features. If the two are built in different places, they can end up slightly different, and the model then behaves well in testing and badly in real use. A feature store is a shared place that computes each feature once and hands the same value to both sides, so that gap cannot open.
+
+The tricky part is that the two sides need the data in different shapes. Training looks back over history, so it needs the whole past. Serving needs the latest value for one user, quickly, on the spot. So the store keeps two copies of each feature: a full history in a warehouse for training, and the current value in a fast store for serving. Both are written from the single definition, so they agree.
+
+There is a subtle trap in training. A feature used for a past example has to be the value as it was at that moment, not the value today, or the model secretly learns from the future and looks better than it is. The store handles that by reading history as of the right time. Think of a shared recipe card that both the test kitchen and the restaurant use, so the dish tastes the same in both places, with a note of what the ingredients were on each day. The one idea to carry: one definition, two copies, and training that only sees the past.
+:::
 1. A pipeline computes a feature from events.
 2. It writes the history to the offline store.
 3. It writes the latest value to the online store.

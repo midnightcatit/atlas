@@ -12,6 +12,10 @@ references:
 
 Chat is a delivery problem wearing a messaging UI. The messages are small and the storage is modest. What makes it hard is that each message must arrive once and in order, to a client that may be offline, over a connection that may drop mid-send, and that expects the same history when it reconnects.
 
+:::hurry[In a hurry]
+Chat is a delivery problem wearing a messaging UI. The messages are tiny and the storage is modest; what makes it hard is that each message must arrive once and in order, to a client that may be offline, over a connection that may drop mid-send, and the client expects the same history when it reconnects. Each client holds one [[websocket]] to a gateway, and every message gets a per-conversation [[sequence number]], which is the ordering authority: the client sorts frames by it and spots a duplicate. Ack is on delivery, never on send, so a drop mid-flight is retried rather than lost, which is the difference between [[exactly-once]] and a gap. When a client is offline its messages wait in a durable backlog and replay on reconnect, and the client tracks the highest contiguous sequence it has applied, buffering a later one and fetching the gap. A group message fans out through a log so the sender does not wait on every member. The hard part is exactly-once across reconnects and regions.
+:::
+
 :::plain[In plain terms]
 Two phones must agree on the exact order of a conversation, even when one is offline for hours and the network drops mid-send. The design keeps one live connection per client, numbers every message so the receiver can sort and spot duplicates, and stores the backlog durably so a reconnect replays it once.
 :::
@@ -53,6 +57,14 @@ The client sends a `client_id` so a retry after a dropped send is recognised and
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Chat looks like a messaging app, but the hard part is not the words, it is making sure a message arrives exactly once, in the right order, even when the recipient was offline for hours and the connection dropped in the middle of a send. The messages themselves are small; the guarantee is what takes care.
+
+The way to hold it is one live connection per person and a number on every message. The number counts up within a conversation, so both sides agree on the order and can spot a message that arrived twice. When someone is offline, their messages are kept in a durable waiting line and handed over in order when they come back. The sender's copy is marked delivered only when the recipient's device confirms it, not when it is sent, so a message lost in flight is sent again rather than quietly dropped.
+
+Reconnecting is where the care shows. A returning client says which numbered message it last saw, and the system sends everything after that, so nothing is missed and nothing is repeated. A group message is spread through a shared line so the sender does not have to wait for every member to receive it. Think of posting a letter with a delivery confirmation: you count it delivered only when the signature comes back, and if it never does, you send another. The one idea to carry: number every message, confirm on arrival, and replay the gap on reconnect.
+:::
 1. Each client holds one [[websocket]] to a connection gateway, which maps user to connection.
 2. A message is assigned the next `seq` for its conversation and written to a durable store.
 3. The gateway routes it to the recipient's live connection and waits for an `ack`.

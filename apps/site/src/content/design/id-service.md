@@ -9,6 +9,10 @@ references:
 
 A distributed [[ID service]] mints identifiers that no other node will mint, without a central round trip for each one. The ids are roughly ordered in time, so they work as primary keys in a database that is spread across many writers.
 
+:::hurry[In a hurry]
+A distributed ID service mints unique identifiers across many nodes without a central round trip, so each node generates ids on its own and two nodes cannot collide. The common design is Snowflake, a 64-bit id that packs a timestamp, a node id, and a per-node counter. The timestamp comes first, so ids sort by time, which keeps inserts at the end of a database index instead of scattering them across pages the way a random [[UUID]] does. The node id keeps two machines from minting the same id, and the counter allows several ids in the same millisecond. The weak point is the clock: a time sync that steps the clock back makes a node reissue ids it already used, so the generator refuses or waits until the time catches up. The trade-off is that a sortable id needs a little coordination, a node id and a clock, where a random UUID needs none but costs index health when used as a key.
+:::
+
 :::plain[In plain terms]
 A distributed ID service hands out unique numbers to many machines at once, so a database with many writers never makes the same id twice, and the ids still sort by time.
 :::
@@ -46,6 +50,14 @@ next_id() -> 1541815603606036480
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Every row in a database usually needs a unique name, an id. One machine can hand out ids in order by keeping a counter, but once the writes come from many machines a single counter is a bottleneck, and random ids have their own problem. A distributed ID service gives each machine the ability to make unique ids on its own.
+
+The common way is to pack three things into each id: the current time, a number that identifies the machine, and a small counter. The time first means the ids come out in roughly the order they were made, which is useful when the id is used to sort or to store rows, because new rows go at the end instead of being sprinkled through the file. The machine number means two machines will never make the same id, and the counter lets one machine make several ids in the same instant.
+
+The catch is the clock. If a machine's clock is corrected backwards after a time adjustment, it could make ids it already made, so the service checks for that and waits or refuses until the clock moves forward again. Think of ticket stubs numbered by time of arrival plus a booth number: two booths never clash, and the numbers sort by arrival, as long as no clock is reset. The one idea to carry: make ids locally from time, machine, and a counter, and guard the clock.
+:::
 1. The generator reads its clock and its node id.
 2. It increments the per-millisecond counter.
 3. It packs time, node, and counter into one 64-bit id.

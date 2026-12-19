@@ -12,6 +12,10 @@ references:
 
 A collaborative whiteboard runs a real-time multiplayer canvas with presence and conflict resolution. Many users draw, move, and resize objects at once, and each change must appear on every screen within a frame or two. The design is a live connection per user, a conflict-free model of the canvas, and a presence layer for cursors and selections.
 
+:::hurry[In a hurry]
+A collaborative whiteboard runs a real-time multiplayer canvas with presence and conflict resolution. Many users draw, move, and resize objects at once, and each change must appear on every screen within a frame or two, so edits apply locally first and the server broadcasts them to the room. Each object's properties are a small CRDT or a last-writer-wins register with a stable id, so a concurrent move resolves to one agreed value on every client. Presence, the live cursors and selections, runs on a separate, high-frequency channel with no durability, because a cursor is worthless a second later and persisting it would swamp the durable path. The failure that bites is a hot object: everyone dragging the same shape at once saturates the stream to that object and the canvas lags for the whole room, so changes are ordered per object and the durable write is batched. A late joiner is sent a snapshot plus the changes since, so the canvas is durable and a reconnect is cheap.
+:::
+
 :::plain[In plain terms]
 Several people move shapes around a shared canvas at the same time. Everyone sees the changes almost instantly, and if two people drag the same shape, both screens settle on the same result. Cursors and selections are shown live, but they are not saved, because they are only about who is here now.
 :::
@@ -45,6 +49,14 @@ The change applies locally and is sent with its base revision. Presence is sent 
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A collaborative whiteboard is a shared canvas that several people move shapes around at the same time. Everyone should see each change almost the instant it happens, and if two people drag the same shape, both screens have to settle on the same result instead of disagreeing.
+
+The way to hold it is to treat the canvas as a set of objects, each with a stable name and a set of properties like position and size. A change updates one object's properties and is applied on the spot for the person who made it, so the canvas feels instant, and then sent to the server, which puts the changes in order and sends them to everyone else. When two changes to the same object cross on the network, a small conflict rule picks one agreed value, so every screen ends up the same.
+
+Cursors and selections are handled differently. They change many times a second and mean nothing once the moment passes, so they are sent on their own fast channel and never saved; saving them would flood the part of the system that keeps the real data. The thing that hurts is a hot object, one shape that everyone grabs at once: the flood of changes to it must not stall the rest of the canvas, so changes are kept in order per object, and the durable save is done in batches. Think of a group drawing on one whiteboard where each person's hand is shown live but only the marks are kept. The one idea to carry: keep the objects durable and agreed, and keep presence fast and disposable.
+:::
 1. Each client holds a [[websocket]] to the board service.
 2. A change applies locally and is sent to the server.
 3. The server orders changes per object and broadcasts them to the room.

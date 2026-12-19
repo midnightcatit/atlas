@@ -11,6 +11,10 @@ references:
 
 An idempotent operation leaves the same state however many times it runs, even when the response differs: a second delete can report that the resource is already gone and still leave the store unchanged. Retries are normal, because a network timeout leaves the outcome unknown, and without [[idempotency]] every retry risks doing the work twice.
 
+:::hurry[In a hurry]
+An idempotent operation gives the same result however many times it runs, so a retry after an unknown outcome is safe. A network timeout leaves the caller certain only that it does not know the outcome, so retrying is normal rather than exceptional, and without idempotency every retry risks doing the work twice. The usual tool is a key the caller sends with the request: the server records the key and its result, and a repeat with the same key returns the stored result instead of running again. The hard part is enforcing the key atomically. A check-then-insert lets two retries both pass the check, so the guarantee has to come from a unique constraint that makes the second write fail, not from a race-prone read. The key must also outlive any retry window and be scoped to the caller, or a late retry or another client's request can collide with it.
+:::
+
 :::plain[In plain terms]
 In plain terms, an [[idempotent]] operation leaves the same state however many times it runs, so a retry after an unknown outcome is safe.
 :::
@@ -29,6 +33,14 @@ In plain terms, an [[idempotent]] operation leaves the same state however many t
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+Some operations are safe to repeat and some are not. Asking for a page is safe to repeat; charging a card is not, because doing it twice takes the money twice. An operation is idempotent when repeating it has the same effect as doing it once, and the trick is to make the dangerous ones behave that way.
+
+It matters because of a common situation. A request is sent, the answer is lost on the way back, and the sender has no idea whether the work was done. It has to try again, but it cannot tell whether the second try is a repeat or a new request. The fix is a name the caller makes up for the request and sends along. The server remembers each name it has seen and the result it produced, so a request that arrives with a name it already knows is answered from the record instead of being done again.
+
+There is a trap in how the server checks. If it looks to see whether the name exists and then writes it, two copies arriving at the same moment can both pass the check and both run. So the name has to be protected by a rule that makes the second write fail outright, which is what a unique index does. Think of a cloakroom ticket: the same ticket is not given out twice, and the attendant checks the ticket against the coat already there. The one idea to carry: give each request a name, remember the result, and enforce the name so two copies cannot both run.
+:::
 The caller sends a key with the request. The server looks the key up: if it has seen it, it returns the stored result; if not, it runs the work and stores the key with the result, both in the same transaction.
 
 The store enforces the key with a unique constraint, so the second write is rejected by the database, not by application logic that can race.

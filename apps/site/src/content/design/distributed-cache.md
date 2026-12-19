@@ -12,6 +12,10 @@ references:
 
 A [[distributed cache]] serves hot reads from a sharded, replicated in-memory layer, so the database is not hit for the same value a thousand times a second. One machine's RAM is finite, so the cache is spread across many nodes. That raises the real problems: which node holds a key, what happens when a node dies, and how a stale entry is refreshed.
 
+:::hurry[In a hurry]
+A distributed cache serves hot reads from a sharded, replicated in-memory layer. A read checks the cache before the database, returns a hit, and on a miss reads the database and stores the value with a time to live. Keys are hashed to shards so the cache scales past one machine, and each shard is replicated so a node loss fails over instead of emptying the cache. The hard problems are three. A hot key that expires makes thousands of callers rebuild it at once, so the rebuild takes a lock and the miss wave does not reach the database. A single hot key lands on one shard, so it is replicated or fronted by a local cache. And a write deletes the key rather than updating it, with a refill carrying the version it read, so a reader that loaded the old value cannot restore it after a writer invalidated it. The trade-off is that a cache is never the source of truth, so a lost entry is a slowdown, never data loss.
+:::
+
 :::plain[In plain terms]
 A cache keeps the values people ask for most in fast memory, so the slow database is asked less. One machine cannot hold everything, so the cache is split across many machines. The hard parts are routing a key to the right machine, surviving a machine's death, and deciding when a cached value is too old.
 :::
@@ -50,6 +54,14 @@ The get is the hot path and must not block. The set carries a ttl, so a forgotte
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A distributed cache is a fast, shared store of values that are read often, kept in memory and spread across many machines. The database is the slow, permanent source of the data; the cache sits in front of it and answers the common reads so the database is asked far less.
+
+A read goes to the cache first. If the value is there, that is a hit and the database is never touched. If it is not, that is a miss: the reader fetches the value from the database and leaves a copy in the cache, with a timer so the copy is eventually refreshed. The keys are spread across the machines by hashing, so the cache can grow by adding machines, and each machine's keys are copied to another so a lost machine fails over instead of losing its share.
+
+The difficulties are all about keeping it honest. When a very popular value expires, many readers miss at once and all try to rebuild it, so one of them takes a lock and the rest wait. When a value changes, the cached copy is deleted rather than overwritten, and a refill carries a marker of which version it read, so a slow reader cannot put back an old value after the change. And since the cache can always be rebuilt from the database, losing it is only a slowdown, never lost data. Think of a notice board outside an office that holds the answers people ask for most, refreshed from the records inside. The one idea to carry: answer from memory, refill on a miss, and never treat the copy as the truth.
+:::
 1. The application checks the cache before the database, the [[cache-aside]] pattern.
 2. The key is hashed to a shard with [[consistent hashing]], so a node join moves little data.
 3. A hit returns immediately; a miss reads the database and writes the value back with a ttl.
