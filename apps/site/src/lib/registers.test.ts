@@ -109,10 +109,10 @@ describe('register guard analyzer', () => {
 		);
 	});
 
-	it('is in report mode today, with the one switch off', () => {
-		// When the backfill is done, flip REGISTER_GUARD_ENFORCE in registers.ts to
-		// true and this assignment becomes the only remaining change.
-		expect(REGISTER_GUARD_ENFORCE).toBe(false);
+	it('enforces the guard, with the switch on', () => {
+		// Every module and design now carries both register reads, so the guard fails
+		// a missing or under-length block instead of only reporting it.
+		expect(REGISTER_GUARD_ENFORCE).toBe(true);
 	});
 
 	it('finds the figures and the click panel a register read needs', () => {

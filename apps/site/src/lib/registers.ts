@@ -24,7 +24,7 @@
  */
 
 /** The single switch: false is report mode (does not fail), true is enforcing. */
-export const REGISTER_GUARD_ENFORCE = false;
+export const REGISTER_GUARD_ENFORCE = true;
 
 /** The minimum word counts a register block must reach to count as a full read. */
 export const HURRY_MIN_WORDS = 150;
