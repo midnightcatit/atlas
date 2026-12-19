@@ -12,6 +12,10 @@ references:
 
 A URL shortener maps a long address to a short code and redirects the reader fast. It looks trivial, and one number makes it hard: reads outnumber writes by thousands to one, so the redirect is on the hottest path in the system. The whole design is a key-value lookup that answers in single-digit milliseconds at the edge, where the redirect traffic lands.
 
+:::hurry[In a hurry]
+A URL shortener maps a long address to a short code and redirects the reader fast. It looks trivial, and one number makes it hard: reads outnumber writes by thousands to one, so the redirect is on the hottest path in the system. The whole design is a key-value lookup that answers in single-digit milliseconds at the edge, where the redirect traffic lands. The code has two jobs, unique and unguessable. A counter minted by an [[id service]] gives short codes, but sequential codes are guessable, so the counter is scrambled or the codes are random. The read is served from a cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. A long time to live keeps the hit fast, so disabling a link deletes its cached entry. The failure that bites is a hot link, one code taking a flood of traffic, so the cache sits in front and the mapping is replicated.
+:::
+
 :::plain[In plain terms]
 You paste a long link, get a short one, and anyone who opens the short one is sent to the long one. Almost all the traffic is the redirect, so the design is a fast lookup from code to url, cached everywhere, with a tiny write path that mints new codes without collisions.
 :::
@@ -68,6 +72,18 @@ The write returns the code; the read is the redirect. A `302` is used, not a `30
 Three rungs, from what to know to what actually bites in production.
 
 ## Final design
+
+:::beginner[Like I'm new]
+Think of a coat-check counter where you hand over a long, awkward description and get a small numbered ticket, and later the ticket brings back your coat with no confusion. Almost everyone is here to hand in a ticket and collect, and very few are here to leave something new. A URL shortener is exactly that, with one twist: the ticket must be hard to guess, so nobody can collect someone else's coat by counting tickets.
+
+The first idea is which side to worry about. Handing out new tickets is rare and can even be a little slow; fetching a coat is constant and must be instant. So the design pours its effort into the fetch, which is why the lookup is copied everywhere the fetch happens, near the people doing it.
+
+The second idea is the ticket itself. It must be unique, so two coats never share one, and it must not be predictable, so no one can walk the numbers and try them all. A plain counter is unique but predictable, so the number is scrambled, or the ticket is random with retries until it is unique.
+
+The third idea is handling a change, like a coat that is no longer available. Because the fetch reads a copy, a change has to reach those copies too. Marking the copy stale, and rejecting a copy that was filled before the change, keeps a retired coat from being handed back.
+
+The last idea is the popular coat that everyone asks for at once. That one ticket becomes a flood, so the copied version sits in front and takes the strain instead of the central desk. The one idea: make the ticket unique and unguessable, serve the fetch from copies near the reader, and keep the whole thing off the central desk on the hot path.
+:::
 
 The code has two jobs: unique and unguessable. A counter minted by an id service gives short codes, but sequential codes are guessable, so the counter is scrambled or the codes are random. The read is served from a cache at the edge, because a redirect that reaches a central store on every click cannot hold the traffic. A long ttl keeps the hit fast, so disabling a link deletes its cached entry, and a refill carries the mapping's version, so one that read the enabled mapping is rejected. The failure that bites is a hot link, one code taking a flood of traffic, so the cache sits in front and the mapping is replicated.
 
