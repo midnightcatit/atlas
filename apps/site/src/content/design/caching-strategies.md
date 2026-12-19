@@ -11,6 +11,10 @@ references:
 
 A cache holds a copy of hot data closer to the reader, so a repeated read skips the slow store. The strategy is the answer to two questions: who fills the cache, and when the store is written. Those two choices cover [[cache-aside]], [[read-through]], [[write-through]], and [[write-behind]].
 
+:::hurry[In a hurry]
+A [[caching strategy]] answers two questions: who fills the cache, and when the slow store is written. The first gives cache-aside, where the application reads the cache and fills it on a miss, or read-through, where the cache layer does the filling itself. The second gives write-through, which writes the cache and the store together and pays on every write, or write-behind, which writes the cache first and flushes the store later, which is faster and can lose an update the store never saw. The failure that bites is a cache with no TTL and no eviction: it fills with cold data, never frees memory, writes start failing, and the app falls back to the store the cache was meant to protect. So the strategy needs a bound, an eviction policy such as least-recently-used and a TTL that matches how stale the data may be. The trade-off is memory for a saved lookup, and the one rule that matters is to call the cache what it is, and not the source of truth.
+:::
+
 :::plain[In plain terms]
 In plain terms, a cache holds a copy of hot data closer to the reader. The strategy is who fills it and when the store is written.
 :::
@@ -30,6 +34,14 @@ In plain terms, a cache holds a copy of hot data closer to the reader. The strat
 
 ## High-level design
 
+
+:::beginner[Like I'm new]
+A cache keeps a copy of common data close by, so a repeated read does not have to go all the way to the slow original every time. That much is simple. The design questions are who puts data into the cache, and what happens on a write.
+
+On a read, either the application checks the cache first and, when the value is missing, reads the original and stores a copy, or the cache itself is wired to do that fill. On a write, either the cache and the original are written together, which keeps them in step but costs a slow write every time, or the cache is written first and the original is updated a little later, which is fast but can lose the update if the cache is lost before it is flushed.
+
+There is also a rule that decides what leaves when the cache is full. Without it, the cache fills with data nobody reads and never lets go, writes start failing for want of room, and the application falls back to the slow original, which is exactly what the cache was there to spare. A policy that drops the least recently used entry, plus a shelf life on each entry, keeps it bounded. Think of a desk with a small tray for the papers you are working on now and a filing cabinet for the rest: the tray has to be emptied of papers you are done with, or nothing new fits. The one idea to carry: a cache is a bounded copy, and it is never the source of truth.
+:::
 Cache-aside has the application read the cache, and on a miss read the store and fill the cache. Write-through writes the cache and the store together. Write-behind writes the cache first and flushes the store later, which is faster and riskier.
 
 The fill and the write policy set how fresh the cache is and how much the store is shielded.
