@@ -32,6 +32,11 @@ function countWords(text) {
 		// Fenced and inline code is data, not prose.
 		.replace(/```[\s\S]*?```/g, ' ')
 		.replace(/`[^`]*`/g, ' ')
+		// The authored reading registers (`:::hurry`, `:::beginner`) are complete
+		// reads of their own, not spine panels: the register guard measures them by
+		// their own rule, so a spine panel's budget counts the panel alone.
+		.replace(/:::hurry(?:\[[^\]]*\])?\n[\s\S]*?\n:::/g, ' ')
+		.replace(/:::beginner(?:\[[^\]]*\])?\n[\s\S]*?\n:::/g, ' ')
 		// Directives (`:::figure[slug]`, `:::plain[...]`, the closing `:::`).
 		.replace(/^\s*:::[^\n]*$/gm, ' ')
 		// Figure markers that survive rendering.
