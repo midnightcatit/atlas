@@ -99,17 +99,26 @@ Each lab is self-contained under `labs/<id>-<short>/<language>/`, with `README.m
 - **Docs and research merge immediately.** A PR that only changes documentation or research prose (the `docs/` folder) does not wait on the CI gate; merge it as soon as it reads right.
 - **Never commit secrets.** Local config stays gitignored. The deploy token lives only in the repository secret `CLOUDFLARE_API_TOKEN`, never in the tree.
 
-## Pull requests and CodeRabbit
+## Pull requests and review
 
-CodeRabbit reviews every pull request. Every comment is resolved before the PR merges, however it was raised, whether the work was yours or a subagent's. Never merge with an open, unresolved thread.
+Every pull request is reviewed before it merges, by the agent that wrote it and again by the
+coordinator. CodeRabbit is no longer used: it rate limits on this plan, and an unavailable
+review is not a gate. The standard is [docs/review-checklist.md](./docs/review-checklist.md),
+and it covers the ground an automated reviewer would: correctness and edges, failures,
+security, tests, this repo's conventions, accessibility, and performance.
 
-- **Fix every finding.** Read each comment and make the change it asks for. Take a suggested diff verbatim when one is offered and it holds up. If a finding needs a design call, make the call and fix it. Nothing is backlogged and nothing is left open.
-- **Resolve the thread.** After the fix is pushed, reply on the thread that it is fixed so it is not left open.
-- **Re-review until clean.** CodeRabbit re-reviews on push. Keep fixing and pushing until a review pass leaves no unresolved comment, then merge on a green CI gate.
-- **Release blockers first.** A finding that would ship a security hole, data loss, or a broken build or auth path is fixed before anything else.
-- **Delegated work is held to the same bar.** A subagent resolves its own CodeRabbit comments before it finishes, and the coordinator does not merge until they are resolved.
-- **Auto-pause is off** in `.coderabbit.yaml`, so a branch with many commits still gets reviewed. If a review is paused anyway, resume it with `@coderabbitai review` and carry on.
-- **Never wait for CodeRabbit quota.** On the free plan it reviews only a few times an hour, and it skips a repo under 10 stars entirely. Trigger it once. If it is rate-limited, paused, or skipping, do not wait and do not retry: the coordinator reviews the diff directly and the work proceeds. An unavailable review is not a gate, and a subagent that hits this reports it and finishes rather than sitting on it.
+- **Read the diff.** Line by line, not the summary. A green gate and a passing test count are
+  evidence, not a review.
+- **Fix every finding.** Rank them, blockers first, each with a file and a line. Fix what you
+  find, then re-read the diff until a pass finds nothing.
+- **A blocker is fixed before anything else.** A security hole, data loss, or a broken build
+  or auth path goes first.
+- **Delegated work is held to the same bar.** A subagent reviews its own diff against the
+  checklist before it finishes and says what it found; the coordinator reviews it again and
+  does not merge until the findings are resolved.
+- **Cannot verify by reading?** A query that only fails at run time, a provider that needs a
+  live key: say so in the PR and verify it another way or leave it unmerged.
+
 
 ## Delegation
 
