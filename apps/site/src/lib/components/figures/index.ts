@@ -276,6 +276,10 @@ import OrderPjrt from './OrderPjrt.svelte';
 import WireHalfAdder from './WireHalfAdder.svelte';
 import WireFullAdder from './WireFullAdder.svelte';
 import WireRingBuffer from './WireRingBuffer.svelte';
+import SpotBacktest from './SpotBacktest.svelte';
+import SpotFalseSharing from './SpotFalseSharing.svelte';
+import SpotClone from './SpotClone.svelte';
+import SpotTier from './SpotTier.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -622,6 +626,10 @@ export const FIGURES: Record<string, Component> = {
 	'order-pipeline': OrderPipeline,
 	'order-memory': OrderMemory,
 	'order-pjrt': OrderPjrt,
+	'spot-backtest': SpotBacktest,
+	'spot-false-sharing': SpotFalseSharing,
+	'spot-clone': SpotClone,
+	'spot-tier': SpotTier,
 };
 
 export function figureFor(slug: string): Component | null {
