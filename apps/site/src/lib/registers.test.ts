@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown } from './render';
+import { registerReadHtml, renderMarkdown } from './render';
 import {
 	BEGINNER_MIN_WORDS,
 	HURRY_MIN_WORDS,
@@ -167,6 +167,38 @@ describe('pattern module 12 register shape', () => {
 		const { readFile } = await import('node:fs/promises');
 		return readFile(new URL(`../content/${id}.md`, import.meta.url), 'utf8');
 	}
+});
+
+/**
+ * The hint form of a register read, used by the practice drill. Unlike a page,
+ * which renders the register's own aside, the hint supplies its own label, so
+ * the aside and its title are dropped and the prose and the click panel stay.
+ */
+describe('registerReadHtml', () => {
+	const body = [
+		'Intro line.',
+		'',
+		':::hurry[In a hurry]',
+		'A complete summary, short and self-contained.',
+		':::',
+		'',
+		':::click[Where the click is]',
+		'The click is a request on the wire now.',
+		':::',
+	].join('\n');
+
+	it('unwraps the register aside and drops its title, keeping the prose and the click', () => {
+		const out = renderMarkdown(body);
+		const html = registerReadHtml(out.hurry);
+		expect(html).not.toContain('class="hurry"');
+		expect(html).not.toContain('In a hurry');
+		expect(html).toContain('A complete summary, short and self-contained.');
+		expect(html).toContain('class="click"');
+	});
+
+	it('is empty for no read', () => {
+		expect(registerReadHtml(null)).toBe('');
+	});
 });
 
 /** The visible text of a register read: html stripped of tags, figures as a word. */

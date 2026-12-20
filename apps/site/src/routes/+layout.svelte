@@ -163,6 +163,12 @@
 				class:active={isActive('/glossary')}
 				aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a
 			>
+			<a
+				class="map-link"
+				href="/practice"
+				class:active={isActive('/practice')}
+				aria-current={isActive('/practice') ? 'page' : undefined}>Practice</a
+			>
 			{#each navTracks as track (track.id)}
 				<div class="group">
 					<p class="eyebrow group-label">{track.title}</p>
