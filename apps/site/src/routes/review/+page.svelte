@@ -168,6 +168,9 @@
 		returns after a delay, twice as long each time you get it right, so the ones you know fade out and
 		the ones you do not keep coming round.
 	</p>
+	<p class="to-drill">
+		Want to be quizzed instead? <a href="/practice">Start a practice drill →</a>
+	</p>
 </header>
 
 <div class="module-grid">
@@ -307,6 +310,14 @@
 		font-size: var(--t-3);
 		line-height: 1.5;
 		max-width: 44rem;
+	}
+	.to-drill {
+		margin: 0.9rem 0 0;
+		font-size: 0.9rem;
+		color: var(--steel);
+	}
+	.to-drill a {
+		color: var(--signal);
 	}
 
 	.chips {

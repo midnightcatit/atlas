@@ -142,6 +142,30 @@ function renderRegisterBlock(
 	return `\n\n<aside class="${kind}" role="note">${heading}${inner}</aside>\n\n`;
 }
 
+/**
+ * The html of one register read, for a caller that only has the html string (a
+ * hint modal, say). The first run is the register block, wrapped in its own
+ * aside with a title; unlike a page, which renders that wrapper as it stands,
+ * this unwraps it and drops the title, because the caller supplies its own
+ * label. The click panel and any later run are kept as they are. Figure slots
+ * are left out, since they cannot be placed without the figure registry.
+ * Returns an empty string for no read.
+ */
+export function registerReadHtml(read: RegisterRead | null): string {
+	if (!read) return '';
+	const runs = read.segments
+		.filter((s): s is { kind: 'html'; html: string } => s.kind === 'html')
+		.map((s) => s.html);
+	const first = runs[0];
+	if (first === undefined) return '';
+	const inner = first
+		.replace(/^\s*<aside\b[^>]*>/, '')
+		.replace(/<\/aside>\s*$/, '')
+		.replace(/^\s*<p class="(?:hurry|beginner)-title">[\s\S]*?<\/p>\s*/, '')
+		.trim();
+	return [inner, ...runs.slice(1)].join('\n').trim();
+}
+
 export interface RegisterBlocks {
 	/** The body with both register blocks removed. */
 	md: string;

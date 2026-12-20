@@ -1,5 +1,5 @@
 import { designs, journeys, type PlacedModule } from '@m2m/curriculum';
-import { loadDoc, loadJourney, type Quiz } from '$lib/content';
+import { loadDoc, loadJourney, registerReadHtml, type Quiz } from '$lib/content';
 import { loadDesign } from '$lib/design';
 
 /**
@@ -8,16 +8,33 @@ import { loadDesign } from '$lib/design';
  * the private pages' questions never enter the prerendered data: the page then
  * shows exactly the set the session is allowed, and a reader without one never
  * has the private pages named in their questions or links.
+ *
+ * It carries two kinds of item: a quiz (a question, options, one correct, an
+ * explanation) and a self-check (a question and an answer revealed on click). A
+ * drill reads the structured fields; the review page reads the flattened answer.
  */
 
 /** One self-check question, collected from a module, journey or design. */
 export interface ReviewCheck {
 	/** A stable key for the card: a hash of the question text. */
 	key: string;
+	/** Which kind of item this is: a quiz with options, or a self-check. */
+	kind: 'quiz' | 'check';
 	/** The question, tags stripped. */
 	question: string;
-	/** The answer, tags stripped. */
+	/** The answer, tags stripped. A quiz's is the correct option with its explanation. */
 	answer: string;
+	/** A quiz's options, rendered html, in order. Empty for a self-check. */
+	options: string[];
+	/** A quiz's correct option index, or -1 for a self-check or a malformed quiz. */
+	correct: number;
+	/** A quiz's explanation, rendered html. Empty for a self-check. */
+	explain: string;
+	/**
+	 * The source document's in-a-hurry read, rendered, or an empty string when the
+	 * source carries none. It is context for a hint, never the answer.
+	 */
+	hint: string;
 	/** Where it came from, e.g. "Module 22 · Measuring time". */
 	label: string;
 	/** The page it lives on. */
@@ -63,6 +80,7 @@ function keyFor(text: string): string {
 /** Pull every self-check out of one rendered document. */
 function checksIn(
 	html: string,
+	hint: string,
 	label: string,
 	href: string,
 	track: string,
@@ -74,8 +92,13 @@ function checksIn(
 		if (!question) continue;
 		out.push({
 			key: keyFor(question),
+			kind: 'check',
 			question,
 			answer: stripTags(match[2] ?? ''),
+			options: [],
+			correct: -1,
+			explain: '',
+			hint,
 			label,
 			href,
 			track,
@@ -88,10 +111,12 @@ function checksIn(
 /**
  * Pull every quiz out of one rendered document, as a review item. A quiz counts
  * the same way a self-check does: its question comes back, and the answer is the
- * correct option with the explanation, so the review page shows why.
+ * correct option with the explanation, so the review page shows why. The drill
+ * reads the options, the correct index and the explanation separately.
  */
 function quizzesIn(
 	quizzes: readonly Quiz[],
+	hint: string,
 	label: string,
 	href: string,
 	track: string,
@@ -105,7 +130,20 @@ function quizzesIn(
 		const answer = [correct ? stripTags(correct) : '', stripTags(quiz.explain)]
 			.filter(Boolean)
 			.join(' ');
-		out.push({ key: keyFor(question), question, answer, label, href, track, trackLabel });
+		out.push({
+			key: keyFor(question),
+			kind: 'quiz',
+			question,
+			answer,
+			options: [...quiz.options],
+			correct: quiz.correct,
+			explain: quiz.explain,
+			hint,
+			label,
+			href,
+			track,
+			trackLabel,
+		});
 	}
 	return out;
 }
@@ -134,8 +172,9 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		if (!doc) continue;
 		const label = `Module ${mod.id} · ${mod.title}`;
 		const href = `/${mod.track.slug}/${mod.slug}`;
-		add(checksIn(doc.html, label, href, mod.track.slug, mod.track.title));
-		add(quizzesIn(doc.quizzes, label, href, mod.track.slug, mod.track.title));
+		const hint = registerReadHtml(doc.hurry);
+		add(checksIn(doc.html, hint, label, href, mod.track.slug, mod.track.title));
+		add(quizzesIn(doc.quizzes, hint, label, href, mod.track.slug, mod.track.title));
 	}
 
 	for (const journey of journeys) {
@@ -143,8 +182,9 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		if (!doc) continue;
 		const label = `Journey · ${journey.title}`;
 		const href = `/journeys/${journey.slug}`;
-		add(checksIn(doc.html, label, href, 'journeys', 'Journeys'));
-		add(quizzesIn(doc.quizzes, label, href, 'journeys', 'Journeys'));
+		const hint = registerReadHtml(doc.hurry);
+		add(checksIn(doc.html, hint, label, href, 'journeys', 'Journeys'));
+		add(quizzesIn(doc.quizzes, hint, label, href, 'journeys', 'Journeys'));
 	}
 
 	for (const design of designs) {
@@ -152,8 +192,9 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		if (!doc) continue;
 		const label = `Design · ${design.title}`;
 		const href = `/design/${design.slug}`;
-		add(checksIn(doc.html, label, href, 'designs', 'System designs'));
-		add(quizzesIn(doc.quizzes, label, href, 'designs', 'System designs'));
+		const hint = registerReadHtml(doc.hurry);
+		add(checksIn(doc.html, hint, label, href, 'designs', 'System designs'));
+		add(quizzesIn(doc.quizzes, hint, label, href, 'designs', 'System designs'));
 	}
 
 	return index;
