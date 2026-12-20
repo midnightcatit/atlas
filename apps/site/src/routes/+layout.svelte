@@ -165,6 +165,12 @@
 			>
 			<a
 				class="map-link"
+				href="/review"
+				class:active={isActive('/review')}
+				aria-current={isActive('/review') ? 'page' : undefined}>Review</a
+			>
+			<a
+				class="map-link"
 				href="/practice"
 				class:active={isActive('/practice')}
 				aria-current={isActive('/practice') ? 'page' : undefined}>Practice</a
