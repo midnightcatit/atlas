@@ -273,6 +273,9 @@ import BuildCache from './BuildCache.svelte';
 import OrderPipeline from './OrderPipeline.svelte';
 import OrderMemory from './OrderMemory.svelte';
 import OrderPjrt from './OrderPjrt.svelte';
+import WireHalfAdder from './WireHalfAdder.svelte';
+import WireFullAdder from './WireFullAdder.svelte';
+import WireRingBuffer from './WireRingBuffer.svelte';
 import SpotBacktest from './SpotBacktest.svelte';
 import SpotFalseSharing from './SpotFalseSharing.svelte';
 import SpotClone from './SpotClone.svelte';
@@ -281,6 +284,7 @@ export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
 	'ripple-carry': RippleCarrySchematic,
+	'wire-half-adder': WireHalfAdder,
 	// module 07
 	karnaugh: KarnaughMap,
 	mux: MuxSchematic,
@@ -296,6 +300,7 @@ export const FIGURES: Record<string, Component> = {
 	'fixed-point': FixedPointFigure,
 	'adder-delay': AdderDelayChart,
 	'array-multiplier': ArrayMultiplierSchematic,
+	'wire-full-adder': WireFullAdder,
 	// module 10
 	'isa-encoding': IsaEncodingFigure,
 	'programmers-model': ProgrammersModelFigure,
@@ -372,6 +377,7 @@ export const FIGURES: Record<string, Component> = {
 	'spsc-sequence': SpscSequenceFigure,
 	'throughput-compare': ThroughputCompare,
 	'spsc-ring-explorer': SpscRingExplorer,
+	'wire-ring-buffer': WireRingBuffer,
 	// module 24
 	'numa-topology': NumaTopologyFigure,
 	'first-touch': FirstTouchFigure,
@@ -620,7 +626,6 @@ export const FIGURES: Record<string, Component> = {
 	'order-pipeline': OrderPipeline,
 	'order-memory': OrderMemory,
 	'order-pjrt': OrderPjrt,
-	// spot-it exercises
 	'spot-backtest': SpotBacktest,
 	'spot-false-sharing': SpotFalseSharing,
 	'spot-clone': SpotClone,
