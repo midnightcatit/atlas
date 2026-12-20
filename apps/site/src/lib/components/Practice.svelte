@@ -2,6 +2,8 @@
 	import { redactGatedLinks } from '$lib/gated';
 	import { mark } from '$lib/review';
 	import { session } from '$lib/session.svelte';
+	import PracticeHub from '$lib/components/PracticeHub.svelte';
+	import { FIGURES } from '$lib/components/figures';
 	import { prefersReducedMotion } from '$lib/components/interactive/motion';
 	import {
 		answerQuiz,
@@ -72,7 +74,9 @@
 	const scopeLabel = $derived(
 		scope === 'all' ? 'everything' : (trackOptions.find((t) => t.value === scope)?.label ?? 'this'),
 	);
-	const hintHtml = $derived(item ? redactGatedLinks(item.hint, session) : '');
+	// The hint's in-a-hurry read as ordered segments, so a figure inside it draws
+	// its component in the modal the same way the module and design pages draw one.
+	const hintSegments = $derived(item ? item.hint : []);
 
 	function begin(runItems: PracticeItem[] = pool, runLength: number = length) {
 		if (runItems.length === 0) return;
@@ -190,7 +194,14 @@
 
 	function trapTab(event: KeyboardEvent) {
 		if (!hintPanelEl) return;
-		const focusable = [...hintPanelEl.querySelectorAll<HTMLElement>('a[href], button')];
+		// The hint can hold a figure, and a figure can carry its own controls (a
+		// slider, a select), so the cycle covers the form controls too, not just
+		// links and buttons.
+		const focusable = [
+			...hintPanelEl.querySelectorAll<HTMLElement>(
+				'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+			),
+		];
 		const first = focusable[0];
 		const last = focusable[focusable.length - 1];
 		if (!first || !last) return;
@@ -288,7 +299,8 @@
 </header>
 
 {#if mode === 'setup'}
-	<section class="setup" aria-label="Start a drill">
+	<PracticeHub drillCount={items.length} />
+	<section class="setup" id="drill" aria-label="Start a drill">
 		<div class="field">
 			<p class="label" id="scope-label">Scope</p>
 			<div class="chips" role="group" aria-labelledby="scope-label">
@@ -512,8 +524,19 @@
 				</button>
 			</div>
 			<h2 id="hint-title">{item.label}</h2>
-			{#if hintHtml}
-				<div class="hint-body">{@html hintHtml}</div>
+			{#if hintSegments.length}
+				<div class="hint-body">
+					{#each hintSegments as seg, i (i)}
+						{#if seg.kind === 'html'}
+							{@html redactGatedLinks(seg.html, session)}
+						{:else}
+							{@const Fig = FIGURES[seg.slug]}
+							{#if Fig}
+								<div class="hint-figure"><Fig /></div>
+							{/if}
+						{/if}
+					{/each}
+				</div>
 			{:else}
 				<p class="hint-empty">
 					This source has no in-a-hurry read yet. Open it to read the context around the
@@ -1064,6 +1087,12 @@
 		font-size: 0.95rem;
 		line-height: 1.65;
 		color: var(--ink);
+	}
+	.hint-figure {
+		margin: 1rem 0 0.4rem;
+	}
+	.hint-figure :global(figure) {
+		margin: 0;
 	}
 	.hint-empty {
 		margin: 0;

@@ -239,3 +239,11 @@ export const SPOT_TIER: SpotExercise = ex({
 	answer: 'l3',
 	pass: 'Line 3 moves the clips to Archive, but line 2 says each is read about fifty times a day. Archive is priced for data read rarely and answers in hours, and its 180-day minimum bills as if the object never left even once you delete it. A tier has to match the access pattern the data actually has, so a clip read fifty times a day belongs in a hot tier.',
 });
+
+/** Every spot-it exercise, so a count of them is the list and not a hand-kept number. */
+export const SPOT_EXERCISES: SpotExercise[] = [
+	SPOT_BACKTEST,
+	SPOT_FALSE_SHARING,
+	SPOT_CLONE,
+	SPOT_TIER,
+];

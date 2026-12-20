@@ -122,6 +122,7 @@ export {
 	renderPanels,
 	splitQuizMarkers,
 	registerReadHtml,
+	registerReadSegments,
 	type Quiz,
 	type QuizPart,
 	type Segment,
