@@ -71,3 +71,6 @@ export const ORDER_PJRT: OrderExercise = ex({
 	order: ['graph', 'program', 'client', 'api', 'plugin', 'device'],
 	pass: 'That is the stack. The framework builds a model graph, compiles it into a program, and hands it to the PjRtClient. The client crosses the PJRT C API to a device plugin, and the plugin drives the device.',
 });
+
+/** Every order-it exercise, so a count of them is the list and not a hand-kept number. */
+export const ORDER_EXERCISES: OrderExercise[] = [ORDER_PIPELINE, ORDER_MEMORY, ORDER_PJRT];

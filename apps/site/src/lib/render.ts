@@ -142,28 +142,57 @@ function renderRegisterBlock(
 	return `\n\n<aside class="${kind}" role="note">${heading}${inner}</aside>\n\n`;
 }
 
-/**
- * The html of one register read, for a caller that only has the html string (a
- * hint modal, say). The first run is the register block, wrapped in its own
- * aside with a title; unlike a page, which renders that wrapper as it stands,
- * this unwraps it and drops the title, because the caller supplies its own
- * label. The click panel and any later run are kept as they are. Figure slots
- * are left out, since they cannot be placed without the figure registry.
- * Returns an empty string for no read.
- */
-export function registerReadHtml(read: RegisterRead | null): string {
-	if (!read) return '';
-	const runs = read.segments
-		.filter((s): s is { kind: 'html'; html: string } => s.kind === 'html')
-		.map((s) => s.html);
-	const first = runs[0];
-	if (first === undefined) return '';
-	const inner = first
+/** Strip the register aside and its title from the block html, keeping the prose. */
+function unwrapRegisterBlock(html: string): string {
+	return html
 		.replace(/^\s*<aside\b[^>]*>/, '')
 		.replace(/<\/aside>\s*$/, '')
 		.replace(/^\s*<p class="(?:hurry|beginner)-title">[\s\S]*?<\/p>\s*/, '')
 		.trim();
-	return [inner, ...runs.slice(1)].join('\n').trim();
+}
+
+/**
+ * The segments of one register read, for a caller that renders them itself (a
+ * hint modal, say). The first run is the register block, wrapped in its own
+ * aside with a title; unlike a page, which renders that wrapper as it stands,
+ * this unwraps it and drops the title, because the caller supplies its own
+ * label. The figures and the click panel are kept, so a `:::figure[slug]` inside
+ * the read draws its component as it does on the page. Returns no segments for
+ * no read.
+ */
+export function registerReadSegments(read: RegisterRead | null): Segment[] {
+	if (!read) return [];
+	const out: Segment[] = [];
+	let first = true;
+	for (const seg of read.segments) {
+		if (seg.kind === 'figure') {
+			out.push(seg);
+			continue;
+		}
+		if (first) {
+			first = false;
+			const inner = unwrapRegisterBlock(seg.html);
+			if (inner) out.push({ kind: 'html', html: inner });
+		} else {
+			out.push(seg);
+		}
+	}
+	return out;
+}
+
+/**
+ * The html of one register read, for a caller that only has the html string and
+ * no figure registry. The aside and its title are unwrapped and dropped, and the
+ * prose and the click panel are kept, but figure slots are left out. Use
+ * registerReadSegments when the figures should draw. Returns an empty string for
+ * no read.
+ */
+export function registerReadHtml(read: RegisterRead | null): string {
+	return registerReadSegments(read)
+		.filter((s): s is { kind: 'html'; html: string } => s.kind === 'html')
+		.map((s) => s.html)
+		.join('\n')
+		.trim();
 }
 
 export interface RegisterBlocks {

@@ -1,5 +1,11 @@
 import { designs, journeys, type PlacedModule } from '@m2m/curriculum';
-import { loadDoc, loadJourney, registerReadHtml, type Quiz } from '$lib/content';
+import {
+	loadDoc,
+	loadJourney,
+	registerReadSegments,
+	type Quiz,
+	type Segment,
+} from '$lib/content';
 import { loadDesign } from '$lib/design';
 
 /**
@@ -31,10 +37,12 @@ export interface ReviewCheck {
 	/** A quiz's explanation, rendered html. Empty for a self-check. */
 	explain: string;
 	/**
-	 * The source document's in-a-hurry read, rendered, or an empty string when the
-	 * source carries none. It is context for a hint, never the answer.
+	 * The source document's in-a-hurry read, as ordered segments (prose and any
+	 * figures), or an empty array when the source carries none. It is context for
+	 * a hint, never the answer. The drill renders the segments so a figure inside
+	 * the read draws its component in the hint.
 	 */
-	hint: string;
+	hint: Segment[];
 	/** Where it came from, e.g. "Module 22 · Measuring time". */
 	label: string;
 	/** The page it lives on. */
@@ -80,7 +88,7 @@ function keyFor(text: string): string {
 /** Pull every self-check out of one rendered document. */
 function checksIn(
 	html: string,
-	hint: string,
+	hint: Segment[],
 	label: string,
 	href: string,
 	track: string,
@@ -116,7 +124,7 @@ function checksIn(
  */
 function quizzesIn(
 	quizzes: readonly Quiz[],
-	hint: string,
+	hint: Segment[],
 	label: string,
 	href: string,
 	track: string,
@@ -172,7 +180,7 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		if (!doc) continue;
 		const label = `Module ${mod.id} · ${mod.title}`;
 		const href = `/${mod.track.slug}/${mod.slug}`;
-		const hint = registerReadHtml(doc.hurry);
+		const hint = registerReadSegments(doc.hurry);
 		add(checksIn(doc.html, hint, label, href, mod.track.slug, mod.track.title));
 		add(quizzesIn(doc.quizzes, hint, label, href, mod.track.slug, mod.track.title));
 	}
@@ -182,7 +190,7 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		if (!doc) continue;
 		const label = `Journey · ${journey.title}`;
 		const href = `/journeys/${journey.slug}`;
-		const hint = registerReadHtml(doc.hurry);
+		const hint = registerReadSegments(doc.hurry);
 		add(checksIn(doc.html, hint, label, href, 'journeys', 'Journeys'));
 		add(quizzesIn(doc.quizzes, hint, label, href, 'journeys', 'Journeys'));
 	}
@@ -192,7 +200,7 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		if (!doc) continue;
 		const label = `Design · ${design.title}`;
 		const href = `/design/${design.slug}`;
-		const hint = registerReadHtml(doc.hurry);
+		const hint = registerReadSegments(doc.hurry);
 		add(checksIn(doc.html, hint, label, href, 'designs', 'System designs'));
 		add(quizzesIn(doc.quizzes, hint, label, href, 'designs', 'System designs'));
 	}

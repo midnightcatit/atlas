@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { registerReadHtml, renderMarkdown } from './render';
+import { registerReadHtml, registerReadSegments, renderMarkdown } from './render';
 import {
 	BEGINNER_MIN_WORDS,
 	HURRY_MIN_WORDS,
@@ -198,6 +198,54 @@ describe('registerReadHtml', () => {
 
 	it('is empty for no read', () => {
 		expect(registerReadHtml(null)).toBe('');
+	});
+});
+
+/**
+ * The segment form of a register read, used by the practice hint. The hint draws
+ * the read with the same segment renderer the module and design pages use, so a
+ * figure inside the read has to survive as a figure segment rather than being
+ * dropped with the html-only form.
+ */
+describe('registerReadSegments', () => {
+	const body = [
+		'Intro line.',
+		'',
+		':::hurry[In a hurry]',
+		'A complete summary, short and self-contained.',
+		':::',
+		'',
+		':::figure[clock-budget]',
+		'',
+		':::click[Where the click is]',
+		'The click is a request on the wire now.',
+		':::',
+	].join('\n');
+
+	it('keeps the figure inside the read, and unwraps the aside and title', () => {
+		const out = renderMarkdown(body);
+		const segs = registerReadSegments(out.hurry);
+		const html = segs
+			.filter((s): s is { kind: 'html'; html: string } => s.kind === 'html')
+			.map((s) => s.html)
+			.join('\n');
+		expect(html).not.toContain('class="hurry"');
+		expect(html).not.toContain('In a hurry');
+		expect(html).toContain('A complete summary, short and self-contained.');
+		expect(html).toContain('class="click"');
+		// The figure in the read is kept as a segment, so the hint can draw it.
+		expect(segs.some((s) => s.kind === 'figure' && s.slug === 'clock-budget')).toBe(true);
+	});
+
+	it('is empty for no read', () => {
+		expect(registerReadSegments(null)).toEqual([]);
+	});
+
+	it('keeps the figure in a real module read (module 12)', async () => {
+		const { loadDoc } = await import('./content');
+		const doc = loadDoc('12');
+		expect(doc?.hurry, 'module 12 has no in-a-hurry read').not.toBeNull();
+		expect(registerReadSegments(doc!.hurry).some((s) => s.kind === 'figure')).toBe(true);
 	});
 });
 
