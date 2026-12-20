@@ -273,6 +273,10 @@ import BuildCache from './BuildCache.svelte';
 import OrderPipeline from './OrderPipeline.svelte';
 import OrderMemory from './OrderMemory.svelte';
 import OrderPjrt from './OrderPjrt.svelte';
+import SpotBacktest from './SpotBacktest.svelte';
+import SpotFalseSharing from './SpotFalseSharing.svelte';
+import SpotClone from './SpotClone.svelte';
+import SpotTier from './SpotTier.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -616,6 +620,11 @@ export const FIGURES: Record<string, Component> = {
 	'order-pipeline': OrderPipeline,
 	'order-memory': OrderMemory,
 	'order-pjrt': OrderPjrt,
+	// spot-it exercises
+	'spot-backtest': SpotBacktest,
+	'spot-false-sharing': SpotFalseSharing,
+	'spot-clone': SpotClone,
+	'spot-tier': SpotTier,
 };
 
 export function figureFor(slug: string): Component | null {
