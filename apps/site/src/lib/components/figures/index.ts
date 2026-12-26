@@ -308,6 +308,8 @@ import TreeBstFigure from './TreeBstFigure.svelte';
 import TreeAvlFigure from './TreeAvlFigure.svelte';
 import TreeRedBlackFigure from './TreeRedBlackFigure.svelte';
 import TreeBtreeFigure from './TreeBtreeFigure.svelte';
+import GraphBuilderFigure from './GraphBuilderFigure.svelte';
+import PathfinderFigure from './PathfinderFigure.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -691,6 +693,9 @@ export const FIGURES: Record<string, Component> = {
 	'tree-avl': TreeAvlFigure,
 	'tree-red-black': TreeRedBlackFigure,
 	'tree-btree': TreeBtreeFigure,
+	// graph interactive: a builder with a live verdict, and a pathfinder stepper
+	'graph-builder': GraphBuilderFigure,
+	pathfinder: PathfinderFigure,
 };
 
 export function figureFor(slug: string): Component | null {
