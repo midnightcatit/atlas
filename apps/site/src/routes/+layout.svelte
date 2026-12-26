@@ -129,12 +129,6 @@
 			>
 			<a
 				class="map-link"
-				href="/map"
-				class:active={isActive('/map')}
-				aria-current={isActive('/map') ? 'page' : undefined}>Concept map</a
-			>
-			<a
-				class="map-link"
 				href="/journeys"
 				class:active={path.startsWith('/journeys')}
 				aria-current={path.startsWith('/journeys') ? 'page' : undefined}>Journeys</a
@@ -174,6 +168,12 @@
 				href="/practice"
 				class:active={isActive('/practice')}
 				aria-current={isActive('/practice') ? 'page' : undefined}>Practice</a
+			>
+			<a
+				class="map-link secondary"
+				href="/map"
+				class:active={isActive('/map')}
+				aria-current={isActive('/map') ? 'page' : undefined}>Concept map</a
 			>
 			{#each navTracks as track (track.id)}
 				<div class="group">
@@ -337,6 +337,16 @@
 	.map-link.active {
 		color: var(--ink);
 		background: var(--wash);
+	}
+	/* The concept map is an orientation aid, not a place to read, so it sits
+	   last and reads a touch quieter than the reading entries above it. */
+	.map-link.secondary {
+		font-size: 0.8rem;
+		color: var(--steel);
+		border-top: 1px solid var(--hairline);
+		border-radius: 0 0 6px 6px;
+		padding-top: 0.55rem;
+		margin-top: 0.35rem;
 	}
 
 	.mod {
