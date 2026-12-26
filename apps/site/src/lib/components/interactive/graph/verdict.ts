@@ -157,7 +157,7 @@ export function playFrames(spec: GraphSpec, initial: GraphState, ops: Operation[
 	for (const op of ops) {
 		const v = verdict(spec, state, op);
 		const focus = [op.vertex, op.from, op.to].filter((x): x is string => Boolean(x));
-		state = applyOperation(spec, state, op);
+		if (v.valid) state = applyOperation(spec, state, op);
 		frames.push({ op, verdict: v, state, focus });
 	}
 	return frames;

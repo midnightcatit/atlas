@@ -65,6 +65,12 @@ describe('applyOperation', () => {
 		expect(after.edges[0]!.weight).toBe(7);
 		expect(before.edges[0]!.weight).toBe(1);
 	});
+
+	it('ignores a self-loop and a duplicate edge, so a graph never doubles up', () => {
+		const before = state(['A', 'B'], [['A', 'B']]);
+		expect(applyOperation(undirected, before, { kind: 'addEdge', from: 'A', to: 'A' }).edges).toHaveLength(1);
+		expect(applyOperation(undirected, before, { kind: 'addEdge', from: 'B', to: 'A' }).edges).toHaveLength(1);
+	});
 });
 
 describe('neighbours and degree', () => {

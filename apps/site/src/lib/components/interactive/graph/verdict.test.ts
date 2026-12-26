@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { traverseReport, verdict } from './verdict';
+import { playFrames, traverseReport, verdict } from './verdict';
 import type { GraphSpec, GraphState } from './model';
 
 const undirected: GraphSpec = { directed: false, weighted: false };
@@ -83,5 +83,18 @@ describe('traverseReport', () => {
 
 	it('says there is nothing to traverse for an empty graph', () => {
 		expect(traverseReport(undirected, state([], []))).toContain('nothing to traverse');
+	});
+});
+
+describe('playFrames', () => {
+	it('leaves the graph unchanged for an impossible operation and carries on', () => {
+		const s = state(['A', 'B'], [['A', 'B']]);
+		const frames = playFrames(undirected, s, [
+			{ kind: 'addEdge', from: 'A', to: 'B' },
+			{ kind: 'addVertex', vertex: 'C' },
+		]);
+		expect(frames[0]!.verdict.valid).toBe(false);
+		expect(frames[0]!.state.edges).toHaveLength(1);
+		expect(frames[1]!.state.vertices).toEqual(['A', 'B', 'C']);
 	});
 });

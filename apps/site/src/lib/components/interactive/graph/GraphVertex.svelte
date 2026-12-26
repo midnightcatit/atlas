@@ -21,11 +21,9 @@
 	 * presentational; the canvas above it owns the data and the layout.
 	 */
 	let { data, sourcePosition, targetPosition }: NodeProps<Node<VertexData>> = $props();
-
-	const name = $derived(data.state === 'idle' ? data.label : `${data.label}, ${data.state}`);
 </script>
 
-<div class="vertex" data-state={data.state} class:focused={data.focused} role="img" aria-label={name}>
+<div class="vertex" data-state={data.state} class:focused={data.focused}>
 	<Handle type="target" position={targetPosition ?? Position.Top} isConnectable={false} style="opacity:0" />
 	<span class="disc">{data.label}</span>
 	{#if data.badge !== null}<span class="badge tabular">{data.badge}</span>{/if}

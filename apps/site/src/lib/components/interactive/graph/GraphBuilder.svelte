@@ -3,7 +3,7 @@
 	import { prefersReducedMotion } from '../motion';
 	import GraphStage from './GraphStage.svelte';
 	import VerdictPanel from './VerdictPanel.svelte';
-	import { applyOperation, cloneState, operationLabel, type GraphSpec, type GraphState, type Operation, type OperationKind } from './model';
+	import { applyOperation, cloneState, describeGraph, operationLabel, type GraphSpec, type GraphState, type Operation, type OperationKind } from './model';
 	import { playFrames, verdict, type GraphVerdict } from './verdict';
 	import type { BuilderPreset } from './presets';
 
@@ -115,6 +115,9 @@
 			? ['addVertex', 'removeVertex', 'addEdge', 'removeEdge', 'setWeight']
 			: ['addVertex', 'removeVertex', 'addEdge', 'removeEdge'],
 	);
+	// If the reader flips the graph to unweighted while "setWeight" is picked,
+	// fall back to adding an edge rather than leaving a hidden operation selected.
+	const activeOpKind = $derived<OperationKind>(opKinds.includes(opKind) ? opKind : 'addEdge');
 
 	// Keep the picks valid as vertices come and go, without an effect that writes
 	// back into state.
@@ -124,10 +127,10 @@
 	);
 
 	const pendingOp = $derived.by<Operation>(() => {
-		if (opKind === 'addVertex') return { kind: 'addVertex', vertex: vertexLabel.trim() || undefined };
-		if (opKind === 'removeVertex') return { kind: 'removeVertex', vertex: from };
-		if (opKind === 'addEdge') return { kind: 'addEdge', from, to, weight };
-		if (opKind === 'removeEdge') return { kind: 'removeEdge', from, to };
+		if (activeOpKind === 'addVertex') return { kind: 'addVertex', vertex: vertexLabel.trim() || undefined };
+		if (activeOpKind === 'removeVertex') return { kind: 'removeVertex', vertex: from };
+		if (activeOpKind === 'addEdge') return { kind: 'addEdge', from, to, weight };
+		if (activeOpKind === 'removeEdge') return { kind: 'removeEdge', from, to };
 		return { kind: 'setWeight', from, to, weight };
 	});
 
@@ -187,7 +190,13 @@
 	{#if mode === 'play'}
 		<div class="stage">
 			{#if frame}
-				<GraphStage vertices={frame.state.vertices} edges={frame.state.edges} spec={preset.spec} focus={frame.focus} />
+				<GraphStage
+					vertices={frame.state.vertices}
+					edges={frame.state.edges}
+					spec={preset.spec}
+					focus={frame.focus}
+					label={describeGraph(frame.state, preset.spec)}
+				/>
 			{/if}
 		</div>
 
@@ -212,6 +221,7 @@
 				edges={buildState.edges}
 				spec={buildSpec}
 				focus={pendingFocus}
+				label={describeGraph(buildState, buildSpec)}
 			/>
 		</div>
 
@@ -229,19 +239,19 @@
 		<div class="composer">
 			<div class="ops" role="group" aria-label="Operation">
 				{#each opKinds as kind (kind)}
-					<button type="button" class:active={opKind === kind} aria-pressed={opKind === kind} onclick={() => (opKind = kind)}>
+					<button type="button" class:active={activeOpKind === kind} aria-pressed={activeOpKind === kind} onclick={() => (opKind = kind)}>
 						{kind}
 					</button>
 				{/each}
 			</div>
 
 			<div class="fields">
-				{#if opKind === 'addVertex'}
+				{#if activeOpKind === 'addVertex'}
 					<label class="field">
 						<span>name</span>
 						<input class="text" type="text" maxlength="6" placeholder="next letter" bind:value={vertexLabel} />
 					</label>
-				{:else if opKind === 'removeVertex'}
+				{:else if activeOpKind === 'removeVertex'}
 					<label class="field">
 						<span>vertex</span>
 						<select value={from} onchange={(e) => (fromSel = e.currentTarget.value)}>
@@ -261,7 +271,7 @@
 							{#each buildState.vertices as v (v)}<option value={v}>{v}</option>{/each}
 						</select>
 					</label>
-					{#if opKind === 'addEdge' || opKind === 'setWeight'}
+					{#if activeOpKind === 'addEdge' || activeOpKind === 'setWeight'}
 						{#if buildSpec.weighted}
 							<label class="field">
 								<span>weight</span>

@@ -3,6 +3,7 @@
 	import { prefersReducedMotion } from '../motion';
 	import GraphStage from './GraphStage.svelte';
 	import { ALGORITHMS, vertexStates, type AlgorithmId, type GraphStep } from './algorithms';
+	import { describeGraph } from './model';
 	import { ALGORITHM_LABEL, ALGORITHM_ORDER, PATH_PRESETS } from './presets';
 
 	/**
@@ -28,6 +29,15 @@
 	const labels = $derived(frame?.labels ?? {});
 	const chosen = $derived(frame?.chosen ?? []);
 	const active = $derived(frame?.active ?? []);
+
+	// What the badge on a vertex means, so the legend reads true for each walk.
+	const NUMBER_NOTE: Partial<Record<AlgorithmId, string>> = {
+		bfs: 'distances',
+		dijkstra: 'distances',
+		topological: 'incoming edges',
+		mst: 'edge keys',
+	};
+	const numberNote = $derived(NUMBER_NOTE[algo] ?? null);
 
 	function stop() {
 		if (timer) clearInterval(timer);
@@ -113,6 +123,7 @@
 			{labels}
 			{chosen}
 			{active}
+			label={describeGraph(preset.graph, preset.spec)}
 		/>
 	</div>
 
@@ -137,7 +148,7 @@
 		<span class="key"><i class="sw current"></i>current</span>
 		<span class="key"><i class="sw visited"></i>visited</span>
 		<span class="key"><i class="sw chosen"></i>chosen edge</span>
-		{#if preset.spec.weighted}<span class="key">numbers are {algo === 'mst' ? 'edge keys' : 'distances'}</span>{/if}
+		{#if numberNote}<span class="key">numbers are {numberNote}</span>{/if}
 	</div>
 
 	<div class="controls" role="toolbar" aria-label="Play controls" tabindex="0" onkeydown={onKey}>

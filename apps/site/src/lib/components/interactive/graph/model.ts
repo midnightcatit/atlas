@@ -143,7 +143,8 @@ export function applyOperation(spec: GraphSpec, state: GraphState, op: Operation
 	}
 
 	if (op.kind === 'addEdge') {
-		if (!op.from || !op.to) return next;
+		if (!op.from || !op.to || op.from === op.to) return next;
+		if (findEdge(next, spec, op.from, op.to)) return next;
 		const weight = op.weight === undefined || Number.isNaN(op.weight) ? 1 : op.weight;
 		next.edges.push({ from: op.from, to: op.to, weight });
 		return next;
