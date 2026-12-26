@@ -32,4 +32,4 @@ You meet cache misses in profilers and tools like `perf` and Cachegrind, which r
 ## Used in
 
 - [12 The memory hierarchy](/foundations/memory-hierarchy)
-- [38 Algorithms and data structures](/software/algorithms-and-data-structures)
+- [38 Linear structures and hashing](/software/linear-structures-and-hashing)
