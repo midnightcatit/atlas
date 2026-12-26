@@ -54,29 +54,42 @@ same rules. This is enforced by grep before every commit.
 
 ## 5. The full inventory
 
-### 5.1 The spine today (42 modules, tracks 0 to 5)
+### 5.1 The spine today (78 modules, tracks 0 to 9)
 
-- **Track 0 Foundations (06 to 14):** bits and gates, combinational logic, sequential logic,
-  arithmetic, ISA, microarchitecture, memory hierarchy, virtual memory, storage and I/O. All
-  built, Rust and Python labs, C++ for 06 to 14.
-- **Track 1 Systems (15 to 21):** OS, concurrency and the memory model, systems programming,
+- **Track 0 On-ramp (00 to 05):** what a computer does, what a program is, memory, networks,
+  servers, and latency. Six short modules, plain words and real numbers, no code. Built.
+- **Track 1 Foundations (06 to 14):** bits and gates, combinational logic, sequential logic,
+  arithmetic, ISA, microarchitecture, memory hierarchy, virtual memory, storage and I/O. Built,
+  with C++, Rust, and Python labs.
+- **Track 2 Systems (15 to 21):** OS, concurrency and the memory model, systems programming,
   networking, kernel bypass, compilers and runtimes, performance engineering. Built.
-- **Track 2 Low-latency (22 to 26):** measuring time, lock-free ring buffer, NUMA and memory
+- **Track 3 Low-latency (22 to 26):** measuring time, lock-free ring buffer, NUMA and memory
   pools, hardware acceleration, the trading path. Built.
-- **Track 3 Quant (27 to 31):** probability and stochastic processes, numerical methods, market
+- **Track 4 Quant (27 to 31):** probability and stochastic processes, numerical methods, market
   microstructure, matching engines, backtesting and execution. Built.
-- **Track 4 The physical world (32 to 37):** radio and signals, ethernet and the PHY, WiFi,
+- **Track 5 The physical world (32 to 37):** radio and signals, ethernet and the PHY, WiFi,
   Bluetooth, cellular, GPS and positioning. Built.
-- **Track 5 Software engineering (38 to 47):** algorithms and data structures, complexity,
+- **Track 6 Software engineering (38 to 47):** algorithms and data structures, complexity,
   software design, testing and correctness, version control and builds, databases, distributed
   systems, security and cryptography, web and APIs, operating a service. Built.
+- **Track 7 Cloud foundations (48 to 57):** the cloud model, compute, storage, cloud networking,
+  managed data, messaging and streaming, identity and secrets, observability and operations,
+  reliability and disaster recovery, and cost. Built.
+- **Track 8 Foundations of the field (58 to 62):** the numbers, the trade-offs, the abstraction
+  stack, the reasoning method, the master pipeline. Built.
+- **Track 9 Runtimes and accelerators (63 to 77):** the runtime work, the compiler and the runtime,
+  XLA and HLO, PJRT, buffers and the C API, execution and shapes, sharding and collectives, two
+  backends, the runtime underneath, counters and instrumentation, shedding and tuning, defend your
+  work, the stack underneath (build and version control; clusters, monitoring, and storage), and
+  the interview drill. Built.
 
-### 5.2 The journeys (3, with 18 drill-downs)
+### 5.2 The journeys (4, with 22 drill-downs)
 
 - **SaaS:** load balancer, app server, Redis cache, database, queue, auth service, search,
   observability.
 - **Quant:** matching engine, feed handler, order gateway, colocation, data pipeline.
 - **Inference:** API gateway, vector store, GPU serving, prompt cache, evaluation.
+- **Click:** browser event, network request, server process, database page.
 
 Each journey has a stack diagram, a request sequence, a where-the-time-goes chart, and a
 Svelte Flow architecture diagram.
@@ -245,8 +258,9 @@ Done when: every module has C++, Rust, and Python labs that build, and a script 
 
 ### 7.12 CI and deploy — DONE (CI gate; Cloudflare Worker live at atlas.midnightcatit.com)
 
-No `.github/workflows`. When resumed: a CI gate (install, typecheck, test, build, and the labs)
-and a deploy. The study site is a Cloudflare **Worker** (not Pages), so the deploy target is a
+CI lives in `.github/workflows/ci.yml`: the checks (install, typecheck, test, build) run on every
+pull request and on `main`, the labs run on `main`, and a deploy to the Cloudflare Worker runs
+after both pass. The study site is a Cloudflare **Worker** (not Pages), so the deploy target is a
 Worker with static assets, same shape.
 
 ### 7.13 The earlier gaps — DONE (mobile drawer, touch popovers, map text alternative, focus and skip link)
@@ -474,6 +488,35 @@ Done when: a reader can climb from what a compiler and a runtime are to the plug
 buffers that cross it, execution, scale, the runtime underneath, and the performance work, and can
 defend each claim in the section out loud.
 
+### 7.18 Teaching a reader with no CS floor — IN PROGRESS
+
+The site is a good ladder with no ground floor and no handrail. This workstream fixes both, so a reader
+who has never programmed can start, and a reader with gaps stops blaming themselves at the first
+undefined noun.
+
+**The one change that carries it: thread one artifact through every layer.** Pick a single concrete
+object (a click that becomes a request, the price of one instrument) and revisit it at every level, from
+the gates to the accelerator, so each layer says "here is the same object one level down, and here is
+what changed about it". It dissolves the fog because the reader learns one object fifteen ways rather
+than fifteen subjects, and it makes the journeys the artifact story with every hop linking the module
+that explains it. HELD for its own pass.
+
+**In flight (2026-12-18).**
+- Prerequisites: a `requires` list on a module, rendered as Read first, so no reader starts above their floor.
+- A third register, Like I am new, driven by a `:::new` block, beside Full read and In a hurry.
+- Quizzes: a `:::quiz` block, a question with options and an explanation, counted as a review item like a check.
+- The on-ramp: a short track before the spine (what a computer does, a program, memory, a network, a server, latency), each with a tiny lab.
+- Build your own: an interactive builder (place, wire, label) reusing the role shapes, with a goal and a plain pass or fail, on the rate limiter design and on module 12.
+
+**Also planned.**
+- Explain like I am new as content on every module, not only the register.
+- One artifact threaded through the spine, and the journeys rebuilt as its story.
+- A comprehension guard in CI: no undefined noun on first use in a module, checkable against the glossary.
+- A cold read per track, one page handed to someone with no CS, and every place they stop recorded.
+
+Done when a reader who has never programmed can start at the on-ramp and reach the runtime track without
+hitting a noun the site never explained, and a reader with gaps can see what to read first at every step.
+
 ## 8. References (free and legal)
 
 The books are used as reference and cited, never copied: **Designing Data-Intensive
@@ -511,33 +554,3 @@ in order, follow a journey to see how a system fits, work a design problem with 
 a project, and look anything up in the atlas, and finish with the feeling that nothing in the
 field is hidden from them, because they can derive it from the rules.
 
-### 7.18 Teaching a reader with no CS floor — IN PROGRESS
-
-The site is a good ladder with no ground floor and no handrail. This workstream fixes both, so a reader
-who has never programmed can start, and a reader with gaps stops blaming themselves at the first
-undefined noun.
-
-**The one change that carries it: thread one artifact through every layer.** Pick a single concrete
-object (a click that becomes a request, the price of one instrument) and revisit it at every level, from
-the gates to the accelerator, so each layer says "here is the same object one level down, and here is
-what changed about it". It dissolves the fog because the reader learns one object fifteen ways rather
-than fifteen subjects, and it makes the journeys the artifact story with every hop linking the module
-that explains it. HELD for its own pass.
-
-**In flight (2026-12-18).**
-- Prerequisites: a `requires` list on a module, rendered as Read first, so no reader starts above their floor.
-- A third register, Like I am new, driven by a `:::new` block, beside Full read and In a hurry.
-- Quizzes: a `:::quiz` block, a question with options and an explanation, counted as a review item like a check.
-- The on-ramp: a short track before the spine (what a computer does, a program, memory, a network, a server, latency), each with a tiny lab.
-- Build your own: an interactive builder (place, wire, label) reusing the role shapes, with a goal and a plain pass or fail, on the rate limiter design and on module 12.
-
-**Also planned.**
-- Explain like I am new as content on every module, not only the register.
-- One artifact threaded through the spine, and the journeys rebuilt as its story.
-- A comprehension guard in CI: no undefined noun on first use in a module, checkable against the glossary.
-- A cold read per track, one page handed to someone with no CS, and every place they stop recorded.
-
-Done when a reader who has never programmed can start at the on-ramp and reach the runtime track without
-hitting a noun the site never explained, and a reader with gaps can see what to read first at every step.
-
-## 9. What we will do
