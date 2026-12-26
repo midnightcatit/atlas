@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { atlasGroups, countEntries } from '$lib/atlas';
+	import { searchSite } from '$lib/search';
 	import { session } from '$lib/session.svelte';
 
 	// Rebuilt from the session, so the rows and the filter behind them hold only
@@ -9,7 +10,10 @@
 	const total = $derived(countEntries(groups));
 
 	const kindCounts = $derived([
-		{ label: 'Modules', n: groups.reduce((n, g) => n + (g.id.startsWith('track-') ? g.entries.length : 0), 0) },
+		{
+			label: 'Modules',
+			n: groups.reduce((n, g) => n + (g.id.startsWith('track-') ? g.entries.length : 0), 0),
+		},
 		{ label: 'Glossary terms', n: groups.find((g) => g.id === 'glossary')?.entries.length ?? 0 },
 		{ label: 'Journeys', n: groups.find((g) => g.id === 'journeys')?.entries.length ?? 0 },
 		{
@@ -42,13 +46,26 @@
 			: groups,
 	);
 	const shownCount = $derived(shown.reduce((n, g) => n + g.entries.length, 0));
+
+	// The deep-dive prose behind the named rows: the module, design, journey, and
+	// project bodies. A hit whose page is already a named row drops, so a module
+	// that matched by name is not also listed as a body match.
+	const contentHits = $derived.by(() => {
+		if (!filtering) return [];
+		const named = new Set(shown.flatMap((g) => g.entries.map((e) => e.href)));
+		return searchSite(q).filter((h) => !named.has(h.href.split('#')[0] ?? ''));
+	});
+	// A query like "the" can reach every document, so show the strongest slice and
+	// say how many there are.
+	const CONTENT_LIMIT = 30;
+	const contentShown = $derived(contentHits.slice(0, CONTENT_LIMIT));
 </script>
 
 <svelte:head>
 	<title>The atlas · metal to market</title>
 	<meta
 		name="description"
-		content="Every module, glossary term, journey, system design, and project on the site, one line each, with a filter over the lot."
+		content="Every module, glossary term, journey, system design, and project on the site, one line each, with a filter that also searches the deep-dive prose behind them."
 	/>
 </svelte:head>
 
@@ -57,7 +74,8 @@
 	<h1>Everything on the site, one list</h1>
 	<p class="lede">
 		Every module, glossary term, journey, system design, and project, grouped the way the site is
-		organized and linked. Filter it when you half remember a word.
+		organized and linked. Filter it when you half remember a word. The filter reaches the deep-dive
+		prose too, so a phrase you remember from a module body finds the module.
 	</p>
 </header>
 
@@ -65,6 +83,9 @@
 	<nav class="outline" aria-label="Jump to a section">
 		<p class="eyebrow">Sections</p>
 		<ul>
+			{#if contentShown.length}
+				<li><a href="#content-matches">In the deep dives</a></li>
+			{/if}
 			{#each shown as g (g.id)}
 				<li><a href={`#${g.id}`}>{g.title}</a></li>
 			{/each}
@@ -82,8 +103,39 @@
 				autocomplete="off"
 				spellcheck="false"
 			/>
-			<p class="count tabular" role="status" aria-live="polite">{filtering ? `${shownCount} of ${total}` : `${total} entries`}</p>
+			<p class="count tabular" role="status" aria-live="polite">
+				{filtering
+					? `${shownCount} named · ${contentHits.length} in the deep dives`
+					: `${total} entries`}
+			</p>
 		</div>
+
+		{#if contentShown.length}
+			<section id="content-matches">
+				<h2>In the deep dives</h2>
+				<ul>
+					{#each contentShown as h (`${h.href}`)}
+						<li>
+							<a href={h.href}>
+								<span class="etitle"
+									>{h.title}{#if h.id}
+										<span class="eid tabular">{h.id}</span>{/if}</span
+								>
+								<span class="etext">
+									<span class="echip">{h.kind}</span>
+									{#if h.matches.length}matches in {h.matches.join(' · ')}{/if}
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+				{#if contentHits.length > contentShown.length}
+					<p class="count">
+						Showing the {contentShown.length} strongest of {contentHits.length} body matches.
+					</p>
+				{/if}
+			</section>
+		{/if}
 
 		{#each shown as g (g.id)}
 			<section id={g.id}>
@@ -104,7 +156,7 @@
 			</section>
 		{/each}
 
-		{#if shown.length === 0}
+		{#if shown.length === 0 && contentHits.length === 0}
 			<p class="empty">
 				Nothing matches "{q.trim()}". Try a shorter piece of the word, or browse a section from the
 				list.
@@ -117,7 +169,10 @@
 			<p class="eyebrow">At a glance</p>
 			<dl>
 				{#each kindCounts as k (k.label)}
-					<div><dt>{k.label}</dt><dd class="tabular">{k.n}</dd></div>
+					<div>
+						<dt>{k.label}</dt>
+						<dd class="tabular">{k.n}</dd>
+					</div>
 				{/each}
 			</dl>
 		</div>
@@ -204,6 +259,21 @@
 		color: var(--steel);
 		font-size: 0.86rem;
 		line-height: 1.5;
+	}
+	/* The kind of a deep-dive hit, and a module's id: both are labels, so they read
+	   in the data face and stay out of the prose. */
+	.echip {
+		font-family: var(--font-data);
+		font-size: 0.68rem;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--copper);
+		margin-right: 0.5rem;
+	}
+	.eid {
+		font-family: var(--font-data);
+		font-size: 0.72rem;
+		color: var(--copper);
 	}
 	.extra {
 		grid-column: 2;
