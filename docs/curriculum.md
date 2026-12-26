@@ -86,7 +86,11 @@ The other half of building software: the ideas and tools that are not about the 
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 38 | Algorithms and data structures | Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure. |
+| 38 | Linear structures and hashing | Arrays, linked lists, hash tables, and the memory layout behind them. |
+| 39 | Trees and heaps | Binary search trees, balanced trees, and the heap behind a priority queue. |
+| 40 | Graphs | Representations, depth-first and breadth-first search, and shortest paths. |
+| 41 | Sorting | The comparison bound, merge sort and quicksort, heapsort, and the hybrids. |
+| 42 | Searching | Binary search and the variants that find a key, a bound, or an answer. |
 | 43 | Complexity and the cost of code | Big O, the cost model, amortised analysis, and the constant when n is small. |
 | 44 | Software design: abstraction, modules, interfaces | Decomposition, coupling and cohesion, and the patterns that keep a system changeable. |
 | 45 | Testing and correctness | Unit, property, and integration tests, fuzzing, and how to trust the code. |

@@ -736,10 +736,10 @@ export const tracks: Track[] = [
 			{
 				id: '38',
 				lab: '38-algorithms',
-				slug: 'algorithms-and-data-structures',
-				title: 'Algorithms and data structures',
+				slug: 'linear-structures-and-hashing',
+				title: 'Linear structures and hashing',
 				summary:
-					'Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure for the job.',
+					'Arrays, linked lists, hash tables, and the memory layout that decides which operations are cheap.',
 				languages: ['rust', 'python'],
 				status: 'built',
 				quantLens:
@@ -751,6 +751,52 @@ export const tracks: Track[] = [
 					'You meet it when a scan inside a loop over the same list turns linear work into quadratic, and a hash table or a tree turns the inner scan into a lookup.',
 				],
 				requires: ['12'],
+			},
+			{
+				id: '39',
+				slug: 'trees-and-heaps',
+				title: 'Trees and heaps',
+				summary: 'Binary search trees, balanced trees, and the heap behind a priority queue.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'A balanced tree keeps order logarithmic, which is the promise that turns a million keys into about twenty comparisons.',
+				requires: ['38'],
+			},
+			{
+				id: '40',
+				slug: 'graphs',
+				title: 'Graphs',
+				summary:
+					'Representations, depth-first and breadth-first search, and shortest paths under edge weights.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'Routing, dependency resolution, and reachability are all graph questions, and the traversal you pick has to match the question.',
+				requires: ['38', '39'],
+			},
+			{
+				id: '41',
+				slug: 'sorting',
+				title: 'Sorting',
+				summary:
+					'The comparison bound, merge sort and quicksort, heapsort, and the hybrids a real library ships.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'Sorting a batch once turns every later lookup into a handful of steps, which is the trade that keeps a hot path off a scan.',
+				requires: ['38', '39'],
+			},
+			{
+				id: '42',
+				slug: 'searching',
+				title: 'Searching',
+				summary: 'Binary search and the variants that find a key, a bound, or an answer.',
+				languages: [],
+				status: 'built',
+				quantLens:
+					'A binary search over a sorted array is one of the cheapest lookups there is, and the cost is paid once at sort time.',
+				requires: ['38', '41'],
 			},
 			{
 				id: '43',
@@ -769,7 +815,7 @@ export const tracks: Track[] = [
 					'Amortized is a stronger promise than average case: it bounds the total cost over any long sequence of operations, whatever the input order, which is why a dynamic array is safe as a stack or a queue.',
 					'You meet it when the algorithm with the worse class still wins below the crossover size, which is why real sort routines switch to insertion sort for small runs.',
 				],
-				requires: ['38'],
+				requires: ['38', '39', '40', '41', '42'],
 			},
 			{
 				id: '44',
