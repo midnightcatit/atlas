@@ -494,7 +494,9 @@ figure,
 .card,
 .lens,
 .plain,
-.new {
+.new,
+.hero,
+.example {
 	/* `backwards`, not `both`: a retained `to` frame leaves a transform on the
 	   element, which turns it into a containing block and breaks `position: fixed`
 	   descendants (the full-screen diagram overlay). Base styles equal the end
@@ -722,6 +724,57 @@ a.card:hover,
 	margin: 0 0 0.4rem;
 }
 .prose .new p:last-child {
+	margin: 0;
+}
+
+/*
+ * The hero summary and the worked example, the two callouts of the new content
+ * model (see docs/content-model.md). The hero orients the reader above the first
+ * section; the example is a section's worked step-by-step, its alternative to a
+ * figure.
+ */
+.hero {
+	background: var(--wash);
+	border: 1px solid color-mix(in oklab, var(--track) 30%, var(--hairline));
+	border-left: 3px solid var(--track);
+	border-radius: var(--radius-lg);
+	padding: 1rem 1.15rem;
+	margin: 0 0 1.4rem;
+	font-size: 1rem;
+	line-height: 1.65;
+}
+.hero-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	font-weight: 500;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: color-mix(in oklab, var(--track) 60%, var(--ink));
+	margin: 0 0 0.4rem;
+}
+.prose .hero p:last-child {
+	margin: 0;
+}
+.example {
+	background: color-mix(in oklab, var(--copper) 8%, var(--die));
+	border: 1px solid color-mix(in oklab, var(--copper) 40%, var(--hairline));
+	border-left: 3px solid var(--copper);
+	border-radius: var(--radius);
+	padding: 0.9rem 1.05rem;
+	margin: 1.7rem 0;
+	font-size: 0.95rem;
+	line-height: 1.65;
+}
+.example-title {
+	font-family: var(--font-data);
+	font-size: 0.7rem;
+	font-weight: 500;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--copper);
+	margin: 0 0 0.4rem;
+}
+.prose .example p:last-child {
 	margin: 0;
 }
 

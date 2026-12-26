@@ -12,6 +12,7 @@
 		"check:design-lengths": "node --experimental-strip-types scripts/check-design-lengths.mjs",
 		"check:first-use": "node --experimental-strip-types scripts/check-first-use.mjs",
 		"check:registers": "node --experimental-strip-types scripts/check-registers.mjs",
+		"check:content-model": "node --experimental-strip-types scripts/check-content-model.mjs",
 		"labs": "node scripts/run-labs.mjs"
 	},
 	"devDependencies": {

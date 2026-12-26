@@ -37,6 +37,7 @@ const {
 	countWords,
 	figureSlugs,
 	hasClick,
+	isSectionsTemplate,
 	registerWordCounts,
 	stripFrontmatter,
 	HURRY_MIN_WORDS,
@@ -63,6 +64,13 @@ if (hasModuleArg) {
 		text = await readFile(resolve(PRIVATE, `${id}.md`), 'utf8');
 	}
 	const counts = registerWordCounts(text);
+	const sections = isSectionsTemplate(text);
+	console.log(`register headless check: module ${id}`);
+	if (sections) {
+		console.log(
+			'  new content model: one read of collapsible sections; register reads not required.',
+		);
+	}
 	const hurry = extractRegisterBody(text, 'hurry');
 	const beginner = extractRegisterBody(text, 'beginner');
 	const figs = figureSlugs(text);
@@ -110,6 +118,7 @@ console.log(
 	`check-registers: ${r.modules} module(s) and ${r.designs} design(s) scanned ` +
 		`(minimums: hurry ${HURRY_MIN_WORDS}, beginner ${BEGINNER_MIN_WORDS}).`,
 );
+console.log(`  on the new content model (skipped): ${r.migrated} document(s).`);
 console.log(`  missing :::hurry ${r.missingHurry}, missing :::beginner ${r.missingBeginner}`);
 console.log(`  under-length :::hurry ${r.shortHurry}, under-length :::beginner ${r.shortBeginner}`);
 console.log(

@@ -32,6 +32,14 @@ import type { DocMeta } from './frontmatter';
  *   read so the register can show it on its own.
  * - `:::beginner[Like I'm new]` ... `:::` becomes the from-zero register: a
  *   complete plain walkthrough, about 200 to 350 words, on one thread of reasoning.
+ *
+ * On the new content model (a module with `template: sections` in its front
+ * matter), two more blocks carry the template and `splitSections` shapes the
+ * page into collapsible nested sections (see docs/content-model.md):
+ * - `:::hero[Title]` ... `:::` becomes the hero summary at the top: three to five
+ *   sentences that orient the reader before the first section.
+ * - `:::example[Title]` ... `:::` becomes a worked example, the section's
+ *   alternative to a figure, rendered as its own callout.
  */
 
 function escapeHtml(s: string): string {
@@ -91,6 +99,41 @@ function renderNewBlocks(md: string): string {
 			const heading = title ? `<p class="new-title">${escapeHtml(title)}</p>` : '';
 			return `\n\n<aside class="new" role="note">${heading}${inner}</aside>\n\n`;
 		},
+	);
+}
+
+/**
+ * A block-level callout shared by `:::hero` and `:::example`. Unlike `:::plain`
+ * (a single inline sentence), both carry block prose or a small list, so they
+ * parse as blocks and their paragraphs and lists survive.
+ */
+function renderCallout(kind: 'hero' | 'example', title: string | undefined, body: string): string {
+	const inner = marked.parse(inlineTerms(body.trim())) as string;
+	const heading = title ? `<p class="${kind}-title">${escapeHtml(title)}</p>` : '';
+	return `\n\n<aside class="${kind}" role="note">${heading}${inner}</aside>\n\n`;
+}
+
+/**
+ * The hero summary of a module on the new content model: three to five sentences
+ * that orient the reader before the first section. It sits at the top of the body,
+ * above the first `## `, and becomes the hero region the page renders on its own.
+ */
+function renderHeroBlocks(md: string): string {
+	return md.replace(
+		/:::hero(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
+		(_match, title: string | undefined, body: string) => renderCallout('hero', title, body),
+	);
+}
+
+/**
+ * A worked example, the section's alternative to an interactive figure: a small
+ * step-by-step or an instance worked in full. It renders as an example callout and
+ * is what the coverage guard counts when a section carries no `:::figure`.
+ */
+function renderExampleBlocks(md: string): string {
+	return md.replace(
+		/:::example(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
+		(_match, title: string | undefined, body: string) => renderCallout('example', title, body),
 	);
 }
 
@@ -388,6 +431,72 @@ function splitFigures(html: string): Segment[] {
 	return segments;
 }
 
+/** One section of a module on the new content model: an `## ` chapter, or an
+ *  `### ` subsection nested inside one. The heading line is pulled out into
+ *  `title` and `titleHtml`, and the id is the same one the outline deep-links to. */
+export interface Section {
+	id: string;
+	title: string;
+	titleHtml: string;
+	depth: 2 | 3;
+	/** The section's own prose and figures, the heading line removed. */
+	segments: Segment[];
+	/** `### ` subsections, in order; empty for a depth-3 section. */
+	children: Section[];
+}
+
+/**
+ * Split a rendered module's ordered segments into the hero region (everything
+ * before the first `## `) and its nested sections. An `## ` opens a top-level
+ * section, an `### ` opens a subsection inside the current one, and prose or a
+ * figure between headings belongs to whatever section is open (or to the hero).
+ *
+ * It works on the segments the page already has (both the prerendered `loadDoc`
+ * and the gated fetch produce them), so the page needs no new field from the
+ * content loader. The heading markup is stripped from the segments, so the page
+ * can render the title itself and keep the heading id on a collapsible element.
+ */
+export function splitSections(segments: Segment[]): { hero: Segment[]; sections: Section[] } {
+	const hero: Segment[] = [];
+	const sections: Section[] = [];
+	let current2: Section | null = null;
+	let current3: Section | null = null;
+	const sink = (): Segment[] => current3?.segments ?? current2?.segments ?? hero;
+
+	const heading = /<h([23]) id="([^"]*)">([\s\S]*?)<\/h\1>/g;
+	for (const seg of segments) {
+		if (seg.kind === 'figure') {
+			sink().push(seg);
+			continue;
+		}
+		let last = 0;
+		for (const m of seg.html.matchAll(heading)) {
+			const before = seg.html.slice(last, m.index);
+			if (before.trim()) sink().push({ kind: 'html', html: before });
+			const depth = Number(m[1]) === 3 ? 3 : 2;
+			const id = m[2] ?? '';
+			const titleHtml = m[3] ?? '';
+			const title = decodeEntities(titleHtml.replace(/<[^>]+>/g, '')).trim();
+			const section: Section = { id, title, titleHtml, depth, segments: [], children: [] };
+			if (depth === 2) {
+				sections.push(section);
+				current2 = section;
+				current3 = null;
+			} else if (current2) {
+				current2.children.push(section);
+				current3 = section;
+			} else {
+				sections.push(section);
+				current3 = section;
+			}
+			last = m.index + m[0].length;
+		}
+		const tail = seg.html.slice(last);
+		if (tail.trim()) sink().push({ kind: 'html', html: tail });
+	}
+	return { hero, sections };
+}
+
 export interface Doc {
 	meta: DocMeta;
 	/** The whole rendered body, figures included as their marker comments. */
@@ -424,7 +533,9 @@ export function renderMarkdown(body: string): {
 	);
 	const { md: withQuizzes, quizzes } = extractQuizzes(withMarkers);
 	const withBlocks = renderClickBlocks(
-		renderCheckBlocks(renderPlainRead(renderNewBlocks(withQuizzes))),
+		renderCheckBlocks(
+			renderPlainRead(renderExampleBlocks(renderHeroBlocks(renderNewBlocks(withQuizzes)))),
+		),
 	);
 	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), {
 		async: false,

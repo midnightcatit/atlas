@@ -15,6 +15,10 @@ export interface DocMeta {
 	status?: string;
 	last_reviewed?: string;
 	diagram?: boolean;
+	/** `sections` marks a module on the new content model: one read of a chapter
+	 *  of collapsible sections, with a hero summary. Absent means the old register
+	 *  toggle. See docs/content-model.md. */
+	template?: string;
 	references?: string[];
 	/** A term page's tier: deep (foundational) or working. */
 	tier?: string;
@@ -57,7 +61,15 @@ function inlineList(value: string): string[] | null {
 const LIST_KEYS = ['references', 'related'] as const;
 type ListKey = (typeof LIST_KEYS)[number];
 
-const SCALAR_KEYS = ['status', 'last_reviewed', 'tier', 'domain', 'kind', 'platform'] as const;
+const SCALAR_KEYS = [
+	'status',
+	'last_reviewed',
+	'tier',
+	'domain',
+	'kind',
+	'platform',
+	'template',
+] as const;
 type ScalarKey = (typeof SCALAR_KEYS)[number];
 
 function isListKey(key: string): key is ListKey {
