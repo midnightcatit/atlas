@@ -299,6 +299,10 @@ import SearchUpperBoundFigure from '$lib/components/interactive/algo/SearchUpper
 import SearchRotatedFigure from '$lib/components/interactive/algo/SearchRotatedFigure.svelte';
 import SearchInterpolationFigure from '$lib/components/interactive/algo/SearchInterpolationFigure.svelte';
 import SearchExponentialFigure from '$lib/components/interactive/algo/SearchExponentialFigure.svelte';
+import TreeBstFigure from './TreeBstFigure.svelte';
+import TreeAvlFigure from './TreeAvlFigure.svelte';
+import TreeRedBlackFigure from './TreeRedBlackFigure.svelte';
+import TreeBtreeFigure from './TreeBtreeFigure.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -671,6 +675,11 @@ export const FIGURES: Record<string, Component> = {
 	'search-rotated': SearchRotatedFigure,
 	'search-interpolation': SearchInterpolationFigure,
 	'search-exponential': SearchExponentialFigure,
+	// tree builders: play and build with a live verdict and the invariant
+	'tree-bst': TreeBstFigure,
+	'tree-avl': TreeAvlFigure,
+	'tree-red-black': TreeRedBlackFigure,
+	'tree-btree': TreeBtreeFigure,
 };
 
 export function figureFor(slug: string): Component | null {
