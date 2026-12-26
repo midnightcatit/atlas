@@ -283,6 +283,22 @@ import SpotTier from './SpotTier.svelte';
 import StructureArrayFigure from './StructureArrayFigure.svelte';
 import StructureListFigure from './StructureListFigure.svelte';
 import StructureHashFigure from './StructureHashFigure.svelte';
+import SortBubbleFigure from '$lib/components/interactive/algo/SortBubbleFigure.svelte';
+import SortInsertionFigure from '$lib/components/interactive/algo/SortInsertionFigure.svelte';
+import SortSelectionFigure from '$lib/components/interactive/algo/SortSelectionFigure.svelte';
+import SortShellFigure from '$lib/components/interactive/algo/SortShellFigure.svelte';
+import SortMergeFigure from '$lib/components/interactive/algo/SortMergeFigure.svelte';
+import SortQuickFigure from '$lib/components/interactive/algo/SortQuickFigure.svelte';
+import SortHeapFigure from '$lib/components/interactive/algo/SortHeapFigure.svelte';
+import SortCountingFigure from '$lib/components/interactive/algo/SortCountingFigure.svelte';
+import SortRadixFigure from '$lib/components/interactive/algo/SortRadixFigure.svelte';
+import SortBucketFigure from '$lib/components/interactive/algo/SortBucketFigure.svelte';
+import SearchBinaryFigure from '$lib/components/interactive/algo/SearchBinaryFigure.svelte';
+import SearchLowerBoundFigure from '$lib/components/interactive/algo/SearchLowerBoundFigure.svelte';
+import SearchUpperBoundFigure from '$lib/components/interactive/algo/SearchUpperBoundFigure.svelte';
+import SearchRotatedFigure from '$lib/components/interactive/algo/SearchRotatedFigure.svelte';
+import SearchInterpolationFigure from '$lib/components/interactive/algo/SearchInterpolationFigure.svelte';
+import SearchExponentialFigure from '$lib/components/interactive/algo/SearchExponentialFigure.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -637,6 +653,24 @@ export const FIGURES: Record<string, Component> = {
 	'structure-array': StructureArrayFigure,
 	'structure-list': StructureListFigure,
 	'structure-hash': StructureHashFigure,
+	// sorting steppers: one scripted play per algorithm
+	'sort-bubble': SortBubbleFigure,
+	'sort-insertion': SortInsertionFigure,
+	'sort-selection': SortSelectionFigure,
+	'sort-shell': SortShellFigure,
+	'sort-merge': SortMergeFigure,
+	'sort-quick': SortQuickFigure,
+	'sort-heap': SortHeapFigure,
+	'sort-counting': SortCountingFigure,
+	'sort-radix': SortRadixFigure,
+	'sort-bucket': SortBucketFigure,
+	// searching steppers: binary search and its family
+	'search-binary': SearchBinaryFigure,
+	'search-lower-bound': SearchLowerBoundFigure,
+	'search-upper-bound': SearchUpperBoundFigure,
+	'search-rotated': SearchRotatedFigure,
+	'search-interpolation': SearchInterpolationFigure,
+	'search-exponential': SearchExponentialFigure,
 };
 
 export function figureFor(slug: string): Component | null {
