@@ -237,7 +237,7 @@ describe('module reference guard', () => {
 });
 
 describe('loadGatedDoc', () => {
-	const raw = readFileSync(new URL('../private/77.md', import.meta.url), 'utf8');
+	const raw = readFileSync(new URL('../private/81.md', import.meta.url), 'utf8');
 
 	function stubFetch(response: Response) {
 		const original = globalThis.fetch;

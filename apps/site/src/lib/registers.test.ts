@@ -124,7 +124,7 @@ describe('register guard analyzer', () => {
 	it('skips a module on the new content model, which has no register reads', () => {
 		const docs: RegisterDoc[] = [
 			{
-				path: 'content/58.md',
+				path: 'content/62.md',
 				kind: 'module',
 				text: '---\ntemplate: sections\n---\nno register blocks here',
 			},
