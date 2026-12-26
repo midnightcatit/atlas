@@ -520,6 +520,16 @@ what changed about it". It dissolves the fog because the reader learns one objec
 than fifteen subjects, and it makes the journeys the artifact story with every hop linking the module
 that explains it. HELD for its own pass.
 
+**Dropped (2026-12-26): the click panel.** The `:::click` panel, built for this workstream as the
+"where the click is" note threaded through the modules, is removed from the site. The through-line never
+landed for readers: a short standing note at the top of a module read as an unexplained aside rather
+than a thread, and it repeated across dozens of modules without the reader having learned what it was
+for. The directive is now inert (a step in `lib/render.ts` strips `:::click[...] ... :::` to nothing,
+so an authored marker is harmless and invisible), and the panel component, its styles and its guard are
+gone. The one-artifact idea above is not revived as a panel; if it returns it will be prose the reader
+is walked into, not a standing note. No content markdown is edited, so the existing markers stay in
+place and render away.
+
 **In flight (2026-12-18).**
 - Prerequisites: a `requires` list on a module, rendered as Read first, so no reader starts above their floor.
 - A third register, Like I am new, driven by a `:::new` block, beside Full read and In a hurry.

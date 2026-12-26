@@ -26,7 +26,7 @@ import { renderMarkdown, type Doc } from './render';
  * design's body is loaded the same way, from the lazy per-design glob in design.ts.
  *
  * The conventions the pipeline applies (`[[term]]`, `:::plain`, `:::new`, `:::quiz`,
- * `:::check`, `:::figure`, `:::click`, `:::hurry`, `:::beginner`) are documented in
+ * `:::check`, `:::figure`, `:::hurry`, `:::beginner`) are documented in
  * render.ts.
  */
 const moduleFiles = import.meta.glob('../content/*.md', {

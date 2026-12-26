@@ -778,52 +778,6 @@ a.card:hover,
 	margin: 0;
 }
 
-/*
- * The click thread. One concrete object, followed through every layer, with the
- * same small ring in each module so a reader learns to look for it. It is shown
- * in every reading register, because it is the thread that connects the modules.
- */
-.click {
-	background: color-mix(in oklab, var(--copper) 6%, var(--die));
-	border: 1px solid color-mix(in oklab, var(--copper) 32%, var(--hairline));
-	border-left: 3px solid var(--copper);
-	border-radius: var(--radius);
-	padding: 0.7rem 0.95rem;
-	margin: 1.5rem 0;
-	font-size: 0.92rem;
-	line-height: 1.6;
-}
-.click-title {
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	font-family: var(--font-data);
-	font-size: 0.7rem;
-	font-weight: 500;
-	letter-spacing: 0.13em;
-	text-transform: uppercase;
-	color: var(--copper);
-	margin: 0 0 0.35rem;
-}
-.click-mark {
-	position: relative;
-	flex: none;
-	width: 0.55rem;
-	height: 0.55rem;
-	border: 2px solid var(--copper);
-	border-radius: 999px;
-}
-.click-mark::after {
-	content: '';
-	position: absolute;
-	inset: 0.12rem;
-	border-radius: 999px;
-	background: var(--copper);
-}
-.prose .click p:last-child {
-	margin: 0;
-}
-
 /* Retrieval practice: a self-check question with the answer hidden. */
 .check {
 	border: 1px solid var(--hairline);
@@ -1087,8 +1041,8 @@ a.card:hover,
 /*
  * The register reads. "In a hurry" and "Like I'm new" are not filters over the
  * deep dive: each is its own authored read, pulled out of the body and shown on
- * its own, so the callout is the read and the figures and click panel carry the
- * rest. A register with no authored read shows the full read instead.
+ * its own, so the callout is the read and the figures carry the rest. A register
+ * with no authored read shows the full read instead.
  */
 .hurry {
 	background: var(--wash);
