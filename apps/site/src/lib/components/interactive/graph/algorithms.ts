@@ -12,7 +12,7 @@
  * minimum spanning tree. Breadth-first and Dijkstra share one loop (a frontier
  * that pops the smallest); the difference is the queue versus the heap.
  */
-import { edgeKey, neighbours, weightOf, type Edge, type GraphSpec, type GraphState } from './model';
+import { edgeKey, neighbours, weightOf, type Edge, type GraphSpec, type GraphState, type VertexState } from './model';
 
 /** One frame of a run: the state to draw, the frontier, and the counters. */
 export interface GraphStep {
@@ -605,4 +605,23 @@ export const ALGORITHMS: Record<AlgorithmId, (spec: GraphSpec, state: GraphState
 /** True when an algorithm needs a start vertex to run. */
 export function needsStart(id: AlgorithmId): boolean {
 	return id !== 'topological';
+}
+
+/**
+ * The drawing state of every vertex in a frame. The vertex being worked on wins,
+ * then a settled one, then one waiting in the frontier; anything else is idle.
+ * Pure, so the canvas colouring is testable without a canvas.
+ */
+export function vertexStates(step: GraphStep): Record<string, VertexState> {
+	const out: Record<string, VertexState> = {};
+	const visited = new Set(step.visited);
+	const frontier = new Set(step.frontier);
+	const ids = new Set([...step.visited, ...step.frontier, ...step.order, ...(step.current ? [step.current] : [])]);
+	for (const id of ids) {
+		if (id === step.current) out[id] = 'current';
+		else if (visited.has(id)) out[id] = 'visited';
+		else if (frontier.has(id)) out[id] = 'frontier';
+		else out[id] = 'idle';
+	}
+	return out;
 }

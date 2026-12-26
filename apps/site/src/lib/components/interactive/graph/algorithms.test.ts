@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bfs, dfs, dijkstra, minimumSpanningTree, topological } from './algorithms';
+import { bfs, dfs, dijkstra, minimumSpanningTree, topological, vertexStates } from './algorithms';
 import { BFS_PRESET, DFS_PRESET, DIJKSTRA_PRESET, MST_PRESET, TOPOLOGICAL_PRESET } from './presets';
 import type { GraphStep } from './algorithms';
 
@@ -79,6 +79,29 @@ describe('minimum spanning tree', () => {
 		expect(steps.at(-1)!.chosen).toHaveLength(5);
 		expect(steps.at(-1)!.result).toContain('total weight 15');
 		expect(steps.at(-1)!.order).toHaveLength(6);
+	});
+});
+
+describe('vertexStates', () => {
+	it('gives the current vertex precedence, then a settled one, then the frontier', () => {
+		const step: GraphStep = {
+			title: 't',
+			detail: 'd',
+			current: 'B',
+			frontier: ['C'],
+			visited: ['A', 'B'],
+			labels: {},
+			chosen: [],
+			active: [],
+			order: ['A', 'B'],
+			result: null,
+		};
+		expect(vertexStates(step)).toEqual({ A: 'visited', B: 'current', C: 'frontier' });
+	});
+
+	it('marks a vertex that is only waiting as frontier', () => {
+		const step = bfs(BFS_PRESET.spec, BFS_PRESET.graph, 'A')[0]!;
+		expect(vertexStates(step)).toEqual({ A: 'current' });
 	});
 });
 

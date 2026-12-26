@@ -11,6 +11,7 @@ import {
 	degree,
 	findEdge,
 	isStronglyConnected,
+	nextVertexLabel,
 	reachableFrom,
 	type GraphSpec,
 	type GraphState,
@@ -65,12 +66,13 @@ export function verdict(spec: GraphSpec, state: GraphState, op: Operation): Grap
 	const traverse = traverseReport(spec, after);
 
 	if (op.kind === 'addVertex') {
-		if (op.vertex && state.vertices.includes(op.vertex)) {
-			return { valid: false, why: `A vertex named ${op.vertex} is already here.`, cost: NOT_POSSIBLE, traverse };
+		const name = op.vertex && op.vertex.trim() ? op.vertex.trim() : nextVertexLabel(state);
+		if (state.vertices.includes(name)) {
+			return { valid: false, why: `A vertex named ${name} is already here.`, cost: NOT_POSSIBLE, traverse };
 		}
 		return {
 			valid: true,
-			why: 'A new vertex is added with no edges yet, so it starts on its own.',
+			why: `A new vertex ${name} is added with no edges yet, so it starts on its own.`,
 			cost: 'O(1)',
 			traverse,
 		};
@@ -132,4 +134,31 @@ export function verdict(spec: GraphSpec, state: GraphState, op: Operation): Grap
 	}
 	const weight = op.weight === undefined ? 1 : op.weight;
 	return { valid: true, why: `The weight on ${from} to ${to} becomes ${weight}.`, cost: 'O(1)', traverse };
+}
+
+/** One frame of the builder's play-through: the operation, its verdict, and the graph after it. */
+export interface BuilderFrame {
+	op: Operation;
+	verdict: GraphVerdict;
+	state: GraphState;
+	/** The vertices to ring, so the reader sees what the operation touches. */
+	focus: string[];
+}
+
+/**
+ * Flatten a scripted sequence of operations into the frames Play mode walks. Each
+ * operation contributes one frame: the graph it leaves behind, its verdict, and
+ * the endpoints it touches. An impossible operation leaves the graph unchanged
+ * but still shows its verdict rather than being skipped.
+ */
+export function playFrames(spec: GraphSpec, initial: GraphState, ops: Operation[]): BuilderFrame[] {
+	let state = initial;
+	const frames: BuilderFrame[] = [];
+	for (const op of ops) {
+		const v = verdict(spec, state, op);
+		const focus = [op.vertex, op.from, op.to].filter((x): x is string => Boolean(x));
+		state = applyOperation(spec, state, op);
+		frames.push({ op, verdict: v, state, focus });
+	}
+	return frames;
 }

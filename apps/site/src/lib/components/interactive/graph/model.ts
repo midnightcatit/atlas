@@ -36,6 +36,12 @@ export interface GraphState {
 
 export type OperationKind = 'addVertex' | 'removeVertex' | 'addEdge' | 'removeEdge' | 'setWeight';
 
+/**
+ * How a vertex is drawn in one frame: untouched, waiting in the frontier, being
+ * worked on now, or settled. The canvas reads it to colour the circle.
+ */
+export type VertexState = 'idle' | 'frontier' | 'current' | 'visited';
+
 /** What the reader is trying to do to the graph. */
 export interface Operation {
 	kind: OperationKind;
