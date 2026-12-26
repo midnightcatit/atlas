@@ -116,8 +116,8 @@
 				{/each}
 			</ul>
 			<p class="muted">
-				{projects.length} projects so far, and the software engineering track (38 to 47) is being
-				written now.
+				The full index, with every track's modules and counts, is on the
+				<a href="/#tracks">home page</a>. {projects.length} projects so far.
 			</p>
 		</section>
 	</div>

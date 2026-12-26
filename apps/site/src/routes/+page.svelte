@@ -1,12 +1,11 @@
 <script lang="ts">
-	import SignalStrip from '$lib/components/SignalStrip.svelte';
 	import { waveformPath } from '$lib/viz/waveform';
 	import { trackColor } from '$lib/tokens';
 	import TrackProgressFigure from '$lib/components/figures/TrackProgressFigure.svelte';
 	import { session } from '$lib/session.svelte';
 	import { visibleTracks } from '$lib/visible';
 
-	// The home list, its counts and the progress chart all read the visible
+	// The track list, its counts and the progress chart all read the visible
 	// curriculum, so nothing on the page names a private module to a reader who
 	// may not open it.
 	const navTracks = $derived(visibleTracks(session));
@@ -14,6 +13,51 @@
 		navTracks.reduce((n, t) => n + t.modules.filter((m) => m.status === 'built').length, 0),
 	);
 	const total = $derived(navTracks.reduce((n, t) => n + t.modules.length, 0));
+
+	/** The short label a module carries in a list: the part before its colon. */
+	const short = (title: string) => title.split(':')[0] ?? title;
+
+	// The doors into the site, one per way of using it. The rail lists the same
+	// destinations, but it is hidden behind a button on a phone, so the front
+	// door names them where a reader lands.
+	const ways = [
+		{
+			label: 'Start at the on-ramp',
+			body: 'Six short modules in plain words, no code, for a reader who has never written a program. Each one ends where the idea gets real.',
+			href: '/on-ramp/what-a-computer-does',
+			go: 'Begin at 00',
+		},
+		{
+			label: 'Concept map',
+			body: 'The whole spine as one diagram, built from the curriculum, so you can see what exists and where you are.',
+			href: '/map',
+			go: 'Open the map',
+		},
+		{
+			label: 'Journeys',
+			body: 'One request followed from the electricity to the screen, through the managed services a real system runs on.',
+			href: '/journeys',
+			go: 'Follow a request',
+		},
+		{
+			label: 'System design',
+			body: 'Design problems worked the way a senior engineer would, requirements first, each part linked to the module that explains it.',
+			href: '/design',
+			go: 'Work a design',
+		},
+		{
+			label: 'Build it',
+			body: 'Guided projects that tie several modules into a running thing you understand from the wire up.',
+			href: '/build',
+			go: 'See the projects',
+		},
+		{
+			label: 'Atlas',
+			body: 'Every concept on the site, one line each, with a search box over all of it.',
+			href: '/atlas',
+			go: 'Look something up',
+		},
+	];
 
 	/** A clock and a data bus for the hero, the two traces a scope would show. */
 	const clk = Array.from({ length: 46 }, (_, i) => (i % 2 === 0 ? 1 : 0));
@@ -28,6 +72,10 @@
 
 <svelte:head>
 	<title>metal to market</title>
+	<meta
+		name="description"
+		content="A study of how a computer works, from a single gate up to a distributed system. Start at the on-ramp, see the concept map, follow a journey, work a system design, or search the atlas."
+	/>
 </svelte:head>
 
 <section class="hero">
@@ -61,51 +109,82 @@
 			<span class="stat-n tabular">{built}</span>
 			<span class="eyebrow">built</span>
 		</div>
-		<a class="start" href="/on-ramp/what-a-computer-does">Start at 00: what a computer does →</a>
+		<div class="cta">
+			<a class="start" href="/on-ramp/what-a-computer-does">Start at 00 →</a>
+			<a class="guide" href="/start">New here? Read the guide →</a>
+		</div>
 	</div>
 </section>
 
-<TrackProgressFigure tracks={navTracks} />
+<section class="ways" aria-labelledby="ways-h">
+	<div class="sec-head">
+		<p class="eyebrow">Ways in</p>
+		<h2 id="ways-h">Where to start</h2>
+		<p class="sec-lede">
+			Pick the shape of what you want: read the floor, see the whole map, follow a request, work a
+			design, build something, or look something up.
+		</p>
+	</div>
 
-<section class="map" aria-label="Curriculum map">
-	{#each navTracks as track (track.id)}
-		{@const done = track.modules.filter((m) => m.status === 'built').length}
-		<article class="track" style={`--track: ${trackColor(track.slug)}`}>
-			<header class="track-head">
-				<div>
+	<div class="way-grid">
+		{#each ways as w (w.href)}
+			<a class="way card" href={w.href}>
+				<h3>{w.label}</h3>
+				<p>{w.body}</p>
+				<span class="go">{w.go} →</span>
+			</a>
+		{/each}
+	</div>
+</section>
+
+<section class="spine" id="tracks" aria-labelledby="spine-h">
+	<div class="sec-head">
+		<p class="eyebrow">The spine</p>
+		<h2 id="spine-h">Track by track</h2>
+		<p class="sec-lede">
+			Modules in dependency order, from a bit to a distributed system. Open a track in order, or
+			jump to any module from the rail.
+		</p>
+	</div>
+
+	<TrackProgressFigure tracks={navTracks} />
+
+	<div class="track-grid">
+		{#each navTracks as track (track.id)}
+			{@const done = track.modules.filter((m) => m.status === 'built').length}
+			{@const first = track.modules[0]}
+			<article class="track card" style={`--track: ${trackColor(track.slug)}`}>
+				<header class="track-head">
 					<p class="eyebrow">Track {track.index}</p>
-					<h2>{track.title}</h2>
-				</div>
-				<span class="meter tabular">{done}/{track.modules.length}</span>
-			</header>
-			<p class="track-lede">{track.lede}</p>
-
-			<ul class="mods">
-				{#each track.modules as m (m.id)}
-					<li>
-						<a class="mod" href={`/${track.slug}/${m.slug}`} class:stub={m.status === 'stub'}>
-							<span class="wave"><SignalStrip value={Number(m.id)} bits={8} cell={7} height={18} color="var(--track)" label={false} /></span>
-							<span class="txt">
-								<span class="mod-title">
-									<span class="mod-id tabular">{m.id}</span>
-									{m.title}
-								</span>
-								<span class="mod-sum">{m.summary}</span>
-								<span class="mod-lens"><b>Quant lens.</b> {m.quantLens}</span>
-							</span>
-							<span class="state">{m.status === 'built' ? 'built' : 'planned'}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</article>
-	{/each}
+					<span class="meter tabular">{done}/{track.modules.length}</span>
+				</header>
+				<h3 class="track-title">
+					{#if first}
+						<a href={`/${track.slug}/${first.slug}`}>{track.title}</a>
+					{:else}
+						{track.title}
+					{/if}
+				</h3>
+				<p class="track-lede">{track.lede}</p>
+				<ul class="peek">
+					{#each track.modules.slice(0, 3) as m (m.id)}
+						<li>
+							<a class="peek-link" href={`/${track.slug}/${m.slug}`}>
+								<span class="mod-id tabular">{m.id}</span>
+								{short(m.title)}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</article>
+		{/each}
+	</div>
 </section>
 
 <style>
 	.hero {
 		max-width: 44rem;
-		margin-bottom: 3.5rem;
+		margin-bottom: 3.2rem;
 	}
 	.hero h1 {
 		font-size: var(--t-6);
@@ -137,8 +216,14 @@
 		font-size: 1.6rem;
 		line-height: 1;
 	}
-	.start {
+	.cta {
 		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 1.1rem;
+		flex-wrap: wrap;
+	}
+	.start {
 		background: var(--ink);
 		color: var(--die);
 		border-radius: 999px;
@@ -146,120 +231,143 @@
 		font-size: 0.9rem;
 		font-weight: 500;
 	}
-	@media (max-width: 640px) {
-		.start {
-			margin-left: 0;
-		}
+	.guide {
+		font-size: 0.88rem;
+		color: var(--signal);
 	}
 
-	.map {
+	.sec-head {
+		max-width: 44rem;
+		margin-bottom: 1.4rem;
+	}
+	.sec-head h2 {
+		font-size: var(--t-4);
+		margin: 0.3rem 0 0.5rem;
+	}
+	.sec-lede {
+		color: var(--steel);
+		max-width: 42rem;
+	}
+
+	.ways {
+		margin-bottom: 3.2rem;
+	}
+	.way-grid {
+		display: grid;
+		gap: 0.9rem;
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+	}
+	.way {
 		display: flex;
 		flex-direction: column;
-		gap: 2.5rem;
+		gap: 0.4rem;
+		padding: 1rem 1.1rem 0.95rem;
+		color: inherit;
+		text-decoration: none;
+	}
+	.way:hover {
+		border-color: var(--hairline-strong);
+		background: color-mix(in oklab, var(--die) 88%, var(--signal));
+	}
+	.way h3 {
+		font-size: 1.02rem;
+		margin: 0;
+	}
+	.way p {
+		font-size: 0.86rem;
+		line-height: 1.45;
+		color: var(--steel);
+		margin: 0;
+		flex: 1;
+	}
+	.way .go {
+		font-family: var(--font-data);
+		font-size: 0.78rem;
+		color: var(--signal);
+	}
+
+	.spine {
+		display: flex;
+		flex-direction: column;
+		gap: 1.6rem;
+	}
+	.spine .sec-head {
+		margin-bottom: 0;
+	}
+
+	.track-grid {
+		display: grid;
+		gap: 1rem;
+		grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
 	}
 	.track {
 		border-top: 2px solid var(--track);
-		padding-top: 1.1rem;
+		padding: 1rem 1.1rem 1.05rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
 	}
 	.track-head {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
 	}
-	.track-head h2 {
-		font-size: var(--t-4);
-		margin-top: 0.15rem;
+	.track-title {
+		font-size: var(--t-3);
+		margin: 0;
+	}
+	.track-title a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.track-title a:hover {
+		color: var(--track);
 	}
 	.meter {
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 		color: var(--steel);
 		border: 1px solid var(--hairline);
 		border-radius: 999px;
-		padding: 0.15rem 0.6rem;
+		padding: 0.12rem 0.6rem;
 	}
 	.track-lede {
 		color: var(--steel);
-		max-width: 60ch;
-		margin: 0.7rem 0 1.2rem;
-	}
-	.mods {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0.5rem;
-	}
-	@media (min-width: 1200px) {
-		.mods {
-			grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
-		}
-	}
-	.mod {
-		display: grid;
-		grid-template-columns: 3.2rem 1fr auto;
-		gap: 0.9rem;
-		align-items: start;
-		padding: 0.75rem 0.85rem;
-		border: 1px solid var(--hairline);
-		border-radius: var(--radius);
-		background: var(--die);
-	}
-	.mod:hover {
-		border-color: var(--track);
-	}
-	.mod.stub {
-		background: color-mix(in oklab, var(--die) 60%, var(--substrate));
-	}
-	.wave {
-		padding-top: 0.35rem;
-	}
-	.txt {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		min-width: 0;
-	}
-	.mod-title {
-		font-family: var(--font-display);
-		font-size: 0.98rem;
-		font-weight: 500;
-	}
-	.mod-id {
-		color: var(--copper);
-		margin-right: 0.5rem;
-		font-size: 0.85rem;
-	}
-	.mod-sum {
 		font-size: 0.88rem;
-		color: var(--steel);
+		line-height: 1.45;
+		margin: 0;
 	}
-	.mod-lens {
-		font-size: 0.82rem;
-		color: var(--steel);
-		margin-top: 0.2rem;
+	.peek {
+		list-style: none;
+		margin: 0.2rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
 	}
-	.mod-lens b {
-		color: var(--track);
-		font-weight: 600;
-	}
-	.state {
-		font-family: var(--font-data);
-		font-size: 0.68rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--steel);
+	.peek-link {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.4rem;
 		border: 1px solid var(--hairline);
 		border-radius: 999px;
-		padding: 0.1rem 0.5rem;
-		align-self: start;
+		padding: 0.14rem 0.6rem;
+		font-size: 0.82rem;
+		color: var(--steel);
+		text-decoration: none;
 	}
+	.peek-link:hover {
+		color: var(--ink);
+		border-color: var(--track);
+	}
+	.mod-id {
+		font-size: 0.72rem;
+		color: var(--copper);
+	}
+
 	@media (max-width: 640px) {
-		.mod {
-			grid-template-columns: 2.4rem 1fr;
-		}
-		.state {
-			display: none;
+		.cta {
+			margin-left: 0;
 		}
 	}
 </style>
