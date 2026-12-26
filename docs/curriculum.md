@@ -87,15 +87,15 @@ The other half of building software: the ideas and tools that are not about the 
 | # | Module | What it covers |
 |---|--------|----------------|
 | 38 | Algorithms and data structures | Arrays, lists, hash tables, trees, graphs, sorting, searching, and choosing the right structure. |
-| 39 | Complexity and the cost of code | Big O, the cost model, amortised analysis, and the constant when n is small. |
-| 40 | Software design: abstraction, modules, interfaces | Decomposition, coupling and cohesion, and the patterns that keep a system changeable. |
-| 41 | Testing and correctness | Unit, property, and integration tests, fuzzing, and how to trust the code. |
-| 42 | Version control, builds, and dependencies | Git, branching, reproducible builds, and CI. |
-| 43 | Databases and data modeling | The relational model, indexes, transactions, and where to use a store that is not relational. |
-| 44 | Distributed systems | Consistency, replication, partitioning, consensus, and idempotency. |
-| 45 | Security and cryptography | Hashing, symmetric and asymmetric crypto, TLS, auth, and the bugs that leak data. |
-| 46 | Web, APIs, and protocols | HTTP, REST, gRPC, GraphQL, sessions and tokens. |
-| 47 | Operating a service | Deploy, observability, SLOs, incidents, and on-call. |
+| 43 | Complexity and the cost of code | Big O, the cost model, amortised analysis, and the constant when n is small. |
+| 44 | Software design: abstraction, modules, interfaces | Decomposition, coupling and cohesion, and the patterns that keep a system changeable. |
+| 45 | Testing and correctness | Unit, property, and integration tests, fuzzing, and how to trust the code. |
+| 46 | Version control, builds, and dependencies | Git, branching, reproducible builds, and CI. |
+| 47 | Databases and data modeling | The relational model, indexes, transactions, and where to use a store that is not relational. |
+| 48 | Distributed systems | Consistency, replication, partitioning, consensus, and idempotency. |
+| 49 | Security and cryptography | Hashing, symmetric and asymmetric crypto, TLS, auth, and the bugs that leak data. |
+| 50 | Web, APIs, and protocols | HTTP, REST, gRPC, GraphQL, sessions and tokens. |
+| 51 | Operating a service | Deploy, observability, SLOs, incidents, and on-call. |
 
 ## Build it
 
@@ -111,16 +111,16 @@ The primitives of cloud computing, provider-agnostic. Not "this is how AWS works
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 48 | The cloud model | Regions, zones, tenancy, control and data plane, shared responsibility. |
-| 49 | Compute: VMs, containers, serverless | The three shapes of compute and when each fits. |
-| 50 | Storage: object, block, file | The three storage primitives, durability versus availability, tiers. |
-| 51 | Cloud networking | VPCs, subnets, load balancers, DNS, CDN, private connectivity. |
-| 52 | Managed data stores | Relational, key-value, document, wide-column, warehouse, cache, search. |
-| 53 | Messaging and streaming | Queues, pub/sub, event buses, streams, delivery guarantees. |
-| 54 | Identity and secrets | IAM, roles, service accounts, secret stores. |
-| 55 | Observability and operations | Logging, metrics, tracing, configuration. |
-| 56 | Reliability and disaster recovery | Multi-zone, backups, failover, recovery objectives, drills. |
-| 57 | Cost as a design constraint | The pricing models and how cost shapes architecture. |
+| 52 | The cloud model | Regions, zones, tenancy, control and data plane, shared responsibility. |
+| 53 | Compute: VMs, containers, serverless | The three shapes of compute and when each fits. |
+| 54 | Storage: object, block, file | The three storage primitives, durability versus availability, tiers. |
+| 55 | Cloud networking | VPCs, subnets, load balancers, DNS, CDN, private connectivity. |
+| 56 | Managed data stores | Relational, key-value, document, wide-column, warehouse, cache, search. |
+| 57 | Messaging and streaming | Queues, pub/sub, event buses, streams, delivery guarantees. |
+| 58 | Identity and secrets | IAM, roles, service accounts, secret stores. |
+| 59 | Observability and operations | Logging, metrics, tracing, configuration. |
+| 60 | Reliability and disaster recovery | Multi-zone, backups, failover, recovery objectives, drills. |
+| 61 | Cost as a design constraint | The pricing models and how cost shapes architecture. |
 
 ## Track 8: Foundations of the field
 
@@ -128,11 +128,11 @@ The connective layer the whole site rests on: the few numbers, the few trade-off
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 58 | The numbers that define everything | Latency and throughput, and the speed of light, each with an interactive. |
-| 59 | The trade-offs | Consistency, latency, cost, area, and what you give up for each. |
-| 60 | The abstraction stack | From electricity to a distributed system: what each layer hides and costs. |
-| 61 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
-| 62 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |
+| 62 | The numbers that define everything | Latency and throughput, and the speed of light, each with an interactive. |
+| 63 | The trade-offs | Consistency, latency, cost, area, and what you give up for each. |
+| 64 | The abstraction stack | From electricity to a distributed system: what each layer hides and costs. |
+| 65 | The reasoning method | A repeatable way to answer any design question, worked once in full. |
+| 66 | The master pipeline | The whole field as one linear view, so nothing is unmapped. |
 
 ## Track 9: Runtimes and accelerators
 
@@ -140,18 +140,18 @@ The machinery between a model and the silicon: the compiler that turns a program
 
 | # | Module | What it covers |
 |---|--------|----------------|
-| 63 | The runtime work: the whole story in one pass | The problem the work was about, where the compiler ends and the runtime begins, how the modules fit together, and one honest line on the role. |
-| 64 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
-| 65 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
-| 66 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
-| 67 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, the versioned struct, transfer, donation, external references, and lifetime across the boundary. |
-| 68 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
-| 69 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
-| 70 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
-| 71 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
-| 72 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
-| 73 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
-| 74 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
-| 75 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
-| 76 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
-| 77 | The interview drill | The questions an interviewer asks about this work, each with a short model answer and the public source beside it. |
+| 67 | The runtime work: the whole story in one pass | The problem the work was about, where the compiler ends and the runtime begins, how the modules fit together, and one honest line on the role. |
+| 68 | The compiler and the runtime | A program, a graph, a compiler that rewrites it, and a runtime that schedules it, and the boundary between them. |
+| 69 | XLA and HLO | Lowering a model graph to HLO, the compiler passes, fusion, and shape specialization. |
+| 70 | PJRT, the plugin interface | One device interface, a plugin per backend, and the PjRtClient that owns the conversation. |
+| 71 | Buffers and the C API | PjRtBuffer, the C API as a stable boundary, the versioned struct, transfer, donation, external references, and lifetime across the boundary. |
+| 72 | Execution and shapes | Running a compiled executable, asynchronous dispatch, the barrier, and why a new shape recompiles. |
+| 73 | Sharding and collectives | Splitting a program and its data across devices, and the all-reduce family that joins the partial results. |
+| 74 | Two backends: TPU and GPU | The two accelerator models, why they differ, and the one plugin contract both satisfy. |
+| 75 | The runtime underneath | TFRT, sessions, graph optimization and fusion, and why a runtime switch ships behind a flag. |
+| 76 | Counters and instrumentation | Counters as a truth signal, per-table validation, percentiles, and why a shared counter lies. |
+| 77 | Shedding and tuning | Load as execution time rather than request count, shedding at the knee, and tuning by measurement. |
+| 78 | Defend your work | Each claim mapped to the concept that backs it, and the questions it invites. |
+| 79 | The stack underneath: build and version control | The monorepo, Blaze and Bazel, Piper, and Copybara as the one-way mirror. |
+| 80 | The stack underneath: clusters, monitoring, and storage | Borg, Borgmon and Monarch, Colossus, Spanner, and Dremel, from public sources. |
+| 81 | The interview drill | The questions an interviewer asks about this work, each with a short model answer and the public source beside it. |

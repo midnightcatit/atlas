@@ -196,7 +196,7 @@ export const SPOT_CLONE: SpotExercise = ex({
 });
 
 /**
- * Module 50, cloud storage. Clips read many times a day are moved to an archive
+ * Module 54, cloud storage. Clips read many times a day are moved to an archive
  * tier built for rare access with a long retrieval delay and a minimum duration.
  * The reader finds the rule that does not match the access pattern.
  */

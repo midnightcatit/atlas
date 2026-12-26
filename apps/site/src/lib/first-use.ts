@@ -324,7 +324,7 @@ export const FIRST_USE_ALLOWLIST: readonly string[] = [
  * Every other backlog term has been linked on first use across the content. These
  * three stay because in one document each is used in a different sense than the
  * glossary defines, so a wrap there would mislead: "handover" in module 08 is a
- * relay-race hand-off and in module 67 a buffer hand-off, "constellation" in
+ * relay-race hand-off and in module 71 a buffer hand-off, "constellation" in
  * module 37 is a set of satellites, and "in-order" in module 38 is a tree
  * traversal, not the CPU meaning. Each is linked where the sense does match.
  */

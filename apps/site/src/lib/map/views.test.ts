@@ -57,12 +57,12 @@ describe('concept-map views', () => {
 		// 38 is a floor: it names only module 12, which is in another track, so
 		// nothing inside the software track points at it.
 		expect(view!.edges.some((e) => e.to === 'module:38')).toBe(false);
-		// The declared prerequisites, drawn as edges: 39 and 43 both build on 38,
-		// and 40 builds on both 38 and 39, which a flat list would not show.
-		expect(has('38', '39')).toBe(true);
+		// The declared prerequisites, drawn as edges: 43 and 47 both build on 38,
+		// and 44 builds on both 38 and 43, which a flat list would not show.
 		expect(has('38', '43')).toBe(true);
-		expect(has('38', '40')).toBe(true);
-		expect(has('39', '40')).toBe(true);
+		expect(has('38', '47')).toBe(true);
+		expect(has('38', '44')).toBe(true);
+		expect(has('43', '44')).toBe(true);
 	});
 
 	it('labels each arrow with its relationship, not a bare line', () => {

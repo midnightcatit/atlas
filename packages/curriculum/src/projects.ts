@@ -20,14 +20,14 @@ export const projects: Project[] = [
 		slug: 'url-shortener',
 		title: 'Build a URL shortener',
 		lede: 'A web service with a database, a cache, and a rate limit, from an empty repo to a running API.',
-		modules: ['43', '46', '44'],
+		modules: ['47', '50', '48'],
 	},
 	{
 		id: 'kv-store',
 		slug: 'key-value-store',
 		title: 'Build a key-value store',
 		lede: 'A persistent store with a write-ahead log and an in-memory index, the engine under a database.',
-		modules: ['14', '43'],
+		modules: ['14', '47'],
 	},
 	{
 		id: 'tiny-compiler',
@@ -48,7 +48,7 @@ export const projects: Project[] = [
 		slug: 'inference-service',
 		title: 'Build an inference service',
 		lede: 'A gateway and a batching scheduler around a model, and the metrics that show where the time goes.',
-		modules: ['25', '47'],
+		modules: ['25', '51'],
 	},
 ];
 

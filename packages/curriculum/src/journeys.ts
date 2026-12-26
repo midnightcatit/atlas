@@ -430,9 +430,9 @@ export const journeys: Journey[] = [
 				{ id: 'event', label: 'The click event', group: 'client', kind: 'render', module: '01' },
 				{ id: 'request', label: 'The request', group: 'network', kind: 'net', module: '18' },
 				{ id: 'server', label: 'The server process', group: 'server', kind: 'compute', module: '15' },
-				{ id: 'service', label: 'The service', group: 'service', kind: 'compute', module: '46' },
-				{ id: 'cache', label: 'The cache', group: 'data', kind: 'cache', module: '52' },
-				{ id: 'database', label: 'The database', group: 'data', kind: 'db', module: '43' },
+				{ id: 'service', label: 'The service', group: 'service', kind: 'compute', module: '50' },
+				{ id: 'cache', label: 'The cache', group: 'data', kind: 'cache', module: '56' },
+				{ id: 'database', label: 'The database', group: 'data', kind: 'db', module: '47' },
 				{ id: 'machine', label: 'The runtime and machine', group: 'machine', kind: 'compute', module: '11' },
 				{ id: 'hardware', label: 'The hardware', group: 'hardware', kind: 'edge', module: '06' },
 			],
@@ -457,7 +457,7 @@ export const journeys: Journey[] = [
 			{ actor: 'CPU', action: 'Run the query code and miss a cache line', us: 100, kind: 'compute' },
 			{ actor: 'Gates', action: 'Switch at the clock, once per decision', us: 0.3, kind: 'compute' },
 		],
-		modules: ['01', '18', '15', '46', '52', '43', '11', '06'],
+		modules: ['01', '18', '15', '50', '56', '47', '11', '06'],
 		concepts: [
 			{
 				slug: 'browser-event',

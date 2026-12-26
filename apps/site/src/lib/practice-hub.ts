@@ -49,14 +49,14 @@ export interface HubSection {
 const MODULE_FOR_EXERCISE: Record<string, string> = {
 	'pipeline-stages': '10',
 	'memory-levels': '12',
-	'pjrt-layers': '66',
+	'pjrt-layers': '70',
 	'half-adder': '06',
 	'full-adder': '09',
 	'ring-path': '23',
 	'spot-backtest': '31',
 	'spot-false-sharing': '23',
 	'spot-clone': '17',
-	'spot-tier': '50',
+	'spot-tier': '54',
 };
 
 /** A module page for an exercise, or null when it has none or the viewer may not open it. */
