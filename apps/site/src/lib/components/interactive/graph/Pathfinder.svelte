@@ -2,6 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import { prefersReducedMotion } from '../motion';
 	import GraphStage from './GraphStage.svelte';
+	import { STEP_MS } from './pacing';
 	import { ALGORITHMS, vertexStates, type AlgorithmId, type GraphStep } from './algorithms';
 	import { describeGraph } from './model';
 	import { ALGORITHM_LABEL, ALGORITHM_ORDER, PATH_PRESETS } from './presets';
@@ -57,7 +58,7 @@
 		timer = setInterval(() => {
 			if (index >= last) stop();
 			else index += 1;
-		}, 1200);
+		}, STEP_MS);
 	}
 	function toggle() {
 		if (playing) stop();
@@ -123,6 +124,7 @@
 			{labels}
 			{chosen}
 			{active}
+			graphKey={algo}
 			label={describeGraph(preset.graph, preset.spec)}
 		/>
 	</div>

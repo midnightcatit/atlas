@@ -24,6 +24,7 @@
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
 	import { prefersReducedMotion } from '../motion';
+	import { TRAVEL_MS } from './pacing';
 	import { edgeKey, type Edge, type GraphSpec, type VertexState } from './model';
 	import { layout } from './layout';
 	import GraphVertex, { type VertexData } from './GraphVertex.svelte';
@@ -39,6 +40,7 @@
 		focus = [],
 		height = 380,
 		label = '',
+		graphKey = '',
 	}: {
 		vertices: string[];
 		edges: Edge[];
@@ -52,10 +54,19 @@
 		height?: number;
 		/** A plain description of the graph, read out for a reader who cannot see it. */
 		label?: string;
+		/**
+		 * The graph's identity. Svelte Flow is remounted and re-fitted only when
+		 * this changes (a new algorithm, or a switch of mode), so the view stays
+		 * put and every node keeps its identity from step to step.
+		 */
+		graphKey?: string;
 	} = $props();
 
 	const nodeTypes: NodeTypes = { graphVertex: GraphVertex };
 	const reduced = prefersReducedMotion();
+	// How long a state change takes to settle. Reduced motion cancels the tween,
+	// so a node fills or an edge colours in with no travel.
+	const travel = reduced ? 0 : TRAVEL_MS;
 
 	let root = $state<HTMLElement | null>(null);
 	/** The canvas keeps the wheel for the page until the reader clicks it. */
@@ -64,10 +75,6 @@
 
 	const laid = $derived(layout(vertices));
 	const posById = $derived(new Map(laid.positions.map((p) => [p.id, p])));
-
-	// Re-fit only when the graph's shape changes, not on every step, so stepping
-	// through a run never moves the view under the reader.
-	const shapeKey = $derived(`${vertices.length}:${edges.length}:${spec.directed}:${spec.weighted}`);
 
 	const nodes = $derived<Node<VertexData>[]>(
 		vertices.map((v) => ({
@@ -84,13 +91,15 @@
 	);
 
 	const flowEdges = $derived<FlowEdge[]>(
-		edges.map((e, i) => {
+		edges.map((e) => {
 			const k = edgeKey(spec, e.from, e.to);
 			const isActive = active.includes(k);
 			const isChosen = chosen.includes(k);
 			const stroke = isActive ? 'var(--copper)' : isChosen ? 'var(--signal)' : 'var(--hairline-strong)';
 			return {
-				id: `${k}:${i}`,
+				// The edge keeps one id for its whole life, so a state change colours
+				// the same path in rather than replacing it.
+				id: k,
 				source: e.from,
 				target: e.to,
 				type: 'straight',
@@ -130,7 +139,7 @@
 	class="graph-canvas"
 	class:locked={!interactive}
 	class:is-fullscreen={fullscreen}
-	style={`height:${height}px`}
+	style={`height:${height}px; --graph-travel: ${travel}ms`}
 	onpointerdown={() => (interactive = true)}
 	onmouseleave={() => (interactive = false)}
 	role="group"
@@ -142,7 +151,7 @@
 		{/each}
 	</ul>
 	<div class="stage">
-		{#key shapeKey}
+		{#key graphKey}
 			<SvelteFlow
 				{nodes}
 				edges={flowEdges}
@@ -189,6 +198,22 @@
 </div>
 
 <style>
+	/*
+	 * Motion, in the same register as the structure builder. A node glides to its
+	 * new position when the layout changes, and a node disc or an edge colours in
+	 * over the travel time rather than switching at once. The travel is set to
+	 * zero on the root under reduced motion, and the global reduced-motion rule
+	 * clamps the rest.
+	 */
+	.graph-canvas :global(.svelte-flow__node) {
+		transition: transform var(--graph-travel, 420ms) var(--ease-standard, ease);
+	}
+	.graph-canvas :global(.svelte-flow__edge-path) {
+		transition:
+			stroke var(--graph-travel, 420ms) var(--ease-standard, ease),
+			stroke-width var(--graph-travel, 420ms) var(--ease-standard, ease);
+	}
+
 	.graph-canvas {
 		position: relative;
 		width: 100%;

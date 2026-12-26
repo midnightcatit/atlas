@@ -19,6 +19,10 @@
 	 * is driven by the vertex's state, so a settled vertex, one waiting in the
 	 * frontier, and the one being worked on read apart at a glance. It is
 	 * presentational; the canvas above it owns the data and the layout.
+	 *
+	 * A new vertex scales in as it is placed, its fill travels between states, and
+	 * the badge pops when its value changes, so the running state is seen changing
+	 * rather than redrawn. Reduced motion cancels all three.
 	 */
 	let { data, sourcePosition, targetPosition }: NodeProps<Node<VertexData>> = $props();
 </script>
@@ -26,7 +30,9 @@
 <div class="vertex" data-state={data.state} class:focused={data.focused}>
 	<Handle type="target" position={targetPosition ?? Position.Top} isConnectable={false} style="opacity:0" />
 	<span class="disc">{data.label}</span>
-	{#if data.badge !== null}<span class="badge tabular">{data.badge}</span>{/if}
+	{#if data.badge !== null}
+		{#key data.badge}<span class="badge tabular">{data.badge}</span>{/key}
+	{/if}
 	<Handle type="source" position={sourcePosition ?? Position.Bottom} isConnectable={false} style="opacity:0" />
 </div>
 
@@ -35,6 +41,18 @@
 		position: relative;
 		width: 54px;
 		height: 54px;
+		transform-origin: center;
+		animation: vertex-in var(--graph-travel, 420ms) var(--ease-standard, ease) both;
+	}
+	@keyframes vertex-in {
+		from {
+			opacity: 0;
+			transform: scale(0.55);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
 	}
 	.disc {
 		display: flex;
@@ -50,8 +68,8 @@
 		font-size: 15px;
 		font-weight: 600;
 		transition:
-			border-color var(--dur-1) var(--ease-standard),
-			background var(--dur-1) var(--ease-standard);
+			border-color var(--graph-travel, 420ms) var(--ease-standard, ease),
+			background var(--graph-travel, 420ms) var(--ease-standard, ease);
 	}
 	.badge {
 		position: absolute;
@@ -66,6 +84,17 @@
 		font-size: 11px;
 		line-height: 1.5;
 		text-align: center;
+		animation: badge-pop var(--dur-2, 220ms) var(--ease-standard, ease) both;
+	}
+	@keyframes badge-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.6);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
 	}
 
 	.vertex[data-state='frontier'] .disc {
