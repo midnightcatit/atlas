@@ -61,6 +61,7 @@ import StrideEffectsChart from './StrideEffectsChart.svelte';
 import FalseSharingFigure from './FalseSharingFigure.svelte';
 import SimdSpeedupChart from './SimdSpeedupChart.svelte';
 import AmdahlFigure from './AmdahlFigure.svelte';
+import TailLatencyChart from './TailLatencyChart.svelte';
 import ClockSourcesFigure from './ClockSourcesFigure.svelte';
 import LatencyHistogram from './LatencyHistogram.svelte';
 import PercentileCurve from './PercentileCurve.svelte';
@@ -397,6 +398,7 @@ export const FIGURES: Record<string, Component> = {
 	'false-sharing': FalseSharingFigure,
 	'simd-speedup': SimdSpeedupChart,
 	'amdahl-speedup': AmdahlFigure,
+	'tail-latency': TailLatencyChart,
 	// module 22
 	'clock-sources': ClockSourcesFigure,
 	'latency-histogram': LatencyHistogram,
