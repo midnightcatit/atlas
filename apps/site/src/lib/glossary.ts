@@ -927,6 +927,22 @@ export const GLOSSARY: Record<string, string> = {
 		'A sort that learns only by comparing pairs of elements. The best any of them can do is time proportional to n log n.',
 	amortized:
 		'An average cost per operation over a long run, used when a rare expensive step is spread across many cheap ones.',
+	hysteresis:
+		'A rule that uses one threshold to change state and a different one to change back, so a value near the boundary does not flip back and forth.',
+	'open addressing':
+		'A hash table that keeps every entry in one array and resolves a collision by probing for the next free slot.',
+	// module 39
+	'balance factor':
+		"The height of a node's left subtree minus the height of its right subtree, kept within minus one, zero, or one in an AVL tree.",
+	trie:
+		'A tree keyed by the characters of a string, where each edge is one character and the path to a node spells its prefix, so a lookup costs the key length.',
+	'segment tree':
+		'A tree over an array that stores an aggregate for each range, so a range query or a point update costs logarithmic time.',
+	'union-find':
+		'A structure that tracks which items belong to the same group as groups merge, answering find and union in near-constant time.',
+	// module 40
+	'topological sort':
+		"A linear order of a directed graph's vertices where every edge points forward, so each item comes after everything it depends on.",
 	// module 43
 	'time complexity':
 		'How the running time of an algorithm grows as the size of its input grows, described in big O notation.',

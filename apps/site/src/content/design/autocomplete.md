@@ -72,7 +72,7 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-The structure is a trie or a prefix index held in memory, with each node caching its top completions so a lookup is a short walk, not a scan. Scores are updated offline from the query log, so the read path never writes. The index is sharded by prefix, and hot prefixes are replicated, because a single popular prefix can take most of the traffic. The failure that bites is a client with no debounce or cancellation: a fast typist fires a request per keystroke, the service floods, and the suggestions lag behind the typing. Debounce and cancel belong on the client, and the server caps the work per prefix.
+The structure is a [[trie]] or a prefix index held in memory, with each node caching its top completions so a lookup is a short walk, not a scan. Scores are updated offline from the query log, so the read path never writes. The index is sharded by prefix, and hot prefixes are replicated, because a single popular prefix can take most of the traffic. The failure that bites is a client with no debounce or cancellation: a fast typist fires a request per keystroke, the service floods, and the suggestions lag behind the typing. Debounce and cancel belong on the client, and the server caps the work per prefix.
 
 ## Check yourself
 
