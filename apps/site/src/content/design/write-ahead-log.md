@@ -65,3 +65,10 @@ Checkpoint often enough that recovery is seconds, not minutes. Without checkpoin
 :::check[Why flush the log before acknowledging a write?]
 Acknowledging first means a crash right after loses an acknowledged write, breaking the promise to the client. Checkpointing often enough keeps recovery to seconds, since without checkpoints a restart replays the whole history.
 :::
+
+:::quiz[What is a write-ahead log for?]
++ Recording a change before it is applied, so a crash can be recovered by replay
+- Caching recent reads
+- Compressing the data files
+! The log is written and flushed before the change is acknowledged, so a crash after the ack can be replayed from the log.
+:::

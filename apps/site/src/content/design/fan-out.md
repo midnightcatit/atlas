@@ -60,3 +60,10 @@ Keep the read fast by merging a small ranked slice with the raw feed, so a fresh
 :::check[Why cap the fan-out on write and switch large accounts to pull?]
 One celebrity post fans out to millions of timelines at once and saturates the write path, so the feed stalls for all users. Capping the count and pulling above it bounds the write, while a small ranked merge keeps the read fresh.
 :::
+
+:::quiz[What does fan-out on write do?]
++ Pushes a new item into every follower's timeline at write time, so reads are cheap
+- Pulls each follower's timeline at read time
+- Stores one shared timeline for all followers
+! Fan-out on write makes the read cheap but the write expensive, which is why a very large account is pulled at read time instead.
+:::

@@ -67,3 +67,10 @@ Watch the paused leader: a heartbeat timeout promotes a follower while the old l
 :::check[Why does synchronous replication wait for a majority rather than every follower?]
 Waiting on every follower stalls the write on the slowest one. With three replicas a majority tolerates one slow follower and a read quorum still overlaps the last write, though a follower still lags, so reads that must be current go to the leader.
 :::
+
+:::quiz[With three replicas, what does a read quorum of two and a write quorum of two give you?]
++ A read and a write share at least one replica, so the read sees the latest write
+- Every replica holds the latest write
+- The write waits for all three replicas
+! R plus W above N makes the two sets overlap, so at least one replica in the read set saw the write. It does not mean every replica is current.
+:::

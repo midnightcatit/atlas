@@ -61,3 +61,10 @@ Replication on the ring is the usual pairing: the next N nodes own the key's cop
 :::check[Why does consistent hashing not fix a hot key?]
 The ring spreads keys, not traffic, so one hot key still lands on one node. Placing each node at many points evens the load, and copying a key to the next few nodes covers a node loss before the ring rebalances.
 :::
+
+:::quiz[What does consistent hashing move when one node joins the ring?]
++ Only the keys that now belong to the new node, a share of the total
+- Almost every key, because the hash of each key changes
+- No keys, until an operator triggers a rebalance
+! A key maps to the next node on the ring, so a new node takes a slice from its neighbours and leaves the rest where they are.
+:::

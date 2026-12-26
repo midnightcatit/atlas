@@ -60,3 +60,10 @@ Decide the priorities before the incident, because under overload there is no ti
 :::check[Why must shedding happen early and explicitly?]
 Accepting everything under a spike grows the queue and times out every request, so the system fails completely instead of shedding a little. The priorities have to be set before the incident, since under overload there is no time to rank.
 :::
+
+:::quiz[What does load shedding protect?]
++ The requests that matter, by refusing the ones that do not before the queue grows
+- Every request, by serving all of them
+- The producer, by slowing it down
+! Shedding early keeps the system serving its priority traffic instead of timing out everything. The priorities are set before the incident.
+:::

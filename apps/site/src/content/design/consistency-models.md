@@ -61,3 +61,10 @@ Write the model into the API contract. If a caller cannot tell what it may assum
 :::check[Why name the weakest consistency model the product can tolerate rather than saying strongly consistent?]
 A named model tells each caller what it may assume, so reads can be routed to match, a primary for a fresh read and a replica for a feed. Naming nothing is a hope, not a contract, and the model belongs in the API.
 :::
+
+:::quiz[What does naming a consistency model in the API give a caller?]
++ A stated assumption, so a read can be routed to a replica or a primary to match it
+- A guarantee that every read is the latest write
+- A way to skip replication
+! A named model is a contract: the caller knows what a read may return, and the system routes reads to meet it.
+:::

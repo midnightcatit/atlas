@@ -63,3 +63,10 @@ Permanent coordinator loss is the real hazard: with no record of the decision, t
 :::check[Why is two-phase commit common inside a database but rare across services?]
 The design assumes the coordinator never dies, and permanent coordinator loss blocks the prepared participants indefinitely. Inside one database the coordinator is recovered, so it is safe, and across services a saga or a consensus group is preferred.
 :::
+
+:::quiz[What does two-phase commit assume about its coordinator?]
++ That it never dies, because a lost coordinator blocks the prepared participants
+- That it can be restarted at any time with no effect
+- That any participant can take over the coordinator role
+! The prepared participants wait on the coordinator, so permanent coordinator loss blocks them. Inside one database the coordinator is recovered, which is why 2PC is safe there.
+:::

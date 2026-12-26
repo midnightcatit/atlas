@@ -61,3 +61,10 @@ Fence the primary before you promote the standby. A network partition can fail t
 :::check[Why fence the primary before promoting the standby?]
 A network partition can fail the health check while the primary still accepts writes, so promoting on the check alone creates two writers. Fencing, a lease, or a generation number stops the old primary from serving, and the plan is rehearsed on a schedule.
 :::
+
+:::quiz[What does fencing prevent during a failover?]
++ Two writers, when a partitioned old primary still accepts writes while a new one is promoted
+- The standby from starting
+- The health check from running
+! A partition can fail the health check while the old primary still writes, so fencing, a lease, or a generation number stops it before the standby is promoted.
+:::

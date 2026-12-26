@@ -60,3 +60,10 @@ Store-first alone does not close the race: a reader that loaded the old value ca
 :::check[Why is deleting the cache before writing the store the wrong order?]
 A read between the two can refill the cache with the old value, which then outlives the write. Write the store first, then delete the cache, and version the key so a late fill cannot win and a TTL bounds any missed stale entry.
 :::
+
+:::quiz[What is the safe order to update a store and its cache?]
++ Write the store first, then delete the cache entry
+- Delete the cache first, then write the store
+- Write both at the same instant
+! Writing the store first means a read that refills the cache reads the new value. Deleting first lets a read refill the old value, which then outlives the write.
+:::

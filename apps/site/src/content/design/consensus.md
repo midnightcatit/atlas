@@ -61,3 +61,10 @@ The cost is latency, because every commit waits for a majority. That is the pric
 :::check[Why does consensus force a single order through a majority instead of letting any node accept a write?]
 Two partitions could each accept and the logs diverge with no clean merge. A majority and a term number make only one leader commit at a time, at the cost of a majority round trip, which is why consensus groups are small and kept off the hot path.
 :::
+
+:::quiz[Why are consensus groups kept small and off the hot path?]
++ Every decision needs a majority round trip, so the group is a coordination point, not a data path
+- A large group cannot elect a leader
+- The log cannot hold more than a few nodes
+! A commit waits for a majority, so the group is used for ordering and membership while bulk data stays elsewhere.
+:::

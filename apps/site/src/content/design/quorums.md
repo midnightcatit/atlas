@@ -65,3 +65,10 @@ Quorums also need a rule for two equal versions. Without a tie-breaker such as a
 :::check[Why is the overlap lost when R plus W is at most N?]
 A read and a write must share at least one replica to see the latest write. With three replicas, a read of all three and a write of one overlap, but dropping the read to one can miss the newest write. A tie-break rule is needed for two equal versions.
 :::
+
+:::quiz[What does lowering the write quorum buy?]
++ Write availability, at the cost of reads that may have to reconcile concurrent versions
+- Stronger consistency with no trade-off
+- Faster reads with no trade-off
+! A smaller write quorum lets a write succeed with fewer replicas, so it survives more failures, but a read may then meet a stale replica or two conflicting versions.
+:::

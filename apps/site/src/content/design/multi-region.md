@@ -63,3 +63,10 @@ A global write is the hardest part. If two regions accept writes to the same rec
 :::check[Why keep writes near the user instead of writing to one region?]
 Writing to one region and reading from all makes every write pay a cross-region round trip, so the product feels slow everywhere. A global invariant is kept in one region or a consensus group, and each record can have a home region.
 :::
+
+:::quiz[What is a record's home region?]
++ The region that owns writes for it, so a write does not pay a cross-region round trip
+- The region closest to the reader
+- The region with the most replicas
+! Each record has a home region that takes its writes, while reads can be served from replicas elsewhere. A global invariant stays in one region or a consensus group.
+:::

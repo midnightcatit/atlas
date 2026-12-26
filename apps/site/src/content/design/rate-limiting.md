@@ -64,3 +64,10 @@ Keep the check atomic, so two requests cannot both spend the last token. Run the
 :::check[Why must each endpoint choose whether the limiter fails open or closed?]
 Calling the store on every request and failing closed means a store blip refuses all traffic, so the limiter becomes the outage. Failing open removes the cap during a spike, so a cheap read can fail open and a fragile dependency keeps a local limit.
 :::
+
+:::quiz[What does a rate limiter protect?]
++ A service from a caller that sends more than its share, by refusing the excess
+- A caller from a slow service
+- The network from packet loss
+! The limiter caps one caller's rate so it cannot exhaust a shared service, and the refusal tells the caller when to retry.
+:::

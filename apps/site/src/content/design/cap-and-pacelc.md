@@ -61,3 +61,10 @@ Decide the partition behaviour first, because it is the promise you cannot walk 
 :::check[Why is CAP the wrong question on a healthy day?]
 CAP only bites during a partition. The rest of the time the real trade is latency against consistency. Decide the partition behaviour first, because it is the promise you cannot walk back, then tune the everyday latency per query.
 :::
+
+:::quiz[What does PACELC add to CAP?]
++ It covers the normal case too: else, trade latency against consistency
+- It removes the partition trade-off
+- It says availability always wins
+! CAP describes the partition case. PACELC adds the everyday choice between latency and consistency when there is no partition.
+:::

@@ -65,3 +65,10 @@ Keep transactions short. A long transaction holds locks and old row versions, an
 :::check[Why does read-committed still allow a lost update?]
 Two requests read the same balance, both subtract, and both write back, so one debit vanishes. For a counter or a balance, take an explicit row lock or run the check at a serializable level, and keep the transaction short.
 :::
+
+:::quiz[What does serializable isolation add over read-committed?]
++ It rules out lost updates and write skew, so the result is as if the transactions ran one at a time
+- It removes the need for locks
+- It sends every read to the leader
+! Serializable closes the anomalies read-committed allows, at the cost of more blocking or aborts.
+:::

@@ -61,3 +61,10 @@ Watch for the shift, too: a key that is cold today becomes hot when one post goe
 :::check[Why does adding shards not fix a hot key?]
 The hot key still lands on one shard, so the new shards sit idle. The fix is to change how the key maps or how many places hold it, and detection must run continuously because a key that is cold today can turn hot.
 :::
+
+:::quiz[What actually relieves a hot key?]
++ Changing how the key maps or how many places hold it, so the traffic spreads
+- Adding more shards to the cluster
+- Raising the cache size
+! The hot key still lands on one shard, so more shards sit idle. The fix changes the key's mapping or replicates it across a few places.
+:::

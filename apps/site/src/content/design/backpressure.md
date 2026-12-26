@@ -60,3 +60,10 @@ When the buffer is full, decide explicitly: block the producer, drop the newest,
 :::check[Why must a queue be bounded rather than buffered without limit?]
 An unbounded buffer grows until memory runs out and the out-of-memory killer takes the process, losing everything buffered. A bound forces an explicit choice under pressure: block the producer, drop the newest, or shed the least important.
 :::
+
+:::quiz[A consumer drops the newest item and returns at once when its buffer is full. What is that?]
++ Load shedding, because the producer is not slowed
+- Backpressure, because the buffer is bounded
+- A credit count, because the buffer has a limit
+! Backpressure makes the producer wait. Dropping without slowing the producer is load shedding, a different tool.
+:::

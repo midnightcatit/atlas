@@ -102,7 +102,7 @@
 					<div class="panel-body">
 						{#each panel.segments as seg, j (j)}
 							{#if seg.kind === 'html'}
-								<div class="prose"><GatedProse html={seg.html} /></div>
+								<div class="prose"><GatedProse html={seg.html} quizzes={panel.quizzes} /></div>
 							{:else}
 								{@const Fig = FIGURES[seg.slug]}
 								{#if Fig}
@@ -130,7 +130,7 @@
 				<div class="intro">
 					{#each panel.segments as seg, j (j)}
 						{#if seg.kind === 'html'}
-							<div class="prose"><GatedProse html={seg.html} /></div>
+							<div class="prose"><GatedProse html={seg.html} quizzes={panel.quizzes} /></div>
 						{:else}
 							{@const Fig = FIGURES[seg.slug]}
 							{#if Fig}

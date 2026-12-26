@@ -60,3 +60,10 @@ Make replay idempotent, because a message may have partially succeeded before it
 :::check[Why does a message queue need a redrive limit and an alert on the dead letter queue?]
 Retrying forever lets one malformed message block its partition and stall the whole stream. A limit moves it aside, an alert stops the dead letter queue being a silent growing pile, and replay must be idempotent because a message may have partly succeeded.
 :::
+
+:::quiz[What is a dead-letter queue for?]
++ Holding messages that keep failing, so one bad message does not block its partition forever
+- Storing every message for replay
+- Speeding up the main queue
+! A redrive limit moves a poison message aside to the dead-letter queue, which needs an alert and idempotent replay.
+:::

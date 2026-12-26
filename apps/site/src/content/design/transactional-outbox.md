@@ -64,3 +64,10 @@ A change-data-capture reader can tail the outbox, or the [[write-ahead log]], in
 :::check[Why does the outbox make the database the source of truth?]
 Publishing to the broker and writing the database as two steps loses the event or sends one with no state change. Writing the event in the same transaction and publishing from it makes the publish a retryable follow-up, tailed by [[change data capture]] rather than polled.
 :::
+
+:::quiz[What does the outbox pattern write in one transaction?]
++ The state change and the event row, so the event cannot be lost or sent without the change
+- The event to the broker and the state change
+- Only the event, with the state change later
+! Writing the event in the same transaction as the state change makes the publish a retryable follow-up, not a second step that can fail alone.
+:::

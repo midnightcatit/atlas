@@ -61,3 +61,10 @@ The dangerous case is not death but a pause. A leader frozen by a long garbage-c
 :::check[Why is a lease alone not enough to stop two leaders?]
 A long garbage-collection pause can freeze a leader past its lease; a new leader starts, and the old one wakes still believing it leads, and the paused operation can resume. The resource must reject a write that carries a stale generation.
 :::
+
+:::quiz[Why must a resource reject a write that carries a stale generation?]
++ A paused old leader can wake and write after a new one has taken over, so the resource refuses the older term
+- Generation numbers are cheaper than leases
+- A new leader cannot write until the old one stops
+! The lease can expire while a leader is paused, so the resource uses a generation or term to reject a write from a superseded leader.
+:::

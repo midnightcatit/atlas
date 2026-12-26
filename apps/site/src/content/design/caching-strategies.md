@@ -61,3 +61,10 @@ Write-behind adds a real risk: the cache can hold an update the store has not se
 :::check[Why does a write-behind cache need a durable log behind it?]
 The cache can hold an update the store has not seen, so losing the cache loses the update and a cold read returns the old value. A durable write log or queue makes the update survive, or the cache must be called what it is: not the source of truth.
 :::
+
+:::quiz[What does a write-through cache do on a write?]
++ Writes to the cache and the store together, so the cache is never ahead of the store
+- Writes to the cache and lets the store catch up later
+- Writes to the store and leaves the cache stale
+! Write-through keeps the cache and store in step on the write path, at the cost of a slower write. Write-behind is the faster, riskier alternative.
+:::

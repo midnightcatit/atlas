@@ -60,3 +60,10 @@ Name the staleness in the product. A view refreshed nightly serves yesterday's n
 :::check[Why does incremental refresh not track the change rate alone?]
 One changed source row can touch many rows of a joined view, so the number of affected view rows matters too. The staleness should also be named in the product, so a nightly view is not shown as live.
 :::
+
+:::quiz[What is a materialized view?]
++ A precomputed result stored as a table, so a read is fast but the view can be stale
+- A query that runs on every read
+- A cache that never expires
+! A materialized view stores the result of a query, so reads skip the work, at the cost of a refresh that leaves it behind the source.
+:::

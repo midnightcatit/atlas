@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { allModules, designs, journeys, projects, stack } from '@m2m/curriculum';
-import { hasContent, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, type Quiz } from './content';
+import { hasContent, loadDoc, loadGatedDoc, loadJourney, renderMarkdown, renderPanels, type Quiz } from './content';
 import { loadDesign } from './design';
 import { buildReviewIndex } from './review-index';
 import { parseFrontmatter } from './frontmatter';
@@ -104,6 +104,16 @@ describe('module content', () => {
 		expect(quizzes[0]!.options).toHaveLength(2);
 		expect(quizzes[0]!.explain).toContain('holds a value');
 	});
+
+	it('surfaces a quiz from a design panel, so the page can render it in place', () => {
+		const panels = renderPanels(
+			'## Check yourself\n\n:::quiz[What is a latch?]\n+ A cell that keeps one bit\n- A kind of clock\n! It holds a value until it is changed.\n:::',
+		);
+		const panel = panels.find((p) => p.title === 'Check yourself');
+		expect(panel, 'the Check yourself panel is missing').toBeTruthy();
+		expect(panel!.quizzes, 'the panel dropped its quiz').toHaveLength(1);
+		expect(panel!.quizzes[0]!.correct).toBe(0);
+	});
 });
 
 describe('teaching mechanics guards', () => {
@@ -149,6 +159,16 @@ describe('teaching mechanics guards', () => {
 		const item = index.find((it) => it.question === question);
 		expect(item, 'the quiz question is missing from the review index').toBeTruthy();
 		expect(item!.answer.trim().length).toBeGreaterThan(0);
+	});
+
+	it('gives every design a self-check, so the review queue can reach it', async () => {
+		for (const d of designs) {
+			const doc = await loadDesign(d.slug);
+			expect(doc, `design ${d.slug} has no content`).not.toBeNull();
+			const checks = (doc!.html.match(/<details class="check"/g) ?? []).length;
+			const items = checks + doc!.quizzes.length;
+			expect(items, `design ${d.slug} carries no self-check`).toBeGreaterThan(0);
+		}
 	});
 });
 

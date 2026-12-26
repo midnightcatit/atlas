@@ -381,8 +381,10 @@ Done when: a reader can browse the catalogue without the page becoming a wall, o
 - The design browse page lazy-loads the content module on first selection rather than per design, so the
   shared content chunk still arrives on the first detail view. A per-design loader needs loadDesign and
   loadDesignPanels to become async, which reaches the design and review loaders.
-- Designs carry no self-checks yet, so the review queue still holds 171 items. It already picks up design
-  checks with no code change if they are added.
+- Every design carries a self-check, and the review index picks it up with no code change: the queue
+  holds 345 items, 116 of them from designs. The 36 patterns carry a quiz beside the check, so a
+  pattern is tested by recall and by recognition. The products and components carry the check alone;
+  a quiz for them is the follow-up.
 
 ### 7.17 The runtime section: the machine learning runtime stack (DONE, batches 1 to 3)
 

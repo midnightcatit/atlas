@@ -450,6 +450,8 @@ export interface DesignPanel {
 	html: string;
 	segments: Segment[];
 	headings: Heading[];
+	/** The quizzes in the panel, so the page renders them in place of their markers. */
+	quizzes: Quiz[];
 }
 
 /**
@@ -488,12 +490,12 @@ export function renderPanels(body: string): DesignPanel[] {
 	const panels: DesignPanel[] = [];
 	for (const entry of raw) {
 		if (!entry.md && !entry.title) continue;
-		const { html, segments, headings } = renderMarkdown(entry.md);
+		const { html, segments, headings, quizzes } = renderMarkdown(entry.md);
 		let id = slugify(entry.title);
 		const n = seen.get(id) ?? 0;
 		seen.set(id, n + 1);
 		if (n > 0) id = `${id}-${n}`;
-		panels.push({ id, title: entry.title, html, segments, headings });
+		panels.push({ id, title: entry.title, html, segments, headings, quizzes });
 	}
 	return panels;
 }

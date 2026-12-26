@@ -63,3 +63,10 @@ The lag also matters at failover. A replica that is behind becomes the new prima
 :::check[Why is a fixed window on the primary only a mitigation?]
 A replica can lag longer than the window, so a user who just wrote can still read stale data and think the save failed. Route the user to the primary until a replica has applied their write, and call the window a mitigation, not a guarantee.
 :::
+
+:::quiz[What do read replicas buy?]
++ Read capacity, since reads spread across copies, at the cost of replicas that lag the primary
+- Strong consistency for every read
+- Faster writes
+! Replicas take read load off the primary, but they lag, so a read may be stale. A read that must be current goes to the primary.
+:::
