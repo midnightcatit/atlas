@@ -123,4 +123,21 @@ describe('every run', () => {
 		minimumSpanningTree(MST_PRESET.spec, MST_PRESET.graph, 'A');
 		expect(MST_PRESET.graph).toEqual(before);
 	});
+
+	it('changes the picture on every step, so each step has something to show', () => {
+		const cases: [string, GraphStep[]][] = [
+			['bfs', bfs(BFS_PRESET.spec, BFS_PRESET.graph, 'A')],
+			['dfs', dfs(DFS_PRESET.spec, DFS_PRESET.graph, 'A')],
+			['topological', topological(TOPOLOGICAL_PRESET.spec, TOPOLOGICAL_PRESET.graph)],
+			['dijkstra', dijkstra(DIJKSTRA_PRESET.spec, DIJKSTRA_PRESET.graph, 'A')],
+			['mst', minimumSpanningTree(MST_PRESET.spec, MST_PRESET.graph, 'A')],
+		];
+		const signature = (s: GraphStep) => JSON.stringify([s.current, s.frontier, s.visited, s.labels, s.chosen, s.active, s.result]);
+		for (const [name, steps] of cases) {
+			for (let i = 1; i < steps.length; i += 1) {
+				const changed = signature(steps[i]!) !== signature(steps[i - 1]!);
+				expect(changed, `${name} repeats frame ${i}`).toBe(true);
+			}
+		}
+	});
 });

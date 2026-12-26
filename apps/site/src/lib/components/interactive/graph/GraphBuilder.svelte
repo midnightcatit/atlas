@@ -5,6 +5,8 @@
 	import VerdictPanel from './VerdictPanel.svelte';
 	import { applyOperation, cloneState, describeGraph, operationLabel, type GraphSpec, type GraphState, type Operation, type OperationKind } from './model';
 	import { playFrames, verdict, type GraphVerdict } from './verdict';
+	import { operationSteps, type OperationStep } from './operations';
+	import { STEP_MS, SETTLE_MS } from './pacing';
 	import type { BuilderPreset } from './presets';
 
 	/**
@@ -21,6 +23,9 @@
 	 */
 	let { preset }: { preset: BuilderPreset } = $props();
 
+	// The dwell per frame and the short pause before the first one, matched to the
+	// structure builder. A build plays one frame at a time so the change is seen,
+	// and reduced motion lands the graph at once with no tween.
 	let mode = $state<'play' | 'build'>('play');
 
 	// ---- Play: step the scripted operations. ----
@@ -48,7 +53,7 @@
 		timer = setInterval(() => {
 			if (index >= last) stop();
 			else index += 1;
-		}, 1400);
+		}, STEP_MS);
 	}
 	function toggle() {
 		if (playing) stop();
@@ -82,7 +87,10 @@
 			stepBy(last);
 		}
 	}
-	onDestroy(stop);
+	onDestroy(() => {
+		stop();
+		stopBuildAnim();
+	});
 
 	// ---- Build: free play with a live verdict. ----
 	// The reads of `preset` are wrapped in functions so the starting values are
@@ -109,6 +117,18 @@
 	let weight = $state(1);
 	let lastResult = $state<GraphVerdict | null>(null);
 	let announcement = $state('');
+
+	// ---- Build animation: an applied edit plays its frames, then lands. ----
+	let animFrames = $state<OperationStep[]>([]);
+	let animIndex = $state(0);
+	let animating = $state(false);
+	let animLabel = $state('');
+	let animTimer: ReturnType<typeof setTimeout> | null = null;
+	let animOp: Operation | null = null;
+	let animVerdict: GraphVerdict | null = null;
+	const animFrame = $derived(
+		animating && animFrames.length ? animFrames[Math.min(animIndex, animFrames.length - 1)]! : null,
+	);
 
 	const opKinds = $derived<OperationKind[]>(
 		buildSpec.weighted
@@ -145,19 +165,70 @@
 		announcement = message;
 	}
 
-	function apply() {
-		const op = pendingOp;
-		const v = verdict(buildSpec, buildState, op);
+	function stopBuildAnim() {
+		if (animTimer) clearTimeout(animTimer);
+		animTimer = null;
+		animating = false;
+		animFrames = [];
+		animIndex = 0;
+		animLabel = '';
+		animOp = null;
+		animVerdict = null;
+	}
+
+	// Play one edit's frames in order, then leave the final state. The edit is not
+	// committed until the frames finish. Under reduced motion there is no tween
+	// and no delay: the graph lands at once.
+	function runOperation(op: Operation, v: GraphVerdict) {
 		lastResult = v;
-		if (v.valid) {
+		if (!v.valid) {
+			announce(`${operationLabel(op)}: not possible. ${v.why}`);
+			return;
+		}
+		const steps = operationSteps(buildSpec, buildState, op);
+		if (prefersReducedMotion() || steps.length === 0) {
 			buildState = applyOperation(buildSpec, buildState, op);
 			announce(`${operationLabel(op)}: valid, ${v.cost}.`);
-		} else {
-			announce(`${operationLabel(op)}: not possible. ${v.why}`);
+			return;
 		}
+		stopBuildAnim();
+		animFrames = steps;
+		animIndex = 0;
+		animating = true;
+		animLabel = operationLabel(op);
+		animOp = op;
+		animVerdict = v;
+		announce(steps[0]!.title);
+		animTimer = setTimeout(advanceBuild, SETTLE_MS);
+	}
+
+	function advanceBuild() {
+		const steps = animFrames;
+		const op = animOp;
+		const v = animVerdict;
+		if (steps.length === 0 || !op || !v) {
+			stopBuildAnim();
+			return;
+		}
+		if (animIndex >= steps.length - 1) {
+			buildState = applyOperation(buildSpec, buildState, op);
+			announce(`${operationLabel(op)}: valid, ${v.cost}.`);
+			stopBuildAnim();
+			return;
+		}
+		animIndex += 1;
+		announce(steps[animIndex]!.title);
+		animTimer = setTimeout(advanceBuild, STEP_MS);
+	}
+
+	function apply() {
+		if (animating) return;
+		const op = pendingOp;
+		runOperation(op, verdict(buildSpec, buildState, op));
 	}
 
 	function resetBuild() {
+		stopBuildAnim();
 		buildSpec = freshSpec();
 		buildState = freshState();
 		opKind = 'addEdge';
@@ -171,6 +242,7 @@
 
 	function setMode(next: 'play' | 'build') {
 		stop();
+		stopBuildAnim();
 		mode = next;
 	}
 </script>
@@ -195,6 +267,7 @@
 					edges={frame.state.edges}
 					spec={preset.spec}
 					focus={frame.focus}
+					graphKey="play"
 					label={describeGraph(frame.state, preset.spec)}
 				/>
 			{/if}
@@ -217,21 +290,32 @@
 	{:else}
 		<div class="stage">
 			<GraphStage
-				vertices={buildState.vertices}
-				edges={buildState.edges}
+				vertices={animFrame ? animFrame.state.vertices : buildState.vertices}
+				edges={animFrame ? animFrame.state.edges : buildState.edges}
 				spec={buildSpec}
-				focus={pendingFocus}
-				label={describeGraph(buildState, buildSpec)}
+				focus={animFrame ? animFrame.focus : pendingFocus}
+				active={animFrame ? animFrame.active : []}
+				chosen={animFrame ? animFrame.chosen : []}
+				graphKey="build"
+				label={describeGraph(animFrame ? animFrame.state : buildState, buildSpec)}
 			/>
 		</div>
 
+		{#if animFrame}
+			<div class="readout">
+				<span class="op">{animLabel}</span>
+				<span class="step">{animFrame.title}</span>
+			</div>
+			<p class="detail">{animFrame.detail}</p>
+		{/if}
+
 		<div class="settings">
 			<label class="toggle">
-				<input type="checkbox" bind:checked={buildSpec.directed} />
+				<input type="checkbox" bind:checked={buildSpec.directed} disabled={animating} />
 				<span>directed</span>
 			</label>
 			<label class="toggle">
-				<input type="checkbox" bind:checked={buildSpec.weighted} />
+				<input type="checkbox" bind:checked={buildSpec.weighted} disabled={animating} />
 				<span>weighted</span>
 			</label>
 		</div>
@@ -239,7 +323,7 @@
 		<div class="composer">
 			<div class="ops" role="group" aria-label="Operation">
 				{#each opKinds as kind (kind)}
-					<button type="button" class:active={activeOpKind === kind} aria-pressed={activeOpKind === kind} onclick={() => (opKind = kind)}>
+					<button type="button" class:active={activeOpKind === kind} aria-pressed={activeOpKind === kind} disabled={animating} onclick={() => (opKind = kind)}>
 						{kind}
 					</button>
 				{/each}
@@ -289,7 +373,7 @@
 		{/if}
 
 		<div class="controls">
-			<button type="button" onclick={apply}>Apply</button>
+			<button type="button" onclick={apply} disabled={animating}>Apply</button>
 			<button type="button" onclick={resetBuild}>Reset</button>
 		</div>
 	{/if}
@@ -331,7 +415,7 @@
 		cursor: pointer;
 	}
 	.modes button:hover,
-	.ops button:hover,
+	.ops button:not(:disabled):hover,
 	.controls button:not(:disabled):hover {
 		border-color: var(--signal);
 		color: var(--signal);
@@ -342,6 +426,7 @@
 		color: var(--signal);
 		background: color-mix(in oklab, var(--signal) 10%, var(--die));
 	}
+	.ops button:disabled,
 	.controls button:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
@@ -355,12 +440,22 @@
 		display: flex;
 		align-items: baseline;
 		gap: 0.6rem;
+		flex-wrap: wrap;
 	}
 	.op {
+		font-size: 0.82rem;
+		color: var(--steel);
+	}
+	.step {
 		font-family: var(--font-display);
 		font-size: 0.92rem;
 		font-weight: 600;
 		color: var(--signal);
+	}
+	.detail {
+		margin: 0;
+		font-size: 0.85rem;
+		color: var(--steel);
 	}
 
 	.settings {

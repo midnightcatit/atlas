@@ -19,6 +19,7 @@
 		focus = [],
 		height = 380,
 		label = '',
+		graphKey = '',
 	}: {
 		vertices: string[];
 		edges: Edge[];
@@ -30,6 +31,7 @@
 		focus?: string[];
 		height?: number;
 		label?: string;
+		graphKey?: string;
 	} = $props();
 
 	type CanvasComponent = typeof import('./GraphCanvas.svelte')['default'];
@@ -42,7 +44,7 @@
 
 {#if Canvas}
 	{@const C = Canvas}
-	<C {vertices} {edges} {spec} {states} {labels} {chosen} {active} {focus} {height} {label} />
+	<C {vertices} {edges} {spec} {states} {labels} {chosen} {active} {focus} {height} {label} {graphKey} />
 {:else}
 	<div class="fallback" style={`min-height:${height}px`} role="img" aria-label={label}>
 		{#if vertices.length === 0}
