@@ -299,6 +299,11 @@ import SearchUpperBoundFigure from '$lib/components/interactive/algo/SearchUpper
 import SearchRotatedFigure from '$lib/components/interactive/algo/SearchRotatedFigure.svelte';
 import SearchInterpolationFigure from '$lib/components/interactive/algo/SearchInterpolationFigure.svelte';
 import SearchExponentialFigure from '$lib/components/interactive/algo/SearchExponentialFigure.svelte';
+import ContainerStackFigure from './ContainerStackFigure.svelte';
+import ContainerQueueFigure from './ContainerQueueFigure.svelte';
+import ContainerDequeFigure from './ContainerDequeFigure.svelte';
+import ContainerHeapFigure from './ContainerHeapFigure.svelte';
+import ContainerPriorityQueueFigure from './ContainerPriorityQueueFigure.svelte';
 import TreeBstFigure from './TreeBstFigure.svelte';
 import TreeAvlFigure from './TreeAvlFigure.svelte';
 import TreeRedBlackFigure from './TreeRedBlackFigure.svelte';
@@ -675,6 +680,12 @@ export const FIGURES: Record<string, Component> = {
 	'search-rotated': SearchRotatedFigure,
 	'search-interpolation': SearchInterpolationFigure,
 	'search-exponential': SearchExponentialFigure,
+	// container builder: stack, queue, deque, heap, and priority queue
+	'container-stack': ContainerStackFigure,
+	'container-queue': ContainerQueueFigure,
+	'container-deque': ContainerDequeFigure,
+	'container-heap': ContainerHeapFigure,
+	'container-priority-queue': ContainerPriorityQueueFigure,
 	// tree builders: play and build with a live verdict and the invariant
 	'tree-bst': TreeBstFigure,
 	'tree-avl': TreeAvlFigure,
