@@ -1,4 +1,9 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { fly } from 'svelte/transition';
+	import { prefersReducedMotion } from '../motion';
+	import type { LinearItem } from './verdict';
+
 	/**
 	 * The linear renderer: a stack, a queue, or a deque drawn as a row of cells from
 	 * the front to the back. The end labels say which end each operation touches, so
@@ -6,6 +11,11 @@
 	 * right), a queue adds at the back (the right) and removes from the front (the
 	 * left), and a deque works at both ends. The `focus` lights the cells the current
 	 * step is touching.
+	 *
+	 * Cells are keyed by the value's stable id, not by the slot index, so a value
+	 * that steps forward when the front is removed slides across the row (Svelte's
+	 * flip) instead of being reprinted in its new position, and a value that enters
+	 * or leaves travels in or out rather than appearing in place.
 	 */
 	let {
 		kind,
@@ -13,9 +23,13 @@
 		focus = [],
 	}: {
 		kind: 'stack' | 'queue' | 'deque';
-		items: string[];
+		items: LinearItem[];
 		focus?: number[];
 	} = $props();
+
+	// How long a value takes to travel, whether it slides to a new slot or enters
+	// and leaves. Reduced motion cancels both, so a value lands in place at once.
+	const travelMs = prefersReducedMotion() ? 0 : 420;
 
 	const focusSet = $derived(new Set(focus));
 
@@ -40,14 +54,17 @@
 		{#if items.length === 0}
 			<div class="cell empty" role="listitem" aria-label="Empty">empty</div>
 		{:else}
-			{#each items as item, i (i)}
+			{#each items as item, i (item.id)}
 				<div
 					class="cell"
 					class:focus={focusSet.has(i)}
 					role="listitem"
-					aria-label={`Position ${i}: ${item}`}
+					aria-label={`Position ${i}: ${item.value}`}
+					animate:flip={{ duration: travelMs }}
+					in:fly={{ y: -12, duration: travelMs }}
+					out:fly={{ y: -12, duration: travelMs }}
 				>
-					<span class="value tabular">{item}</span>
+					<span class="value tabular">{item.value}</span>
 					<span class="pos tabular">{i}</span>
 				</div>
 			{/each}

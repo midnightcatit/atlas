@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { fly } from 'svelte/transition';
 	import { heapEdges, heapLayout } from './layout';
+	import { prefersReducedMotion } from '../motion';
 	import { isHeap, type HeapSpec, type HeapState } from './verdict';
 
 	/**
@@ -8,8 +11,16 @@
 	 * index, and the tree shows the parent and child links, so the reader can see
 	 * that index i has children 2i+1 and 2i+2. The `focus` lights the cells and nodes
 	 * the current step is touching, which is how a sift up or a sift down reads.
+	 *
+	 * The array row keys each cell by the value's stable id, not by the index, so the
+	 * two values a sift swaps slide past each other instead of being reprinted in the
+	 * slots they land in.
 	 */
 	let { spec, data, focus = [] }: { spec: HeapSpec; data: HeapState; focus?: number[] } = $props();
+
+	// How long a value takes to travel to its new slot, or to enter and leave.
+	// Reduced motion cancels both, so the swap lands in place at once.
+	const travelMs = prefersReducedMotion() ? 0 : 420;
 
 	const focusSet = $derived(new Set(focus));
 	const nodes = $derived(heapLayout(data.items.length));
@@ -33,10 +44,10 @@
 	}
 
 	const word = $derived(spec.order === 'min' ? 'minimum' : 'maximum');
-	const holds = $derived(isHeap(data.items, spec.order));
+	const holds = $derived(isHeap(data.items.map((it) => it.value), spec.order));
 	const treeLabel = $derived(
 		data.items.length
-			? `Binary heap tree. The root is ${data.items[0]}, the ${word}.`
+			? `Binary heap tree. The root is ${data.items[0]?.value}, the ${word}.`
 			: 'Binary heap tree, empty.',
 	);
 </script>
@@ -46,9 +57,17 @@
 		{#if data.items.length === 0}
 			<div class="cell empty" role="listitem" aria-label="Empty heap">empty</div>
 		{:else}
-			{#each data.items as value, i (i)}
-				<div class="cell" class:focus={focusSet.has(i)} role="listitem" aria-label={`Index ${i}: ${value}`}>
-					<span class="value tabular">{value}</span>
+			{#each data.items as item, i (item.id)}
+				<div
+					class="cell"
+					class:focus={focusSet.has(i)}
+					role="listitem"
+					aria-label={`Index ${i}: ${item.value}`}
+					animate:flip={{ duration: travelMs }}
+					in:fly={{ y: 12, duration: travelMs }}
+					out:fly={{ y: 12, duration: travelMs }}
+				>
+					<span class="value tabular">{item.value}</span>
 					<span class="pos tabular">{i}</span>
 				</div>
 			{/each}
@@ -67,7 +86,7 @@
 			{#each nodes as n (n.index)}
 				<g class:focus={focusSet.has(n.index)} class:root={n.index === 0}>
 					<circle cx={px(n)} cy={py(n)} r={R} class="node" />
-					<text x={px(n)} y={py(n)} class="label tabular">{data.items[n.index]}</text>
+					<text x={px(n)} y={py(n)} class="label tabular">{data.items[n.index]?.value}</text>
 				</g>
 			{/each}
 		</svg>

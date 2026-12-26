@@ -38,19 +38,38 @@ export interface HeapSpec {
 export type ContainerSpec = StackSpec | QueueSpec | DequeSpec | HeapSpec;
 
 /**
+ * A value in a linear container. The `id` is stable for the life of the value, so
+ * a value that steps forward when the front is removed can be tracked and drawn
+ * moving rather than reprinted in its new position.
+ */
+export interface LinearItem {
+	id: string;
+	value: string;
+}
+
+/**
  * A linear container's state: the values from the front to the back. A stack reads
  * the last value as its top, a queue reads the first as its front, and a deque
  * reads both ends.
  */
 export interface LinearState {
 	kind: 'stack' | 'queue' | 'deque';
-	items: string[];
+	items: LinearItem[];
+}
+
+/**
+ * A value in a heap. The `id` travels with the value through a sift, so the two
+ * values that swap can be seen moving between the parent slot and the child slot.
+ */
+export interface HeapItem {
+	id: string;
+	value: number;
 }
 
 /** A heap's state: the array the tree is stored in, index 0 the root. */
 export interface HeapState {
 	kind: 'heap';
-	items: number[];
+	items: HeapItem[];
 }
 
 export type ContainerState = LinearState | HeapState;
@@ -223,8 +242,8 @@ export function heapify(items: number[], order: 'min' | 'max'): number[] {
 
 function linearVerdict(spec: StackSpec | QueueSpec | DequeSpec, state: LinearState, op: Operation): Verdict {
 	const n = state.items.length;
-	const top = state.items[n - 1] ?? '?';
-	const front = state.items[0] ?? '?';
+	const top = state.items[n - 1]?.value ?? '?';
+	const front = state.items[0]?.value ?? '?';
 
 	if (spec.kind === 'stack') {
 		if (op.kind === 'push') {
@@ -291,7 +310,7 @@ function heapVerdict(spec: HeapSpec, state: HeapState, op: Operation): Verdict {
 	const n = state.items.length;
 	const rootWord = spec.order === 'min' ? 'smallest' : 'largest';
 	const parentWord = spec.order === 'min' ? 'larger' : 'smaller';
-	const root = state.items[0] ?? 0;
+	const root = state.items[0]?.value ?? 0;
 
 	if (op.kind === 'insert') {
 		if (valueMissing(op)) return { valid: false, why: 'Enter a number to insert first.', cost: NOT_POSSIBLE };

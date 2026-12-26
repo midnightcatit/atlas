@@ -21,10 +21,10 @@ const dequeSpec = { kind: 'deque' as const };
 const minHeapSpec = { kind: 'heap' as const, order: 'min' as const };
 const maxHeapSpec = { kind: 'heap' as const, order: 'max' as const };
 
-const stack = (...items: string[]): LinearState => ({ kind: 'stack', items });
-const queue = (...items: string[]): LinearState => ({ kind: 'queue', items });
-const deque = (...items: string[]): LinearState => ({ kind: 'deque', items });
-const heap = (items: number[]): HeapState => ({ kind: 'heap', items });
+const stack = (...items: string[]): LinearState => ({ kind: 'stack', items: items.map((value, i) => ({ id: `v${i + 1}`, value })) });
+const queue = (...items: string[]): LinearState => ({ kind: 'queue', items: items.map((value, i) => ({ id: `v${i + 1}`, value })) });
+const deque = (...items: string[]): LinearState => ({ kind: 'deque', items: items.map((value, i) => ({ id: `v${i + 1}`, value })) });
+const heap = (items: number[]): HeapState => ({ kind: 'heap', items: items.map((value, i) => ({ id: `h${i + 1}`, value })) });
 
 describe('stack verdicts', () => {
 	it('pushes on top in constant time', () => {

@@ -3,7 +3,7 @@
 	import { prefersReducedMotion } from '../motion';
 	import ContainerView from './ContainerView.svelte';
 	import VerdictPanel from './VerdictPanel.svelte';
-	import { applyOperation, operationButtonLabel, operationLabel, playFrames } from './model';
+	import { applyOperation, operationButtonLabel, operationLabel, playFrames, stepsFor, type ContainerStep } from './model';
 	import {
 		heapify,
 		operationKindsFor,
@@ -29,6 +29,12 @@
 	 */
 	let { preset }: { preset: ContainerPreset } = $props();
 
+	// The dwell per frame and the short pause before the first one. A single move
+	// has to be seen, so a step is long enough to read (about three quarters of a
+	// second) and the value's travel settles well inside it.
+	const STEP_MS = 780;
+	const SETTLE_MS = 320;
+
 	let mode = $state<'play' | 'build'>('play');
 
 	// ---- Play: step the scripted operations as an animation. ----
@@ -38,6 +44,11 @@
 	let timer: ReturnType<typeof setInterval> | null = null;
 	const last = $derived(Math.max(0, frames.length - 1));
 	const frame = $derived(frames[Math.min(index, last)]);
+
+	// Announce each step as it plays, so the live region follows the frames.
+	$effect(() => {
+		if (mode === 'play' && frame) announce(`${operationLabel(frame.op, preset.spec)}: ${frame.title}`);
+	});
 
 	function stop() {
 		if (timer) clearInterval(timer);
@@ -56,7 +67,7 @@
 		timer = setInterval(() => {
 			if (index >= last) stop();
 			else index += 1;
-		}, 1300);
+		}, STEP_MS);
 	}
 	function toggle() {
 		if (playing) stop();
@@ -90,12 +101,15 @@
 			stepBy(last);
 		}
 	}
-	onDestroy(stop);
+	onDestroy(() => {
+		stop();
+		stopBuildAnim();
+	});
 
 	// ---- Build: free play with a live verdict. ----
 	function cloneState(state: ContainerState): ContainerState {
-		if (state.kind === 'heap') return { kind: 'heap', items: [...state.items] };
-		return { kind: state.kind, items: [...state.items] };
+		if (state.kind === 'heap') return { kind: 'heap', items: state.items.map((it) => ({ ...it })) };
+		return { kind: state.kind, items: state.items.map((it) => ({ ...it })) };
 	}
 	// The preset is a constant per instance, so these read it once for the start.
 	function freshSpec(): ContainerSpec {
@@ -118,6 +132,18 @@
 	let lastResult = $state<Verdict | null>(null);
 	let announcement = $state('');
 
+	// ---- Build animation: an applied operation plays its frames, then lands. ----
+	let animFrames = $state<ContainerStep[]>([]);
+	let animIndex = $state(0);
+	let animating = $state(false);
+	let animLabel = $state('');
+	let animTimer: ReturnType<typeof setTimeout> | null = null;
+	let animOp: Operation | null = null;
+	let animVerdict: Verdict | null = null;
+	const animFrame = $derived(
+		animating && animFrames.length ? animFrames[Math.min(animIndex, animFrames.length - 1)]! : null,
+	);
+
 	const opKinds = $derived(operationKindsFor(buildSpec));
 	const needsValue = $derived(takesValue(opKind));
 	const pendingOp = $derived<Operation>(needsValue ? { kind: opKind, value } : { kind: opKind });
@@ -127,19 +153,70 @@
 		announcement = message;
 	}
 
-	function apply() {
-		const op = pendingOp;
-		const v = verdict(buildSpec, buildState, op);
+	function stopBuildAnim() {
+		if (animTimer) clearTimeout(animTimer);
+		animTimer = null;
+		animating = false;
+		animFrames = [];
+		animIndex = 0;
+		animLabel = '';
+		animOp = null;
+		animVerdict = null;
+	}
+
+	// Play one operation's frames in order, then leave the final state. The
+	// operation is not committed until the frames finish. Under reduced motion
+	// there is no tween and no delay: the state lands at once.
+	function runOperation(op: Operation, v: Verdict) {
 		lastResult = v;
-		if (v.valid) {
+		if (!v.valid) {
+			announce(`${operationLabel(op, buildSpec)}: not possible. ${v.why}`);
+			return;
+		}
+		const frames = stepsFor(buildSpec, buildState, op);
+		if (prefersReducedMotion() || frames.length === 0) {
 			buildState = applyOperation(buildSpec, buildState, op);
 			announce(`${operationLabel(op, buildSpec)}: valid, ${v.cost}.`);
-		} else {
-			announce(`${operationLabel(op, buildSpec)}: not possible. ${v.why}`);
+			return;
 		}
+		stopBuildAnim();
+		animFrames = frames;
+		animIndex = 0;
+		animating = true;
+		animLabel = operationLabel(op, buildSpec);
+		animOp = op;
+		animVerdict = v;
+		announce(frames[0]!.title);
+		animTimer = setTimeout(advanceBuild, SETTLE_MS);
+	}
+
+	function advanceBuild() {
+		const frames = animFrames;
+		const op = animOp;
+		const v = animVerdict;
+		if (frames.length === 0 || !op || !v) {
+			stopBuildAnim();
+			return;
+		}
+		if (animIndex >= frames.length - 1) {
+			buildState = applyOperation(buildSpec, buildState, op);
+			announce(`${operationLabel(op, buildSpec)}: valid, ${v.cost}.`);
+			stopBuildAnim();
+			return;
+		}
+		animIndex += 1;
+		announce(frames[animIndex]!.title);
+		animTimer = setTimeout(advanceBuild, STEP_MS);
+	}
+
+	function apply() {
+		if (animating) return;
+		const op = pendingOp;
+		runOperation(op, verdict(buildSpec, buildState, op));
 	}
 
 	function resetBuild() {
+		stopBuildAnim();
 		buildSpec = freshSpec();
 		buildState = freshState();
 		opKind = operationKindsFor(buildSpec)[0]!;
@@ -150,13 +227,18 @@
 
 	function setOrder(order: 'min' | 'max') {
 		if (buildSpec.kind !== 'heap' || buildSpec.order === order) return;
+		stopBuildAnim();
 		buildSpec = { kind: 'heap', order };
-		if (buildState.kind === 'heap') buildState = { kind: 'heap', items: heapify(buildState.items, order) };
+		if (buildState.kind === 'heap') {
+			const values = heapify(buildState.items.map((it) => it.value), order);
+			buildState = { kind: 'heap', items: values.map((value, i) => ({ id: `h${i + 1}`, value })) };
+		}
 		lastResult = null;
 	}
 
 	function setMode(next: 'play' | 'build') {
 		stop();
+		stopBuildAnim();
 		mode = next;
 	}
 </script>
@@ -202,8 +284,20 @@
 		</div>
 	{:else}
 		<div class="stage">
-			<ContainerView spec={buildSpec} state={buildState} />
+			<ContainerView
+				spec={buildSpec}
+				state={animFrame ? animFrame.state : buildState}
+				focus={animFrame ? animFrame.focus : []}
+			/>
 		</div>
+
+		{#if animFrame}
+			<div class="readout">
+				<span class="op">{animLabel}</span>
+				<span class="step">{animFrame.title}</span>
+			</div>
+			<p class="detail">{animFrame.detail}</p>
+		{/if}
 
 		{#if buildSpec.kind === 'heap'}
 			<div class="settings">
@@ -221,6 +315,7 @@
 						type="button"
 						class:active={opKind === kind}
 						aria-pressed={opKind === kind}
+						disabled={animating}
 						onclick={() => (opKind = kind)}
 					>
 						{operationButtonLabel(kind)}
@@ -248,7 +343,7 @@
 		{/if}
 
 		<div class="controls">
-			<button type="button" onclick={apply}>Apply</button>
+			<button type="button" onclick={apply} disabled={animating}>Apply</button>
 			<button type="button" onclick={resetBuild}>Reset</button>
 		</div>
 	{/if}
