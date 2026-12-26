@@ -120,6 +120,22 @@ describe('register guard analyzer', () => {
 		expect(figureSlugs(md)).toEqual(['clock-budget']);
 		expect(hasClick(md)).toBe(true);
 	});
+
+	it('skips a module on the new content model, which has no register reads', () => {
+		const docs: RegisterDoc[] = [
+			{
+				path: 'content/58.md',
+				kind: 'module',
+				text: '---\ntemplate: sections\n---\nno register blocks here',
+			},
+			{ path: 'content/09.md', kind: 'module', text: 'no register blocks here either' },
+		];
+		const r = analyzeRegisters(docs);
+		expect(r.migrated).toBe(1);
+		// Only the unmigrated module is checked, so only it has findings.
+		expect(r.modules).toBe(1);
+		expect(r.findings.every((f) => f.path === 'content/09.md')).toBe(true);
+	});
 });
 
 describe('pattern module 12 register shape', () => {
@@ -158,7 +174,9 @@ describe('pattern module 12 register shape', () => {
 		// Synthetic, so the test does not depend on which documents are authored yet:
 		// a body with no register blocks yields null for both, and the page then shows
 		// the full read there rather than a thinned subset.
-		const { hurry, beginner } = extractRegisterBlocks('## A section\n\nJust prose, with no register blocks.');
+		const { hurry, beginner } = extractRegisterBlocks(
+			'## A section\n\nJust prose, with no register blocks.',
+		);
 		expect(hurry).toBeNull();
 		expect(beginner).toBeNull();
 	});

@@ -59,6 +59,8 @@ export interface RegisterReport {
 	/** Modules and designs scanned. */
 	modules: number;
 	designs: number;
+	/** Documents skipped because they are on the new content model. */
+	migrated: number;
 	missingHurry: number;
 	missingBeginner: number;
 	shortHurry: number;
@@ -71,6 +73,19 @@ export interface RegisterReport {
 export function stripFrontmatter(md: string): string {
 	const m = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(md);
 	return m ? md.slice(m[0].length) : md;
+}
+
+/**
+ * Whether a document is on the new content model (front matter `template:
+ * sections`). Such a module is one read of a chapter of collapsible sections, so
+ * it carries no `:::hurry` or `:::beginner` register reads and this guard skips
+ * it. The migration is per module; a document without the flag keeps the old
+ * toggled reads and is still checked here. See docs/content-model.md.
+ */
+export function isSectionsTemplate(md: string): boolean {
+	const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(md);
+	if (!m) return false;
+	return /^\s*template:\s*sections\s*$/m.test(m[1]!);
 }
 
 /**
@@ -133,6 +148,7 @@ export function analyzeRegisters(docs: readonly RegisterDoc[]): RegisterReport {
 	const findings: RegisterFinding[] = [];
 	let modules = 0;
 	let designs = 0;
+	let migrated = 0;
 	let missingHurry = 0;
 	let missingBeginner = 0;
 	let shortHurry = 0;
@@ -141,6 +157,12 @@ export function analyzeRegisters(docs: readonly RegisterDoc[]): RegisterReport {
 	let designsMissing = 0;
 
 	for (const doc of docs) {
+		// A module on the new content model is one read, with no register toggle,
+		// so the missing reads are expected and it is not a finding here.
+		if (isSectionsTemplate(doc.text)) {
+			migrated++;
+			continue;
+		}
 		if (doc.kind === 'module') modules++;
 		else designs++;
 
@@ -180,6 +202,7 @@ export function analyzeRegisters(docs: readonly RegisterDoc[]): RegisterReport {
 		count: findings.length,
 		modules,
 		designs,
+		migrated,
 		missingHurry,
 		missingBeginner,
 		shortHurry,

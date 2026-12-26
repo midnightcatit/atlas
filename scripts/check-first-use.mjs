@@ -23,6 +23,7 @@ const lib = (name) => pathToFileURL(resolve(ROOT, 'apps/site/src/lib', name)).hr
 const { analyzeFirstUse, FIRST_USE_ALLOWLIST, FIRST_USE_FOLLOWUP } = await import(
 	lib('first-use.ts')
 );
+const { CONTENT_MODEL_ENFORCE, analyzeInlineDefinitions } = await import(lib('content-model.ts'));
 
 const report = process.argv.includes('--report');
 
@@ -90,4 +91,26 @@ if (enforcedViolations.length && !report) {
 
 if (enforcedViolations.length === 0) {
 	console.log('check-first-use: no enforced term is used bare on first use.');
+}
+
+// The inline-definition extension, for modules on the new content model. A term
+// there counts as defined only when the sentence explains it, not merely when it
+// links to the glossary, so a linked term with no inline gloss is reported too.
+const inlineFindings = analyzeInlineDefinitions(docs);
+console.log(
+	`check-first-use (inline definitions): ${inlineFindings.length} linked-or-bare term(s) ` +
+		`used without an inline definition on the new content model.`,
+);
+if (report) {
+	for (const f of inlineFindings) {
+		console.log(`  ${f.path} [${f.section}]  "${f.term}"  ${f.kind}  ${f.sentence}`);
+	}
+	if (!inlineFindings.length) console.log('  (none)');
+}
+if (inlineFindings.length && CONTENT_MODEL_ENFORCE) {
+	console.error(
+		`\ncheck-first-use: ${inlineFindings.length} term(s) on the new model used without an ` +
+			`inline definition. CONTENT_MODEL_ENFORCE is on, so this fails.`,
+	);
+	process.exit(1);
 }

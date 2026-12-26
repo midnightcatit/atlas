@@ -13,6 +13,7 @@
 		type RegisterRead,
 		type Segment,
 	} from '$lib/content';
+	import { splitSections } from '$lib/render';
 	import type { DocMeta } from '$lib/frontmatter';
 	import { findModule, type PlacedModule } from '@m2m/curriculum';
 	import { visibleModules, visibleNeighbours } from '$lib/visible';
@@ -132,6 +133,16 @@
 				: viewSegments,
 	);
 	const activeQuizzes = $derived(register === 'full' ? viewQuizzes : []);
+
+	// A module on the new content model is one read of a chapter of collapsible
+	// sections, with a hero summary and no register toggle. It opts in with
+	// `template: sections` in its front matter, so every module not yet migrated
+	// keeps the three-register toggle. See docs/content-model.md.
+	const structured = $derived(viewMeta?.template === 'sections');
+	const model = $derived(structured ? splitSections(viewSegments) : null);
+	// On the new model there is one read, so its quizzes always draw; on the old
+	// model they only draw in the full read.
+	const feedQuizzes = $derived(structured ? viewQuizzes : activeQuizzes);
 </script>
 
 <svelte:head>
@@ -169,30 +180,32 @@
 			{/each}
 		</div>
 
-		<div class="register" role="group" aria-label="Reading register">
-			<button
-				type="button"
-				class:active={register === 'full'}
-				aria-pressed={register === 'full'}
-				onclick={() => (register = 'full')}>Full read</button
-			>
-			<button
-				type="button"
-				class:active={register === 'hurry'}
-				aria-pressed={register === 'hurry'}
-				onclick={() => (register = 'hurry')}>In a hurry</button
-			>
-			<button
-				type="button"
-				class:active={register === 'beginner'}
-				aria-pressed={register === 'beginner'}
-				onclick={() => (register = 'beginner')}>Like I'm new</button
-			>
-		</div>
-		<p class="register-note">
-			Three complete reads: the full deep dive, a self-contained summary, or a from-zero
-			walkthrough.
-		</p>
+		{#if !structured}
+			<div class="register" role="group" aria-label="Reading register">
+				<button
+					type="button"
+					class:active={register === 'full'}
+					aria-pressed={register === 'full'}
+					onclick={() => (register = 'full')}>Full read</button
+				>
+				<button
+					type="button"
+					class:active={register === 'hurry'}
+					aria-pressed={register === 'hurry'}
+					onclick={() => (register = 'hurry')}>In a hurry</button
+				>
+				<button
+					type="button"
+					class:active={register === 'beginner'}
+					aria-pressed={register === 'beginner'}
+					onclick={() => (register = 'beginner')}>Like I'm new</button
+				>
+			</div>
+			<p class="register-note">
+				Three complete reads: the full deep dive, a self-contained summary, or a from-zero
+				walkthrough.
+			</p>
+		{/if}
 
 		{#if prerequisites.length}
 			<nav class="requires" aria-label="Read first">
@@ -211,6 +224,21 @@
 		{/if}
 	</header>
 
+	{#snippet segmentView(seg: Segment, quizzes: readonly Quiz[])}
+		{#if seg.kind === 'html'}
+			<div class="prose"><GatedProse html={seg.html} {quizzes} /></div>
+		{:else}
+			{@const Fig = FIGURES[seg.slug]}
+			{#if Fig}
+				<div class="figure-bleed"><Fig /></div>
+			{:else}
+				<div class="prose">
+					<p><em>Missing figure: {seg.slug}</em></p>
+				</div>
+			{/if}
+		{/if}
+	{/snippet}
+
 	{#if activeSegments.length}
 		<div class="module-grid">
 			{#if viewHeadings.length > 1}
@@ -225,20 +253,32 @@
 					</ul>
 				</nav>
 			{/if}
-			{#each activeSegments as seg, i (i)}
-				{#if seg.kind === 'html'}
-					<div class="prose"><GatedProse html={seg.html} quizzes={activeQuizzes} /></div>
-				{:else}
-					{@const Fig = FIGURES[seg.slug]}
-					{#if Fig}
-						<div class="figure-bleed"><Fig /></div>
-					{:else}
-						<div class="prose">
-							<p><em>Missing figure: {seg.slug}</em></p>
-						</div>
-					{/if}
+			{#if structured && model}
+				{#if model.hero.length}
+					<section class="model-hero" aria-label="In short">
+						{#each model.hero as seg, i (i)}{@render segmentView(seg, feedQuizzes)}{/each}
+					</section>
 				{/if}
-			{/each}
+				{#each model.sections as sec (sec.id)}
+					<details class="chapter" open id={sec.id}>
+						<summary class="chapter-head">
+							<h2 class="chapter-title">{@html sec.titleHtml}</h2>
+							<span class="chev" aria-hidden="true"></span>
+						</summary>
+						<div class="chapter-body">
+							{#each sec.segments as seg, i (i)}{@render segmentView(seg, feedQuizzes)}{/each}
+							{#each sec.children as sub (sub.id)}
+								<section class="subchapter" id={sub.id}>
+									<h3 class="subchapter-title">{@html sub.titleHtml}</h3>
+									{#each sub.segments as seg, i (i)}{@render segmentView(seg, feedQuizzes)}{/each}
+								</section>
+							{/each}
+						</div>
+					</details>
+				{/each}
+			{:else}
+				{#each activeSegments as seg, i (i)}{@render segmentView(seg, activeQuizzes)}{/each}
+			{/if}
 
 			<aside class="rail" aria-label="Module details">
 				<div class="rail-block spec">
@@ -616,5 +656,62 @@
 	}
 	.pager a:hover span:last-child {
 		color: var(--signal);
+	}
+
+	/* The new content model: one read of collapsible sections, a hero summary on
+	   top. The hero section is a plain wrapper; the :::hero aside inside it, styled
+	   in app.css, is the box. Each section is a <details> so a reader can fold the
+	   chapter down to its headings. */
+	.model-hero {
+		margin-bottom: 1.4rem;
+	}
+	.chapter {
+		margin-top: 1rem;
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-lg);
+		background: var(--die);
+	}
+	.chapter-head {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		cursor: pointer;
+		list-style: none;
+		padding: 0.8rem 1rem;
+	}
+	.chapter-head::-webkit-details-marker {
+		display: none;
+	}
+	.chapter-title {
+		margin: 0;
+		font-size: var(--t-4);
+	}
+	.chev {
+		flex: none;
+		width: 0.55rem;
+		height: 0.55rem;
+		margin-left: auto;
+		border-right: 2px solid var(--steel);
+		border-bottom: 2px solid var(--steel);
+		transform: rotate(45deg);
+		transition: transform var(--dur-1) ease;
+	}
+	.chapter[open] .chev {
+		transform: rotate(-135deg);
+	}
+	.chapter-body {
+		padding: 0 1rem 1rem;
+	}
+	.subchapter {
+		margin-top: 1.2rem;
+	}
+	.subchapter-title {
+		margin: 0 0 0.4rem;
+		font-size: var(--t-3);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.chev {
+			transition: none;
+		}
 	}
 </style>
