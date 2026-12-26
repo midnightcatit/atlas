@@ -280,6 +280,9 @@ import SpotBacktest from './SpotBacktest.svelte';
 import SpotFalseSharing from './SpotFalseSharing.svelte';
 import SpotClone from './SpotClone.svelte';
 import SpotTier from './SpotTier.svelte';
+import StructureArrayFigure from './StructureArrayFigure.svelte';
+import StructureListFigure from './StructureListFigure.svelte';
+import StructureHashFigure from './StructureHashFigure.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -630,6 +633,10 @@ export const FIGURES: Record<string, Component> = {
 	'spot-false-sharing': SpotFalseSharing,
 	'spot-clone': SpotClone,
 	'spot-tier': SpotTier,
+	// structure builder: play and build with a live verdict
+	'structure-array': StructureArrayFigure,
+	'structure-list': StructureListFigure,
+	'structure-hash': StructureHashFigure,
 };
 
 export function figureFor(slug: string): Component | null {
