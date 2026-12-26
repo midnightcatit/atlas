@@ -137,6 +137,7 @@ import TreeBalanceFigure from './TreeBalanceFigure.svelte';
 import GraphSearchFigure from './GraphSearchFigure.svelte';
 import StructureCostsChart from './StructureCostsChart.svelte';
 import LatencyVsNChart from './LatencyVsNChart.svelte';
+import GrowthClassesChart from './GrowthClassesChart.svelte';
 import AmortizedArrayChart from './AmortizedArrayChart.svelte';
 import ModuleDependencyFigure from './ModuleDependencyFigure.svelte';
 import CouplingCohesionFigure from './CouplingCohesionFigure.svelte';
@@ -491,6 +492,7 @@ export const FIGURES: Record<string, Component> = {
 	'structure-costs': StructureCostsChart,
 	// module 43
 	'latency-vs-n': LatencyVsNChart,
+	'growth-classes': GrowthClassesChart,
 	'amortized-array': AmortizedArrayChart,
 	// module 44
 	'module-dependency': ModuleDependencyFigure,
