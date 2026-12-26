@@ -2,6 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import { prefersReducedMotion } from '../motion';
 	import AlgoView from './AlgoView.svelte';
+	import { assignIds } from './identity';
 	import type { AlgoPreset } from './core';
 
 	/**
@@ -9,11 +10,18 @@
 	 * step walk, shows the running comparison and move counts, and names the
 	 * invariant the highlighted region stands for. It carries no subject matter:
 	 * the frames come from the generator, and this only drives and reads them.
+	 * Each value is given a stable id, so the view can slide a swap rather than
+	 * reprint it.
 	 */
 	let { preset }: { preset: AlgoPreset } = $props();
 
+	// The dwell per step, matching the structure builder: long enough that a
+	// comparison reads and a swap's travel settles well inside it.
+	const STEP_MS = 780;
+
 	// The preset is a constant per figure, so the frames settle on the first run.
 	const frames = $derived(preset.run(preset.input, preset.target));
+	const ids = $derived(assignIds(frames));
 	const last = $derived(frames.length - 1);
 
 	let index = $state(0);
@@ -21,6 +29,7 @@
 	let timer: ReturnType<typeof setInterval> | null = null;
 
 	const frame = $derived(frames[Math.min(index, last)]!);
+	const frameIds = $derived(ids[Math.min(index, last)] ?? []);
 
 	function stop() {
 		if (timer) clearInterval(timer);
@@ -40,7 +49,7 @@
 		timer = setInterval(() => {
 			if (index >= last) stop();
 			else index += 1;
-		}, 900);
+		}, STEP_MS);
 	}
 	function toggle() {
 		if (playing) stop();
@@ -85,7 +94,7 @@
 	</div>
 
 	<div class="stage">
-		<AlgoView {frame} kind={preset.kind} target={preset.target} />
+		<AlgoView {frame} ids={frameIds} kind={preset.kind} target={preset.target} />
 	</div>
 
 	<div class="readout" aria-live="polite">
