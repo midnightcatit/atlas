@@ -1,6 +1,6 @@
 ---
 title: Replication
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-26
 status: built
 diagram: false
 references:
@@ -9,14 +9,14 @@ references:
   - PostgreSQL documentation, "High Availability, Load Balancing, and Replication"
 ---
 
-Replication keeps a copy of the data on more than one node. It is the first thing you add when one machine cannot serve the reads, or when losing that machine would lose the data. Almost every hard question about it is really one question: what is a stale copy allowed to show.
+Replication keeps a copy of the data on more than one node, so a lost machine is not a lost dataset and reads can spread. The concept, one [[leader]] and its [[follower|followers]], is one page, [distributed systems](/software/distributed-systems). This page is the applied design: how many copies a write must reach, which reads may hit a stale one, and the handover that must not lose a committed write.
 
 :::hurry[In a hurry]
-Replication keeps a copy of the data on more than one node. It is the first thing you add when one machine cannot serve the reads, or when losing that machine would lose the data. Almost every hard question about it is really one question: what is a stale copy allowed to show. Synchronous replication to every follower stalls a write on the slowest one, so wait for a majority instead: with three replicas, one slow follower cannot stop the write, and a read quorum still overlaps the last write. With only two replicas a majority is both, so tolerating a slow follower needs at least three. The cost is that a follower lags, so reads that must be current go to the leader, and the leader confirms it still holds authority before serving them. Failover must preserve every committed write. And watch the paused leader: a heartbeat timeout promotes a follower while the old leader still thinks it leads, and now two nodes accept writes.
+[[replication]] keeps more than one copy of the data, so a lost machine is not a lost dataset and reads can spread. The concept, one leader that takes every write and its followers that copy them in order, lives in [distributed systems](/software/distributed-systems); this page is the design you build on it. The parts are a leader, its followers, the replication stream between them, and a log position that says how far each follower has caught up. The requirements are three: keep the data on more than one node, serve reads from more than one copy, and survive the loss of the node that takes the writes. The design turns on two choices. One is who a read may hit: a follower always trails a little, so a read that must be current goes to the leader, and the leader confirms it still holds authority before serving it. The other is the handover: when the leader is lost, a follower is promoted, and no committed write may be lost. The rule that sizes both, how many copies a write must reach and why a majority is safer than every follower, is in the home module. What is applied here is the part list, the requirements, and the two decisions.
 :::
 
 :::plain[In plain terms]
-In plain terms, [[replication]] keeps more than one copy of the data. A [[leader]] takes the writes and its [[follower|followers]] copy them, so a lost machine does not lose the data and reads can spread.
+[[replication]] keeps more than one copy of the data, so a lost machine is not a lost dataset. The concept, a leader and its followers, is in [distributed systems](/software/distributed-systems); this page is the applied design: the parts, the requirements, and the two decisions a read and a handover force.
 :::
 
 ## Requirements
@@ -36,7 +36,7 @@ In plain terms, [[replication]] keeps more than one copy of the data. A [[leader
 
 A write reaches the leader, the leader applies it and appends it to its log, and each follower copies the log in the same order. A read can go to the leader, which is current, or to a follower, which is behind by its lag.
 
-The design question is who a read is allowed to hit, and how many copies a write must reach before the client is told it succeeded.
+The design question is who a read is allowed to hit, and how many copies a write must reach before the client is told it succeeded. The mechanism behind both is in [distributed systems](/software/distributed-systems).
 
 ## Deep dives
 
@@ -45,22 +45,16 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 :::beginner[Like I'm new]
-Think of one person who writes everything in a single master notebook, and several helpers who copy it so more people can read at once. If the writer is ever away, the copies must not drift apart, and if the writer is lost, a helper must take over without losing anything that was already written. That is replication, and most of its trouble comes down to one question: what is a copy allowed to show while it is a little behind.
+Think of one person who writes everything in a single master notebook, and several helpers who copy it so more people can read at once. That is replication: keep more than one copy of the data, so losing one machine is not losing the data. The general idea, the writer and the helpers, is in [distributed systems](/software/distributed-systems). This page is what you decide on top of it.
 
-The first idea is who must confirm a write. Waiting for every helper to copy a change stalls whenever one helper is slow. Waiting for most of them is enough: with three copies, one slow helper cannot hold everyone up, and a reader who asks most of the copies is guaranteed to meet the newest change. Two copies is too few, because most of two is both of them.
+The parts are simple. One leader takes every write. Each follower copies the leader's log in the same order. A log position says how far a follower has caught up, which is its lag. The requirements are the three from the notebook: hold the data on more than one machine, let more than one machine answer, and survive the loss of the writer.
 
-The second idea is honesty about the copies. A helper always trails a little, so a question that must be exact goes to the writer. Before answering, the writer checks that it is still the writer, because during a handover two people can each believe they are in charge.
+The decisions are two. A follower always trails a little, so a question that must be exact goes to the writer, and the writer checks that it is still the writer before answering, because during a handover two people can each believe they are in charge. And the handover itself: when the writer is lost, a helper is promoted, and no change that was already confirmed may be lost in the swap. The quiet case to design against is the writer who is not dead but paused, because a missed heartbeat promotes a helper and the old writer can wake still believing it leads.
 
-The third idea is the handover. When the writer is lost, a helper is promoted and takes over, and no change that was already confirmed may be lost in the swap.
-
-The fourth idea is the quiet dangerous case: the old writer is not dead, just paused. A missed heartbeat promotes a helper, and then the old writer wakes and both accept changes at once. Two writers at the same time is the failure to design against. The one idea: confirm a change with most of the copies, send exact reads to the writer, and make handover preserve every confirmed change.
+How many helpers must confirm a change, and why a majority is safer than all of them, is the sizing rule, and it lives in the home module with the rest of the concept. The one idea here: a leader, followers that trail, and a handover that keeps every confirmed change.
 :::
 
-Synchronous replication to every follower stalls the write on the slowest one. Wait for a majority instead: with three replicas, one slow follower cannot stop the write, and a read quorum still overlaps the last write. With only two replicas a majority is both, so tolerating a slow follower needs at least three.
-
-The cost is that a follower lags, so route reads that must be current to the leader, and have the leader confirm it still holds authority before serving them. Failover must preserve every committed write.
-
-Watch the paused leader: a heartbeat timeout promotes a follower while the old leader still thinks it leads, and now two nodes accept writes.
+The leader is the only writer, and it confirms it still holds authority before serving a read that must be current. Failover promotes a follower and must carry every committed write, so the replica count and the sync mode decide how much an acknowledged write may lose.
 
 ## Check yourself
 
