@@ -24,7 +24,16 @@ export const ARRAY_PRESET: StructurePreset = {
 	title: 'A dynamic array',
 	lede: 'Append to a full buffer and watch it double, then insert in the middle and watch the tail shift. The cost of the same structure changes with the operation.',
 	spec: { kind: 'array', doubling: true },
-	initial: { kind: 'array', items: ['A', 'B', 'C', 'D'], capacity: 4 },
+	initial: {
+		kind: 'array',
+		items: [
+			{ id: 'a1', value: 'A' },
+			{ id: 'a2', value: 'B' },
+			{ id: 'a3', value: 'C' },
+			{ id: 'a4', value: 'D' },
+		],
+		capacity: 4,
+	},
 	play: [
 		{ kind: 'insert', value: 'E' },
 		{ kind: 'insert', value: 'X', index: 1 },

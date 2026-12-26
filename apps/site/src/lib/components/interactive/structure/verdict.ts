@@ -36,10 +36,23 @@ export interface HashSpec {
 
 export type StructureSpec = ArraySpec | ListSpec | HashSpec;
 
+/**
+ * One slot of an array. The `id` is stable for the life of the value, so a
+ * value that shifts from one index to another can be tracked and drawn moving
+ * rather than reprinted in place. A frame in the middle of a shift carries a
+ * `hole` item, an empty slot with no value, to stand for the gap that opens.
+ */
+export interface ArrayItem {
+	id: string;
+	value: string;
+	/** True for a transient empty slot in an animation frame, never in a state. */
+	hole?: boolean;
+}
+
 /** An array's state: the values in order, and the slots allocated for them. */
 export interface ArrayState {
 	kind: 'array';
-	items: string[];
+	items: ArrayItem[];
 	/** Allocated slots. Always at least `items.length`. */
 	capacity: number;
 }

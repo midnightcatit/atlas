@@ -8,7 +8,11 @@ const tailListSpec = { kind: 'linked-list' as const, tail: true, doubly: false }
 const doublyListSpec = { kind: 'linked-list' as const, tail: true, doubly: true };
 const hashSpec = { kind: 'hash-table' as const, buckets: 4 };
 
-const array = (items: string[], capacity = items.length): ArrayState => ({ kind: 'array', items, capacity });
+const array = (values: string[], capacity = values.length): ArrayState => ({
+	kind: 'array',
+	items: values.map((value, i) => ({ id: `a${i + 1}`, value })),
+	capacity,
+});
 const list = (...values: string[]): ListState => ({
 	kind: 'linked-list',
 	nodes: values.map((value, i) => ({ id: `n${i + 1}`, value })),

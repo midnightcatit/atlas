@@ -6,7 +6,12 @@ const arraySpec = { kind: 'array' as const, doubling: true };
 const listSpec = { kind: 'linked-list' as const, tail: false, doubly: false };
 const hashSpec = { kind: 'hash-table' as const, buckets: 4 };
 
-const array = (items: string[], capacity = items.length): ArrayState => ({ kind: 'array', items, capacity });
+const array = (values: string[], capacity = values.length): ArrayState => ({
+	kind: 'array',
+	items: values.map((value, i) => ({ id: `a${i + 1}`, value })),
+	capacity,
+});
+const valuesOf = (state: ArrayState): string[] => state.items.map((it) => it.value);
 const list = (...values: string[]): ListState => ({
 	kind: 'linked-list',
 	nodes: values.map((value, i) => ({ id: `n${i + 1}`, value })),
@@ -16,23 +21,24 @@ const hash = (buckets: string[][]): HashState => ({ kind: 'hash-table', buckets 
 describe('applyOperation', () => {
 	it('inserts into the middle of an array and keeps it contiguous', () => {
 		const next = applyOperation(arraySpec, array(['A', 'B', 'C'], 8), { kind: 'insert', value: 'X', index: 1 });
-		expect(next).toEqual({ kind: 'array', items: ['A', 'X', 'B', 'C'], capacity: 8 });
+		expect(next.kind === 'array' && valuesOf(next)).toEqual(['A', 'X', 'B', 'C']);
+		expect(next.kind === 'array' && next.capacity).toBe(8);
 	});
 
 	it('doubles the buffer when a full array grows', () => {
 		const next = applyOperation(arraySpec, array(['A', 'B', 'C', 'D']), { kind: 'insert', value: 'E' });
 		expect(next.kind === 'array' && next.capacity).toBe(8);
-		expect(next.kind === 'array' && next.items).toEqual(['A', 'B', 'C', 'D', 'E']);
+		expect(next.kind === 'array' && valuesOf(next)).toEqual(['A', 'B', 'C', 'D', 'E']);
 	});
 
 	it('deletes from an array and closes the gap', () => {
 		const next = applyOperation(arraySpec, array(['A', 'B', 'C'], 8), { kind: 'delete', index: 1 });
-		expect(next.kind === 'array' && next.items).toEqual(['A', 'C']);
+		expect(next.kind === 'array' && valuesOf(next)).toEqual(['A', 'C']);
 	});
 
 	it('moves a value within an array', () => {
 		const next = applyOperation(arraySpec, array(['A', 'B', 'C', 'D'], 8), { kind: 'move', from: 0, index: 2 });
-		expect(next.kind === 'array' && next.items).toEqual(['B', 'C', 'A', 'D']);
+		expect(next.kind === 'array' && valuesOf(next)).toEqual(['B', 'C', 'A', 'D']);
 	});
 
 	it('gives a new list node a fresh id at the head', () => {
@@ -101,6 +107,46 @@ describe('stepsFor', () => {
 		const steps = stepsFor(arraySpec, state, { kind: 'insert', value: 'C' });
 		expect(steps).toHaveLength(1);
 		expect(steps[0]!.state).toEqual(applyOperation(arraySpec, state, { kind: 'insert', value: 'C' }));
+	});
+});
+
+describe('element identity', () => {
+	it('keeps a value id as it shifts one slot to the right', () => {
+		const state = array(['A', 'B', 'C', 'D'], 8);
+		const steps = stepsFor(arraySpec, state, { kind: 'insert', value: 'X', index: 1 });
+		const frames = steps.filter((s) => s.title.startsWith('Shift'));
+		expect(frames.length).toBe(3);
+		// The same element id appears in every shift frame, so the renderer can
+		// slide the value rather than reprint it at its new index.
+		for (const s of frames) {
+			expect(s.state.kind === 'array' && s.state.items.find((it) => it.value === 'D')?.id).toBe('a4');
+		}
+	});
+
+	it('gives a new element a fresh id and preserves the ids it shifts past', () => {
+		const state = array(['A', 'B'], 8);
+		const next = applyOperation(arraySpec, state, { kind: 'insert', value: 'C', index: 1 });
+		expect(next.kind === 'array' && valuesOf(next)).toEqual(['A', 'C', 'B']);
+		if (next.kind !== 'array') return;
+		const c = next.items.find((it) => it.value === 'C')!;
+		expect(state.items.some((it) => it.id === c.id)).toBe(false);
+		expect(next.items.find((it) => it.value === 'A')!.id).toBe('a1');
+		expect(next.items.find((it) => it.value === 'B')!.id).toBe('a2');
+	});
+
+	it('keeps the moved element id when a move reorders the array', () => {
+		const state = array(['A', 'B', 'C'], 8);
+		const next = applyOperation(arraySpec, state, { kind: 'move', from: 0, index: 2 });
+		expect(next.kind === 'array' && valuesOf(next)).toEqual(['B', 'C', 'A']);
+		expect(next.kind === 'array' && next.items[2]!.id).toBe('a1');
+	});
+
+	it('marks the opening gap as a hole, not a value', () => {
+		const state = array(['A', 'B', 'C'], 8);
+		const steps = stepsFor(arraySpec, state, { kind: 'delete', index: 0 });
+		const holes = steps.flatMap((s) => (s.state.kind === 'array' ? s.state.items.filter((it) => it.hole) : []));
+		expect(holes.length).toBeGreaterThan(0);
+		expect(holes.every((h) => h.value === '')).toBe(true);
 	});
 });
 
