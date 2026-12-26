@@ -9,6 +9,10 @@
 	 * layout in a worker, typed nodes and edges, hover focus, and a detail panel
 	 * that opens on click. The engine is client-only, so it is imported on mount
 	 * with a text fallback.
+	 *
+	 * The edges carry a relationship ("builds on", "leads to"), so their labels
+	 * are drawn on every arrow rather than hidden until hover: the map exists to
+	 * show how the parts depend on each other, and an unlabeled arrow would not.
 	 */
 	let { view }: { view: GraphView } = $props();
 
@@ -31,7 +35,7 @@
 	{#if Graph && Detail}
 		{@const G = Graph}
 		{@const D = Detail}
-		<G {view} onNode={(n) => (selected = n)} onPane={() => (selected = null)} />
+		<G {view} edgeLabels onNode={(n) => (selected = n)} onPane={() => (selected = null)} />
 		{#if selected}
 			<D node={selected} onClose={() => (selected = null)} />
 		{/if}

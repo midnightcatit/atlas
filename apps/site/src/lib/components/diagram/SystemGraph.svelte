@@ -51,6 +51,7 @@
 		focusedId = null,
 		onClose,
 		fill = false,
+		edgeLabels = false,
 		stops = [],
 		request = null,
 		fullscreen = $bindable(false),
@@ -65,6 +66,10 @@
 		/** Fill the parent's height instead of the inline clamp. Used by the
 		 * full-screen overlay, where the canvas should take the space left. */
 		fill?: boolean;
+		/** Draw every edge's label, not only the one under the pointer. The
+		 * concept map turns this on so its arrows read as relationships at a
+		 * glance; a figure with long condition labels leaves it off. */
+		edgeLabels?: boolean;
 		/** When a map carries a trace, the camera's stops; empty leaves the map
 		 *  as it was, with no camera wired. */
 		stops?: CameraStop[];
@@ -310,9 +315,10 @@
 				type: 'smoothstep',
 				animated: !reduced,
 				markerEnd: { type: MarkerType.ArrowClosed, color },
-				// The label is the long condition, so it shows only on the edge you
-				// are on, not on every edge at once.
-				label: active ? edge.label : undefined,
+				// The label is the long condition, so by default it shows only on
+				// the edge you are on. A map whose edges are the point turns
+				// labels on for every edge, so the relationship reads at a glance.
+				label: edgeLabels || active ? edge.label : undefined,
 				labelStyle: 'font-family: var(--font-data); font-size: 10px;',
 				style: focus.isEdgeDimmed(edge.from, edge.to)
 					? `opacity:0.16; stroke:${color}`

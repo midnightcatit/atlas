@@ -28,7 +28,7 @@
 		</nav>
 
 		<header class="head">
-			<p class="eyebrow">{isCourse ? 'The course, one layer' : 'A track, its modules'}</p>
+			<p class="eyebrow">{isCourse ? 'The course, one layer' : 'A track, wired by prerequisite'}</p>
 			<h1>{view.title}</h1>
 			<p class="lede">{view.lede}</p>
 		</header>
@@ -38,7 +38,7 @@
 		<p class="hint">
 			{isCourse
 				? 'Click a track to open its own map of modules.'
-				: 'Click a module to open it, or go back to the course map.'}
+				: 'An arrow is a prerequisite: read the module it starts from first. Click a module to open it, or go back to the course map.'}
 		</p>
 	</article>
 {/if}

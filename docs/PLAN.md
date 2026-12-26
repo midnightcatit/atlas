@@ -270,6 +270,23 @@ engine is shared with the journeys and every figure.
 - **A concept-map look.** Kind-colored card nodes and labeled edges, a quieter background, and the minimap only in fullscreen.
 - **Fullscreen and re-fit.** The Fullscreen API (with a fixed-overlay fallback), re-laying out and re-fitting on entry and exit.
 
+**Making the map earn its place (2026-12-26).** A map earns its place only if it shows change over
+time, causality, or a trade-off; a graph whose edges only mean "belongs to" is demoted or replaced.
+Applied here:
+
+- **Edges from the data, not the list.** A track is now drawn from its modules' declared
+  prerequisites (an arrow from the module a reader must finish to the one that builds on it), and
+  the course is drawn the same way at the level of tracks. The software track branches: 39 and 43
+  both build on 38, and 40 builds on 38 and 39, which a flat list could not show. A module that
+  names no prerequisite inside its track gets one "leads to" edge, so the reading order survives.
+- **Labels on every arrow.** The concept map draws each edge's relationship, so the arrows read as
+  meaning rather than as decoration to hover.
+- **Demoted to an orientation aid.** `/map` is framed as a place to get your bearings, not a track
+  to read; it leads with a route into the material and its rail entry moved to the foot of the list.
+- **Module 38's graph figure is now a process.** `graph-search` is a steppable walk of one graph
+  under two traversals (breadth-first and depth-first), so it shows the order change rather than
+  sitting as an unlabeled tree.
+
 ### 7.15 UX and design-system overhaul — DONE (first pass)
 
 Elevate the whole site's layout, typography, and components so it uses the width
