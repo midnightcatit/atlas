@@ -288,6 +288,10 @@ import ContainerQueueFigure from './ContainerQueueFigure.svelte';
 import ContainerDequeFigure from './ContainerDequeFigure.svelte';
 import ContainerHeapFigure from './ContainerHeapFigure.svelte';
 import ContainerPriorityQueueFigure from './ContainerPriorityQueueFigure.svelte';
+import TreeBstFigure from './TreeBstFigure.svelte';
+import TreeAvlFigure from './TreeAvlFigure.svelte';
+import TreeRedBlackFigure from './TreeRedBlackFigure.svelte';
+import TreeBtreeFigure from './TreeBtreeFigure.svelte';
 export const FIGURES: Record<string, Component> = {
 	// module 06
 	'full-adder': FullAdderExplorer,
@@ -648,6 +652,11 @@ export const FIGURES: Record<string, Component> = {
 	'container-deque': ContainerDequeFigure,
 	'container-heap': ContainerHeapFigure,
 	'container-priority-queue': ContainerPriorityQueueFigure,
+	// tree builders: play and build with a live verdict and the invariant
+	'tree-bst': TreeBstFigure,
+	'tree-avl': TreeAvlFigure,
+	'tree-red-black': TreeRedBlackFigure,
+	'tree-btree': TreeBtreeFigure,
 };
 
 export function figureFor(slug: string): Component | null {
