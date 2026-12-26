@@ -143,7 +143,7 @@ describe('search over the real content', () => {
 
 	it('finds a design by a phrase that appears only in its body', () => {
 		const index = buildSiteIndex(contentDir);
-		const hits = searchDocs(index, 'vector clock');
+		const hits = searchDocs(index, 'opaque blob');
 		expect(hits.length).toBeGreaterThan(0);
 		expect(index.docs[hits[0]!.doc]!.key).toBe('d:key-value-store');
 	});
