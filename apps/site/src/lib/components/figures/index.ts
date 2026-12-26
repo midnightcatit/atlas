@@ -283,6 +283,11 @@ import SpotTier from './SpotTier.svelte';
 import StructureArrayFigure from './StructureArrayFigure.svelte';
 import StructureListFigure from './StructureListFigure.svelte';
 import StructureHashFigure from './StructureHashFigure.svelte';
+import ContainerStackFigure from './ContainerStackFigure.svelte';
+import ContainerQueueFigure from './ContainerQueueFigure.svelte';
+import ContainerDequeFigure from './ContainerDequeFigure.svelte';
+import ContainerHeapFigure from './ContainerHeapFigure.svelte';
+import ContainerPriorityQueueFigure from './ContainerPriorityQueueFigure.svelte';
 import TreeBstFigure from './TreeBstFigure.svelte';
 import TreeAvlFigure from './TreeAvlFigure.svelte';
 import TreeRedBlackFigure from './TreeRedBlackFigure.svelte';
@@ -641,6 +646,12 @@ export const FIGURES: Record<string, Component> = {
 	'structure-array': StructureArrayFigure,
 	'structure-list': StructureListFigure,
 	'structure-hash': StructureHashFigure,
+	// container builder: stack, queue, deque, heap, and priority queue
+	'container-stack': ContainerStackFigure,
+	'container-queue': ContainerQueueFigure,
+	'container-deque': ContainerDequeFigure,
+	'container-heap': ContainerHeapFigure,
+	'container-priority-queue': ContainerPriorityQueueFigure,
 	// tree builders: play and build with a live verdict and the invariant
 	'tree-bst': TreeBstFigure,
 	'tree-avl': TreeAvlFigure,
