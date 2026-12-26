@@ -8,12 +8,12 @@ export const prerender = true;
 export const entries: EntryGenerator = () =>
 	journeys.flatMap((j) => j.concepts.map((c) => ({ slug: j.slug, concept: c.slug })));
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params }) => {
 	const journey = findJourney(params.slug);
 	const concept = journey?.concepts.find((c) => c.slug === params.concept);
 	if (!journey || !concept) error(404, 'No such concept');
 
-	const doc = loadJourneyConcept(journey.slug, concept.slug);
+	const doc = await loadJourneyConcept(journey.slug, concept.slug);
 	return {
 		journey,
 		concept,

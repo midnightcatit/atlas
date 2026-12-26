@@ -159,9 +159,9 @@ function quizzesIn(
 /**
  * Walk the given modules, then every journey and design, and return the whole
  * index of self-check questions. `modules` is the reader's visible set, so the
- * caller decides what is in scope. It is async because a design's body is loaded
- * on its own, one lazy import per design; the module and journey reads stay
- * synchronous, so only the design walk waits.
+ * caller decides what is in scope. It is async because every document's body is
+ * loaded on its own, one lazy import per file; the loads run together, so the
+ * whole index settles in one round trip rather than one per document.
  */
 export async function buildReviewIndex(modules: readonly PlacedModule[]): Promise<ReviewCheck[]> {
 	const index: ReviewCheck[] = [];
@@ -175,8 +175,13 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		}
 	};
 
-	for (const mod of modules) {
-		const doc = loadDoc(mod.id);
+	// Every body is a lazy import, so the walks start all their loads at once
+	// rather than one after another, then read the documents back in spine order.
+	// A serial await here would put a round trip between each of the ~100 files.
+	const moduleDocs = await Promise.all(modules.map((m) => loadDoc(m.id)));
+	for (let i = 0; i < modules.length; i++) {
+		const mod = modules[i]!;
+		const doc = moduleDocs[i];
 		if (!doc) continue;
 		const label = `Module ${mod.id} · ${mod.title}`;
 		const href = `/${mod.track.slug}/${mod.slug}`;
@@ -185,8 +190,10 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		add(quizzesIn(doc.quizzes, hint, label, href, mod.track.slug, mod.track.title));
 	}
 
-	for (const journey of journeys) {
-		const doc = loadJourney(journey.slug);
+	const journeyDocs = await Promise.all(journeys.map((j) => loadJourney(j.slug)));
+	for (let i = 0; i < journeys.length; i++) {
+		const journey = journeys[i]!;
+		const doc = journeyDocs[i];
 		if (!doc) continue;
 		const label = `Journey · ${journey.title}`;
 		const href = `/journeys/${journey.slug}`;
@@ -195,8 +202,10 @@ export async function buildReviewIndex(modules: readonly PlacedModule[]): Promis
 		add(quizzesIn(doc.quizzes, hint, label, href, 'journeys', 'Journeys'));
 	}
 
-	for (const design of designs) {
-		const doc = await loadDesign(design.slug);
+	const designDocs = await Promise.all(designs.map((d) => loadDesign(d.slug)));
+	for (let i = 0; i < designs.length; i++) {
+		const design = designs[i]!;
+		const doc = designDocs[i];
 		if (!doc) continue;
 		const label = `Design · ${design.title}`;
 		const href = `/design/${design.slug}`;

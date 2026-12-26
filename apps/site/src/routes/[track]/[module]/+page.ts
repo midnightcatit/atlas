@@ -11,17 +11,17 @@ export const prerender = true;
 // (src/routes/runtime/[module]), so it is left out here: including a private path
 // would hand this route an entry that resolves to the static one, and this route
 // would try to prerender content the client must not have. loadDoc would return
-// null for it anyway, since its markdown is not in the client glob.
+// null for it anyway, since its markdown is under src/private, outside the glob.
 export const entries: EntryGenerator = () =>
 	allModules
 		.filter((m) => !isPrivatePath(`/${m.track.slug}/${m.slug}`))
 		.map((m) => ({ track: m.track.slug, module: m.slug }));
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params }) => {
 	const mod = allModules.find((m) => m.track.slug === params.track && m.slug === params.module);
 	if (!mod) error(404, 'No such module');
 
-	const doc = loadDoc(mod.id);
+	const doc = await loadDoc(mod.id);
 	return {
 		module: mod,
 		html: doc?.html ?? null,

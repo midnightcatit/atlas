@@ -7,11 +7,11 @@ export const prerender = true;
 
 export const entries: EntryGenerator = () => projects.map((p) => ({ slug: p.slug }));
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageLoad = async ({ params }) => {
 	const project = findProject(params.slug);
 	if (!project) error(404, 'No such project');
 
-	const doc = loadProject(project.slug);
+	const doc = await loadProject(project.slug);
 	return {
 		project,
 		meta: doc?.meta ?? null,
