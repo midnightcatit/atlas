@@ -8,6 +8,7 @@
 import {
 	hashKey,
 	verdict,
+	type ArrayItem,
 	type ArrayState,
 	type HashState,
 	type ListState,
@@ -31,6 +32,19 @@ export function nextNodeId(state: ListState): string {
 	let n = state.nodes.length + 1;
 	while (taken.has(`n${n}`)) n += 1;
 	return `n${n}`;
+}
+
+/** A fresh element id that no element in the array already uses. */
+export function nextItemId(state: ArrayState): string {
+	const taken = new Set(state.items.map((it) => it.id));
+	let n = state.items.length + 1;
+	while (taken.has(`a${n}`)) n += 1;
+	return `a${n}`;
+}
+
+/** The transient empty slot that opens while a value shifts. */
+function hole(): ArrayItem {
+	return { id: 'gap', value: '', hole: true };
 }
 
 /** The bucket a key lands in, honouring an explicit pin. */
@@ -59,13 +73,13 @@ export function applyOperation(spec: StructureSpec, state: StructureState, op: O
 	if (!verdict(spec, state, op).valid) return state;
 
 	if (state.kind === 'array') {
-		const items = [...state.items];
+		const items = state.items.map((it) => ({ ...it }));
 		if (op.kind === 'insert') {
 			const i = op.index ?? items.length;
 			const value = op.value ?? '?';
 			const len = items.length + 1;
 			const capacity = len > state.capacity ? (spec.kind === 'array' && spec.doubling ? Math.max(state.capacity * 2, len) : len) : state.capacity;
-			items.splice(i, 0, value);
+			items.splice(i, 0, { id: nextItemId(state), value });
 			return { kind: 'array', items, capacity };
 		}
 		if (op.kind === 'delete') {
@@ -76,8 +90,8 @@ export function applyOperation(spec: StructureSpec, state: StructureState, op: O
 		if (op.kind === 'move') {
 			const from = op.from ?? -1;
 			const to = op.index ?? -1;
-			const [value] = items.splice(from, 1);
-			items.splice(to, 0, value ?? '?');
+			const [moved] = items.splice(from, 1);
+			items.splice(to, 0, moved ?? { id: nextItemId(state), value: '?' });
 			return { kind: 'array', items, capacity: state.capacity };
 		}
 		return state;
@@ -116,6 +130,7 @@ export function applyOperation(spec: StructureSpec, state: StructureState, op: O
 function arraySteps(spec: StructureSpec, state: ArrayState, op: Operation): StructureStep[] {
 	const n = state.items.length;
 	const steps: StructureStep[] = [];
+	const snapshot = () => state.items.map((it) => ({ ...it }));
 
 	if (op.kind === 'insert') {
 		const i = op.index ?? n;
@@ -139,7 +154,7 @@ function arraySteps(spec: StructureSpec, state: ArrayState, op: Operation): Stru
 			steps.push({
 				title: 'Double the buffer and copy',
 				detail: `The buffer grows from ${state.capacity} slots to ${state.capacity * 2}, and every value is copied across.`,
-				state: { kind: 'array', items: [...state.items], capacity: state.capacity * 2 },
+				state: { kind: 'array', items: snapshot(), capacity: state.capacity * 2 },
 				focus: state.items.map((_, k) => k),
 			});
 			steps.push({
@@ -152,33 +167,34 @@ function arraySteps(spec: StructureSpec, state: ArrayState, op: Operation): Stru
 		}
 
 		// Open a gap and shift the tail right, one value at a time.
-		const working = [...state.items, ''];
-		const grows = working.length > state.capacity;
+		const width = n + 1;
+		const grows = width > state.capacity;
 		const capacity = grows
 			? spec.kind === 'array' && spec.doubling
-				? Math.max(state.capacity * 2, working.length)
-				: working.length
+				? Math.max(state.capacity * 2, width)
+				: width
 			: state.capacity;
 		if (grows) {
 			steps.push({
 				title: 'The buffer grows',
 				detail: `There is no free slot, so the buffer is reallocated to ${capacity} slots before the gap opens.`,
-				state: { kind: 'array', items: [...state.items], capacity },
+				state: { kind: 'array', items: snapshot(), capacity },
 				focus: [],
 			});
 		}
+		const gap = hole();
+		const working: ArrayItem[] = [...snapshot(), gap];
 		for (let k = n; k > i; k--) {
 			const moved = working[k - 1]!;
 			working[k] = moved;
-			working[k - 1] = '';
+			working[k - 1] = gap;
 			steps.push({
-				title: `Shift ${moved} right`,
-				detail: `${moved} moves one slot right to open the gap at index ${i}.`,
-				state: { kind: 'array', items: [...working], capacity },
+				title: `Shift ${moved.value} right`,
+				detail: `${moved.value} moves one slot right to open the gap at index ${i}.`,
+				state: { kind: 'array', items: working.map((it) => ({ ...it })), capacity },
 				focus: [k],
 			});
 		}
-		working[i] = value;
 		steps.push({
 			title: `Write ${value}`,
 			detail: `The gap at index ${i} is filled with ${value}.`,
@@ -190,23 +206,24 @@ function arraySteps(spec: StructureSpec, state: ArrayState, op: Operation): Stru
 
 	if (op.kind === 'delete') {
 		const i = op.index ?? -1;
-		const removed = state.items[i] ?? '?';
-		const working = [...state.items];
-		working[i] = '';
+		const removed = state.items[i]?.value ?? '?';
+		const gap = hole();
+		const working = snapshot();
+		working[i] = gap;
 		steps.push({
 			title: `Remove ${removed}`,
 			detail: `The value at index ${i} is lifted out, leaving a gap.`,
-			state: { kind: 'array', items: [...working], capacity: state.capacity },
+			state: { kind: 'array', items: working.map((it) => ({ ...it })), capacity: state.capacity },
 			focus: [i],
 		});
 		for (let k = i; k < n - 1; k++) {
 			const moved = working[k + 1]!;
 			working[k] = moved;
-			working[k + 1] = '';
+			working[k + 1] = gap;
 			steps.push({
-				title: `Shift ${moved} left`,
-				detail: `${moved} moves one slot left to close the gap.`,
-				state: { kind: 'array', items: [...working], capacity: state.capacity },
+				title: `Shift ${moved.value} left`,
+				detail: `${moved.value} moves one slot left to close the gap.`,
+				state: { kind: 'array', items: working.map((it) => ({ ...it })), capacity: state.capacity },
 				focus: [k],
 			});
 		}
@@ -222,18 +239,16 @@ function arraySteps(spec: StructureSpec, state: ArrayState, op: Operation): Stru
 	if (op.kind === 'move') {
 		const from = op.from ?? -1;
 		const to = op.index ?? -1;
-		const value = state.items[from] ?? '?';
-		const lifted = [...state.items];
-		lifted[from] = '';
+		const value = state.items[from]?.value ?? '?';
 		steps.push({
 			title: `Lift ${value} out`,
-			detail: `The value at index ${from} is lifted, leaving a gap.`,
-			state: { kind: 'array', items: lifted, capacity: state.capacity },
+			detail: `The value at index ${from} is lifted and carried to index ${to}.`,
+			state,
 			focus: [from],
 		});
 		steps.push({
 			title: `Drop ${value} at index ${to}`,
-			detail: `The gap closes and ${value} lands at index ${to}.`,
+			detail: `The values between index ${from} and ${to} shift to make room, and ${value} lands at index ${to}.`,
 			state: applyOperation(spec, state, op),
 			focus: [to],
 		});
@@ -253,11 +268,11 @@ function arraySteps(spec: StructureSpec, state: ArrayState, op: Operation): Stru
 	for (let k = 0; k < n; k++) {
 		steps.push({
 			title: `Compare index ${k}`,
-			detail: state.items[k] === op.value ? `Found ${op.value} at index ${k}.` : `${state.items[k]} is not ${op.value}, so the scan moves on.`,
+			detail: state.items[k]?.value === op.value ? `Found ${op.value} at index ${k}.` : `${state.items[k]?.value} is not ${op.value}, so the scan moves on.`,
 			state,
 			focus: [k],
 		});
-		if (state.items[k] === op.value) break;
+		if (state.items[k]?.value === op.value) break;
 	}
 	return steps;
 }

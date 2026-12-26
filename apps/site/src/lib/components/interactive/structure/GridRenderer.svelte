@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { prefersReducedMotion } from '../motion';
 	import type { ArrayState } from './verdict';
 
 	/**
@@ -8,6 +10,10 @@
 	 * can be dragged onto another, and the same move can be made from the keyboard.
 	 * The move is the only edit the grid offers; everything else is an operation
 	 * the panel above it composes.
+	 *
+	 * Cells are keyed by the value's stable id, not by the slot index, so a value
+	 * that changes index slides across the row (Svelte's flip) instead of being
+	 * reprinted in its new slot.
 	 */
 	let {
 		data,
@@ -21,7 +27,20 @@
 		onMove?: (from: number, to: number) => void;
 	} = $props();
 
-	const slots = $derived(Array.from({ length: data.capacity }, (_, i) => i));
+	// How long a value takes to travel one or more slots. Reduced motion cancels
+	// the tween, so a shifted value lands in place with no travel.
+	const slideMs = prefersReducedMotion() ? 0 : 420;
+
+	// One cell per position: the values in order, each keyed by its id, then empty
+	// slots out to capacity. A hole in the middle of a shift is a value cell with
+	// no text, so the gap itself can be seen moving.
+	const cells = $derived.by(() => {
+		const out: { key: string; value: string; filled: boolean; index: number }[] = [];
+		data.items.forEach((it, i) => out.push({ key: it.id, value: it.hole ? '' : it.value, filled: !it.hole, index: i }));
+		for (let i = data.items.length; i < data.capacity; i++) out.push({ key: `empty-${i}`, value: '', filled: false, index: i });
+		return out;
+	});
+
 	const focusSet = $derived(new Set(focus.filter((f): f is number => typeof f === 'number')));
 
 	let cursor = $state(0);
@@ -29,7 +48,7 @@
 	let dragFrom = $state<number | null>(null);
 
 	function isFilled(i: number): boolean {
-		return i < data.items.length;
+		return i < data.items.length && !data.items[i]?.hole;
 	}
 
 	function move(from: number, to: number) {
@@ -60,37 +79,38 @@
 
 <div class="grid" role="grid" aria-label={`Array of ${data.items.length} values in ${data.capacity} slots`}>
 	<div class="row" role="row">
-		{#each slots as i (i)}
-			{@const filled = isFilled(i)}
+		{#each cells as cell (cell.key)}
+			{@const filled = cell.filled}
 			<div
 				class="slot"
 				class:filled
 				class:empty={!filled}
-				class:focus={focusSet.has(i)}
-				class:picked={pick === i}
-				class:dragging={dragFrom === i}
+				class:focus={focusSet.has(cell.index)}
+				class:picked={pick === cell.index}
+				class:dragging={dragFrom === cell.index}
 				role="gridcell"
-				tabindex={interactive && cursor === i ? 0 : -1}
-				aria-label={filled ? `Index ${i}: ${data.items[i]}` : `Index ${i}: empty`}
-				onfocus={() => (cursor = i)}
+				tabindex={interactive && cursor === cell.index ? 0 : -1}
+				aria-label={filled ? `Index ${cell.index}: ${cell.value}` : `Index ${cell.index}: empty`}
+				onfocus={() => (cursor = cell.index)}
 				onkeydown={interactive ? onKey : undefined}
 				draggable={interactive && filled}
 				ondragstart={(e) => {
-					dragFrom = i;
-					e.dataTransfer?.setData('text/plain', String(i));
+					dragFrom = cell.index;
+					e.dataTransfer?.setData('text/plain', String(cell.index));
 				}}
 				ondragover={(e) => {
 					if (interactive && dragFrom !== null) e.preventDefault();
 				}}
 				ondrop={(e) => {
 					e.preventDefault();
-					if (dragFrom !== null) move(dragFrom, i);
+					if (dragFrom !== null) move(dragFrom, cell.index);
 					dragFrom = null;
 				}}
 				ondragend={() => (dragFrom = null)}
+				animate:flip={{ duration: slideMs }}
 			>
-				<span class="value tabular">{filled ? data.items[i] : ''}</span>
-				<span class="index tabular">{i}</span>
+				<span class="value tabular">{filled ? cell.value : ''}</span>
+				<span class="index tabular">{cell.index}</span>
 			</div>
 		{/each}
 	</div>

@@ -9,6 +9,8 @@
 		maxInsertIndex,
 		operationLabel,
 		playFrames,
+		stepsFor,
+		type StructureStep,
 	} from './model';
 	import {
 		verdict,
@@ -31,6 +33,12 @@
 	 * a state and reads a verdict. The renderer is chosen by the state's kind.
 	 */
 	let { preset }: { preset: StructurePreset } = $props();
+
+	// The dwell per frame and the short pause before the first one. A single shift
+	// has to be seen, so a step is long enough to read (about three quarters of a
+	// second) and the value's travel settles well inside it.
+	const STEP_MS = 780;
+	const SETTLE_MS = 320;
 
 	let mode = $state<'play' | 'build'>('play');
 
@@ -59,7 +67,7 @@
 		timer = setInterval(() => {
 			if (index >= last) stop();
 			else index += 1;
-		}, 1300);
+		}, STEP_MS);
 	}
 	function toggle() {
 		if (playing) stop();
@@ -93,11 +101,14 @@
 			stepBy(last);
 		}
 	}
-	onDestroy(stop);
+	onDestroy(() => {
+		stop();
+		stopBuildAnim();
+	});
 
 	// ---- Build: free play with a live verdict. ----
 	function cloneState(state: StructureState): StructureState {
-		if (state.kind === 'array') return { kind: 'array', items: [...state.items], capacity: state.capacity };
+		if (state.kind === 'array') return { kind: 'array', items: state.items.map((it) => ({ ...it })), capacity: state.capacity };
 		if (state.kind === 'linked-list') return { kind: 'linked-list', nodes: state.nodes.map((n) => ({ ...n })) };
 		return { kind: 'hash-table', buckets: state.buckets.map((c) => [...c]) };
 	}
@@ -123,6 +134,18 @@
 	let bucket = $state(0);
 	let lastResult = $state<Verdict | null>(null);
 	let announcement = $state('');
+
+	// ---- Build animation: an applied operation plays its frames, then lands. ----
+	let animFrames = $state<StructureStep[]>([]);
+	let animIndex = $state(0);
+	let animating = $state(false);
+	let animLabel = $state('');
+	let animTimer: ReturnType<typeof setTimeout> | null = null;
+	let animOp: Operation | null = null;
+	let animVerdict: Verdict | null = null;
+	const animFrame = $derived(
+		animating && animFrames.length ? animFrames[Math.min(animIndex, animFrames.length - 1)]! : null,
+	);
 
 	const opKinds = $derived<OperationKind[]>(
 		buildSpec.kind === 'array' ? ['insert', 'delete', 'lookup', 'move'] : ['insert', 'delete', 'lookup'],
@@ -150,29 +173,76 @@
 		announcement = message;
 	}
 
-	function apply() {
-		const op = pendingOp;
-		const v = verdict(buildSpec, buildState, op);
+	function stopBuildAnim() {
+		if (animTimer) clearTimeout(animTimer);
+		animTimer = null;
+		animating = false;
+		animFrames = [];
+		animIndex = 0;
+		animLabel = '';
+		animOp = null;
+		animVerdict = null;
+	}
+
+	// Play one operation's frames in order, then leave the final state. The
+	// operation is not committed until the frames finish. Under reduced motion
+	// there is no tween and no delay: the state lands at once.
+	function runOperation(op: Operation, v: Verdict) {
 		lastResult = v;
-		if (v.valid) {
+		if (!v.valid) {
+			announce(`${operationLabel(op, buildSpec)}: not possible. ${v.why}`);
+			return;
+		}
+		const frames = stepsFor(buildSpec, buildState, op);
+		if (prefersReducedMotion() || frames.length === 0) {
 			buildState = applyOperation(buildSpec, buildState, op);
 			announce(`${operationLabel(op, buildSpec)}: valid, ${v.cost}.`);
-		} else {
-			announce(`${operationLabel(op, buildSpec)}: not possible. ${v.why}`);
+			return;
 		}
+		stopBuildAnim();
+		animFrames = frames;
+		animIndex = 0;
+		animating = true;
+		animLabel = operationLabel(op, buildSpec);
+		animOp = op;
+		animVerdict = v;
+		announce(frames[0]!.title);
+		animTimer = setTimeout(advanceBuild, SETTLE_MS);
+	}
+
+	function advanceBuild() {
+		const frames = animFrames;
+		const op = animOp;
+		const v = animVerdict;
+		if (frames.length === 0 || !op || !v) {
+			stopBuildAnim();
+			return;
+		}
+		if (animIndex >= frames.length - 1) {
+			buildState = applyOperation(buildSpec, buildState, op);
+			announce(`${operationLabel(op, buildSpec)}: valid, ${v.cost}.`);
+			stopBuildAnim();
+			return;
+		}
+		animIndex += 1;
+		announce(frames[animIndex]!.title);
+		animTimer = setTimeout(advanceBuild, STEP_MS);
+	}
+
+	function apply() {
+		if (animating) return;
+		const op = pendingOp;
+		runOperation(op, verdict(buildSpec, buildState, op));
 	}
 
 	function handleMove(from: number, to: number) {
+		if (animating) return;
 		const op: Operation = { kind: 'move', from, index: to };
-		const v = verdict(buildSpec, buildState, op);
-		lastResult = v;
-		if (v.valid) {
-			buildState = applyOperation(buildSpec, buildState, op);
-			announce(`Moved index ${from} to index ${to}.`);
-		}
+		runOperation(op, verdict(buildSpec, buildState, op));
 	}
 
 	function resetBuild() {
+		stopBuildAnim();
 		buildSpec = freshSpec();
 		buildState = freshState();
 		opKind = 'insert';
@@ -188,6 +258,7 @@
 
 	function setMode(next: 'play' | 'build') {
 		stop();
+		stopBuildAnim();
 		mode = next;
 	}
 </script>
@@ -235,11 +306,20 @@
 		<div class="stage">
 			<StructureView
 				spec={buildSpec}
-				state={buildState}
-				interactive={buildState.kind === 'array'}
+				state={animFrame ? animFrame.state : buildState}
+				focus={animFrame ? animFrame.focus : []}
+				interactive={!animFrame && buildState.kind === 'array'}
 				onMove={handleMove}
 			/>
 		</div>
+
+		{#if animFrame}
+			<div class="readout">
+				<span class="op">{animLabel}</span>
+				<span class="step">{animFrame.title}</span>
+			</div>
+			<p class="detail">{animFrame.detail}</p>
+		{/if}
 
 		<div class="settings">
 			{#if buildSpec.kind === 'array'}
@@ -283,6 +363,7 @@
 						type="button"
 						class:active={opKind === kind}
 						aria-pressed={opKind === kind}
+						disabled={animating}
 						onclick={() => (opKind = kind)}
 					>
 						{kind}
@@ -333,7 +414,7 @@
 		{/if}
 
 		<div class="controls">
-			<button type="button" onclick={apply}>Apply</button>
+			<button type="button" onclick={apply} disabled={animating}>Apply</button>
 			<button type="button" onclick={resetBuild}>Reset</button>
 			{#if buildState.kind === 'array'}
 				<span class="keys tabular">Drag a value onto another slot to move it</span>
@@ -379,7 +460,7 @@
 		text-transform: capitalize;
 	}
 	.modes button:hover,
-	.ops button:hover,
+	.ops button:not(:disabled):hover,
 	.controls button:not(:disabled):hover {
 		border-color: var(--signal);
 		color: var(--signal);
@@ -390,6 +471,7 @@
 		color: var(--signal);
 		background: color-mix(in oklab, var(--signal) 10%, var(--die));
 	}
+	.ops button:disabled,
 	.controls button:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
