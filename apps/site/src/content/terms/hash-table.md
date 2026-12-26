@@ -30,4 +30,4 @@ You meet the hash table in every language's dictionary, set, and map: Python's `
 
 ## Used in
 
-- [38 Algorithms and data structures](/software/algorithms-and-data-structures)
+- [38 Linear structures and hashing](/software/linear-structures-and-hashing)

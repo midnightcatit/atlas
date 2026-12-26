@@ -31,5 +31,5 @@ You meet hash functions in every dictionary and `map` in every language, in the 
 
 ## Used in
 
-- [38 Algorithms and data structures](/software/algorithms-and-data-structures)
+- [38 Linear structures and hashing](/software/linear-structures-and-hashing)
 - [45 Security and cryptography](/software/security-and-cryptography)

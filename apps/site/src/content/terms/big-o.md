@@ -31,4 +31,4 @@ You meet Big O in algorithm choice and in code review, where "this loop is O(n s
 
 ## Used in
 
-- [39 Complexity and the cost of code](/software/complexity)
+- [43 Complexity and the cost of code](/software/complexity)

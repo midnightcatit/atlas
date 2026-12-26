@@ -30,4 +30,4 @@ You meet buckets in the [[hash table]] behind every language's dictionary and `m
 
 ## Used in
 
-- [38 Algorithms and data structures](/software/algorithms-and-data-structures)
+- [38 Linear structures and hashing](/software/linear-structures-and-hashing)

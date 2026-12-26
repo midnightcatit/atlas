@@ -31,5 +31,5 @@ You meet comparison sorts behind every `sort()` in a standard library, and behin
 
 ## Used in
 
-- [38 Algorithms and data structures](/software/algorithms-and-data-structures)
-- [39 Complexity and the cost of code](/software/complexity)
+- [41 Sorting](/software/sorting)
+- [43 Complexity and the cost of code](/software/complexity)
