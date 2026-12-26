@@ -8,28 +8,28 @@ import { parseFrontmatter } from './frontmatter';
 import { isPrivatePath } from './gated';
 
 describe('module content', () => {
-	it('gives every built module that is open on the site content that matches the spine', () => {
+	it('gives every built module that is open on the site content that matches the spine', async () => {
 		for (const m of allModules) {
 			if (m.status !== 'built') continue;
 			// A private module has no client content on purpose; its markdown lives in
 			// src/private and is served by the Worker. The next test covers those.
 			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
-			const doc = loadDoc(m.id);
+			const doc = await loadDoc(m.id);
 			expect(doc, `module ${m.id} is built but has no content`).not.toBeNull();
 			expect(doc!.meta.status).toBe('built');
 			expect(doc!.meta.last_reviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 			expect(doc!.meta.references?.length ?? 0).toBeGreaterThan(0);
-			expect(hasContent(m.id)).toBe(true);
+			expect(await hasContent(m.id)).toBe(true);
 		}
 	});
 
-	it('keeps each private module out of the client glob, with valid content held aside', () => {
+	it('keeps each private module out of the content glob, with valid content held aside', async () => {
 		for (const m of allModules) {
 			if (!isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
 			expect(m.status).toBe('built');
-			// The content is not in the eager glob, so the client can never render it.
-			expect(loadDoc(m.id), `module ${m.id} is private but leaked into the client glob`).toBeNull();
-			expect(hasContent(m.id)).toBe(false);
+			// The content is under src/private, outside every glob, so no loader finds it.
+			expect(await loadDoc(m.id), `module ${m.id} is private but leaked into the glob`).toBeNull();
+			expect(await hasContent(m.id)).toBe(false);
 			// It still exists, valid, in the private directory the Worker bundles.
 			const raw = readFileSync(new URL(`../private/${m.id}.md`, import.meta.url), 'utf8');
 			const { meta } = parseFrontmatter(raw);
@@ -45,20 +45,20 @@ describe('module content', () => {
 		expect(html).toContain('language-rust');
 	});
 
-	it('turns [[term]] into a plain-English popover', () => {
-		const html = loadDoc('08')?.html ?? '';
+	it('turns [[term]] into a plain-English popover', async () => {
+		const html = (await loadDoc('08'))?.html ?? '';
 		expect(html).toContain('class="term"');
 		expect(html).toContain('class="term-def"');
 	});
 
-	it('turns :::plain blocks into a plain-terms callout', () => {
-		const html = loadDoc('08')?.html ?? '';
+	it('turns :::plain blocks into a plain-terms callout', async () => {
+		const html = (await loadDoc('08'))?.html ?? '';
 		expect(html).toContain('class="plain"');
 		expect(html).toContain('In plain terms');
 	});
 
-	it('splits :::figure[slug] markers into figure segments', () => {
-		const slugs = (loadDoc('08')?.segments ?? [])
+	it('splits :::figure[slug] markers into figure segments', async () => {
+		const slugs = ((await loadDoc('08'))?.segments ?? [])
 			.filter((s) => s.kind === 'figure')
 			.map((s) => (s.kind === 'figure' ? s.slug : ''));
 		expect(slugs).toContain('state-machine');
@@ -125,9 +125,9 @@ describe('teaching mechanics guards', () => {
 		};
 		for (const m of allModules) {
 			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
-			collect(`module ${m.id}`, loadDoc(m.id));
+			collect(`module ${m.id}`, await loadDoc(m.id));
 		}
-		for (const j of journeys) collect(`journey ${j.slug}`, loadJourney(j.slug));
+		for (const j of journeys) collect(`journey ${j.slug}`, await loadJourney(j.slug));
 		for (const d of designs) collect(`design ${d.slug}`, await loadDesign(d.slug));
 
 		expect(quizzes.length, 'no quizzes found to guard').toBeGreaterThan(0);
@@ -142,7 +142,7 @@ describe('teaching mechanics guards', () => {
 	});
 
 	it('counts a quiz as a review item the same way a check is', async () => {
-		const doc = loadDoc('08');
+		const doc = await loadDoc('08');
 		expect(doc?.quizzes.length ?? 0).toBeGreaterThan(0);
 		const question = doc!.quizzes[0]!.question;
 		const index = await buildReviewIndex(allModules);
@@ -153,11 +153,11 @@ describe('teaching mechanics guards', () => {
 });
 
 describe('click thread guard', () => {
-	it('gives every click panel non-empty body text, and does not require one on every module', () => {
+	it('gives every click panel non-empty body text, and does not require one on every module', async () => {
 		let panels = 0;
 		for (const m of allModules) {
 			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
-			const doc = loadDoc(m.id);
+			const doc = await loadDoc(m.id);
 			if (!doc) continue;
 			const match = /<aside class="click"[\s\S]*?<\/aside>/.exec(doc.html);
 			if (!match) continue;

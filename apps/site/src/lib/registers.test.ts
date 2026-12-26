@@ -125,7 +125,7 @@ describe('register guard analyzer', () => {
 describe('pattern module 12 register shape', () => {
 	it('renders a complete read in each register, with a figure and the click panel', async () => {
 		const { loadDoc } = await import('./content');
-		const doc = loadDoc('12');
+		const doc = await loadDoc('12');
 		expect(doc, 'module 12 has no content').not.toBeNull();
 		const hurryBody = extractRegisterBody(await raw('12'), 'hurry');
 		const beginnerBody = extractRegisterBody(await raw('12'), 'beginner');
@@ -243,7 +243,7 @@ describe('registerReadSegments', () => {
 
 	it('keeps the figure in a real module read (module 12)', async () => {
 		const { loadDoc } = await import('./content');
-		const doc = loadDoc('12');
+		const doc = await loadDoc('12');
 		expect(doc?.hurry, 'module 12 has no in-a-hurry read').not.toBeNull();
 		expect(registerReadSegments(doc!.hurry).some((s) => s.kind === 'figure')).toBe(true);
 	});
