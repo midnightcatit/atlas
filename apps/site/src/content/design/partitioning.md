@@ -1,6 +1,6 @@
 ---
 title: Partitioning (sharding)
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-26
 status: built
 diagram: false
 references:
@@ -9,14 +9,14 @@ references:
   - MongoDB documentation, "Sharding"
 ---
 
-Partitioning splits the data across many nodes so the working set is not bounded by one machine. The whole design turns on the key: the key decides where every row lands, which writes stay together, and which queries can avoid a [[fan-out]].
+Partitioning splits the data across many nodes so the working set is not bounded by one machine. The concept, hash against key range and why the key decides where every row lands, is one page, [distributed systems](/software/distributed-systems). This page is the applied design: the parts, the requirements, and how to choose the key and when to rebalance.
 
 :::hurry[In a hurry]
-Partitioning splits the data across many nodes so the working set is not bounded by one machine, and the whole design turns on the key. The key decides where every row lands, which writes stay together, and which queries can avoid a [[fan-out]]. Each row is assigned to a shard by its key, a write goes to the shard that owns the key, and a read that names the key goes to that same shard while a read that does not must query every shard and merge. The key is the design: a key chosen by the query keeps reads local, and a key chosen by convenience often does not. The classic mistake is a timestamp under range partitioning, because a value that always increases lands every new write at the end of one range while the rest sit idle, though a hash of it still spreads the values. So choose a high-[[cardinality]] key that spreads the writes, plan the rebalance before a shard fills because moving a live shard is its own problem, and where a common query does not fit the key, keep a secondary index or a denormalised copy shaped for it and accept that it lags.
+[[partition|Partitioning]] splits the data across many nodes by a key, so no single machine holds it all. The concept, hashing against key ranges and why the key decides where every row lands, lives in [distributed systems](/software/distributed-systems); this page is the design you build on it. The parts are a partition key that chooses a shard, the shard itself, the routing from key to shard, and the rebalance that moves a slice when the data grows. The requirements are three: spread the data and the writes, keep a common read on one shard, and add nodes without moving the whole dataset at once. The design turns on the key, because it is chosen before the data arrives and painful to change after, and it decides which questions stay cheap: a read that names the key lands on one shard, and a read that does not must visit every shard and merge, which is a [[fan-out]]. How to pick a key that spreads the writes and when to plan the rebalance is the rule, and it is in the home module. What is applied here is the part list, the requirements, and the query that decides the key.
 :::
 
 :::plain[In plain terms]
-In plain terms, [[partition|partitioning]] splits the data across machines by a key, so no single machine holds it all. The key decides where every row lands and which reads stay local.
+[[partition|Partitioning]] splits the data across machines by a key, so no single machine holds it all, and the key decides where every row lands and which reads stay local. The concept is in [distributed systems](/software/distributed-systems); this page is the applied design on top of it.
 :::
 
 ## Requirements
@@ -36,7 +36,7 @@ In plain terms, [[partition|partitioning]] splits the data across machines by a 
 
 Each row is assigned to a shard by its key. A write goes to the shard that owns the key. A read that names the key goes to the same shard; a read that does not must query every shard and merge the results.
 
-The key is the design. A key chosen by the query keeps reads local; a key chosen by convenience often does not.
+The key is the design. A key chosen by the query keeps reads local; a key chosen by convenience often does not. How to choose one, and when to rebalance, is in [distributed systems](/software/distributed-systems).
 
 ## Deep dives
 
@@ -45,18 +45,16 @@ Three rungs, from what to know to what actually bites in production.
 ## Final design
 
 :::beginner[Like I'm new]
-Imagine one library that has grown so large no single building can hold it, so the books are split across many branches. The question is how to decide which book goes where. One rule is enough: each book is filed by its title, and the same rule tells you which branch to visit for any title. That is partitioning: split the data across machines by a key, so no machine holds it all, and the key decides where everything lives.
+Imagine one library that has grown so large no single building can hold it, so the books are split across many branches. That is partitioning: split the data across machines by a key, so no machine holds it all. The general idea, the key and the shard, is in [distributed systems](/software/distributed-systems). This page is the design on top of it.
 
-The first idea is that the key does two jobs at once. It places each record on a machine, and it decides which questions stay cheap. A question that names the key goes straight to one branch, quick. A question that does not must visit every branch and stitch the answers together, which is slow and grows as you add branches.
+The parts are these. A partition key chooses a branch for each book. Each shard is one branch's slice. The routing is the rule that turns a key into a branch. The rebalance moves a slice to another branch as the collection grows. The requirements are three: spread the data and the writes, keep a common question on one branch, and add branches without moving the whole collection at once.
 
-The second idea is that some keys are bad. Filing by the date a book arrived seems tidy, but new books always arrive now, so they all pile into today's branch while the rest sit empty. The fix is to scramble the date, or the key, so arrivals spread out. A key with lots of different values spreads the load; a key with only a few does not.
+The design turns on the key, and the key is chosen before the data arrives, which is why it is a design decision and not a detail you change later. A key that matches the common question keeps you on one branch. A key picked for convenience does the opposite, and the classic trap is one that does not spread the values, so a whole shelf takes the arrivals while the rest sit empty. A key with many different values spreads them out. When a common question does not match the key, you keep a small extra copy arranged for it and accept that it trails.
 
-The third idea is growth. Eventually a branch fills and its shelf must move to a new branch, and moving a shelf that people are still using is its own hard problem. So you plan the move before the branch is full, not after. And when a common question does not match the key, you keep a small extra copy arranged for that question and accept that it trails slightly behind. The one idea: pick a key that spreads the writes and answers the common read in one place, and plan the reshuffle before it is forced.
+How to choose the key and when to plan the rebalance, the rules, are in the home module. The one idea here: the key places every row and decides which questions stay cheap.
 :::
 
-A timestamp makes a poor key under range partitioning, because a monotonically increasing value lands every new write at the end of one range while the rest sit idle; a hash of it can still spread those values. Choose a high-[[cardinality]] key that spreads the writes, and plan the rebalance before a shard fills, because moving a live shard is its own problem.
-
-Where queries do not fit the key, keep a secondary index or a denormalised copy shaped for that query, and accept that it lags.
+Each row goes to a shard by its key, a write to the shard that owns it, and a read that names the key to that same shard. The rules for the key, spreading the writes and planning the rebalance before a shard fills, are in [distributed systems](/software/distributed-systems).
 
 ## Check yourself
 

@@ -1,6 +1,6 @@
 ---
 title: Consensus
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-26
 status: built
 diagram: false
 references:
@@ -9,14 +9,14 @@ references:
   - Martin Fowler and Unmesh Joshi, Patterns of Distributed Systems, 2023
 ---
 
-Consensus gets a set of unreliable nodes to agree on one value or one order. It is the machinery under [[leader election]] and the [[replicated log]], and it is what lets a group of machines behave like one that does not lose data.
+Consensus gets a set of unreliable nodes to agree on one value or one order. The concept, a leader and a majority and a term, is one page, [distributed systems](/software/distributed-systems). This page is the applied design: the parts, the requirements, where the group sits, and the failure a partition causes.
 
 :::hurry[In a hurry]
-Consensus gets a set of unreliable nodes to agree on one value or one order, even when some are slow or dead, and it is the basis of leader election and the replicated log. The usual shape is a leader that proposes, a majority that accepts, and a log that records the agreed order; a value is committed once a majority has it, so a minority cannot change it alone. A term number rejects a leader that has been superseded. The safety core is the majority rule: any two majorities overlap on at least one node, so two leaders cannot each commit a conflicting value. The failure that bites is a partition that lets two nodes each believe they lead and both commit, so the log diverges and the copies cannot be merged without discarding one side. The cost is a round trip per commit, because every value waits for a majority, which is why a consensus group stays small, three or five nodes, and off the request hot path.
+[[consensus]] gets a set of unreliable nodes to agree on one value or one order, the machinery under [[leader election]] and the [[replicated log]]. The concept, a leader, a majority to confirm, and a term to retire an old leader, lives in [distributed systems](/software/distributed-systems); this page is the design you build on it. The parts are a leader that proposes the order, a term that marks its reign, a log of agreed values, and a commit index that says how far the log is safe to apply. The requirements are three: every node agrees on the same sequence, a partition never lets two sides both commit, and the group makes progress while a majority is reachable. The design turns on where you put it: a small group that holds the decisions that must be agreed, not the user traffic. The one thing to design against is a partition that lets two nodes each believe they lead. The rules that make it safe, the majority and the term, are in the home module. What is applied here is the part list, the requirements, and where the group sits.
 :::
 
 :::plain[In plain terms]
-In plain terms, [[consensus]] gets a set of unreliable nodes to agree on one value or one order, which is what leader election and the [[replicated log]] are built on.
+[[consensus]] gets a set of unreliable nodes to agree on one value or one order, which is what [[leader election]] and the [[replicated log]] are built on. The concept is in [distributed systems](/software/distributed-systems); this page is the applied design on top of it.
 :::
 
 ## Requirements
@@ -34,17 +34,9 @@ In plain terms, [[consensus]] gets a set of unreliable nodes to agree on one val
 
 ## High-level design
 
+A leader accepts a value, assigns it the next log index, and sends it to the followers. Once a majority has the entry, it is committed, and the leader tells the client. Every node applies the log in the same order, so all of them reach the same state. A new leader is elected by a majority and carries a higher term, so an old leader is rejected.
 
-:::beginner[Like I'm new]
-Consensus is how a group of machines agrees on something when any of them might be slow or broken. A single machine has one order for everything it does, for free. A group does not: two halves that lose contact can each carry on and end up with different answers, and there is no clean way to merge them afterwards. Consensus is the machinery that gives the group a single order anyway.
-
-The usual way is to elect one node as the leader. The leader decides the order, writes each decision into a shared log, and counts a decision as final only once a majority of the nodes have a copy of it. Because any two majorities of the same group share at least one node, two leaders cannot both push through conflicting decisions. A number, the term, rises with each election, so a leader that has been replaced can be told to stand down.
-
-That majority rule is also the cost: every decision waits for a round trip to a majority, which is slower than writing to one machine. So the group is kept small, three or five nodes, and it is used for the few decisions that must be agreed, like who is in charge or what the configuration is, not for ordinary traffic. Think of a committee where a decision is final only when most members sign it, so two small groups cannot both claim a ruling. The one idea to carry: one leader, a majority to confirm, and a rising term to retire the old leader.
-:::
-A leader accepts a value, assigns it the next log index, and sends it to the followers. Once a majority has the entry, it is committed, and the leader tells the client. Every node applies the log in the same order, so all of them reach the same state.
-
-A new leader is elected by a majority and carries a higher term, so an old leader is rejected.
+The mechanism that makes this safe, the majority rule and the term, is in [distributed systems](/software/distributed-systems).
 
 ## Deep dives
 
@@ -52,9 +44,17 @@ Three rungs, from what to know to what actually bites in production.
 
 ## Final design
 
-Letting any node accept a write seems simpler and is wrong: two partitions can each accept, and the logs diverge with no clean merge. Consensus forces a single order through a majority and a term number, so only one leader can commit at a time.
+:::beginner[Like I'm new]
+Consensus is how a group of machines agrees on something when any of them might be slow or broken. The general idea, one leader, a majority to confirm, and a term to retire an old leader, is in [distributed systems](/software/distributed-systems). This page is the design on top of it.
 
-The cost is latency, because every commit waits for a majority. That is the price of the safety, and it is why consensus groups are small and kept off the hot path where they can be.
+The parts are these. A leader proposes the order. A term is the generation number that marks a leader's reign. The log is the ordered list of agreed values. The commit index says how far the log is agreed and safe to apply. The requirements are three: every node applies the same sequence, a partition never lets two sides both commit, and the group makes progress while a majority is reachable.
+
+The design turns on where you put consensus, not how it works inside. Every decision waits for a round trip to a majority, so it is slower than writing to one machine. That is why a consensus group stays small, three or five nodes, and stays off the request hot path: it holds the few decisions that must be agreed, like who is in charge or what the configuration is, while the bulk of the data lives elsewhere. The failure to design against is a partition that lets two nodes each believe they lead and both commit, so the logs diverge with no clean merge.
+
+The rules that make it safe, the majority rule and the term number, are in the home module. The one idea here: one leader, a majority to confirm, and a group kept small and off the hot path.
+:::
+
+The leader is the only writer, so it accepts a value, assigns the next log index, and sends it to the followers; once a majority has the entry, it is committed and applied in order. Keeping the group small and off the hot path is the applied decision here; the rules that make two leaders impossible are in [distributed systems](/software/distributed-systems).
 
 ## Check yourself
 
