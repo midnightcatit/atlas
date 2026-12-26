@@ -25,8 +25,9 @@ import type { DocMeta } from './frontmatter';
  * - `:::figure[slug]` on its own line becomes a custom figure component, chosen by
  *   slug from `$lib/components/figures`. This is how the real, hand-drawn and
  *   interactive charts are placed in the prose.
- * - `:::click[Where the click is]` ... `:::` becomes the click-thread panel, the
- *   compact note that says where one click has reached at this layer.
+ * - `:::click[...]` ... `:::` is stripped to nothing. The click thread was dropped
+ *   (see docs/PLAN.md, section 7.18), so the directive stays recognised, an authored
+ *   marker is harmless, and no text or panel reaches the prose.
  * - `:::hurry[In a hurry]` ... `:::` becomes the in-a-hurry register: a complete
  *   summary of the whole document, about 150 to 250 words, pulled out of the full
  *   read so the register can show it on its own.
@@ -138,19 +139,13 @@ function renderExampleBlocks(md: string): string {
 }
 
 /**
- * Replace :::click[Title] ... ::: blocks with the click-thread panel. The small
- * ring is the marker a reader learns to look for, and the panel is kept short:
- * one to three sentences saying where the click has reached at this layer.
+ * Strip :::click[Title] ... ::: blocks to nothing. The click thread was dropped
+ * (see docs/PLAN.md, section 7.18): a reader never picked up the through-line, so
+ * the directive is now inert. It is recognised only to be removed, so an authored
+ * marker renders no panel and leaves no text in the prose.
  */
-function renderClickBlocks(md: string): string {
-	return md.replace(
-		/:::click(?:\[([^\]]*)\])?\n([\s\S]*?)\n:::/g,
-		(_match, title: string | undefined, body: string) => {
-			const inner = marked.parseInline(inlineTerms(body.trim())) as string;
-			const heading = escapeHtml((title ?? 'Where the click is').trim() || 'Where the click is');
-			return `\n\n<aside class="click" role="note"><p class="click-title"><span class="click-mark" aria-hidden="true"></span>${heading}</p>${inner}</aside>\n\n`;
-		},
-	);
+function stripClickBlocks(md: string): string {
+	return md.replace(/:::click(?:\[[^\]]*\])?\n[\s\S]*?\n:::/g, '');
 }
 
 /**
@@ -170,7 +165,7 @@ function renderClickBlocks(md: string): string {
  */
 export interface RegisterRead {
 	/** The ordered content of one register: the authored block, then the figures,
-	 *  then the click panel, so a reader gets a complete read of the document. */
+	 *  so a reader gets a complete read of the document. */
 	segments: Segment[];
 }
 
@@ -199,9 +194,8 @@ function unwrapRegisterBlock(html: string): string {
  * hint modal, say). The first run is the register block, wrapped in its own
  * aside with a title; unlike a page, which renders that wrapper as it stands,
  * this unwraps it and drops the title, because the caller supplies its own
- * label. The figures and the click panel are kept, so a `:::figure[slug]` inside
- * the read draws its component as it does on the page. Returns no segments for
- * no read.
+ * label. The figures are kept, so a `:::figure[slug]` inside the read draws its
+ * component as it does on the page. Returns no segments for no read.
  */
 export function registerReadSegments(read: RegisterRead | null): Segment[] {
 	if (!read) return [];
@@ -226,9 +220,8 @@ export function registerReadSegments(read: RegisterRead | null): Segment[] {
 /**
  * The html of one register read, for a caller that only has the html string and
  * no figure registry. The aside and its title are unwrapped and dropped, and the
- * prose and the click panel are kept, but figure slots are left out. Use
- * registerReadSegments when the figures should draw. Returns an empty string for
- * no read.
+ * prose is kept, but figure slots are left out. Use registerReadSegments when the
+ * figures should draw. Returns an empty string for no read.
  */
 export function registerReadHtml(read: RegisterRead | null): string {
 	return registerReadSegments(read)
@@ -265,16 +258,9 @@ export function extractRegisterBlocks(md: string): RegisterBlocks {
 	return { md: out, hurry: found.hurry, beginner: found.beginner };
 }
 
-/** Collect every rendered click panel, in order, as one html run. */
-function collectClickPanels(html: string): string {
-	return (html.match(/<aside class="click"[^>]*>[\s\S]*?<\/aside>/g) ?? []).join('\n');
-}
-
-/** Assemble one register read: the authored block, the figures, the click panel. */
-function buildRegisterRead(blockHtml: string, figures: Segment[], clickHtml: string): RegisterRead {
-	const segments: Segment[] = [{ kind: 'html', html: blockHtml }, ...figures];
-	if (clickHtml.trim()) segments.push({ kind: 'html', html: clickHtml });
-	return { segments };
+/** Assemble one register read: the authored block, then the figures. */
+function buildRegisterRead(blockHtml: string, figures: Segment[]): RegisterRead {
+	return { segments: [{ kind: 'html', html: blockHtml }, ...figures] };
 }
 
 /**
@@ -526,16 +512,14 @@ export function renderMarkdown(body: string): {
 		md: registerStripped,
 		hurry: hurryHtml,
 		beginner: beginnerHtml,
-	} = extractRegisterBlocks(body);
+	} = extractRegisterBlocks(stripClickBlocks(body));
 	const withMarkers = registerStripped.replace(
 		/^:::\s*figure\[([a-z0-9-]+)\]\s*$/gm,
 		'<!--figure:$1-->',
 	);
 	const { md: withQuizzes, quizzes } = extractQuizzes(withMarkers);
-	const withBlocks = renderClickBlocks(
-		renderCheckBlocks(
-			renderPlainRead(renderExampleBlocks(renderHeroBlocks(renderNewBlocks(withQuizzes)))),
-		),
+	const withBlocks = renderCheckBlocks(
+		renderPlainRead(renderExampleBlocks(renderHeroBlocks(renderNewBlocks(withQuizzes)))),
 	);
 	const rendered = marked.parse(inlineTerms(renderPlainBlocks(withBlocks)), {
 		async: false,
@@ -543,14 +527,13 @@ export function renderMarkdown(body: string): {
 	const { html, headings } = indexHeadings(rendered);
 	const segments = splitFigures(html);
 	const figures: Segment[] = segments.filter((s) => s.kind === 'figure');
-	const clickHtml = collectClickPanels(html);
 	return {
 		html,
 		segments,
 		headings,
 		quizzes,
-		hurry: hurryHtml ? buildRegisterRead(hurryHtml, figures, clickHtml) : null,
-		beginner: beginnerHtml ? buildRegisterRead(beginnerHtml, figures, clickHtml) : null,
+		hurry: hurryHtml ? buildRegisterRead(hurryHtml, figures) : null,
+		beginner: beginnerHtml ? buildRegisterRead(beginnerHtml, figures) : null,
 	};
 }
 

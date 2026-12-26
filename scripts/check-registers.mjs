@@ -36,7 +36,6 @@ const {
 	extractRegisterBody,
 	countWords,
 	figureSlugs,
-	hasClick,
 	isSectionsTemplate,
 	registerWordCounts,
 	stripFrontmatter,
@@ -74,7 +73,6 @@ if (hasModuleArg) {
 	const hurry = extractRegisterBody(text, 'hurry');
 	const beginner = extractRegisterBody(text, 'beginner');
 	const figs = figureSlugs(text);
-	const click = hasClick(text);
 	const read = (has) => (has ? 'authored read' : 'FULL READ (no block, fallback)');
 	console.log(`register headless check: module ${id}`);
 	console.log(`  full read:      ${counts.full} words`);
@@ -82,9 +80,7 @@ if (hasModuleArg) {
 	console.log(
 		`  like I'm new:   ${counts.beginner ?? counts.full} words (${read(beginner != null)})`,
 	);
-	console.log(
-		`  figures:        ${figs.length} (${figs.join(', ') || 'none'}); click panel: ${click ? 'yes' : 'no'}`,
-	);
+	console.log(`  figures:        ${figs.length} (${figs.join(', ') || 'none'})`);
 	console.log(`  minimums:       hurry ${HURRY_MIN_WORDS}, beginner ${BEGINNER_MIN_WORDS}`);
 	process.exit(0);
 }

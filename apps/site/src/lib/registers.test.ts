@@ -8,7 +8,6 @@ import {
 	countWords,
 	extractRegisterBody,
 	figureSlugs,
-	hasClick,
 	registerWordCounts,
 	type RegisterDoc,
 } from './registers';
@@ -16,8 +15,8 @@ import {
 /**
  * The register mechanism end to end. The in-a-hurry and from-zero reads are
  * authored reads of their own, pulled out of the body and shown on their own,
- * with the figures and the click panel carried along. A document with no block for
- * a register yields null, so the page falls back to the full read there.
+ * with the figures carried along. A document with no block for a register yields
+ * null, so the page falls back to the full read there.
  */
 describe('register reads', () => {
 	const body = [
@@ -42,21 +41,22 @@ describe('register reads', () => {
 		const out = renderMarkdown(body);
 		expect(out.hurry).not.toBeNull();
 		expect(out.beginner).not.toBeNull();
-		// The full read is unchanged: the block is stripped, the click stays.
+		// The full read is unchanged: the block is stripped, and a :::click
+		// directive is inert, so it leaves no panel and no marker behind.
 		expect(out.html).not.toContain('class="hurry"');
 		expect(out.html).not.toContain('class="beginner"');
-		expect(out.html).toContain('class="click"');
+		expect(out.html).not.toContain('class="click"');
+		expect(out.html).not.toContain(':::click');
 	});
 
-	it('carries the block, the figures and the click panel into each register read', () => {
+	it('carries the block and the figures into each register read', () => {
 		const out = renderMarkdown(body);
 		const hurry = out.hurry!.segments;
 		expect(hurry[0]).toMatchObject({ kind: 'html' });
 		expect((hurry[0] as { html: string }).html).toContain('class="hurry"');
 		expect(hurry.some((s) => s.kind === 'figure' && s.slug === 'clock-budget')).toBe(true);
-		const last = hurry[hurry.length - 1] as { kind: string; html: string };
-		expect(last.kind).toBe('html');
-		expect(last.html).toContain('class="click"');
+		// The dropped click thread leaves no panel in the read either.
+		expect(hurry.some((s) => s.kind === 'html' && s.html.includes('class="click"'))).toBe(false);
 		// A term inside the block resolves to a popover, like anywhere else.
 		const beginnerBlock = out.beginner!.segments[0] as { html: string };
 		expect(beginnerBlock.html).toContain('class="term"');
@@ -115,10 +115,9 @@ describe('register guard analyzer', () => {
 		expect(REGISTER_GUARD_ENFORCE).toBe(true);
 	});
 
-	it('finds the figures and the click panel a register read needs', () => {
+	it('finds the figures a register read needs', () => {
 		const md = ':::figure[clock-budget]\n\n:::click[Here]\nA line.\n:::';
 		expect(figureSlugs(md)).toEqual(['clock-budget']);
-		expect(hasClick(md)).toBe(true);
 	});
 
 	it('skips a module on the new content model, which has no register reads', () => {
@@ -139,7 +138,7 @@ describe('register guard analyzer', () => {
 });
 
 describe('pattern module 12 register shape', () => {
-	it('renders a complete read in each register, with a figure and the click panel', async () => {
+	it('renders a complete read in each register, with a figure', async () => {
 		const { loadDoc } = await import('./content');
 		const doc = await loadDoc('12');
 		expect(doc, 'module 12 has no content').not.toBeNull();
@@ -148,12 +147,12 @@ describe('pattern module 12 register shape', () => {
 		expect(countWords(hurryBody!)).toBeGreaterThanOrEqual(HURRY_MIN_WORDS);
 		expect(countWords(beginnerBody!)).toBeGreaterThanOrEqual(BEGINNER_MIN_WORDS);
 
-		// Each register read carries a figure and the click panel, so the read is
-		// complete on its own, not just the authored block.
+		// Each register read carries a figure, so the read is complete on its own,
+		// not just the authored block. The dropped click thread adds no panel.
 		for (const read of [doc!.hurry!, doc!.beginner!]) {
 			expect(read.segments.some((s) => s.kind === 'figure')).toBe(true);
 			expect(read.segments.some((s) => s.kind === 'html' && s.html.includes('class="click"'))).toBe(
-				true,
+				false,
 			);
 		}
 
@@ -190,7 +189,7 @@ describe('pattern module 12 register shape', () => {
 /**
  * The hint form of a register read, used by the practice drill. Unlike a page,
  * which renders the register's own aside, the hint supplies its own label, so
- * the aside and its title are dropped and the prose and the click panel stay.
+ * the aside and its title are dropped and the prose stays.
  */
 describe('registerReadHtml', () => {
 	const body = [
@@ -205,13 +204,13 @@ describe('registerReadHtml', () => {
 		':::',
 	].join('\n');
 
-	it('unwraps the register aside and drops its title, keeping the prose and the click', () => {
+	it('unwraps the register aside and drops its title, keeping the prose', () => {
 		const out = renderMarkdown(body);
 		const html = registerReadHtml(out.hurry);
 		expect(html).not.toContain('class="hurry"');
 		expect(html).not.toContain('In a hurry');
 		expect(html).toContain('A complete summary, short and self-contained.');
-		expect(html).toContain('class="click"');
+		expect(html).not.toContain('class="click"');
 	});
 
 	it('is empty for no read', () => {
@@ -250,7 +249,7 @@ describe('registerReadSegments', () => {
 		expect(html).not.toContain('class="hurry"');
 		expect(html).not.toContain('In a hurry');
 		expect(html).toContain('A complete summary, short and self-contained.');
-		expect(html).toContain('class="click"');
+		expect(html).not.toContain('class="click"');
 		// The figure in the read is kept as a segment, so the hint can draw it.
 		expect(segs.some((s) => s.kind === 'figure' && s.slug === 'clock-budget')).toBe(true);
 	});

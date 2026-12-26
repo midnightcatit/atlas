@@ -43,8 +43,8 @@ A module on the new model is:
   `:::figure[slug]` or one `:::example[Title]` block, so no teaching section is a wall of prose.
   Navigation sections and the lab (see the coverage guard) are exempt.
 - **Inline asides.** Short callouts sit inside a section where they help: `:::plain` for a plain
-  framing, `:::click` for the click thread, `:::check` for a self-check, `:::quiz` for a question.
-  They are inline, not a separate read.
+  framing, `:::check` for a self-check, `:::quiz` for a question. They are inline, not a separate
+  read.
 
 ### The blocks
 
@@ -56,13 +56,14 @@ The pipeline in `lib/render.ts` turns these into the page:
 | `:::example[Title]` ... `:::`  | a worked-example callout in a section |
 | `:::figure[slug]`              | a figure from the figure registry     |
 | `:::plain[Title]` ... `:::`    | a plain-terms aside                   |
-| `:::click[Title]` ... `:::`    | the click-thread panel                |
 | `:::check[Question]` ... `:::` | a self-check disclosure               |
 | `:::quiz[Question]` ... `:::`  | a quiz with one correct option        |
 | `[[term]]` / `[[term\|shown]]` | a dotted term popover                 |
 
-The register blocks `:::hurry`, `:::beginner`, `:::plain-read`, and `:::new` stay parseable. A
-module on the new model does not author `:::hurry` or `:::beginner`; it reads in one register.
+The register blocks `:::hurry`, `:::beginner`, `:::plain-read`, and `:::new` stay parseable, and
+`:::click` stays recognised as an inert directive that is stripped to nothing (the click thread was
+dropped; see docs/PLAN.md, section 7.18). A module on the new model does not author `:::hurry` or
+`:::beginner`; it reads in one register.
 
 ## The register policy
 

@@ -123,11 +123,6 @@ export function figureSlugs(md: string): string[] {
 	return [...md.matchAll(/^:::\s*figure\[([a-z0-9-]+)\]/gm)].map((m) => m[1]!);
 }
 
-/** Whether a document carries a `:::click` panel. */
-export function hasClick(md: string): boolean {
-	return /:::click(?:\[[^\]]*\])?\n[\s\S]*?\n:::/.test(md);
-}
-
 /** The word counts a document's reads show: the whole body, or one block. */
 export function registerWordCounts(md: string): {
 	full: number;

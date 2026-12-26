@@ -85,14 +85,16 @@ describe('module content', () => {
 		expect(html).toContain('light switch');
 	});
 
-	it('turns :::click blocks into the click-thread panel', () => {
+	it('strips :::click blocks to nothing, so the dropped directive is inert', () => {
 		const { html } = renderMarkdown(
-			':::click[Where the click is]\nThe click has become a request on the wire.\n:::',
+			'Before.\n\n:::click[Where the click is]\nThe click has become a request on the wire.\n:::\n\nAfter.',
 		);
-		expect(html).toContain('<aside class="click"');
-		expect(html).toContain('class="click-title"');
-		expect(html).toContain('class="click-mark"');
-		expect(html).toContain('request on the wire');
+		expect(html).not.toContain('class="click"');
+		expect(html).not.toContain(':::click');
+		expect(html).not.toContain('request on the wire');
+		// The prose around the block is untouched.
+		expect(html).toContain('Before.');
+		expect(html).toContain('After.');
 	});
 
 	it('turns :::quiz blocks into a quiz with one correct option and an explanation', () => {
@@ -173,23 +175,17 @@ describe('teaching mechanics guards', () => {
 });
 
 describe('click thread guard', () => {
-	it('gives every click panel non-empty body text, and does not require one on every module', async () => {
-		let panels = 0;
+	it('renders no click panel on any module, and leaves no :::click marker in the html', async () => {
+		let scanned = 0;
 		for (const m of allModules) {
 			if (isPrivatePath(`/${m.track.slug}/${m.slug}`)) continue;
 			const doc = await loadDoc(m.id);
 			if (!doc) continue;
-			const match = /<aside class="click"[\s\S]*?<\/aside>/.exec(doc.html);
-			if (!match) continue;
-			panels++;
-			const text = match[0]
-				.replace(/<[^>]+>/g, ' ')
-				.replace(/Where the click is/g, ' ')
-				.replace(/\s+/g, ' ')
-				.trim();
-			expect(text.length, `module ${m.id} has an empty click panel`).toBeGreaterThan(20);
+			scanned++;
+			expect(doc.html, `module ${m.id} still renders a click panel`).not.toContain('class="click"');
+			expect(doc.html, `module ${m.id} leaks a :::click marker`).not.toContain(':::click');
 		}
-		expect(panels, 'no click panels found to guard').toBeGreaterThan(0);
+		expect(scanned, 'no modules found to guard').toBeGreaterThan(0);
 	});
 });
 
