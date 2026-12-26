@@ -61,3 +61,10 @@ Size the threshold by the dependency, and remember that a slow dependency trips 
 :::check[Why does a circuit breaker need a fallback?]
 Without one, every open-circuit call is just a failure, so the feature is down. Deciding what the caller returns, a cached answer, a default, or a clear error the product can show, is what the breaker buys, and a timeout is what turns slowness into a failure it can act on.
 :::
+
+:::quiz[What does a circuit breaker do when a dependency keeps failing?]
++ It stops calling the dependency for a while, so the caller fails fast instead of waiting
+- It retries the dependency until it recovers
+- It queues the calls until the dependency returns
+! An open breaker fails fast, giving the dependency room to recover and the caller a fallback, rather than piling on timeouts.
+:::

@@ -60,3 +60,10 @@ Isolate the health check and the critical path first, because those are the ones
 :::check[Why does a bulkhead separate thread pools by dependency instead of sharing one pool?]
 A single slow dependency fills a shared pool and every other call queues behind it, including health checks, so the service looks down. Isolated pools keep the health check and the critical path working when one dependency slows.
 :::
+
+:::quiz[What does a bulkhead prevent?]
++ One slow dependency from consuming the shared capacity every other call needs
+- The dependency from failing
+- Retries from happening
+! Isolating pools per dependency keeps a slow one from filling the pool the health check and the critical path rely on.
+:::

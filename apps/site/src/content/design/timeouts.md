@@ -62,3 +62,10 @@ A timeout is also what turns a slow dependency into a failure a [[circuit breake
 :::check[Why should the deadline shrink as a request travels?]
 A timeout longer than the caller waits leaves the work running for a response no one will read. Bounding every hop and shrinking the deadline spends the budget where it is still useful, and makes a slow dependency fail so a circuit breaker can act.
 :::
+
+:::quiz[What does a timeout prevent?]
++ Work that runs for a response no one is waiting for, and a slow dependency that never fails
+- A dependency from being slow
+- Retries from happening
+! A timeout ends a call that will not return, freeing the caller and turning slowness into a failure a breaker can act on.
+:::

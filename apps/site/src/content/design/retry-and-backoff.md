@@ -65,3 +65,10 @@ Pair the retry with a timeout, so a call that never returns still ends, and with
 :::check[Why do retries need a cap, jitter, a timeout, and idempotency?]
 Immediate and unlimited retries turn a small blip into a storm on a struggling dependency. Capping and backing off bound the load, the timeout ends a call that never returns, and idempotency stops a repeated call doubling its effect.
 :::
+
+:::quiz[Why add jitter to a retry backoff?]
++ So many clients do not retry at the same instant and form a new spike
+- So the retry is faster
+- So the retry count is lower
+! Without jitter, clients that failed together retry together. Randomizing the delay spreads the retries out.
+:::

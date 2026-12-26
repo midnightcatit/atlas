@@ -63,3 +63,10 @@ Where queries do not fit the key, keep a secondary index or a denormalised copy 
 :::check[Why is a timestamp a poor range-partition key?]
 A monotonically increasing value lands every new write at the end of one range while the rest sit idle. A hash of it can still spread the values, and the rebalance should be planned before a shard fills, since moving a live shard is its own problem.
 :::
+
+:::quiz[What does partitioning a large dataset across nodes buy?]
++ Each node holds a slice, so storage and load spread across the fleet
+- Every node holds a full copy, so every read is local
+- It removes the need for replication
+! Partitioning splits the data so no single node holds it all. Keeping copies for durability is replication, a separate concern.
+:::

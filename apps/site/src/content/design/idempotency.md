@@ -60,3 +60,10 @@ Keep the stored key long enough to outlive any retry window, and scope it to the
 :::check[Why is the check-then-insert idempotency pattern wrong?]
 Two retries both pass the existence check before either inserts, so both run. The unique constraint must decide: insert the key first, and on a conflict return the stored result, scoped to the caller and kept longer than any retry window.
 :::
+
+:::quiz[Where should the idempotency decision be made?]
++ In the store, with a unique constraint on the key, so a duplicate insert is refused and the stored result returned
+- In the client, by not retrying
+- In the application, by checking for the key before inserting
+! A check before the insert races with a concurrent retry. The unique constraint in the store is the one place that decides.
+:::

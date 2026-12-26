@@ -59,3 +59,10 @@ If a rebuild runs longer than the lease, another caller can start a second one, 
 :::check[Why must a rebuild lock have a short TTL and a renewing lease?]
 A caller that dies while holding the lock would otherwise block every rebuild, so the key never refreshes. The TTL lets another caller take over, and the lease token stops an older rebuild from overwriting the newer result. Hot keys also get jittered expiries.
 :::
+
+:::quiz[What is a cache stampede?]
++ Many callers miss the same key at once and all rebuild it, loading the origin
+- One caller repeatedly misses the same key
+- The cache evicts keys too early
+! When a hot key expires, every caller that misses tries to rebuild it. A lock or lease lets one rebuild while the rest wait.
+:::

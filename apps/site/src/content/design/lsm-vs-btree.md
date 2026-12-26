@@ -61,3 +61,10 @@ The LSM risk is compaction that cannot keep up. When writes outrun it, unmerged 
 :::check[Why choose an LSM tree or a B-tree by the workload rather than by reputation?]
 An LSM suits write-heavy ingest, where sequential writes and background compaction shine, and a B-tree suits read-heavy point lookups. The LSM risk is compaction that cannot keep up, which slows reads and fills disk with unmerged files.
 :::
+
+:::quiz[Which storage engine suits write-heavy ingest?]
++ An LSM tree, with sequential writes and background compaction
+- A B-tree, with in-place updates
+- Neither; both write at the same rate
+! An LSM buffers writes and flushes them in order, which suits ingest. A B-tree updates in place, which suits read-heavy point lookups.
+:::

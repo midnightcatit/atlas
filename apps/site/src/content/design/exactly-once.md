@@ -61,3 +61,10 @@ Within one system, store the message id in the same transaction as the state cha
 :::check[Why does the broker alone not give exactly-once?]
 The moment the effect leaves the broker, an email or a payment, the guarantee is gone. The effect has to be idempotent and keyed, or it will fire twice, and within one system the message id is stored in the same transaction as the state change and the offset.
 :::
+
+:::quiz[What makes an effect safe to deliver exactly once?]
++ The effect is idempotent and keyed, so a repeat delivery does not change the outcome
+- The broker guarantees it will not redeliver
+- The consumer acknowledges before processing
+! Once the effect leaves the broker, only an idempotent, keyed effect keeps a redelivery from doubling it.
+:::

@@ -65,3 +65,10 @@ A compensation is not a rollback. It is a new action that counteracts the first,
 :::check[Why is a compensation not a rollback?]
 A compensation is a new action that counteracts a committed step, and it can itself fail or run twice, so it needs a retry and a plan for when it never succeeds. Because each step commits before the next, another service can observe a step the saga later compensates.
 :::
+
+:::quiz[How does a saga keep a multi-service operation consistent?]
++ Each step commits, and a later failure is undone by a compensating action, not a rollback
+- It holds locks across every service until all steps commit
+- It rolls every step back atomically
+! A saga commits each step and compensates on failure, because a distributed rollback across services is not available.
+:::

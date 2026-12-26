@@ -61,3 +61,10 @@ Keep the new version's data changes backward compatible, or a rollback leaves th
 :::check[Why is watching only the average the wrong way to judge a canary?]
 A regression that hits one region or user type hides in the mix and the canary looks healthy. Compare the new version against the old on the same slice, automate the rollback, and keep the data changes backward compatible so a rollback is safe.
 :::
+
+:::quiz[What does a canary deployment do?]
++ Sends a small share of traffic to the new version and compares it against the old on the same slice
+- Sends all traffic to the new version at once
+- Runs the new version only in tests
+! A canary limits the blast radius: a small share sees the new version, and a slice-by-slice comparison catches a regression the average hides.
+:::

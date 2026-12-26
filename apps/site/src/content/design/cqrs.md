@@ -61,3 +61,10 @@ Handle the gap in the product. After a write, read that user from the write side
 :::check[Why should CQRS be used only where read and write shapes genuinely differ?]
 Building a view for every screen multiplies the systems to keep in sync, and the read model lags the write. The gap has to be handled in the product, so the cost is only worth it when the shapes really differ.
 :::
+
+:::quiz[What does CQRS separate?]
++ The write model from the read model, so each is shaped and scaled for its own load
+- The database from the cache
+- The client from the server
+! CQRS splits the write path from the read path, at the cost of a read model that lags the write and must be kept in sync.
+:::

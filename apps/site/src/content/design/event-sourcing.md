@@ -59,3 +59,10 @@ The harder rule is immutability. An event schema cannot be edited in place, beca
 :::check[Why can an event schema not be edited in place?]
 Old events still have to replay, and a replayed event that no longer matches the code takes the wrong path. A change is a new event type with a version on the old one, and snapshots keep a read from replaying the whole stream.
 :::
+
+:::quiz[In event sourcing, what is the source of truth?]
++ The ordered log of events, with the current state derived by replay
+- The current state row, with the events as an audit log
+- A nightly snapshot
+! The events are the truth and the state is a projection. A snapshot is a shortcut so a read does not replay the whole stream.
+:::
