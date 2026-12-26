@@ -9,21 +9,21 @@
 // about the author's own work, so all of it is admin only. The files are named by
 // module id, the same convention the public content uses (src/content/<id>.md),
 // and keyed below by the page's path form `/<track>/<slug>`.
-import theRuntimeWork from '../src/private/63.md';
-import compilerAndRuntime from '../src/private/64.md';
-import xlaAndHlo from '../src/private/65.md';
-import pjrtThePluginInterface from '../src/private/66.md';
-import buffersAndTheCApi from '../src/private/67.md';
-import executionAndShapes from '../src/private/68.md';
-import shardingAndCollectives from '../src/private/69.md';
-import backendsTpuAndGpu from '../src/private/70.md';
-import tfrtUnderneath from '../src/private/71.md';
-import instrumentationAndCounters from '../src/private/72.md';
-import sheddingAndTuning from '../src/private/73.md';
-import defendYourWork from '../src/private/74.md';
-import theStackBuildAndVersionControl from '../src/private/75.md';
-import theStackClustersMonitoringAndStorage from '../src/private/76.md';
-import interviewDrill from '../src/private/77.md';
+import theRuntimeWork from '../src/private/67.md';
+import compilerAndRuntime from '../src/private/68.md';
+import xlaAndHlo from '../src/private/69.md';
+import pjrtThePluginInterface from '../src/private/70.md';
+import buffersAndTheCApi from '../src/private/71.md';
+import executionAndShapes from '../src/private/72.md';
+import shardingAndCollectives from '../src/private/73.md';
+import backendsTpuAndGpu from '../src/private/74.md';
+import tfrtUnderneath from '../src/private/75.md';
+import instrumentationAndCounters from '../src/private/76.md';
+import sheddingAndTuning from '../src/private/77.md';
+import defendYourWork from '../src/private/78.md';
+import theStackBuildAndVersionControl from '../src/private/79.md';
+import theStackClustersMonitoringAndStorage from '../src/private/80.md';
+import interviewDrill from '../src/private/81.md';
 
 /** The private content, keyed by the path form `/<track>/<slug>`. */
 const CONTENT: Record<string, string> = {

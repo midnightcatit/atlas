@@ -190,8 +190,8 @@ describe('coverage guard', () => {
 });
 
 describe('the migrated module holds to the model', () => {
-	const raw = readFileSync(new URL('../content/58.md', import.meta.url), 'utf8');
-	const doc: ModelDoc = { path: 'content/58.md', text: raw };
+	const raw = readFileSync(new URL('../content/62.md', import.meta.url), 'utf8');
+	const doc: ModelDoc = { path: 'content/62.md', text: raw };
 
 	it('is on the new content model', () => {
 		expect(isSectionsTemplate(raw)).toBe(true);

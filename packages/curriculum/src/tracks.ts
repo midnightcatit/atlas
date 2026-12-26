@@ -753,8 +753,8 @@ export const tracks: Track[] = [
 				requires: ['12'],
 			},
 			{
-				id: '39',
-				lab: '39-complexity',
+				id: '43',
+				lab: '43-complexity',
 				slug: 'complexity',
 				title: 'Complexity and the cost of code',
 				summary:
@@ -772,8 +772,8 @@ export const tracks: Track[] = [
 				requires: ['38'],
 			},
 			{
-				id: '40',
-				lab: '40-software-design',
+				id: '44',
+				lab: '44-software-design',
 				slug: 'software-design',
 				title: 'Software design: abstraction, modules, interfaces',
 				summary:
@@ -788,11 +788,11 @@ export const tracks: Track[] = [
 					'The goal is a directed acyclic graph of dependencies, because a cycle means two things are really one, and breaking it is usually the single highest-value refactor in a tangled codebase.',
 					'You meet it when illegal states become unrepresentable: writing the states and transitions of a state machine down makes a whole class of bugs disappear instead of being tested for.',
 				],
-				requires: ['38', '39'],
+				requires: ['38', '43'],
 			},
 			{
-				id: '41',
-				lab: '41-testing',
+				id: '45',
+				lab: '45-testing',
 				slug: 'testing-and-correctness',
 				title: 'Testing and correctness',
 				summary:
@@ -807,11 +807,11 @@ export const tracks: Track[] = [
 					'A regression test is the highest-value kind, because it is aimed at a real failure rather than an imagined one and it fails before the fix and passes after, so the bug can never come back silently.',
 					'You meet it when untested code is where the outage lives: the error path, the reconnect, the cancel, and the partial fill run rarely and matter most, so test the paths that only fire when something else has gone wrong.',
 				],
-				requires: ['40'],
+				requires: ['44'],
 			},
 			{
-				id: '42',
-				lab: '42-version-control',
+				id: '46',
+				lab: '46-version-control',
 				slug: 'version-control-and-builds',
 				title: 'Version control, builds, and dependencies',
 				summary:
@@ -825,11 +825,11 @@ export const tracks: Track[] = [
 					'Reproducibility is a debugging tool: when the build is a pure function of the source, a hash names an exact binary, and you can prove the shipped artifact came from the reviewed commit.',
 					'You meet it when two developers build different software from the same source because the lockfile was not committed, which is one of the most confusing bugs in the field.',
 				],
-				requires: ['41'],
+				requires: ['45'],
 			},
 			{
-				id: '43',
-				lab: '43-databases',
+				id: '47',
+				lab: '47-databases',
 				slug: 'databases',
 				title: 'Databases and data modeling',
 				summary:
@@ -847,8 +847,8 @@ export const tracks: Track[] = [
 				requires: ['38'],
 			},
 			{
-				id: '44',
-				lab: '44-distributed-systems',
+				id: '48',
+				lab: '48-distributed-systems',
 				slug: 'distributed-systems',
 				title: 'Distributed systems',
 				summary:
@@ -863,11 +863,11 @@ export const tracks: Track[] = [
 					'Consensus costs a round trip to a majority, and reads that want to be linearizable need the leader or a quorum read, which is the latency you pay for the guarantee and a single-node database does not.',
 					'You meet it when a user saves and then sees the old value, because the reload hit a lagging replica, and the fix is a guarantee narrower than the whole system, such as read-your-writes.',
 				],
-				requires: ['18', '43'],
+				requires: ['18', '47'],
 			},
 			{
-				id: '45',
-				lab: '45-security-and-cryptography',
+				id: '49',
+				lab: '49-security-and-cryptography',
 				slug: 'security-and-cryptography',
 				title: 'Security and cryptography',
 				summary:
@@ -882,11 +882,11 @@ export const tracks: Track[] = [
 					'The bugs that actually get exploited are injection, cross-site scripting, secrets in the wrong places, and trusting the client, not a broken cipher.',
 					'You meet it when a certificate proves the name and not the honesty: phishing works because the attacker gets a valid certificate for a lookalike name.',
 				],
-				requires: ['44'],
+				requires: ['48'],
 			},
 			{
-				id: '46',
-				lab: '46-web-and-apis',
+				id: '50',
+				lab: '50-web-and-apis',
 				slug: 'web-and-apis',
 				title: 'Web, APIs, and protocols',
 				summary:
@@ -901,11 +901,11 @@ export const tracks: Track[] = [
 					'Follow the conventions and everything in the network understands your service, and an error returned as 200 hides failures from every cache, proxy, and monitor in the path.',
 					'You meet it when a change did not deploy but the request is being served from a cache in front of it, and the fix is a Cache-Control that says what the cache may do.',
 				],
-				requires: ['45'],
+				requires: ['49'],
 			},
 			{
-				id: '47',
-				lab: '47-operating-a-service',
+				id: '51',
+				lab: '51-operating-a-service',
 				slug: 'operating-a-service',
 				title: 'Operating a service',
 				summary:
@@ -920,7 +920,7 @@ export const tracks: Track[] = [
 					'An alert should fire on a symptom a user would notice, not on a cause you guessed, because high CPU on a service that is keeping up is not an incident and a service can be broken at low CPU.',
 					'You meet it when you mitigate before you diagnose, because the first job is to reduce the impact, and a blameless postmortem is the only way to get accurate detail and make the next time cheaper.',
 				],
-				requires: ['46'],
+				requires: ['50'],
 			},
 		],
 	},
@@ -933,8 +933,8 @@ export const tracks: Track[] = [
 		lede: 'The primitives of cloud computing, provider-agnostic. Not "this is how AWS works", but the concepts that are true across AWS, GCP, Cloudflare and Azure, each with its equivalents. Object storage is object storage wherever you rent it.',
 		modules: [
 			{
-				id: '48',
-				lab: '48-cloud-model',
+				id: '52',
+				lab: '52-cloud-model',
 				slug: 'cloud-model',
 				title: 'The cloud model',
 				summary:
@@ -949,11 +949,11 @@ export const tracks: Track[] = [
 					'Every service has a control plane that manages it and a data plane that serves traffic, and knowing which one is degraded decides whether you have an incident or an inconvenience.',
 					'You meet it when a provider says the API is degraded but your traffic keeps flowing, because the control plane is down and the data plane is not.',
 				],
-				requires: ['44'],
+				requires: ['48'],
 			},
 			{
-				id: '49',
-				lab: '49-cloud-compute',
+				id: '53',
+				lab: '53-cloud-compute',
 				slug: 'cloud-compute',
 				title: 'Compute: VMs, containers, serverless',
 				summary: 'The three shapes of compute, when each fits, and what each hides from you.',
@@ -967,11 +967,11 @@ export const tracks: Track[] = [
 					'Isolation differs too, and it is a security property: a hypervisor gives the strongest wall, a container shares the kernel, and a function uses the platform sandbox, so a stronger wall costs more to build and to cross.',
 					'You meet it when an app is fast on the first tap of the day and instant after that, because the first tap paid a cold start the later ones did not.',
 				],
-				requires: ['48'],
+				requires: ['52'],
 			},
 			{
-				id: '50',
-				lab: '50-cloud-storage',
+				id: '54',
+				lab: '54-cloud-storage',
 				slug: 'cloud-storage',
 				title: 'Storage: object, block, file',
 				summary:
@@ -986,11 +986,11 @@ export const tracks: Track[] = [
 					'The tiers trade a lower price for slower or rarer access, with a minimum duration that bites when you delete early and are billed as if it stayed.',
 					'You meet it when a service says it is experiencing issues while insisting your data is safe, which is the durability and availability split in one sentence.',
 				],
-				requires: ['48'],
+				requires: ['52'],
 			},
 			{
-				id: '51',
-				lab: '51-cloud-networking',
+				id: '55',
+				lab: '55-cloud-networking',
 				slug: 'cloud-networking',
 				title: 'Cloud networking',
 				summary:
@@ -1005,11 +1005,11 @@ export const tracks: Track[] = [
 					'Latency is the sum of the hops, and the hops are not equal: a round trip inside a zone is a fraction of a millisecond, across an ocean it is a hundred or more, so count the hops rather than blame the code.',
 					'You meet it when a static image loads instantly and the same page with a database query behind it feels slow, because the image came from an edge cache and the query crossed a region.',
 				],
-				requires: ['48'],
+				requires: ['52'],
 			},
 			{
-				id: '52',
-				lab: '52-managed-data',
+				id: '56',
+				lab: '56-managed-data',
 				slug: 'managed-data',
 				title: 'Managed data stores',
 				summary:
@@ -1024,11 +1024,11 @@ export const tracks: Track[] = [
 					'You must know which store is the source of truth, because a cache and a read replica are copies, and a read from a lagging replica is fine for a dashboard and wrong for the balance you just changed.',
 					'You meet it when a feature is slow in a way no amount of tuning fixes, because the store was chosen for the wrong access pattern.',
 				],
-				requires: ['43', '48'],
+				requires: ['47', '52'],
 			},
 			{
-				id: '53',
-				lab: '53-messaging-and-streaming',
+				id: '57',
+				lab: '57-messaging-and-streaming',
 				slug: 'messaging-and-streaming',
 				title: 'Messaging and streaming',
 				summary:
@@ -1043,11 +1043,11 @@ export const tracks: Track[] = [
 					'The fix is an idempotent consumer with a key that turns a repeat into a no-op, which is how at-least-once delivery becomes an effect that happens once.',
 					'You meet it when the order confirmation email lands a second after the checkout page thanks you, because the page published an event and returned and a separate worker sent the mail.',
 				],
-				requires: ['48'],
+				requires: ['52'],
 			},
 			{
-				id: '54',
-				lab: '54-identity-and-secrets',
+				id: '58',
+				lab: '58-identity-and-secrets',
 				slug: 'identity-and-secrets',
 				title: 'Identity and secrets',
 				summary: 'IAM, roles, service accounts, and where the keys actually live.',
@@ -1061,11 +1061,11 @@ export const tracks: Track[] = [
 					'The three rules are default deny, explicit deny wins, and a wildcard is a promise you probably do not want to make, because the list is the point.',
 					'You meet it when a build deploys your site with nothing stored as a secret, because the CI job presents a signed token and the cloud issues a credential that expires when the job ends.',
 				],
-				requires: ['45', '48'],
+				requires: ['49', '52'],
 			},
 			{
-				id: '55',
-				lab: '55-observability-and-ops',
+				id: '59',
+				lab: '59-observability-and-ops',
 				slug: 'observability-and-ops',
 				title: 'Observability and operations',
 				summary:
@@ -1080,11 +1080,11 @@ export const tracks: Track[] = [
 					'The trap is cardinality: every distinct combination of label values is a separate time series, so a user id in a label explodes the count, the bill follows, and the backend falls over.',
 					'You meet it when the status page says all systems operational while a support queue fills up, because the check asked does the endpoint answer and the endpoint answered.',
 				],
-				requires: ['47', '48'],
+				requires: ['51', '52'],
 			},
 			{
-				id: '56',
-				lab: '56-reliability-and-dr',
+				id: '60',
+				lab: '60-reliability-and-dr',
 				slug: 'reliability-and-dr',
 				title: 'Reliability and disaster recovery',
 				summary:
@@ -1099,11 +1099,11 @@ export const tracks: Track[] = [
 					'The only backup that counts is the one you have restored, and a failover that has not been rehearsed is like a backup that has not been restored, which is why the real numbers come from drills.',
 					'You meet it when a team says it backs up every night and discovers the restore is a full-cluster operation that takes six hours and has never been run.',
 				],
-				requires: ['48'],
+				requires: ['52'],
 			},
 			{
-				id: '57',
-				lab: '57-cloud-cost',
+				id: '61',
+				lab: '61-cloud-cost',
 				slug: 'cloud-cost',
 				title: 'Cost as a design constraint',
 				summary: 'The pricing models, where the money goes, and how cost shapes architecture.',
@@ -1117,7 +1117,7 @@ export const tracks: Track[] = [
 					'The levers follow from the shapes: right-size, turn off what is idle, tier storage, cache near the user, and commit the baseline.',
 					"You meet it when an image service's first bill is far larger than the estimate, because the transfer cost was set the moment the architecture put the origin in one region and the viewers everywhere else.",
 				],
-				requires: ['48'],
+				requires: ['52'],
 			},
 		],
 	},
@@ -1130,13 +1130,13 @@ export const tracks: Track[] = [
 		lede: 'The connective layer the whole site rests on: the few numbers, the few trade-offs, the abstraction stack, and the reasoning method that generate everything else. Learn these and the field stops hiding things, because you can derive the rest.',
 		modules: [
 			{
-				id: '58',
+				id: '62',
 				slug: 'the-numbers',
 				title: 'The numbers that define everything',
 				summary:
 					'Latency and throughput from a register to a network round trip, and the speed of light, each with an interactive.',
 				languages: ['rust', 'python'],
-				lab: '58-the-numbers',
+				lab: '62-the-numbers',
 				status: 'built',
 				quantLens:
 					'Almost every "it is slow" and "it is fast" reduces to a handful of numbers and how many of them a path spends.',
@@ -1148,13 +1148,13 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '59',
+				id: '63',
 				slug: 'the-tradeoffs',
 				title: 'The trade-offs',
 				summary:
 					'Consistency versus availability, latency versus throughput, cost versus durability, area versus depth. You always pay for one with another.',
 				languages: ['rust', 'python'],
-				lab: '59-tradeoffs',
+				lab: '63-tradeoffs',
 				status: 'built',
 				quantLens:
 					'A design is a set of choices about which cost to pay, and the interview is watching you name them.',
@@ -1164,16 +1164,16 @@ export const tracks: Track[] = [
 					"Latency against throughput is arithmetic, not a design flaw: batching raises throughput and makes every request wait, and by Little's law the latency blows up as you push toward the ceiling.",
 					'You meet it when you update your profile picture, the page reloads, and the old picture is still there, because the system chose availability and low latency over strict consistency.',
 				],
-				requires: ['44', '58'],
+				requires: ['48', '62'],
 			},
 			{
-				id: '60',
+				id: '64',
 				slug: 'the-abstraction-stack',
 				title: 'The abstraction stack',
 				summary:
 					'From electricity to a distributed system, what each layer hides and what it costs, in one figure linked to the modules.',
 				languages: ['rust', 'python'],
-				lab: '60-abstraction-stack',
+				lab: '64-abstraction-stack',
 				status: 'built',
 				quantLens:
 					'Every abstraction is a promise about what you may ignore and a bill for when the promise breaks.',
@@ -1183,16 +1183,16 @@ export const tracks: Track[] = [
 					'No abstraction is perfect: a leaky abstraction was supposed to let you ignore something and then forces it on you anyway, which is where the hard bugs live.',
 					'You meet it when a page that felt instant on your machine takes ten seconds in production, because the database call inside the loop looked like a local function and was a network round trip each time.',
 				],
-				requires: ['58', '59'],
+				requires: ['62', '63'],
 			},
 			{
-				id: '61',
+				id: '65',
 				slug: 'the-reasoning-method',
 				title: 'The reasoning method',
 				summary:
 					'A repeatable way to answer any design question, worked once in full: requirements, estimates, API, data model, scaling, failure, trade-offs.',
 				languages: ['rust', 'python'],
-				lab: '61-reasoning-method',
+				lab: '65-reasoning-method',
 				status: 'built',
 				quantLens:
 					'The method is the difference between recalling an answer and deriving one, which is what makes you unshakeable.',
@@ -1202,16 +1202,16 @@ export const tracks: Track[] = [
 					'Asking questions is a step of its own, because a candidate who assumes a requirement instead of asking for it builds the wrong system well.',
 					'You meet it the first time you are asked to estimate something before you build it, how many writes a day, how much it will cost, how long a query will take.',
 				],
-				requires: ['58', '59', '60'],
+				requires: ['62', '63', '64'],
 			},
 			{
-				id: '62',
+				id: '66',
 				slug: 'the-master-pipeline',
 				title: 'The master pipeline',
 				summary:
 					'The whole field as one linear view, from a bit to a distributed request, so nothing is unmapped.',
 				languages: ['rust', 'python'],
-				lab: '62-master-pipeline',
+				lab: '66-master-pipeline',
 				status: 'built',
 				quantLens:
 					'The map is the model: when you can place any new thing on it, you are never lost.',
@@ -1221,7 +1221,7 @@ export const tracks: Track[] = [
 					'Every stage is a layer that hides the ones below it and charges rent, every stage is a trade, and debugging is finding the stage the time went to.',
 					'You meet it when you read a trace of a slow request and see that 190 of the 200 milliseconds were one cross-region call and the compute was nothing.',
 				],
-				requires: ['60', '61'],
+				requires: ['64', '65'],
 			},
 		],
 	},
@@ -1234,7 +1234,7 @@ export const tracks: Track[] = [
 		lede: 'The machinery between a model and the silicon. A program becomes a graph, a compiler rewrites that graph for a target, one interface carries the result to whatever accelerator is plugged in, and buffers move the data across the boundary. Written for the reader who can call a framework but cannot yet say what sits between the code and the hardware, and for the interview where that gap is the whole question.',
 		modules: [
 			{
-				id: '63',
+				id: '67',
 				slug: 'the-runtime-work',
 				title: 'The runtime work: the whole story in one pass',
 				summary:
@@ -1251,7 +1251,7 @@ export const tracks: Track[] = [
 				],
 			},
 			{
-				id: '64',
+				id: '68',
 				slug: 'compiler-and-runtime',
 				title: 'The compiler and the runtime: where the boundary sits',
 				summary:
@@ -1266,10 +1266,10 @@ export const tracks: Track[] = [
 					'Without the split, every why-is-this-slow question has no home. With it, the answer is either remove the work, which the compiler owns, or schedule it better, which the runtime owns.',
 					'You meet it in this site when a framework says it compiles a function: the boundary just moved toward run time.',
 				],
-				requires: ['63'],
+				requires: ['67'],
 			},
 			{
-				id: '65',
+				id: '69',
 				slug: 'xla-and-hlo',
 				title: 'XLA and HLO: a program as a graph',
 				summary:
@@ -1284,10 +1284,10 @@ export const tracks: Track[] = [
 					'The trade is a compile cost up front for less work every run, and shape specialization is where it bites: a new batch size means a recompile because the old plan no longer fits.',
 					'You meet it whenever a model recompiles on the first new batch size, the stall that shape specialization explains.',
 				],
-				requires: ['64'],
+				requires: ['68'],
 			},
 			{
-				id: '66',
+				id: '70',
 				slug: 'pjrt-the-plugin-interface',
 				title: 'PJRT, the plugin interface',
 				summary:
@@ -1302,10 +1302,10 @@ export const tracks: Track[] = [
 					'The trade is a fixed contract every backend must honor, including the awkward operations. It is paid once by the plugin author and repaid by every framework that never learns the chip exists.',
 					'You meet it when a framework runs on a new accelerator without a rewrite: the chip shipped a plugin and nothing above it changed.',
 				],
-				requires: ['65'],
+				requires: ['69'],
 			},
 			{
-				id: '67',
+				id: '71',
 				slug: 'buffers-and-the-c-api',
 				title: 'Buffers and the C API',
 				summary:
@@ -1320,10 +1320,10 @@ export const tracks: Track[] = [
 					'The size field and extension pointer are what make an addition safe across binaries built years apart: an old caller reads only the part it was built against.',
 					'You meet it in the public changelog, a long run of additive entries and the rare breaking one that moves the version.',
 				],
-				requires: ['66'],
+				requires: ['70'],
 			},
 			{
-				id: '68',
+				id: '72',
 				slug: 'execution-and-shapes',
 				title: 'Execution and shapes',
 				summary:
@@ -1338,10 +1338,10 @@ export const tracks: Track[] = [
 					'Ahead-of-time trades a stall you control for one you do not: it compiles the expected shapes before the run, and a shape outside the set still compiles on demand.',
 					'You meet it when the first request at a new batch size is slow: the runtime is compiling a plan it has never seen.',
 				],
-				requires: ['67'],
+				requires: ['71'],
 			},
 			{
-				id: '69',
+				id: '73',
 				slug: 'sharding-and-collectives',
 				title: 'Sharding and collectives',
 				summary:
@@ -1356,10 +1356,10 @@ export const tracks: Track[] = [
 					'The cost lands on the interconnect, because a collective is a meeting every device must reach and the slowest link sets the pace. That is why a sharding that avoids a cross-device dependency is worth more than a convenient one.',
 					'You meet it when a model is trained across many chips: the all-reduce is the join that keeps the copies in step.',
 				],
-				requires: ['68'],
+				requires: ['72'],
 			},
 			{
-				id: '70',
+				id: '74',
 				slug: 'backends-tpu-and-gpu',
 				title: 'Two backends: TPU and GPU',
 				summary:
@@ -1374,10 +1374,10 @@ export const tracks: Track[] = [
 					'The interface is what makes the choice a plugin swap rather than a rewrite, so the framework above never learns which chip is underneath.',
 					'You meet it when the same model runs on a TPU in one place and a GPU in another with no change above the line.',
 				],
-				requires: ['69'],
+				requires: ['73'],
 			},
 			{
-				id: '71',
+				id: '75',
 				slug: 'tfrt-underneath',
 				title: 'The runtime underneath',
 				summary:
@@ -1392,10 +1392,10 @@ export const tracks: Track[] = [
 					'Graph optimization runs above the executor so the runtime below sees a smaller plan. Fusion is the pass that pays because it removes the trips to memory, not the arithmetic.',
 					'You meet it when a model moves to a new runtime behind a flag: the migration is reversible because the session selects the target.',
 				],
-				requires: ['70'],
+				requires: ['74'],
 			},
 			{
-				id: '72',
+				id: '76',
 				slug: 'instrumentation-and-counters',
 				title: 'Counters and instrumentation',
 				summary:
@@ -1410,10 +1410,10 @@ export const tracks: Track[] = [
 					'Percentiles beat averages because the mean hides the tail clients feel. A p99 exposes the slow end the average conceals.',
 					"A shared counter lies under multi-tenancy: one tenant's burst raises the number for everyone, so the fix is to measure the work that competes for the device, not a single shared count.",
 				],
-				requires: ['71'],
+				requires: ['75'],
 			},
 			{
-				id: '73',
+				id: '77',
 				slug: 'shedding-and-tuning',
 				title: 'Shedding and tuning',
 				summary:
@@ -1428,10 +1428,10 @@ export const tracks: Track[] = [
 					'Shedding decides what not to do at the peak, deliberately, so the work that matters keeps its objective instead of the saturated device failing at random.',
 					'You meet it when a service refuses low-priority work under load and the high-priority path still meets its target.',
 				],
-				requires: ['72'],
+				requires: ['76'],
 			},
 			{
-				id: '74',
+				id: '78',
 				slug: 'defend-your-work',
 				title: 'Defend your work',
 				summary:
@@ -1446,10 +1446,10 @@ export const tracks: Track[] = [
 					'The honest upstream answer is stronger than a bold one, because it survives the follow-up: a closed request can still mean the change landed through an internal-first flow.',
 					'Impact is answered with mechanism and direction before any figure, because direction is always defensible and a number you cannot trace is not.',
 				],
-				requires: ['73'],
+				requires: ['77'],
 			},
 			{
-				id: '75',
+				id: '79',
 				slug: 'the-stack-build-and-version-control',
 				title: 'The stack underneath: build and version control',
 				summary:
@@ -1464,10 +1464,10 @@ export const tracks: Track[] = [
 					'The one-way mirror is why the public tree trails the source of truth by design, so a closed pull request is not a verdict on the work.',
 					'You meet it when a change appears as a filtered commit in the open tree: the internal tree is the source of truth and the public one is a delayed view.',
 				],
-				requires: ['42'],
+				requires: ['46'],
 			},
 			{
-				id: '76',
+				id: '80',
 				slug: 'the-stack-clusters-monitoring-and-storage',
 				title: 'The stack underneath: clusters, monitoring, and storage',
 				summary:
@@ -1482,10 +1482,10 @@ export const tracks: Track[] = [
 					'The storage floor answers different questions: Colossus holds the bytes, Spanner keeps a coherent database, and Dremel makes huge data legible in seconds.',
 					'You meet it when a runtime reads its weights from a distributed filesystem and reports its health to a fleet-wide metric store.',
 				],
-				requires: ['44'],
+				requires: ['48'],
 			},
 			{
-				id: '77',
+				id: '81',
 				slug: 'interview-drill',
 				title: 'The interview drill: the questions and the answers',
 				summary:
@@ -1500,7 +1500,7 @@ export const tracks: Track[] = [
 					'The recurring facts are the ones worth memorizing: the C boundary, additive against breaking, the buffer rules that avoid a copy, and the public repository as the honest source.',
 					'You meet it when you say the answer out loud and it holds: the page is built to be rehearsed, not read.',
 				],
-				requires: ['74'],
+				requires: ['78'],
 			},
 		],
 	},

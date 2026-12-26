@@ -37,7 +37,7 @@ describe('curriculum spine', () => {
 		expect(neighbours('06').prev?.id).toBe('05');
 		expect(neighbours('06').next?.id).toBe('07');
 		const last = allModules[allModules.length - 1]!;
-		expect(last.id).toBe('77');
+		expect(last.id).toBe('81');
 		expect(neighbours(last.id).next).toBeNull();
 	});
 

@@ -489,92 +489,92 @@ export const FIGURES: Record<string, Component> = {
 	'tree-balance': TreeBalanceFigure,
 	'graph-search': GraphSearchFigure,
 	'structure-costs': StructureCostsChart,
-	// module 39
+	// module 43
 	'latency-vs-n': LatencyVsNChart,
 	'amortized-array': AmortizedArrayChart,
-	// module 40
+	// module 44
 	'module-dependency': ModuleDependencyFigure,
 	'coupling-cohesion': CouplingCohesionFigure,
 	'design-state-machine': DesignStateMachineFigure,
-	// module 41
+	// module 45
 	'test-pyramid': TestPyramidFigure,
 	'coverage-curve': CoverageCurveChart,
 	'property-flow': PropertyFlowFigure,
-	// module 42
+	// module 46
 	'git-dag': GitDagFigure,
 	'build-pipeline': BuildPipelineFigure,
 	'semver-rules': SemverRulesFigure,
-	// module 43
+	// module 47
 	'query-plan': QueryPlanFigure,
 	'btree-page': BtreePage,
 	'index-cost': IndexCostChart,
 	'storage-families': StorageFamiliesFigure,
-	// module 44
+	// module 48
 	'replication-topology': ReplicationTopologyFigure,
 	'raft-election': RaftElectionFigure,
 	'quorum-bars': QuorumBars,
 	'hashing-ring': HashingRingFigure,
-	// module 45
+	// module 49
 	'tls-handshake': TlsHandshakeFigure,
 	'block-cipher-round': BlockCipherRound,
 	'hash-attack-cost': HashAttackCost,
 	'key-exchange': KeyExchangeFigure,
-	// module 46
+	// module 50
 	'http-request-path': HttpRequestPathFigure,
 	'http-versions': HttpVersionsChart,
 	'rest-vs-rpc': RestVsRpcFigure,
 	'status-codes': StatusCodesFigure,
-	// module 47
+	// module 51
 	'deploy-pipeline': DeployPipelineFigure,
 	'golden-signals': GoldenSignalsFigure,
 	'slo-error-budget': SloErrorBudget,
 	'canary-rollout': CanaryRollout,
-	// module 48
+	// module 52
 	'region-topology': RegionTopologyFigure,
 	'zone-failure-curve': ZoneFailureCurve,
 	'provision-timeline': ProvisionTimeline,
 	'shared-responsibility': SharedResponsibilityFigure,
-	// module 49
+	// module 53
 	'compute-shapes': ComputeShapesFigure,
 	'compute-cost-curve': ComputeCostCurve,
 	'isolation-layers': IsolationLayersFigure,
 	'cold-start-latency': ColdStartLatency,
-	// module 50
+	// module 54
 	'storage-primitives': StoragePrimitivesFigure,
 	'tier-cost-curve': TierCostCurve,
 	'durability-nines': DurabilityNines,
 	'object-vs-block-race': ObjectVsBlockRace,
-	// module 51
+	// module 55
 	'vpc-topology': VpcTopologyFigure,
 	'request-hops': RequestHops,
 	'network-hop-latency': NetworkHopLatency,
 	'regional-race': RegionalRace,
-	// module 52
+	// module 56
 	'store-selection': StoreSelectionFigure,
 	'store-latency': StoreLatency,
 	'write-path': WritePath,
 	'scale-curve': ScaleCurve,
-	// module 53
+	// module 57
 	'queue-vs-log': QueueVsLog,
 	'delivery-semantics': DeliverySemantics,
 	'stream-partitions': StreamPartitions,
 	backpressure: Backpressure,
-	// module 54
+	// module 58
 	'authn-authz': AuthnAuthz,
 	'policy-evaluator': PolicyEvaluator,
 	'least-privilege': LeastPrivilege,
 	'secret-rotation': SecretRotation,
-	// module 55
+	// module 59
 	'cardinality-cost': CardinalityCost,
 	'three-pillars': ThreePillars,
 	'trace-waterfall': TraceWaterfall,
 	'burn-rate-alert': BurnRateAlert,
-	// module 56
+	// module 60
 	'redundancy-ladder': RedundancyLadder,
 	'rpo-rto': RpoRto,
 	'failover-timeline': FailoverTimeline,
 	'backup-3-2-1': Backup321,
-	// module 57
+	// module 61
 	'cost-stack': CostStack,
 	'egress-model': EgressModel,
 	'idle-cost': IdleCost,
@@ -583,20 +583,20 @@ export const FIGURES: Record<string, Component> = {
 	'big-o-growth': BigOGrowth,
 	'speed-of-light': SpeedOfLight,
 	'latency-ladder': LatencyLadder,
-	// module 59
+	// module 63
 	'cap-explorer': CapExplorer,
 	'latency-throughput-race': LatencyThroughputRace,
 	'queueing-tail': QueueingTail,
 	'consistency-ladder': ConsistencyLadder,
-	// module 60
+	// module 64
 	'abstraction-stack': AbstractionStack,
 	'layer-cost-budget': LayerCostBudget,
 	'recurring-patterns': RecurringPatterns,
-	// module 61
+	// module 65
 	'method-stepper': MethodStepper,
 	'estimate-storage': EstimateStorage,
 	'requirements-to-design': RequirementsToDesign,
-	// module 62
+	// module 66
 	'master-pipeline': MasterPipeline,
 	'pipeline-timeline': PipelineTimeline,
 	'latency-budget': LatencyBudget,
@@ -620,35 +620,35 @@ export const FIGURES: Record<string, Component> = {
 	'http-idempotency': HttpIdempotencyFigure,
 	'slo-budget': SloBudgetFigure,
 
-	// module 63 (the overview)
+	// module 67 (the overview)
 	'runtime-stack-map': RuntimeStackMap,
-	// module 64
-	'compiler-runtime-boundary': CompilerRuntimeBoundary,
-	// module 65
-	'xla-graph-fusion': XlaGraphFusion,
-	// module 66
-	'pjrt-layers': PjrtLayers,
-	// module 67
-	'buffer-lifetime': BufferLifetime,
 	// module 68
-	'execution-and-shapes': ExecutionAndShapes,
+	'compiler-runtime-boundary': CompilerRuntimeBoundary,
 	// module 69
-	'sharding-collectives': ShardingCollectives,
+	'xla-graph-fusion': XlaGraphFusion,
 	// module 70
-	'tpu-vs-gpu': TpuVsGpu,
+	'pjrt-layers': PjrtLayers,
 	// module 71
-	'tfrt-layers': TfrtLayers,
+	'buffer-lifetime': BufferLifetime,
 	// module 72
-	'counters-and-percentiles': CountersAndPercentiles,
+	'execution-and-shapes': ExecutionAndShapes,
 	// module 73
-	'load-versus-throughput': LoadVersusThroughput,
+	'sharding-collectives': ShardingCollectives,
 	// module 74
-	'claims-to-concepts': ClaimsToConcepts,
+	'tpu-vs-gpu': TpuVsGpu,
 	// module 75
-	'build-and-mirror': BuildAndMirror,
+	'tfrt-layers': TfrtLayers,
 	// module 76
+	'counters-and-percentiles': CountersAndPercentiles,
+	// module 77
+	'load-versus-throughput': LoadVersusThroughput,
+	// module 78
+	'claims-to-concepts': ClaimsToConcepts,
+	// module 79
+	'build-and-mirror': BuildAndMirror,
+	// module 80
 	'the-stack-layers': TheStackLayers,
-	// module 77 (the drill)
+	// module 81 (the drill)
 	'interview-answer-arc': InterviewAnswerArc,
 	// build-your-own exercises
 	'build-cache': BuildCache,
